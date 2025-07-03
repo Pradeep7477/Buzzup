@@ -1,0 +1,80 @@
+.container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #fadaa7;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  
+  .coupon {
+    display: inline-block;
+    overflow: hidden;
+    border-radius: 10px;
+    width: 600px;
+  }
+  
+  .couponLeft {
+    float: left;
+    width: 150px;
+    height: 150px;
+    position: relative;
+    background-color: #252525;
+  }
+  
+  .couponLeft::before {
+    content: '';
+    position: absolute;
+    top: -210px;
+    right: -210px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 200px solid #252525;
+    clip: rect(auto, auto, 285px, auto);
+  }
+  
+  .couponLeft::after {
+    content: '';
+    position: absolute;
+    bottom: -210px;
+    right: -210px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 200px solid #252525;
+    clip: rect(135px, auto, auto, auto);
+  }
+  
+  .couponRight {
+    float: left;
+    width: 450px;
+    height: 150px;
+    position: relative;
+    background-color: #fff;
+  }
+  
+  .couponRight::before {
+    content: '';
+    position: absolute;
+    top: -410px;
+    left: -410px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 400px solid #fff;
+    clip: rect(0, auto, 485px, 410px);
+  }
+  
+  .couponRight::after {
+    content: '';
+    position: absolute;
+    bottom: -410px;
+    left: -410px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 400px solid #fff;
+    clip: rect(335px, auto, auto, 410px);
+  }
+  

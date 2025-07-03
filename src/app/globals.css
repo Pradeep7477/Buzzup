@@ -1,0 +1,30 @@
+.ageModel-InputCss{
+    border: 1 solid black !important;
+  }
+  .form-check-input{
+      border: var(--bs-border-width) solid #000000;
+  }
+  /* public/globals.css or styles/globals.css */
+  .modal-backdrop {
+    --bs-backdrop-zindex: 1050;
+    --bs-backdrop-opacity: 1;
+    z-index: var(--bs-backdrop-zindex);
+    background-color: rgba(0, 0, 0, 0.3) !important;
+    width: 100vw;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    backdrop-filter: blur(9px) !important;
+  }
+  @keyframes bounce {
+    0%, 20%, 50%, 80%, 100% {
+        transform: translateY(0) translateX(-50%);
+    }
+    40% {
+        transform: translateY(-20px) translateX(-50%);
+    }
+    60% {
+        transform: translateY(-10px) translateX(-50%);
+    }
+}

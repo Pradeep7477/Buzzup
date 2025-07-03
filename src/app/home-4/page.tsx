@@ -1,0 +1,154 @@
+'use client';
+import React from 'react';
+import Link from 'next/link';
+import { BsStar } from 'react-icons/bs';
+import NavbarLight from '../components/navbar/navbar-light';
+import FormThree from '../components/form/form-three';
+import BrandImage from '../components/brand-image';
+import CategoryOne from '../components/categories/category-one';
+import Couponsoffers from '../components/coupons-offers';
+import UpcomingEvents from '../components/upcoming-events';
+import TrendingStoreList from '../components/trending-store';
+import ExploreCity from '../components/explore-city';
+import AboutOne from '../components/about-one';
+import ClientOne from '../components/client-one';
+import BlogOne from '../components/blog-one';
+import FooterTop from '../components/footer-top';
+import Footer from '../components/footer/footer';
+import BackToTop from '../components/back-to-top';
+
+import { BsMouse } from 'react-icons/bs';
+
+export default function HomeFour() {
+  const handleSearch = (params: { keyword: string; location: string; category: string }) => {
+    console.log('Search triggered with:', params);
+  };
+
+  return (
+    <>
+      <NavbarLight />
+      <div
+        className="image-cover hero-header full-height position-relative"
+        style={{ backgroundImage: `url('/img/liquor_store.jpg')` }}
+        data-overlay="6"
+      >
+        <div className="container">
+          <div className="row justify-content-center align-items-center mb-5 pt-lg-0 pt-5">
+            <div className="col-xl-10 col-lg-11 col-md-12 col-sm-12">
+              <div className="position-relative text-center">
+                <h1>Explore Booze, Bars & Beyond.</h1>
+                <p className="fs-5 fw-light">
+                  ChugCart helps you find nearby liquor stores, events, tastings & more – all in one tap.
+                </p>
+              </div>
+            </div>
+          </div>
+          <FormThree onSearch={handleSearch} />
+        </div>
+        <div className="mousedrop z-1">
+          <Link href="#mains" className="mousewheel center">
+            <BsMouse className="" />
+          </Link>
+        </div>
+      </div>
+
+      <section className="py-5 pb-0">
+        <div className="container">
+          <BrandImage />
+        </div>
+      </section>
+
+      <section>
+        <div className="container">
+          <div className="row align-items-center justify-content-center">
+            <div className="col-xl-7 col-lg-8 col-md-11 col-sm-12">
+              <div className="secHeading-wrap text-center">
+                <h3 className="sectionHeading">
+                  Trending Now: Bars, Booze &<span className="text-primary"> Best Store</span>
+                </h3>
+                <p>Explore the pulse of the party — top-rated bars, bold booze, and must-visit stores.</p>
+              </div>
+            </div>
+          </div>
+          <div className="row align-items-center justify-content-center mt-5">
+            <div className="col-xl-12 col-lg-12 col-md-12 col-12">
+              <div className="text-center">
+                <button
+                  type="button"
+                  className="btn btn-light-primary fw-medium rounded-pill px-md-5"
+                >
+                  Explore More listings
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section className="bg-light">
+        <div className="container">
+          <div className="row align-items-center justify-content-center">
+            <div className="col-xl-7 col-lg-8 col-md-11 col-sm-12">
+              <div className="secHeading-wrap text-center">
+                <h3 className="sectionHeading">
+                  Explore Upcoming <span className="text-primary">Events</span>
+                </h3>
+                <p>Browse our upcoming events and join soon.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="pb-0">
+        <div className="container">
+          <div className="row align-items-center justify-content-center">
+            <div className="col-xl-7 col-lg-8 col-md-11 col-sm-12">
+              <div className="secHeading-wrap text-center">
+                <h3 className="sectionHeading">
+                  Top Coupons &<span className="text-primary"> Trending Offers</span>
+                </h3>
+                <p>Discover premium coupons with full details to maximize your savings.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+
+      <section className="bg-light">
+        <div className="container">
+          <div className="row align-items-center justify-content-center">
+            <div className="col-xl-7 col-lg-8 col-md-11 col-sm-12">
+              <div className="secHeading-wrap text-center">
+                <h3 className="sectionHeading">
+                  Our Great <span className="text-primary">Reviews</span>
+                </h3>
+                <p>Our clients love our services and give great & positive reviews</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div className="container">
+          <div className="row align-items-center justify-content-center">
+            <div className="col-xl-7 col-lg-8 col-md-11 col-sm-12">
+              <div className="secHeading-wrap text-center">
+                <h3 className="sectionHeading">
+                  Latest Updates <span className="text-primary">News</span>
+                </h3>
+                <p>Join ListingHub and get latest & trending updates about listing</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <FooterTop />
+      <Footer />
+      <BackToTop />
+    </>
+  );
+}
