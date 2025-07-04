@@ -18,6 +18,9 @@ import Footer from '../components/footer/footer';
 import BackToTop from '../components/back-to-top';
 
 import { BsMouse } from 'react-icons/bs';
+import AgeModal from '../components/AgeModal';
+
+
 
 export default function HomeFour() {
   const handleSearch = (params: { keyword: string; location: string; category: string }) => {
@@ -26,6 +29,7 @@ export default function HomeFour() {
 
   return (
     <>
+      < AgeModal />
       <NavbarLight />
       <div
         className="image-cover hero-header full-height position-relative"
@@ -70,6 +74,7 @@ export default function HomeFour() {
               </div>
             </div>
           </div>
+          <TrendingStoreList />
           <div className="row align-items-center justify-content-center mt-5">
             <div className="col-xl-12 col-lg-12 col-md-12 col-12">
               <div className="text-center">
@@ -96,6 +101,7 @@ export default function HomeFour() {
               </div>
             </div>
           </div>
+          <UpcomingEvents />
         </div>
       </section>
 
@@ -111,6 +117,7 @@ export default function HomeFour() {
               </div>
             </div>
           </div>
+          <Couponsoffers />
         </div>
       </section>
 
@@ -128,6 +135,7 @@ export default function HomeFour() {
               </div>
             </div>
           </div>
+          <ClientOne />
         </div>
       </section>
 
@@ -143,6 +151,7 @@ export default function HomeFour() {
               </div>
             </div>
           </div>
+          <BlogOne />
         </div>
       </section>
 
