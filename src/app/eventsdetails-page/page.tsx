@@ -22,13 +22,14 @@ import FooterTop from '../components/footer-top';
 import Footer from '../components/footer/footer';
 import TextwithVideo from '../components/video-in-textbackground';
 import BackToTop from '../components/back-to-top';
+import NavbarLight from '../components/navbar/navbar-light';
 
 export default function SingleListingOne() {
 
     return (
         <>
-            <NavLightTwo />
-
+            <NavbarLight />
+            {/* <NavLightTwo /> */}
             <div style={{
                 position: 'relative',
                 background: '#000',

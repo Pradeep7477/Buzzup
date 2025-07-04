@@ -10,7 +10,7 @@ export default function TextwithVideo() {
       </video>
       <div style={styles.overlay}>
         <h2 style={styles.heading}>
-          EXPERIENCE<br />your <br /> JOURNEY
+          EXPERIENCE<br />YOUR <br /> BEST NIGHT
         </h2>
       </div>
     </div>

@@ -55,7 +55,7 @@
     },
     {
       "id": 4,
-      "image": "/img/listing4.png",
+      "image": "/img/Trending-store-1.jpg",
       "user": "/img/clubShopkeeper4.png",
       "status": "closed",
       "featured": false,
@@ -73,7 +73,7 @@
     },
     {
       "id": 5,
-      "image": "/img/listing5.png",
+      "image": "/img/Trending-store-2.jpg",
       "user": "/img/clubShopkeeper5.png",
       "status": "open",
       "featured": true,
@@ -91,7 +91,7 @@
     },
     {
       "id": 6,
-      "image": "/img/listing6.png",
+      "image": "/img/Trending-store-3.jpg",
       "user": "/img/clubShopkeeper6.png",
       "status": "open",
       "featured": false,
@@ -109,7 +109,7 @@
     },
     {
       "id": 7,
-      "image": "/img/listing6.png",
+      "image": "/img/Trending-store-4.jpg",
       "user": "/img/clubShopkeeper7.png",
       "status": "closed",
       "featured": true,
@@ -127,7 +127,7 @@
     },
     {
       "id": 8,
-      "image": "/img/listing6.png",
+      "image": "/img/Trending-store-5.jpg",
       "user": "/img/clubShopkeeper1.png",
       "status": "open",
       "featured": false,
@@ -145,7 +145,7 @@
     },
     {
       "id": 9,
-      "image": "/img/listing6.png",
+      "image": "/img/Trending-store-6.jpg",
       "user": "/img/clubShopkeeper1.png",
       "status": "closed",
       "featured": false,

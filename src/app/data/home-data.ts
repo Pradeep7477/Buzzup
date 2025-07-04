@@ -8,14 +8,15 @@ import {
     BsLamp,
     BsHouseCheck,
     BsBasket2,
-    BsBackpack
+    BsBackpack,
+    BsMusicNoteBeamed
 } from "react-icons/bs";
 import { FaDumbbell } from "react-icons/fa6";
 
 export const couponlistData = [
     {
         id: 1,
-        image: '/img/Liquor Offer Coupon_1.png',
+        image: '/img/Trending-coupon-6.jpg',
         user: '/img/liquor-brand-1.jpg',
         validity: 'Till 28 Feb',
         featured: true,
@@ -34,7 +35,7 @@ export const couponlistData = [
     },
     {
         id: 2,
-        image: '/img/Liquor Offer Coupon_2.png',
+        image: '/img/Trending-coupon-8.jpg',
         user: '/img/bar-owner.jpg',
         validity: 'Till 28 Feb',
         featured: false,
@@ -53,7 +54,7 @@ export const couponlistData = [
     },
     {
         id: 3,
-        image: '/img/list-3.jpg',
+        image: '/img/Trending-coupon-9.jpg',
         user: '/img/club-owner.jpg',
         validity: 'Till 28 Feb',
         featured: true,
@@ -72,7 +73,7 @@ export const couponlistData = [
     },
     {
         id: 4,
-        image: '/img/list-4.jpg',
+        image: '/img/Trending-coupon-10.jpg',
         user: '/img/event-brand.jpg',
         validity: 'Till 28 Feb',
         featured: false,
@@ -91,7 +92,7 @@ export const couponlistData = [
     },
     {
         id: 5,
-        image: '/img/list-5.jpg',
+        image: '/img/Trending-coupon-11.jpg',
         user: '/img/team-delivery.jpg',
         validity: 'Till 28 Feb',
         featured: true,
@@ -110,7 +111,7 @@ export const couponlistData = [
     },
     {
         id: 6,
-        image: '/img/list-6.jpg',
+        image: '/img/Trending-coupon-12.jpg',
         user: '/img/wine-expert.jpg',
         validity: 'Till 28 Feb',
         featured: false,
@@ -129,7 +130,7 @@ export const couponlistData = [
     },
     {
         id: 7,
-        image: '/img/list-7.jpg',
+        image: '/img/Trending-coupon-13.jpg',
         user: '/img/beer-pub.jpg',
         validity: 'Till 28 Feb',
         featured: true,
@@ -148,7 +149,7 @@ export const couponlistData = [
     },
     {
         id: 8,
-        image: '/img/list-8.jpg',
+        image: '/img/Trending-coupon-14.jpg',
         user: '/img/bartender.jpg',
         validity: 'Till 28 Feb',
         featured: true,
@@ -167,7 +168,7 @@ export const couponlistData = [
     },
     {
         id: 9,
-        image: '/img/list-9.jpg',
+        image: '/img/Trending-coupon-15.jpg',
         user: '/img/club-team.jpg',
         validity: 'Till 28 Feb',
         featured: true,
@@ -187,42 +188,63 @@ export const couponlistData = [
 ];
 
 export const upComingEventsData = [
-    {
-        id: 'event-1',
-        type: 'image',
-        image: '/img/events_img_3.jpg',
-        date: '13',
-        month: 'March',
-        tag: 'DJ Night',
-        tagIcon: BsCupHot,
-        iconStyle: 'badge badge-xs badge-danger',
-        title: 'Learn Cook with Shree Patel',
-        time: '10:30 AM To 14:40 PM'
-    },
-    {
-        id: 'event-2',
-        type: 'video',
-        image: '/img/events_video_2.mp4',
-        date: '5',
-        month: 'May',
-        tag: 'Nightlife',
-        tagIcon: BsCupHot,
-        iconStyle: 'badge badge-xs badge-success',
-        title: 'Enjoy with Adobe Ceremony',
-        time: '20:00 PM To 22:30 PM'
-    },
-    {
-        id: 'event-3',
-        type: 'video',
-        image: '/img/events_video_1.mp4',
-        date: '22',
-        month: 'July',
-        tag: 'Events',
-        tagIcon: BsCameraReels,
-        iconStyle: 'badge badge-xs badge-info',
-        title: 'Summer Launch Preview',
-        time: '18:00 PM To 20:00 PM'
-    }
+  {
+      id: 'event-1',
+      type: 'image',
+      image: '/img/events_img_3.jpg',
+      date: '13',
+      month: 'March',
+      tag: 'DJ Night',
+      tagIcon: BsCupHot,
+      iconStyle: 'badge badge-xs badge-danger',
+      title: 'Learn Cook with Shree Patel',
+      description: 'Interactive cooking session with expert chef Shree Patel.',
+      time: '10:30 AM',
+      day: 'Wednesday',
+      location: 'Culinary Studio, Block 5',
+      ticketsLeft: 20,
+      ticketsLabel: '20 tickets left',
+      price: '₹1000',
+      actionText: 'Book Now'
+  },
+  {
+      id: 'event-2',
+      type: 'video',
+      image: '/img/events_video_2.mp4',
+      date: '5',
+      month: 'May',
+      tag: 'Nightlife',
+      tagIcon: BsCupHot,
+      iconStyle: 'badge badge-xs badge-success',
+      title: 'Enjoy with Adobe Ceremony',
+      description: 'A lively night of dance, celebration, and vibrant performances.',
+      time: '8:00 PM',
+      day: 'Sunday',
+      location: 'Skyline Club, Rooftop',
+      ticketsLeft: 75,
+      ticketsLabel: '75 tickets left',
+      price: '₹1200',
+      actionText: 'Book Now'
+  },
+  {
+      id: 'event-3',
+      type: 'video',
+      image: '/img/events_video_1.mp4',
+      date: '22',
+      month: 'July',
+      tag: 'Events',
+      tagIcon: BsCameraReels,
+      iconStyle: 'badge badge-xs badge-info',
+      title: 'Summer Launch Preview',
+      description: 'Get a sneak peek of the upcoming summer collection.',
+      time: '6:00 PM',
+      day: 'Monday',
+      location: 'Downtown Art Gallery',
+      ticketsLeft: 30,
+      ticketsLabel: '30 tickets left',
+      price: '₹800',
+      actionText: 'Book Now'
+  }
 ];
 
 export const TrendingStoreListData = [

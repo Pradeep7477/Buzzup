@@ -1,28 +1,35 @@
+'use client'
 import React from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-
 import { upComingEventsData } from '../data/home-data'
-import { BsClock } from 'react-icons/bs'
+import { BsCalendar2, BsCashStack, BsClock, BsEyeFill, BsGeoAlt, BsTag } from 'react-icons/bs'
 import { IconType } from 'react-icons'
 
 interface upComingEventsData {
-    type: string;
-    image: string;
-    date: string;
-    month: string;
-    tag: string;
-    tagIcon: IconType;
-    iconStyle: string;
-    title: string;
-    time: string;
+    type: string
+    image: string
+    date: string
+    month: string
+    tag: string
+    tagIcon: IconType
+    iconStyle: string
+    title: string
+    time: string
+    day?: string
+    description?: string
+    location?: string
+    ticketsLeft?: number
+    ticketsLabel?: string
+    price?: string
+    actionText?: string
 }
 
 export default function EventOne() {
     return (
         <div className="row align-items-center justify-content-center g-4">
             {upComingEventsData.map((item: upComingEventsData, index: number) => {
-                let Icon = item.tagIcon
+                const Icon = item.tagIcon
                 return (
                     <div className="col-xl-4 col-lg-4 col-md-6" key={index}>
                         <div className="eventCard">
@@ -43,7 +50,6 @@ export default function EventOne() {
                                                 muted
                                                 loop
                                                 playsInline
-                                                controls
                                                 disablePictureInPicture
                                                 controlsList="nodownload nofullscreen noremoteplayback"
                                                 style={{ objectFit: 'cover' }}
@@ -61,22 +67,48 @@ export default function EventOne() {
                                         )}
                                     </figure>
 
-
-
                                     <div className="eventcats position-absolute bottom-0 start-0 mb-3 ms-3">
-                                        <span className={`d-flex align-items-center ${item.iconStyle}`}><Icon className="me-1"></Icon>{item.tag}</span>
+                                        <span className={`d-flex align-items-center ${item.iconStyle}`}>
+                                            <Icon className="me-1" /> {item.tag}
+                                        </span>
                                     </div>
                                 </div>
-                                <div className="eventCaptions p-3 bg-light rounded-bottom border-top shadow-sm">
-                                    <h6 className="fw-bold text-dark mb-1 fs-6">
-                                        {item.title}
-                                    </h6>
-                                    <p className="text-muted d-flex align-items-center mb-0 small">
-                                        <BsClock className="me-2 text-primary" />
-                                        <span>{item.time}</span>
-                                    </p>
-                                </div>
 
+                                <div className="eventCaptions p-3 bg-light rounded-bottom border-top shadow-sm">
+                                    <h6 className="fw-bold text-dark mb-1 fs-6">{item.title}</h6>
+
+                                    {item.description && (
+                                        <p className="text-muted small mb-2">{item.description}</p>
+                                    )}
+
+                                    <p className="text-muted d-flex align-items-center mb-1 small">
+                                        <BsClock className="text-danger me-2" />
+                                        <span>
+                                            {item.day && item.date && item.month
+                                                ? `${item.day}, ${item.date} ${item.month} at ${item.time}`
+                                                : item.time}
+                                        </span>
+                                    </p>
+
+                                    {item.location && (
+                                        <p className="text-muted d-flex align-items-center mb-1 small">
+                                            <BsGeoAlt className="me-2 text-danger" />
+                                            <span>{item.location}</span>
+                                        </p>
+                                    )}
+
+                                    {item.ticketsLabel && (
+                                        <p className="text-muted d-flex align-items-center mb-1 small">
+                                            🎟️ <span className="ms-2">{item.ticketsLabel}</span>
+                                        </p>
+                                    )}
+                                    <div className="card-footer d-flex justify-content-between align-items-center py-3">
+                                        <div className="text-primary fw-medium text-xl d-flex align-items-center"><BsCashStack className="me-2" />{item.price}</div>
+                                        <div className="text-muted text-md d-flex align-items-center"><button className="btn btn-sm btn-primary mt-2 w-100">
+                                            {item.actionText}
+                                        </button></div>
+                                    </div>
+                                </div>
                             </Link>
                         </div>
                     </div>

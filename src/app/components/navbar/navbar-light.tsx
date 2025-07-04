@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react'
 import { usePathname } from 'next/navigation'
 
-import { BsPersonCircle, BsBasket2, BsSearch, BsGeoAlt, BsSpeedometer, BsPersonLinesFill, BsJournalCheck, BsUiRadiosGrid, BsBookmarkStar, BsChatDots, BsYelp, BsWallet, BsPatchPlus, BsBoxArrowInRight, BsPersonPlus, BsQuestionCircle, BsShieldCheck, BsPersonVcard, BsCalendar2Check, BsPersonCheck, BsBlockquoteLeft, BsEnvelopeCheck, BsCoin, BsPatchQuestion, BsHourglassTop, BsInfoCircle, BsXOctagon, BsGear, BsGeoAltFill, BsX, } from "react-icons/bs";
+import { BsPersonCircle, BsBasket2, BsSearch, BsFilter, BsGeoAlt, BsSpeedometer, BsPersonLinesFill, BsJournalCheck, BsUiRadiosGrid, BsBookmarkStar, BsChatDots, BsYelp, BsWallet, BsPatchPlus, BsBoxArrowInRight, BsPersonPlus, BsQuestionCircle, BsShieldCheck, BsPersonVcard, BsCalendar2Check, BsPersonCheck, BsBlockquoteLeft, BsEnvelopeCheck, BsCoin, BsPatchQuestion, BsHourglassTop, BsInfoCircle, BsXOctagon, BsGear, BsGeoAltFill, BsX, } from "react-icons/bs";
 import { FiX } from 'react-icons/fi';
 import { BiSolidShoppingBagAlt } from 'react-icons/bi'
 import Link from 'next/link';
@@ -75,18 +75,18 @@ export default function NavbarLight() {
                             <ul className="nav-menu">
                                 <li className="active"><Link href="#">Home<span className="submenu-indicator"><span className="submenu-indicator-chevron"></span></span></Link>
                                     <ul className="nav-dropdown nav-submenu">
-                                        <li className={`${current === '/' ? 'active' : ''}`}><Link href="/">Home Layout 01</Link></li>
+                                        {/* <li className={`${current === '/' ? 'active' : ''}`}><Link href="/">Home Layout 01</Link></li>
                                         <li className={`${current === '/home-2' ? 'active' : ''}`}><Link href="/home-2">Home Layout 02</Link></li>
-                                        <li className={`${current === '/home-3' ? 'active' : ''}`}><Link href="/home-3">Home Layout 03</Link></li>
-                                        <li className={`${current === '/home-4' ? 'active' : ''}`}><Link href="/home-4">Home Layout 04</Link></li>
-                                        <li className={`${current === '/home-5' ? 'active' : ''}`}><Link href="/home-5">Home Layout 05</Link></li>
+                                        <li className={`${current === '/home-3' ? 'active' : ''}`}><Link href="/home-3">Home Layout 03</Link></li> */}
+                                        <li className={`${current === '/home-4' ? 'active' : ''}`}><Link href="/home-4">Home Layout</Link></li>
+                                        {/* <li className={`${current === '/home-5' ? 'active' : ''}`}><Link href="/home-5">Home Layout 05</Link></li>
                                         <li className={`${current === '/home-6' ? 'active' : ''}`}><Link href="/home-6">Home Layout 06</Link></li>
                                         <li className={`${current === '/home-7' ? 'active' : ''}`}><Link href="/home-7">Home Layout 07</Link></li>
                                         <li className={`${current === '/home-8' ? 'active' : ''}`}><Link href="/home-8">Home Layout 08</Link></li>
                                         <li className={`${current === '/home-9' ? 'active' : ''}`}><Link href="/home-9">Home Layout 09</Link></li>
                                         <li className={`${current === '/home-10' ? 'active' : ''}`}><Link href="/home-10">Home Layout 10</Link></li>
                                         <li className={`${current === '/home-splash' ? 'active' : ''}`}><Link href="/home-splash">Home Splash</Link></li>
-                                        <li className={`${current === '/home-map' ? 'active' : ''}`}><Link href="/home-map">Home Map Layout</Link></li>
+                                        <li className={`${current === '/home-map' ? 'active' : ''}`}><Link href="/home-map">Home Map Layout</Link></li> */}
                                     </ul>
                                 </li>
 
@@ -94,15 +94,16 @@ export default function NavbarLight() {
                                     <ul className="nav-dropdown nav-submenu">
                                         <li className={`${['/grid-layout-01', '/grid-layout-02', '/components/advance-search', '/grid-layout-03', '/grid-layout-04', '/grid-layout-05', '/grid-layout-06'].includes(current) ? 'active' : ''}`}><Link href="#">Grid Layouts<span className="submenu-indicator"><span className="submenu-indicator-chevron"></span></span></Link>
                                             <ul className="nav-dropdown nav-submenu">
-                                                <li className={`${current === '/components/advance-search' ? 'active' : ''}`}><Link href="/components/advance-search">advanceSerch Home 02 listing</Link></li>
-                                                <li className={`${current === '/grid-layout-02' ? 'active' : ''}`}><Link href="/grid-layout-02">Grid Layout 02</Link></li>
+                                                <li className={`${current === '/components/advance-search' ? 'active' : ''}`}><Link href="/components/advance-search"><BsFilter className="me-1 align-self-center" />Aadvanced Search Listing</Link></li>
+                                                <li className={`${current === '/business-add-listing' ? 'active' : ''}`}><Link href="/business-add-listing" className='d-flex'><BsPatchPlus className="me-1 align-self-center" />Add Listing</Link></li>
+                                                {/* <li className={`${current === '/grid-layout-02' ? 'active' : ''}`}><Link href="/grid-layout-02">Grid Layout 02</Link></li>
                                                 <li className={`${current === '/grid-layout-03' ? 'active' : ''}`}><Link href="/grid-layout-03">Grid Layout 03</Link></li>
                                                 <li className={`${current === '/grid-layout-04' ? 'active' : ''}`}><Link href="/grid-layout-04">Grid Layout 04</Link></li>
                                                 <li className={`${current === '/grid-layout-05' ? 'active' : ''}`}><Link href="/grid-layout-05">Grid Layout 05</Link></li>
-                                                <li className={`${current === '/grid-layout-06' ? 'active' : ''}`}><Link href="/grid-layout-06">Grid Layout 06</Link></li>
+                                                <li className={`${current === '/grid-layout-06' ? 'active' : ''}`}><Link href="/grid-layout-06">Grid Layout 06</Link></li> */}
                                             </ul>
                                         </li>
-                                        <li className={`${['/business-listing-details-1, /list-layout-01', '/list-layout-02', '/list-layout-03', '/list-layout-04', '/list-layout-05'].includes(current) ? 'active' : ''}`}><Link href="#">List Layouts<span className="submenu-indicator"><span className="submenu-indicator-chevron"></span></span></Link>
+                                        {/* <li className={`${['/business-listing-details-1, /list-layout-01', '/list-layout-02', '/list-layout-03', '/list-layout-04', '/list-layout-05'].includes(current) ? 'active' : ''}`}><Link href="#">List Layouts<span className="submenu-indicator"><span className="submenu-indicator-chevron"></span></span></Link>
                                             <ul className="nav-dropdown nav-submenu">
                                                 <li className={`${current === '/business-listing-details-1' ? 'active' : ''}`}><Link href="/business-listing-details-1">business listing details 1</Link></li>
                                                 <li className={`${current === '/list-layout-01' ? 'active' : ''}`}><Link href="/list-layout-01">List Layout 01</Link></li>
@@ -111,8 +112,8 @@ export default function NavbarLight() {
                                                 <li className={`${current === '/list-layout-04' ? 'active' : ''}`}><Link href="/list-layout-04">List Layout 04</Link></li>
                                                 <li className={`${current === '/list-layout-05' ? 'active' : ''}`}><Link href="/list-layout-05">List Layout 05</Link></li>
                                             </ul>
-                                        </li>
-                                        <li className={`${['/half-map-01', '/half-map-02', '/half-map-03', '/half-map-04', '/half-map-05'].includes(current) ? 'active' : ''}`}><Link href="#">Half Map Screen<span className="submenu-indicator"><span className="submenu-indicator-chevron"></span></span></Link>
+                                        </li> */}
+                                        {/* <li className={`${['/half-map-01', '/half-map-02', '/half-map-03', '/half-map-04', '/half-map-05'].includes(current) ? 'active' : ''}`}><Link href="#">Half Map Screen<span className="submenu-indicator"><span className="submenu-indicator-chevron"></span></span></Link>
                                             <ul className="nav-dropdown nav-submenu">
                                                 <li className={`${current === '/half-map-01' ? 'active' : ''}`}><Link href="/half-map-01">Half Map Screen 01</Link></li>
                                                 <li className={`${current === '/half-map-02' ? 'active' : ''}`}><Link href="/half-map-02">Half Map Screen 02</Link></li>
@@ -120,8 +121,8 @@ export default function NavbarLight() {
                                                 <li className={`${current === '/half-map-04' ? 'active' : ''}`}><Link href="/half-map-04">Half Map Screen 04</Link></li>
                                                 <li className={`${current === '/half-map-05' ? 'active' : ''}`}><Link href="/half-map-05">Half Map Screen 05</Link></li>
                                             </ul>
-                                        </li>
-                                        <li className={`${['/single-listing-01', '/single-listing-02', '/single-listing-03', '/single-listing-04', '/single-listing-05'].includes(current) ? 'active' : ''}`}><Link href="#">Single Listings<span className="submenu-indicator"><span className="submenu-indicator-chevron"></span></span></Link>
+                                        </li> */}
+                                        {/* <li className={`${['/single-listing-01', '/single-listing-02', '/single-listing-03', '/single-listing-04', '/single-listing-05'].includes(current) ? 'active' : ''}`}><Link href="#">Single Listings<span className="submenu-indicator"><span className="submenu-indicator-chevron"></span></span></Link>
                                             <ul className="nav-dropdown nav-submenu">
                                                 <li className={`${current === '/single-listing-01' ? 'active' : ''}`}><Link href="/single-listing-01">Single Listing 01</Link></li>
                                                 <li className={`${current === '/single-listing-02' ? 'active' : ''}`}><Link href="/single-listing-02">Single Listing 02</Link></li>
@@ -129,14 +130,13 @@ export default function NavbarLight() {
                                                 <li className={`${current === '/single-listing-04' ? 'active' : ''}`}><Link href="/single-listing-04">Single Listing 04</Link></li>
                                                 <li className={`${current === '/single-listing-05' ? 'active' : ''}`}><Link href="/single-listing-05">Single Listing 05</Link></li>
                                             </ul>
-                                        </li>
+                                        </li> */}
                                     </ul>
                                 </li>
 
-                                <li className={`${['/business-add-listing', '/dashboard-user', '/dashboard-my-profile', '/dashboard-my-bookings', '/dashboard-my-listings', '/dashboard-bookmarks', '/dashboard-messages', '/dashboard-reviews', '/dashboard-wallet', '/dashboard-add-listing'].includes(current) ? 'active' : ''}`}><Link href="#">User Dashboard<span className="submenu-indicator"><span className="submenu-indicator-chevron"></span></span></Link>
+                                {/* <li className={`${['/business-add-listing', '/dashboard-user', '/dashboard-my-profile', '/dashboard-my-bookings', '/dashboard-my-listings', '/dashboard-bookmarks', '/dashboard-messages', '/dashboard-reviews', '/dashboard-wallet', '/dashboard-add-listing'].includes(current) ? 'active' : ''}`}><Link href="#">User Dashboard<span className="submenu-indicator"><span className="submenu-indicator-chevron"></span></span></Link>
                                     <ul className="nav-dropdown nav-submenu">
-                                         <li className={`${current === '/business-add-listing' ? 'active' : ''}`}><Link href="/business-add-listing" className='d-flex'><BsPatchPlus className="me-1 align-self-center" />Add Listing</Link></li>
-                                        {/* <li className={`${current === '/dashboard-user' ? 'active' : ''}`}><Link href="/dashboard-user" className='d-flex'><BsSpeedometer className="me-1 align-self-center" />Dashboard Area</Link></li>
+                                        <li className={`${current === '/dashboard-user' ? 'active' : ''}`}><Link href="/dashboard-user" className='d-flex'><BsSpeedometer className="me-1 align-self-center" />Dashboard Area</Link></li>
                                         <li className={`${current === '/dashboard-my-profile' ? 'active' : ''}`}><Link href="/dashboard-my-profile" className='d-flex'><BsPersonLinesFill className="me-1 align-self-center" />My Profile</Link></li>
                                         <li className={`${current === '/dashboard-my-bookings' ? 'active' : ''}`}><Link href="/dashboard-my-bookings" className='d-flex'><BsJournalCheck className="me-1 align-self-center" />My Bookings</Link></li>
                                         <li className={`${current === '/dashboard-my-listings' ? 'active' : ''}`}><Link href="/dashboard-my-listings" className='d-flex'><BsUiRadiosGrid className="me-1 align-self-center" />My Listings</Link></li>
@@ -144,11 +144,11 @@ export default function NavbarLight() {
                                         <li className={`${current === '/dashboard-messages' ? 'active' : ''}`}><Link href="/dashboard-messages" className='d-flex'><BsChatDots className="me-1 align-self-center" />Messages</Link></li>
                                         <li className={`${current === '/dashboard-reviews' ? 'active' : ''}`}><Link href="/dashboard-reviews" className='d-flex'><BsYelp className="me-1 align-self-center" />Reviews</Link></li>
                                         <li className={`${current === '/dashboard-wallet' ? 'active' : ''}`}><Link href="/dashboard-wallet" className='d-flex'><BsWallet className="me-1 align-self-center" />Wallet</Link></li>
-                                        <li className={`${current === '/dashboard-add-listing' ? 'active' : ''}`}><Link href="/dashboard-add-listing" className='d-flex'><BsPatchPlus className="me-1 align-self-center" />Add Listing</Link></li> */}
+                                        <li className={`${current === '/dashboard-add-listing' ? 'active' : ''}`}><Link href="/dashboard-add-listing" className='d-flex'><BsPatchPlus className="me-1 align-self-center" />Add Listing</Link></li>
                                     </ul>
-                                </li>
+                                </li> */}
 
-                                <li className={`${['/author-profile', '/booking-page', '/about-us', '/blog', '/contact-us', '/pricing', '/help-center', '/comingsoon', '/faq', '/error', '/elements', '/privacy-policy', '/checkout-page', '/success-payment', '/invoice-page', '/viewcart'].includes(current) ? 'active' : ''}`}><Link href="#">Pages<span className="submenu-indicator"><span className="submenu-indicator-chevron"></span></span></Link>
+                                {/* <li className={`${['/author-profile', '/booking-page', '/about-us', '/blog', '/contact-us', '/pricing', '/help-center', '/comingsoon', '/faq', '/error', '/elements', '/privacy-policy', '/checkout-page', '/success-payment', '/invoice-page', '/viewcart'].includes(current) ? 'active' : ''}`}><Link href="#">Pages<span className="submenu-indicator"><span className="submenu-indicator-chevron"></span></span></Link>
                                     <ul className="nav-dropdown nav-submenu">
                                         <li><Link href="#" className='d-flex'><BsPersonCircle className="me-1 align-self-center" />My Account<span className="submenu-indicator"><span className="submenu-indicator-chevron"></span></span></Link>
                                             <ul className="nav-dropdown nav-submenu">
@@ -179,7 +179,7 @@ export default function NavbarLight() {
                                         <li className={`${current === '/error' ? 'active' : ''}`}><Link href="/error" className='d-flex'><BsXOctagon className="me-1 align-self-center" />Error Page</Link></li>
                                         <li className={`${current === '/elements' ? 'active' : ''}`}><Link href="/elements" className='d-flex'><BsGear className="me-1 align-self-center" />Elements</Link></li>
                                     </ul>
-                                </li>
+                                </li> */}
 
                                 <li><Link href="#" className="mob-addlisting light" ><BsGeoAltFill className="me-1" />Add Listing</Link></li>
                             </ul>
@@ -188,9 +188,9 @@ export default function NavbarLight() {
                                 <li>
                                     <Link href="#login" className="d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#login"><BsPersonCircle className="fs-6 me-1" /><span className="navCl">SignUp or SignIn</span></Link>
                                 </li>
-                                <li>
+                                {/* <li>
                                     <Link href="#cartSlider" className="cart-content" data-bs-toggle="offcanvas" role="button" aria-controls="cartSlider"><BsBasket2 className="" /><span className="head-cart-counter">3</span></Link>
-                                </li>
+                                </li> */}
                                 <li className="list-buttons light">
                                     <Link href="/register"><BsGeoAlt className="fs-6 me-1" />Bhopal</Link>
                                 </li>

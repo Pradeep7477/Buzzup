@@ -7,37 +7,37 @@ import Lightbox from "yet-another-react-lightbox";
 import "yet-another-react-lightbox/styles.css";
 
 const images = [
-  '/img/liquorImg/liquor-1.jpg',
-  '/img/liquorImg/liquor-2.webp',
-  '/img/liquorImg/liquor-3.webp',
-  '/img/liquorImg/liquor-4.webp',
-  '/img/liquorImg/liquor-5.webp',
-  '/img/liquorImg/liquor-6.webp'
+    '/img/drink-bottle-4.jpg',
+    '/img/drink-bottle-2.jpg',
+    '/img/drink-bottle-9.jpg',
+    '/img/drink-bottle-1.jpg',
+    '/img/liquorImg/liquor-4.webp',
+    '/img/liquorImg/liquor-5.webp',
 ];
 
 export default function Galleries() {
     let [isOpen, setisOpen] = useState<boolean>(false);
     let [currentImageIndex, setCurrentImageIndex] = useState<number>(0);
-  
-    let handleImageClick = (index:number) => {
+
+    let handleImageClick = (index: number) => {
         setCurrentImageIndex(index);
         setisOpen(true);
     };
     const slides = images.map((image) => ({ src: image }));
-    
-  return (
+
+    return (
         <div className="listingSingleblock mb-4" id="Galleries">
             <div className="SingleblockHeader">
                 <Link data-bs-toggle="collapse" data-parent="#gallery" data-bs-target="#gallery" aria-controls="gallery" href="#" aria-expanded="false" className="collapsed"><h4 className="listingcollapseTitle">Gallery</h4></Link>
             </div>
-            
+
             <div id="gallery" className="panel-collapse collapse show">
                 <div className="card-body p-4 pt-2">
                     <ul className="row align-items-center justify-content-center g-3 p-0">
-                        {images.map((item,index)=>{
-                            return(
+                        {images.map((item, index) => {
+                            return (
                                 <li className="col-xl-4 col-lg-4 col-md-6 col-sm-6 col-6" key={index}>
-                                    <Link href="#" className="mfp-gallery d-block" onClick={() => handleImageClick(index)}><Image src={item} width={0} height={0} sizes='100vw' style={{width:'100%', height:'100%'}} className="img-fluid rounded" alt="Gallery Img"/></Link>
+                                    <Link href="#" className="mfp-gallery d-block" onClick={() => handleImageClick(index)}><Image src={item} width={0} height={0} sizes='100vw' style={{ width: '100%', height: '100%' }} className="img-fluid rounded" alt="Gallery Img" /></Link>
                                 </li>
                             )
                         })}
@@ -45,12 +45,12 @@ export default function Galleries() {
                 </div>
             </div>
 
-                <Lightbox
-                    open={isOpen}
-                    close={() => setisOpen(false)}
-                    slides={slides}
-                    index={currentImageIndex} 
-                />
+            <Lightbox
+                open={isOpen}
+                close={() => setisOpen(false)}
+                slides={slides}
+                index={currentImageIndex}
+            />
         </div>
-  )
+    )
 }

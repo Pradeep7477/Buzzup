@@ -117,7 +117,7 @@ export default function SortingListing() {debugger
       <div
         className="image-cover hero-banner overflow-hidden py-5"
         style={{
-          backgroundImage: `url('/img/redwine.jpg')`,
+          backgroundImage: `url('/img/drink-bottle-2.jpg')`,
           backgroundColor: '#ffe8ee',
         }}
       >

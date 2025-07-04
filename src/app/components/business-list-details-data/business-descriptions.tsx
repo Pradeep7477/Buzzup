@@ -10,12 +10,11 @@ export default function BusinessDescriptions() {
 
             <div id="description" className="panel-collapse collapse show">
                 <div className="card-body p-4 pt-2">
-                    <p>Red Wine 101: Understanding Different Types of Red Wine
-
-                        Red wine comes in different types, from dry to sweet.
-                        The taste and body of red wine can vary based on factors like climate and fermentation.
-                        Popular types of red wine include Cabernet Sauvignon, Merlot, Pinot Noir, and Syrah.
-                        Sweet red wines like Lambrusco and Port offer a fruity and indulgent experience..</p>
+                    <p>At Urban Liquors, we invite you to explore our curated selection of premium red wines in an atmosphere of sophistication and comfort. Whether you're unwinding after a long day or hosting a gathering, our space offers:
+                        Stunning Views – Sip your favorite vintage while enjoying panoramic vistas of the city skyline or serene landscapes through our expansive windows.
+                        Luxurious Ambiance – Relax in our thoughtfully designed lounge, where modern elegance meets cozy warmth.
+                        Expert Guidance – Our knowledgeable staff is here to help you discover new favorites, whether you prefer a bold Cabernet or a silky Pinot Noir.
+                        Indulge in the art of wine at Urban Liquors—where every bottle tells a story, and every sip is a celebration.</p>
                     <p>Enjoy panoramic views of lush landscapes, rolling hills, and distant mountains from the expansive windows and private balconies. Watch the sunrise or sunset paint the sky in a myriad of colors, creating a daily masterpiece just for you. Retreat to the sumptuous bedrooms, each thoughtfully designed for ultimate comfort. Crisp linens, plush pillows, and tasteful decor create a haven of relaxation, ensuring restful nights and rejuvenating mornings.</p>
                 </div>
             </div>

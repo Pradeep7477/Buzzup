@@ -26,7 +26,7 @@ import React from 'react'
    return (
      <>
        <NavbarDark/>
-       <section className="bg-cover position-relative ht-500 py-0" style={{backgroundImage:`url('/img/redwine.jpg')`}} data-overlay="4">
+       <section className="bg-cover position-relative ht-500 py-0" style={{backgroundImage:`url('/img/liquor-lounge-1.jpg')`}} data-overlay="4">
            <div className="container h-100">
                <div className="row align-items-start">
                    <div className="col-xl-12 col-lg-12 col-md-12 col-12">
@@ -38,7 +38,7 @@ import React from 'react'
                                            <Link href="#" className="d-block"><Image src='/img/glassdesignDrink.webp' width={95} height={95} className="img-fluid rounded-3" alt="Avatar"/></Link>
                                        </div>
                                        <div className="listingCaptioninfo">
-                                           <div className="propertyTitlename d-flex align-items-center gap-2 mb-1"><h2 className="fw-semibold text-light mb-0">Bhopal Pub </h2><span className="verified mt-1"><img src='/img/tick.svg' className="img-fluid" width="22" alt="Verified Listing"/></span></div>
+                                           <div className="propertyTitlename d-flex align-items-center gap-2 mb-1"><h2 className="fw-semibold text-light mb-0">Urban Liquors</h2><span className="verified mt-1"><img src='/img/tick.svg' className="img-fluid" width="22" alt="Verified Listing"/></span></div>
                                            <div className="listingsbasicInfo">
                                                <div className="d-flex align-items-center justify-content-start flex-wrap gap-2">
                                                    <div className="flexItem me-2"><span className="text-md fw-medium text-light d-flex align-items-center"><FaLocationDot className="me-2"/>MP Nagar , Bhopal</span></div>

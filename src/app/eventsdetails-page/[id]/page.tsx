@@ -25,6 +25,7 @@ import FooterTop from '../../components/footer-top'
 import Footer from '../../components/footer/footer'
 import BackToTop from '../../components/back-to-top'
 import { listData } from '../../data/data';
+import NavbarLight from '@/app/components/navbar/navbar-light';
 
 
 
@@ -36,7 +37,7 @@ export default function Page() {
 
     return (
         <>
-            <NavLightTwo/>
+            <NavbarLight/>
     
             <section className="bg-cover position-relative ht-500 py-0" style={{backgroundImage:`url(${data && data.image}`}} data-overlay="4">
                 <div className="container h-100">
