@@ -1,51 +1,75 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import { Modal, Button, Form, Row, Col } from 'react-bootstrap';
- 
+
 export default function AgeModal() {
   const [show, setShow] = useState(false);
-  const [dob, setDob] = useState({ day: '', month: '', year: '' });
+  const [dob, setDob] = useState('');
   const [email, setEmail] = useState('');
   const [name, setName] = useState('');
   const [mobile, setMobile] = useState('');
   const [isChecked, setIsChecked] = useState(false);
- 
+
+  const [errors, setErrors] = useState({
+    name: '',
+    email: '',
+    mobile: '',
+    dob: '',
+    isChecked: ''
+  });
+
+  const [submitted, setSubmitted] = useState(false);
+
   useEffect(() => {
     const isVerified = localStorage.getItem('ageVerified');
     if (!isVerified) {
       setShow(true);
     }
   }, []);
- 
+
   const isValidEmail = (email: string) =>
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
- 
+
   const isValidMobile = (mobile: string) =>
-    /^[0-9]{10}$/.test(mobile); // 10-digit number only
- 
+    /^[0-9]{10}$/.test(mobile);
+
   const isValidAge = () => {
-    const { day, month, year } = dob;
-    if (!day || !month || !year) return false;
-    const birthDate = new Date(`${year}-${month}-${day}`);
+    if (!dob) return false;
+    const birthDate = new Date(dob);
     const today = new Date();
-    const age = today.getFullYear() - birthDate.getFullYear();
+    let age = today.getFullYear() - birthDate.getFullYear();
     const m = today.getMonth() - birthDate.getMonth();
-    return age > 18 || (age === 18 && m >= 0 && today.getDate() >= birthDate.getDate());
+    if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+      age--;
+    }
+    return age >= 18;
   };
- 
+
+  const validateFields = () => {
+    const newErrors: any = {};
+
+    if (!name.trim()) newErrors.name = 'Please enter your name.';
+    if (!email || !isValidEmail(email)) newErrors.email = 'Please enter a valid email.';
+    if (!isValidMobile(mobile)) newErrors.mobile = 'Please enter a valid 10-digit mobile number.';
+    if (!dob) newErrors.dob = 'Please enter your date of birth.';
+    else if (!isValidAge()) newErrors.dob = 'You must be at least 18 years old.';
+    if (!isChecked) newErrors.isChecked = 'You must confirm your age.';
+
+    return newErrors;
+  };
+
   const handleEnter = () => {
-    if (!name.trim()) return alert('Please enter your name.');
-    if (!email || !isValidEmail(email)) return alert('Please enter a valid email address.');
-    if (!isValidMobile(mobile)) return alert('Please enter a valid 10-digit mobile number.');
-    if (!dob.day || !dob.month || !dob.year) return alert('Please complete your date of birth.');
-    if (!isChecked) return alert('Please confirm your age.');
-    if (!isValidAge()) return alert('You must be at least 18 years old.');
- 
+    setSubmitted(true);
+    const validationErrors = validateFields();
+    setErrors(validationErrors);
+
+    if (Object.keys(validationErrors).length > 0) return;
+
     localStorage.setItem('ageVerified', 'true');
     localStorage.setItem('userEmail', email);
     localStorage.setItem('userName', name);
     localStorage.setItem('userMobile', mobile);
- 
+
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (position) => {
@@ -64,19 +88,24 @@ export default function AgeModal() {
       setShow(false);
     }
   };
- 
+
+  const handleFieldChange = (field: string, value: string | boolean) => {
+    if (field === 'name') setName(value as string);
+    if (field === 'email') setEmail(value as string);
+    if (field === 'mobile') setMobile(value as string);
+    if (field === 'dob') setDob(value as string);
+    if (field === 'isChecked') setIsChecked(value as boolean);
+
+    if (submitted) {
+      const newErrors = validateFields();
+      setErrors(newErrors);
+    }
+  };
+
   const handleExit = () => {
     window.location.href = 'https://www.google.com';
   };
- 
-  const inputStyle: React.CSSProperties = {
-    border: '1px solid black',
-    borderRadius: '0.5rem',
-    backgroundColor: '#fff',
-    color: '#000',
-  };
- 
- 
+
   return (
     <Modal show={show} backdrop={true} keyboard={false} centered dialogClassName="modal-lg">
       <div className="p-0" style={{ background: '#fff', borderRadius: '1rem' }}>
@@ -85,53 +114,38 @@ export default function AgeModal() {
           <p className="mb-0 text-secondary">
             You must be 18 years or older to access this site.
           </p>
- 
-          <Form.Group className="mb-3 text-start">
-            <Form.Label className="text-muted small">Full Name</Form.Label>
-            <Form.Control
-              type="text"
-              placeholder="Your name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className='ageModel-InputCss'
-            />
-          </Form.Group>
- 
+
           <Row className="mb-3">
-            <Col>
-              <Form.Label className="text-start d-block text-muted small">Day</Form.Label>
-              <Form.Control
-                type="text"
-                placeholder="DD"
-                maxLength={2}
-                value={dob.day}
-                onChange={(e) => setDob({ ...dob, day: e.target.value })}
-                className='ageModel-InputCss'
-              />
+            <Col xs={12} md={6}>
+              <Form.Group className="text-start">
+                <Form.Label className="text-muted small">Full Name</Form.Label>
+                <Form.Control
+                  type="text"
+                  placeholder="Your name"
+                  value={name}
+                  onChange={(e) => handleFieldChange('name', e.target.value)}
+                  isInvalid={!!errors.name}
+                  className='ageModel-InputCss'
+                />
+                <Form.Control.Feedback type="invalid">{errors.name}</Form.Control.Feedback>
+              </Form.Group>
             </Col>
-            <Col>
-              <Form.Label className="text-start d-block text-muted small">Month</Form.Label>
-              <Form.Control
-                type="text"
-                placeholder="MM"
-                maxLength={2}
-                value={dob.month}
-                onChange={(e) => setDob({ ...dob, month: e.target.value })}
-                className='ageModel-InputCss'
-              />
-            </Col>
-            <Col>
-              <Form.Label className="text-start d-block text-muted small">Year</Form.Label>
-              <Form.Control
-                type="text"
-                placeholder="YYYY"
-                maxLength={4}
-                value={dob.year}
-                onChange={(e) => setDob({ ...dob, year: e.target.value })}
-                className='ageModel-InputCss'
-              />
+
+            <Col xs={12} md={6}>
+              <Form.Group className="text-start mt-3 mt-md-0">
+                <Form.Label className="text-muted small">Date of Birth</Form.Label>
+                <Form.Control
+                  type="date"
+                  value={dob}
+                  onChange={(e) => handleFieldChange('dob', e.target.value)}
+                  isInvalid={!!errors.dob}
+                  className='ageModel-InputCss'
+                />
+                <Form.Control.Feedback type="invalid">{errors.dob}</Form.Control.Feedback>
+              </Form.Group>
             </Col>
           </Row>
+
           <Row className="mb-3">
             <Col xs={12} md={6}>
               <Form.Group className="text-start">
@@ -140,12 +154,14 @@ export default function AgeModal() {
                   type="email"
                   placeholder="you@example.com"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => handleFieldChange('email', e.target.value)}
+                  isInvalid={!!errors.email}
                   className='ageModel-InputCss'
                 />
+                <Form.Control.Feedback type="invalid">{errors.email}</Form.Control.Feedback>
               </Form.Group>
             </Col>
- 
+
             <Col xs={12} md={6}>
               <Form.Group className="text-start mt-3 mt-md-0">
                 <Form.Label className="text-muted small">Mobile Number</Form.Label>
@@ -154,22 +170,29 @@ export default function AgeModal() {
                   placeholder="10-digit mobile"
                   maxLength={10}
                   value={mobile}
-                  onChange={(e) => setMobile(e.target.value)}
+                  onChange={(e) => handleFieldChange('mobile', e.target.value)}
+                  isInvalid={!!errors.mobile}
                   className='ageModel-InputCss'
                 />
+                <Form.Control.Feedback type="invalid">{errors.mobile}</Form.Control.Feedback>
               </Form.Group>
             </Col>
           </Row>
- 
- 
-          <Form.Check
-            type="checkbox"
-            label="I confirm that I am over 18 years old."
-            checked={isChecked}
-            onChange={(e) => setIsChecked(e.target.checked)}
-            className="mb-2 text-start text-muted"
-          />
- 
+
+          <Form.Group className="text-start">
+            <Form.Check
+              type="checkbox"
+              label="I confirm that I am over 18 years old."
+              checked={isChecked}
+              onChange={(e) => handleFieldChange('isChecked', e.target.checked)}
+              isInvalid={!!errors.isChecked}
+              className="mb-2 text-muted"
+            />
+            {errors.isChecked && (
+              <div className="text-danger small ms-1">{errors.isChecked}</div>
+            )}
+          </Form.Group>
+
           <div className="d-flex justify-content-between mt-2">
             <Button variant="outline-secondary" onClick={handleExit}>
               Exit
@@ -178,7 +201,7 @@ export default function AgeModal() {
               Submit
             </Button>
           </div>
- 
+
           <div className="mt-2">
             <a href="/business-login" className="small text-primary">
               Login as Business User
