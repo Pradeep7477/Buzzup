@@ -72,7 +72,7 @@ export default function AdminNavbar() {
                             <img src='/img/logo.svg' className='img-fluid lightLogo' alt='Logo'/>
                         </div>
                         <span className='nav-menus-wrapper-close-button'  onClick={()=>setIsToggle(!toggle)}>✕</span>
-                        <ul className="nav-menu">
+                        {/* <ul className="nav-menu">
                             <li className={`${['/','/home-2','/home-3','/home-4','/home-5','/home-6','/home-7','/home-8','/home-9','/home-10','/home-splash','/home-map'].includes(current)? 'active' : ''}`}><Link href="#">Home<span className="submenu-indicator"><span className="submenu-indicator-chevron"></span></span></Link>
                                 <ul className="nav-dropdown nav-submenu">
                                     <li className={`${current === '/' ? 'active' : ''}`}><Link href="/">Home Layout 01</Link></li>
@@ -180,7 +180,7 @@ export default function AdminNavbar() {
                             </li>
                             
                             <li><Link className="mob-addlisting light" href="#"><BsGeoAltFill className="me-1"/>Add Listing</Link></li>
-                        </ul>
+                        </ul> */}
 
                         <ul className="nav-menu nav-menu-social align-to-right">
                             <li>

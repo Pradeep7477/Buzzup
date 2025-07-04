@@ -133,9 +133,10 @@ export default function NavbarLight() {
                                     </ul>
                                 </li>
 
-                                <li className={`${['/dashboard-user', '/dashboard-my-profile', '/dashboard-my-bookings', '/dashboard-my-listings', '/dashboard-bookmarks', '/dashboard-messages', '/dashboard-reviews', '/dashboard-wallet', '/dashboard-add-listing'].includes(current) ? 'active' : ''}`}><Link href="#">User Dashboard<span className="submenu-indicator"><span className="submenu-indicator-chevron"></span></span></Link>
+                                <li className={`${['/business-add-listing', '/dashboard-user', '/dashboard-my-profile', '/dashboard-my-bookings', '/dashboard-my-listings', '/dashboard-bookmarks', '/dashboard-messages', '/dashboard-reviews', '/dashboard-wallet', '/dashboard-add-listing'].includes(current) ? 'active' : ''}`}><Link href="#">User Dashboard<span className="submenu-indicator"><span className="submenu-indicator-chevron"></span></span></Link>
                                     <ul className="nav-dropdown nav-submenu">
-                                        <li className={`${current === '/dashboard-user' ? 'active' : ''}`}><Link href="/dashboard-user" className='d-flex'><BsSpeedometer className="me-1 align-self-center" />Dashboard Area</Link></li>
+                                         <li className={`${current === '/business-add-listing' ? 'active' : ''}`}><Link href="/business-add-listing" className='d-flex'><BsPatchPlus className="me-1 align-self-center" />Add Listing</Link></li>
+                                        {/* <li className={`${current === '/dashboard-user' ? 'active' : ''}`}><Link href="/dashboard-user" className='d-flex'><BsSpeedometer className="me-1 align-self-center" />Dashboard Area</Link></li>
                                         <li className={`${current === '/dashboard-my-profile' ? 'active' : ''}`}><Link href="/dashboard-my-profile" className='d-flex'><BsPersonLinesFill className="me-1 align-self-center" />My Profile</Link></li>
                                         <li className={`${current === '/dashboard-my-bookings' ? 'active' : ''}`}><Link href="/dashboard-my-bookings" className='d-flex'><BsJournalCheck className="me-1 align-self-center" />My Bookings</Link></li>
                                         <li className={`${current === '/dashboard-my-listings' ? 'active' : ''}`}><Link href="/dashboard-my-listings" className='d-flex'><BsUiRadiosGrid className="me-1 align-self-center" />My Listings</Link></li>
@@ -143,7 +144,7 @@ export default function NavbarLight() {
                                         <li className={`${current === '/dashboard-messages' ? 'active' : ''}`}><Link href="/dashboard-messages" className='d-flex'><BsChatDots className="me-1 align-self-center" />Messages</Link></li>
                                         <li className={`${current === '/dashboard-reviews' ? 'active' : ''}`}><Link href="/dashboard-reviews" className='d-flex'><BsYelp className="me-1 align-self-center" />Reviews</Link></li>
                                         <li className={`${current === '/dashboard-wallet' ? 'active' : ''}`}><Link href="/dashboard-wallet" className='d-flex'><BsWallet className="me-1 align-self-center" />Wallet</Link></li>
-                                        <li className={`${current === '/dashboard-add-listing' ? 'active' : ''}`}><Link href="/dashboard-add-listing" className='d-flex'><BsPatchPlus className="me-1 align-self-center" />Add Listing</Link></li>
+                                        <li className={`${current === '/dashboard-add-listing' ? 'active' : ''}`}><Link href="/dashboard-add-listing" className='d-flex'><BsPatchPlus className="me-1 align-self-center" />Add Listing</Link></li> */}
                                     </ul>
                                 </li>
 
@@ -208,16 +209,16 @@ export default function NavbarLight() {
                         </div>
 
                         <div className="modal-body px-4">
-                            <div className="text-center mb-5">
+                            <div className="text-center mb-2">
                                 <h2>Welcome Back</h2>
                                 <p className="fs-6">Login to manage your account.</p>
                             </div>
 
                             <form className="needs-validation px-lg-2" noValidate>
-                                <div className="row align-items-center justify-content-between g-3 mb-4">
+                                {/* <div className="row align-items-center justify-content-between g-3 mb-4">
                                     <div className="col-xl-6 col-lg-6 col-md-6"><Link href="#" className="btn btn-outline-secondary border rounded-3 text-md px-lg-2 full-width"><img src='/img/google.png' className="img-fluid me-2" width="16" alt="" />Login with Google</Link></div>
                                     <div className="col-xl-6 col-lg-6 col-md-6"><Link href="#" className="btn btn-outline-secondary border rounded-3 text-md px-lg-2 full-width"><img src='/img/facebook.png' className="img-fluid me-2" width="16" alt="" />Login with Facebook</Link></div>
-                                </div>
+                                </div> */}
 
                                 <div className="form-group form-border mb-4">
                                     <label className="form-label" htmlFor="email01">Your email</label>
@@ -248,13 +249,13 @@ export default function NavbarLight() {
                             </form>
                         </div>
 
-                        <div className="modal-footer p-3 border-top">
+                        {/* <div className="modal-footer p-3 border-top">
                             <div className="d-flex align-items-center justify-content-between gap-3">
                                 <div className="brand px-lg-4 px-3"><Image src='/img/brand/logo-1.png' width={0} height={0} sizes='100vw' style={{ width: '100%', height: 'auto' }} className="img-fluid" alt="" /></div>
                                 <div className="brand px-lg-4 px-3"><Image src='/img/brand/logo-2.png' width={0} height={0} sizes='100vw' style={{ width: '100%', height: 'auto' }} className="img-fluid" alt="" /></div>
                                 <div className="brand px-lg-4 px-3"><Image src='/img/brand/logo-3.png' width={0} height={0} sizes='100vw' style={{ width: '100%', height: 'auto' }} className="img-fluid" alt="" /></div>
                             </div>
-                        </div>
+                        </div> */}
                     </div>
                 </div>
             </div>
