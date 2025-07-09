@@ -14,6 +14,7 @@
     "animate.css": "^4.1.1",
     "apexcharts": "^4.7.0",
     "bootstrap": "^5.3.7",
+    "google-map-react": "^2.2.5",
     "next": "15.3.1",
     "rc-slider": "^11.1.8",
     "react": "^19.0.0",
@@ -30,6 +31,7 @@
     "yet-another-react-lightbox": "^3.23.0"
   },
   "devDependencies": {
+    "@types/google-map-react": "^2.1.10",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
