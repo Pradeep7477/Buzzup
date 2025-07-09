@@ -441,3 +441,34 @@ export const TrendingStoreListData = [
         "instantBooking": true
       },
 ];
+
+export const businessList = [
+  {
+      image: '/img/list-1.jpg',
+      title: 'The Big Bumbble Gym',
+      location: '410 Apex Avenue, California USA',
+      review: '412 Reviews',
+      expired: false
+  },
+  {
+      image: '/img/list-2.jpg',
+      title: 'Greenvally Real Estate',
+      location: '410 Apex Avenue, California USA',
+      review: '152 Reviews',
+      expired: true
+  },
+  {
+      image: '/img/list-3.jpg',
+      title: 'The Blue Ley Light',
+      location: '520 Adde Resort, Liverpool UK',
+      review: '302 Reviews',
+      expired: false
+  },
+  {
+      image: '/img/list-4.jpg',
+      title: 'Shreya Study Center',
+      location: '102 Hozri Avenue, California USA',
+      review: '180 Reviews',
+      expired: false
+  },
+]
