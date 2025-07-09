@@ -8,7 +8,7 @@ import Footer from '../footer/footer';
 import BackToTop from '../back-to-top';
 import { listData } from '@/app/data/data';
 import { useEffect } from 'react';
- 
+
 import {
   BsGeoAlt,
   BsList,
@@ -21,7 +21,8 @@ import {
 import { FaArrowLeft, FaArrowRight } from 'react-icons/fa6';
 import Image from 'next/image';
 import { IconType } from 'react-icons';
- 
+import NavbarLight from '../navbar/navbar-light';
+
 interface ListData {
   id: number;
   image: string;
@@ -40,21 +41,22 @@ interface ListData {
   ratingRate: string;
   instantBooking: boolean;
 }
- 
-export default function SortingListing() {debugger
+
+export default function SortingListing() {
+  debugger
   const [sortedData, setSortedData] = useState<ListData[]>(listData);
   const [searchQuery, setSearchQuery] = useState('');
   const [locationQuery, setLocationQuery] = useState('');
- 
+
   const [filters, setFilters] = useState({
     rating: 'all',
     categories: [] as string[],
     amenities: [] as string[],
   });
- 
+
   const handleSort = (criteria: string) => {
     let sorted = [...listData];
- 
+
     switch (criteria) {
       case 'highestRated':
         sorted.sort((a, b) => parseFloat(b.ratingRate) - parseFloat(a.ratingRate));
@@ -78,29 +80,29 @@ export default function SortingListing() {debugger
         sorted = [...listData];
         break;
     }
- 
+
     setSortedData(sorted);
   };
   useEffect(() => {
     let filtered = [...listData];
- 
+
     if (filters.rating !== 'all') {
       filtered = filtered.filter(item => parseFloat(item.ratingRate) >= parseFloat(filters.rating));
     }
- 
+
     if (filters.categories.length > 0) {
       filtered = filtered.filter(item => filters.categories.includes(item.tag));
     }
- 
+
     // if (filters.amenities.length > 0) {
     //   filtered = filtered.filter(item =>
     //     filters.amenities.every(am => item.amenities?.includes(am))
     //   );
     // }
- 
+
     setSortedData(filtered);
   }, [filters]);
- 
+
   const handleSearch = () => {
     const filtered = listData.filter((item) => {
       const matchTitle = item.title.toLowerCase().includes(searchQuery.toLowerCase());
@@ -109,11 +111,12 @@ export default function SortingListing() {debugger
     });
     setSortedData(filtered);
   };
- 
+
   return (
     <>
-      <ThemNavbar />
- 
+      {/* <ThemNavbar /> */}
+      <NavbarLight />
+
       <div
         className="image-cover hero-banner overflow-hidden py-5"
         style={{
@@ -183,16 +186,16 @@ export default function SortingListing() {debugger
           </div>
         </div>
       </div>
- 
+
       <section>
         <div className="container">
           <div className="row g-4">
             <div className="col-xl-4 col-lg-4 col-md-12 col-sm-12">
-             <ListSidebarOne filters={filters} setFilters={setFilters} />
+              <ListSidebarOne filters={filters} setFilters={setFilters} />
             </div>
- 
+
             <div className="col-xl-8 col-lg-8 col-md-12 col-sm-12">
- 
+
               <div className="row align-items-center justify-content-between mb-4">
                 <div className="col-xl- 5 col-lg-5 col-md-5 col-sm-6 col-6">
                   <div className="viewOptions">
@@ -206,7 +209,7 @@ export default function SortingListing() {debugger
                     </ul>
                   </div>
                 </div>
- 
+
                 <div className="col-xl- 5 col-lg-5 col-md-5 col-sm-6 col-6">
                   <div className="text-end">
                     <div className="dropdown d-inline-flex p-0">
@@ -222,14 +225,14 @@ export default function SortingListing() {debugger
                           <li><span className="dropdown-item" onClick={() => handleSort('oldest')}>Oldest Listings</span></li>
                           <li><span className="dropdown-item" onClick={() => handleSort('featured')}>Featured Listings</span></li>
                           <li><span className="dropdown-item" onClick={() => handleSort('aToZ')}>Short By A To Z</span></li>
- 
+
                         </ul>
                       </div>
                     </div>
                   </div>
                 </div>
               </div>
- 
+
               <div className="row align-items-center justify-content-center g-xl-4 g-3">
                 {sortedData.slice(0, 8).map((item: ListData, index: number) => {
                   let Icon = item.tagIcon
@@ -242,7 +245,7 @@ export default function SortingListing() {debugger
                               <div className="position-absolute start-0 top-0 ms-3 mt-3 z-2">
                                 <div className="d-flex align-items-center justify-content-start gap-2">
                                   {item.status === 'open' ? (<span className="badge badge-xs text-uppercase listOpen">Open</span>) : (<span className="badge badge-xs text-uppercase listClose">Closed</span>)}
- 
+
                                   <span className="badge badge-xs badge-transparent">$$$</span>
                                 </div>
                               </div>
@@ -292,7 +295,7 @@ export default function SortingListing() {debugger
                   )
                 })}
               </div>
- 
+
               <div className="row align-items-center justify-content-center mt-5">
                 <div className="col-xl-12 col-lg-12 col-md-12">
                   <nav aria-label="Page navigation example">
@@ -316,11 +319,11 @@ export default function SortingListing() {debugger
           </div>
         </div>
       </section>
- 
+
       <FooterTop />
       <Footer />
       <BackToTop />
- 
+
     </>
   )
 }

@@ -15,37 +15,37 @@ export default function EventPricings() {
       image: '/img/general-admission-1.jpg',
       title: 'General Admission',
       tag: 'Standing Access',
-      price: '$20'
+      price: '₹2500'
     },
     {
       image: '/img/vip-pass.jpg',
       title: 'VIP Pass',
       tag: 'Lounge Access + Drink',
-      price: '$75'
+      price: '₹4500'
     },
     {
       image: '/img/couple-entry.jpg',
       title: 'Couple Entry',
       tag: 'For 2 Persons',
-      price: '$100'
+      price: '₹3000'
     },
     {
       image: '/img/backstage-entry-1.jpg',
       title: 'Backstage Entry',
       tag: 'Meet the DJ',
-      price: '$150'
+      price: '₹2000'
     },
     {
       image: '/img/premium-lounge.jpg',
       title: 'Premium Lounge',
       tag: 'Bottle Service',
-      price: '$250'
+      price: '₹5500'
     },
     {
       image: '/img/student-entry-ticket.jpg',
       title: 'Student Entry',
       tag: 'With Valid ID',
-      price: '$15'
+      price: '₹1500'
     }
   ]
 
