@@ -7,20 +7,21 @@ import NavbarDark from '../components/navbar/navbar-dark'
 import FooterTop from '../components/footer-top'
 import Footer from '../components/footer/footer'
 import BackToTop from '../components/back-to-top'
+import NavbarLight from '../components/navbar/navbar-light'
 
 export default function ContactUs() {
   return (
     <>
-        <NavbarDark/>
+        <NavbarLight/>
 
-        <section className="bg-cover position-relative" style={{backgroundImage:`url('/img/title-banner.jpg')`}} data-overlay="6">
+        <section className="bg-cover position-relative" style={{backgroundImage:`url('/img/contectUsImages/contact_img-2.webp')`}} data-overlay="6">
             <div className="container">
                 <div className="row align-items-center justify-content-center">
                     <div className="col-xl-7 col-lg-9 col-md-12">
                         <div className="fpc-capstion text-center my-4">
                             <div className="fpc-captions">
                                 <h1 className="xl-heading text-light">Contact Us</h1>
-                                <p className="text-lg text-light">Cicero famously orated against his political opponent Lucius Sergius Catilina.</p>
+                                <p className="text-lg text-light">We’re here to answer your questions and help you get started.</p>
                             </div>
                         </div>
                     </div>
@@ -33,7 +34,7 @@ export default function ContactUs() {
                             </div>
                             <div className="crds-desc">
                                 <h5 className="text-light">Drop a Mail</h5>
-                                <p className="fs-6 text-md lh-2 text-light opacity-75 mb-0">Shreethemes@gmail.com<br/>Shreethemes@gmail.com</p>
+                                <p className="fs-6 text-md lh-2 text-light opacity-75 mb-0">Pradeep.s@solzit.com<br/>Pradeep.s@solzit.com</p>
                             </div>
                         </div>
                     </div>
@@ -43,7 +44,7 @@ export default function ContactUs() {
                             </div>
                             <div className="crds-desc">
                                 <h5 className="text-light">Call Us</h5>
-                                <p className="fs-6 text-md lh-2 text-light opacity-75 mb-0">(0522) 2563568<br/>+91 256 6548 457</p>
+                                <p className="fs-6 text-md lh-2 text-light opacity-75 mb-0">(0522) 2563568<br/>+91 747 7061 782</p>
                             </div>
                         </div>
                     </div>
