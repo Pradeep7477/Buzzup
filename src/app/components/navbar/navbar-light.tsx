@@ -99,6 +99,7 @@ export default function NavbarLight() {
                                                 <li className={`${current === '/business-add-listing' ? 'active' : ''}`}><Link href="/bussiness-list" className='d-flex'><BsUiRadiosGrid className="me-1 align-self-center" />Business List</Link></li>
                                                 <li className={`${current === '/comparison-store' ? 'active' : ''}`}><Link href="/comparison-store" className='d-flex'><BsUiRadiosGrid className="me-1 align-self-center" />Comparison Business </Link></li>
                                                 <li className={`${current === '/claim-business' ? 'active' : ''}`}><Link href="/claim-business" className='d-flex'><BsUiRadiosGrid className="me-1 align-self-center" />Claim Business </Link></li>
+                                                <li className={`${current === '/contact-us' ? 'active' : ''}`}><Link href="/contact-us" className='d-flex'><BsEnvelopeCheck className="me-1 align-self-center" />Contact Us</Link></li>
                                                 {/* <li className={`${current === '/grid-layout-02' ? 'active' : ''}`}><Link href="/grid-layout-02">Grid Layout 02</Link></li>
                                                 <li className={`${current === '/grid-layout-03' ? 'active' : ''}`}><Link href="/grid-layout-03">Grid Layout 03</Link></li>
                                                 <li className={`${current === '/grid-layout-04' ? 'active' : ''}`}><Link href="/grid-layout-04">Grid Layout 04</Link></li>
