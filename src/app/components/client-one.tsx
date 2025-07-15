@@ -62,7 +62,7 @@ export default function ClientOne() {
                                     </div>
                                     <div className="reviewsers d-flex flex-column mt-5">
                                         <div className="d-flex align-items-center flex-column flex-thumbes gap-2">
-                                            <div className="revws-pic"><Image src={item.image} width={0} height={0} sizes='100vw' style={{width:'55px', height:'auto'}} className="img-fluid circle" alt=""/></div>
+                                            <div className="revws-pic"><Image src={item.image} width={0} height={0} sizes='100vw' style={{width:'100px', height:'100px'}} className="img-fluid circle" alt=""/></div>
                                             <div className="revws-caps text-center">
                                                 <h6 className="fw-medium fs-6 m-0">{item.name}</h6>
                                                 <p className="text-muted-2 text-md m-0">{item.position}</p>

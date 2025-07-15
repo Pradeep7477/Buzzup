@@ -72,7 +72,7 @@ export default function Blog() {
                                 <div className="row align-items-center justify-content-start">
                                     <div className="col-xl-4 col-lg-4 col-md-4">
                                         <Link href="/blog-detail" className="d-block p-3">
-                                            <Image className="img-fluid rounded" width={0} height={0} sizes='100vw' style={{ width: '100%', height: 'auto' }} src='/img/store-highlight-6.jpg' alt="blog image" />
+                                            <Image className="img-fluid rounded" width={0} height={0} sizes='100vw' style={{ width: '100%', height: '350px' }} src='/img/store-highlight-5.jpg' alt="blog image" />
                                         </Link>
                                     </div>
 
@@ -107,15 +107,28 @@ export default function Blog() {
                                 <div className="col-xl-4 col-lg-4 col-md-6" key={index}>
                                     <div className="card rounded-4 shadow-sm h-100">
                                         <Link href={`/blog-detail/${item.id}`} className="d-block bg-gradient rounded-top">
-                                            <Image className="card-img-top hover-fade-out" src={item.image} width={0} height={0} sizes='100vw' style={{ width: '100%', height: '100%' }} alt="blog image" />
+                                            <div style={{ position: 'relative', width: '100%', height: '250px' }}>
+                                                <Image
+                                                    src={item.image}
+                                                    alt="blog image"
+                                                    className="card-img-top hover-fade-out rounded-top"
+                                                    fill
+                                                    style={{ objectFit: 'cover' }}
+                                                />
+                                            </div>
                                         </Link>
                                         <div className="card-body">
-                                            <Link href={`/blog-detail/${item.id}`}><h4 className="fw-semibold fs-5 lh-base mb-3">{item.title}</h4></Link>
+                                            <Link href={`/blog-detail/${item.id}`}>
+                                                <h4 className="fw-semibold fs-5 lh-base mb-3">{item.title}</h4>
+                                            </Link>
                                             <p>{item.desc}</p>
                                             <div className="d-flex align-items-center justify-content-start mt-4">
-                                                <Link href={`/blog-detail/${item.id}`} className="badge badge-primary rounded-pill">Continue Reading</Link>
+                                                <Link href={`/blog-detail/${item.id}`} className="badge badge-primary rounded-pill">
+                                                    Continue Reading
+                                                </Link>
                                             </div>
                                         </div>
+
                                         <div className="card-footer bg-white d-flex justify-content-between align-items-center py-3">
                                             <div className="text-dark fw-medium text-md d-flex align-items-center"><BsCalendarCheck className="me-2" />{item.date}</div>
                                             <div className="text-muted fw-medium text-md d-flex align-items-center"><BsEyeFill className="me-2" />12k Views</div>
