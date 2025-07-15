@@ -1,6 +1,7 @@
 import { BsBackpack, BsBarChart, BsBasket2, BsCameraReels, BsCodeSlash, BsCoin, BsCreditCard2Back, BsCupHot, BsCupStraw, BsEnvelopeAt, BsFacebook, BsFileEarmarkTextFill, BsGraphUpArrow, BsHouseCheck, BsInstagram, BsLamp, BsLayers, BsLinkedin, BsLungs, BsPatchCheck, BsPatchQuestion, BsPeopleFill, BsPersonCheck, BsPinMap, BsPinMapFill, BsPinterest, BsShop, BsSuitHeart, BsTwitter, BsYelp } from "react-icons/bs";
 import { FaDumbbell, FaStar, FaStarHalfStroke } from "react-icons/fa6";
- 
+
+
 export const categoryData = [
     {
         image: '/img/capterra.png',
@@ -75,8 +76,8 @@ export const categoryData = [
         list: '32 Lists'
     },
 ]
- 
- 
+
+
 export const listData = [
     {
         id: 1,
@@ -241,115 +242,119 @@ export const listData = [
         instantBooking: false
     },
 ]
- 
+
+
 export const reviewData = [
-    {
-        rate: [FaStar, FaStar, FaStar, FaStar, FaStar],
-        title: '"One of the Superb Platform"',
-        desc: `Absolutely love Advertize! whenever I'm in need of finding a job, Advertize is my #1 go to! wouldn't look anywhere else.`,
-        image: '/img/team-1.jpg',
-        name: 'Aman Diwakar',
-        position: 'General Manager'
-    },
-    {
-        rate: [FaStar, FaStar, FaStar, FaStar, FaStar],
-        title: '"One of the Superb Platform"',
-        desc: `Overall, the Advertize application is a powerful tool for anyone in the job market. Its reliability, extensive job listings, and user-friendly..`,
-        image: '/img/team-2.jpg',
-        name: 'Ridhika K. Sweta',
-        position: 'CEO of Agreeo'
-    },
-    {
-        rate: [FaStar, FaStar, FaStar, FaStar, FaStar],
-        title: '"One of the Superb Platform"',
-        desc: `I love this Advertize app. it's more legit than the other ones with advertisement. Once I uploaded my resume, then employers...`,
-        image: '/img/team-3.jpg',
-        name: 'Shushil Kumar Yadav',
-        position: 'Brand Manager'
-    },
-    {
-        rate: [FaStar, FaStar, FaStar, FaStar, FaStar],
-        title: '"One of the Superb Platform"',
-        desc: `Advertize the best job finder app out there right now.. they also protect you from spammers so the only emails I get due to...`,
-        image: '/img/team-4.jpg',
-        name: 'Ritika K. Mishra',
-        position: 'HR Head at Google'
-    },
-    {
-        rate: [FaStar, FaStar, FaStar, FaStar, FaStar],
-        title: '"One of the Superb Platform"',
-        desc: `Advertize the best job finder app out there right now.. they also protect you from spammers so the only emails I get due to...`,
-        image: '/img/team-5.jpg',
-        name: 'Shree K. Patel',
-        position: 'Chief Executive'
-    },
-    {
-        rate: [FaStar, FaStar, FaStar, FaStar, FaStar],
-        title: '"One of the Superb Platform"',
-        desc: `Advertize the best job finder app out there right now.. they also protect you from spammers so the only emails I get due to...`,
-        image: '/img/team-6.jpg',
-        name: 'Sarwan Kumar Patel',
-        position: 'Chief Executive'
-    },
-]
- 
+  {
+    rate: [FaStar, FaStar, FaStar, FaStar, FaStar],
+    title: '"Best Night Out Experience!"',
+    desc: `This bar has an amazing vibe and a killer cocktail menu. Every weekend we hang out here and it never disappoints!`,
+    image: '/img/clubShopkeeper1.png',
+    name: 'Aryan Mehta',
+    position: 'Bar Regular'
+  },
+  {
+    rate: [FaStar, FaStar, FaStar, FaStar, FaStar],
+    title: '"My Go-To Liquor Store!"',
+    desc: `Great selection of spirits and the staff always helps me find the perfect bottle. Highly recommended!`,
+    image: '/img/clubShopkeeper2.png',
+    name: 'Megha Sinha',
+    position: 'Whiskey Enthusiast'
+  },
+  {
+    rate: [FaStar, FaStar, FaStar, FaStar, FaStar],
+    title: '"Unforgettable Club Vibes"',
+    desc: `The DJ here absolutely killed it! Lights, sound, drinks – everything was top-notch. Best nightclub experience in town.`,
+    image: '/img/clubShopkeeper3.png',
+    name: 'Rohit Raj',
+    position: 'Partygoer'
+  },
+  {
+    rate: [FaStar, FaStar, FaStar, FaStar, FaStar],
+    title: '"Amazing Pub Atmosphere"',
+    desc: `Perfect place to chill after work. Love the craft beer and the live music on Fridays. A hidden gem!`,
+    image: '/img/clubShopkeeper4.png',
+    name: 'Riya Kapoor',
+    position: 'Craft Beer Lover'
+  },
+  {
+    rate: [FaStar, FaStar, FaStar, FaStar, FaStar],
+    title: '"Great Spot for Weekend Fun"',
+    desc: `Whether it's drinks with friends or a dance night, this place covers it all. Friendly staff and great energy!`,
+    image: '/img/clubShopkeeper5.png',
+    name: 'Kabir Singh',
+    position: 'Weekend Explorer'
+  },
+  {
+    rate: [FaStar, FaStar, FaStar, FaStar, FaStar],
+    title: '"Top Shelf Selection & Service"',
+    desc: `I was surprised by the variety of international wines and spirits. The staff even gave me cocktail tips!`,
+    image: '/img/clubShopkeeper1.png',
+    name: 'Naina Sharma',
+    position: 'Wine Aficionado'
+  },
+];
+
+
 export const blogData = [
     {
         id: 1,
-        image: '/img/blog-2.jpg',
-        title: '10 Must-Have Bootstrap Templates for Modern Web Design',
-        desc: "Think of a news blog that's filled with content political against opponent Lucius Sergius Catilina. Hourly on the day of going live.",
+        image: '/img/store-highlight-1.jpg',
+        //  image: '/img/blog-2.jpg',
+        title: 'Top 10 Bar Design Trends for 2025',
+        desc: 'Explore the latest interior and exterior bar design ideas that are setting the vibe in top bars around the world.',
         date: '13th Sept 2025',
         views: '12k Views'
     },
     {
         id: 2,
-        image: '/img/blog-3.jpg',
-        title: 'Top 5 Bootstrap Themes for E-commerce Websites.',
-        desc: "Think of a news blog that's filled with content political against opponent Lucius Sergius Catilina. Hourly on the day of going live.",
+        image: '/img/store-highlight-2.jpg',
+        title: 'How to Launch a Successful Liquor Store: Tips & Tricks',
+        desc: 'From licensing to layout, learn what it takes to open and run a thriving liquor store in today’s competitive market.',
         date: '29th Nov 2025',
         views: '33k Views'
     },
     {
         id: 3,
-        image: '/img/blog-4.jpg',
-        title: 'The Ultimate Guide to Customizing Bootstrap Templates',
-        desc: "Think of a news blog that's filled with content political against opponent Lucius Sergius Catilina. Hourly on the day of going live.",
+        image: '/img/store-highlight-3.jpg',
+        title: 'Must-Know Marketing Hacks for Nightclubs & Pubs',
+        desc: 'Boost footfall and build buzz with these smart, budget-friendly marketing strategies for night venues.',
         date: '13th March 2025',
         views: '15k Views'
     },
     {
         id: 4,
-        image: '/img/blog-5.jpg',
-        title: 'Top 10 Free Bootstrap Templates for Your Next Project',
-        desc: "Think of a news blog that's filled with content political against opponent Lucius Sergius Catilina. Hourly on the day of going live.",
+        image: '/img/store-highlight-4.jpg',
+        title: 'Best Music & Lighting Setups for an Epic Club Atmosphere',
+        desc: 'Discover how lighting and sound choices can make or break the energy inside your nightclub or pub.',
         date: '5th May 2025',
         views: '12k Views'
     },
     {
         id: 5,
-        image: '/img/blog-6.jpg',
-        title: 'Creating Stunning Landing Pages with Bootstrap: Best Practices',
-        desc: "Think of a news blog that's filled with content political against opponent Lucius Sergius Catilina. Hourly on the day of going live.",
+        image: '/img/store-highlight-5.jpg',
+        title: 'Liquor Trends to Watch: What’s Hot in 2025',
+        desc: 'From craft cocktails to premium whiskey, see what’s flying off the shelves and dominating the drink scene.',
         date: '19th June 2025',
         views: '33k Views'
     },
     {
         id: 6,
-        image: '/img/blog-1.jpg',
-        title: 'The Benefits of Using Bootstrap for Your Web Development Projects',
-        desc: "Think of a news blog that's filled with content political against opponent Lucius Sergius Catilina. Hourly on the day of going live.",
+        image: '/img/store-highlight-6.jpg',
+        title: 'How to Host Unforgettable Events at Your Pub or Club',
+        desc: 'A guide to planning themed nights, live music gigs, and private parties that keep your crowd coming back.',
         date: '20th June 2025',
         views: '15k Views'
     },
-]
- 
+];
+
+
 export const footerLink1 = ['About ListingHub', 'Submit Listing', 'ListingHub Report', 'Careers']
- 
+
 export const footerLink2 = ['Trust & Safety', 'Investor Relations', 'Terms of Services', 'Paid Advertising', 'ListingHub Blog']
- 
+
 export const footerLink3 = ['Trust & Safety', 'Investor Relations', 'Terms of Services', 'Paid Advertising', 'ListingHub Blog']
- 
+
 export const cityData = [
     {
         image: '/img/city/location-1.jpg',
@@ -394,7 +399,7 @@ export const cityData = [
         tag: ['San Diego', 'New York', 'Dallas', 'Denver']
     },
 ]
- 
+
 export const eventData = [
     {
         image: '/img/eve-1.jpg',
@@ -427,7 +432,7 @@ export const eventData = [
         time: '8:30 AM To 12:20 PM'
     },
 ]
- 
+
 export const workData = [
     {
         icon: BsPinMap,
@@ -465,7 +470,7 @@ export const reviewData2 = [
         reviews: '422k Reviews'
     },
 ]
- 
+
 export const adminCounter = [
     {
         icon: BsPinMapFill,
@@ -500,7 +505,7 @@ export const adminCounter = [
         bg: 'bg-light-info'
     },
 ]
- 
+
 export const chatData = [
     {
         image: '/img/team-8.jpg',
@@ -543,7 +548,7 @@ export const chatData = [
         message: 2
     },
 ]
- 
+
 export const invoiceData = [
     {
         name: 'Basic Platinum Plan',
@@ -570,7 +575,7 @@ export const invoiceData = [
         date: 'June 20,2025'
     },
 ]
- 
+
 export const bookingData = [
     {
         image: '/img/team-1.jpg',
@@ -671,7 +676,7 @@ export const adminListing = [
         expired: false
     },
 ]
- 
+
 export const message = [
     {
         id: 1,
@@ -710,7 +715,7 @@ export const message = [
         time: 'Yesterday'
     },
 ]
- 
+
 export const adminReview = [
     {
         image: '/img/team-1.jpg',
@@ -737,7 +742,7 @@ export const adminReview = [
         desc: 'Nam libero tempore, cum soluta nobis est eligendi optio cumque nihil impedit quo minus id quod maxime placeat facere possimus, omnis voluptas assumenda est, omnis dolor repellendus. Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus saepe eveniet ut et voluptates repudiandae sint et molestiae non recusandae.'
     },
 ]
- 
+
 export const earning = [
     {
         name: 'Swarna Apartment',
@@ -768,7 +773,7 @@ export const earning = [
         free: '$80.90 USD'
     },
 ]
- 
+
 export const counterData = [
     {
         number: 145,
@@ -791,40 +796,40 @@ export const counterData = [
         title: 'Happy Customers'
     },
 ]
- 
+
 export const teamData = [
     {
-        image: '/img/team-1.jpg',
+        image: '/img/clubShopkeeper3.png',
         name: 'Julia F. Mitchell',
-        position: 'Chief Executive'
+        position: 'Bar Manager'
     },
     {
-        image: '/img/team-2.jpg',
+        image: '/img/clubShopkeeper2.png',
         name: 'Maria P. Thomas',
-        position: 'Co-Founder'
+        position: 'Club Co-Founder'
     },
     {
-        image: '/img/team-3.jpg',
+        image: '/img/clubShopkeeper1.png',
         name: 'Willa R. Fontaine',
-        position: 'Field Manager'
+        position: 'Liquor Store Manager'
     },
     {
-        image: '/img/team-4.jpg',
+        image: '/img/clubShopkeeper4.png',
         name: 'Rosa R. Anderson',
         position: 'Business Executive'
     },
     {
-        image: '/img/team-5.jpg',
+        image: '/img/clubShopkeeper5.png',
         name: 'Jacqueline J. Miller',
         position: 'Account Manager'
     },
     {
-        image: '/img/team-6.jpg',
+        image: '/img/clubShopkeeper4.png',
         name: 'Oralia R. Castillo',
-        position: 'Writing Manager'
+        position: 'Serveor '
     },
     {
-        image: '/img/team-7.jpg',
+        image: '/img/clubShopkeeper1.png',
         name: 'Lynda W. Ruble',
         position: 'Team Manager'
     },
@@ -856,13 +861,13 @@ export const mostViewBlog = [
         date: '19th June 2025'
     },
 ]
- 
+
 export const blogTag = ['Job', 'Web Design', 'Development', 'Figma', 'Photoshop', 'HTML']
- 
+
 export const blogSocial = [
     BsFacebook, BsTwitter, BsInstagram, BsPinterest, BsLinkedin
 ]
- 
+
 export const helpData = [
     {
         icon: BsPeopleFill,
@@ -870,7 +875,7 @@ export const helpData = [
         desc: `Think of a news blog that's filled with content hourly on the day of going live.`,
         tag: ['Share', 'Network', 'Discussion']
     },
- 
+
     {
         icon: BsFileEarmarkTextFill,
         title: 'Order',
@@ -914,7 +919,7 @@ export const helpData = [
         tag: ['Help', 'Articles']
     },
 ]
- 
+
 export const articles = [
     {
         title: 'What are Favorites?',
@@ -941,7 +946,7 @@ export const articles = [
         desc: `"Favorites" is a feature that allows you to save your treasured items on Envato Market. So if you see something you like, but you’re not ready to u...`
     },
 ]
- 
+
 export const faqData1 = [
     {
         id: 'collapseOne',
