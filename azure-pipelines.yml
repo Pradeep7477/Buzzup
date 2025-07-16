@@ -69,7 +69,7 @@ stages:
                 - task: AzureRmWebAppDeployment@4
                   displayName: 'Deploy Azure App Service'
                   inputs:
-                    azureSubscription: '2ab63b92-9689-48a0-90f8-ad62625676e4'
+                    azureSubscription: '355a4bde-3af7-482f-a25d-6b61d1a60b80'
                     appType: 'webApp'
                     WebAppName: 'chugcartapp'
                     deployToSlotOrASE: true
