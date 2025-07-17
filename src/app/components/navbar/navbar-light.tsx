@@ -94,16 +94,16 @@ export default function NavbarLight() {
                                     <ul className="nav-dropdown nav-submenu">
                                         <li className={`${['/grid-layout-01', '/grid-layout-02', '/components/advance-search', '/grid-layout-03', '/grid-layout-04', '/grid-layout-05', '/grid-layout-06'].includes(current) ? 'active' : ''}`}><Link href="#">Grid Layouts<span className="submenu-indicator"><span className="submenu-indicator-chevron"></span></span></Link>
                                             <ul className="nav-dropdown nav-submenu">
-                                                <li className={`${current === '/components/advance-search' ? 'active' : ''}`}><Link href="/components/advance-search"><BsFilter className="me-1 align-self-center" />Aadvanced Search Listing</Link></li>
-                                                <li className={`${current === '/business-add-listing' ? 'active' : ''}`}><Link href="/business-add-listing" className='d-flex'><BsPatchPlus className="me-1 align-self-center" />Add Business</Link></li>
-                                                <li className={`${current === '/business-add-listing' ? 'active' : ''}`}><Link href="/bussiness-list" className='d-flex'><BsUiRadiosGrid className="me-1 align-self-center" />Business List</Link></li>
+                                                {/* <li className={`${current === '/components/advance-search' ? 'active' : ''}`}><Link href="/components/advance-search"><BsFilter className="me-1 align-self-center" />Aadvanced Search Listing</Link></li> */}
+                                                {/* <li className={`${current === '/business-add-listing' ? 'active' : ''}`}><Link href="/business-add-listing" className='d-flex'><BsPatchPlus className="me-1 align-self-center" />Add Business</Link></li> */}
+                                                {/* <li className={`${current === '/business-add-listing' ? 'active' : ''}`}><Link href="/bussiness-list" className='d-flex'><BsUiRadiosGrid className="me-1 align-self-center" />Business List</Link></li> */}
                                                 <li className={`${current === '/comparison-store' ? 'active' : ''}`}><Link href="/comparison-store" className='d-flex'><BsUiRadiosGrid className="me-1 align-self-center" />Comparison Business </Link></li>
                                                 <li className={`${current === '/claim-business' ? 'active' : ''}`}><Link href="/claim-business" className='d-flex'><BsUiRadiosGrid className="me-1 align-self-center" />Claim Business </Link></li>
                                                 <li className={`${current === '/contact-us' ? 'active' : ''}`}><Link href="/contact-us" className='d-flex'><BsEnvelopeCheck className="me-1 align-self-center" />Contact Us</Link></li>
-                                                                                 <li className={`${current === '/about-us' ? 'active' : ''}`}><Link href="/about-us" className='d-flex'><BsPersonCheck className="me-1 align-self-center" />About Us</Link></li>
-                                        <li className={`${current === '/blog' ? 'active' : ''}`}><Link href="/blog" className='d-flex'><BsBlockquoteLeft className="me-1 align-self-center" />Blog Page</Link></li>
-                                                                                <li className={`${current === '/privacy-policy' ? 'active' : ''}`}><Link href="/privacy-policy" className='d-flex'><BsCoin className="bi bi-coin me-1 align-self-center" />Privacy Policy</Link></li>
-                                        <li className={`${current === '/help-center' ? 'active' : ''}`}><Link href="/help-center" className='d-flex'><BsPatchQuestion className="me-1 align-self-center" />Help Center</Link></li>
+                                                <li className={`${current === '/about-us' ? 'active' : ''}`}><Link href="/about-us" className='d-flex'><BsPersonCheck className="me-1 align-self-center" />About Us</Link></li>
+                                                <li className={`${current === '/blog' ? 'active' : ''}`}><Link href="/blog" className='d-flex'><BsBlockquoteLeft className="me-1 align-self-center" />Blog Page</Link></li>
+                                                <li className={`${current === '/privacy-policy' ? 'active' : ''}`}><Link href="/privacy-policy" className='d-flex'><BsCoin className="bi bi-coin me-1 align-self-center" />Privacy Policy</Link></li>
+                                                <li className={`${current === '/help-center' ? 'active' : ''}`}><Link href="/help-center" className='d-flex'><BsPatchQuestion className="me-1 align-self-center" />Help Center</Link></li>
                                                 {/* <li className={`${current === '/grid-layout-02' ? 'active' : ''}`}><Link href="/grid-layout-02">Grid Layout 02</Link></li>
                                                 <li className={`${current === '/grid-layout-03' ? 'active' : ''}`}><Link href="/grid-layout-03">Grid Layout 03</Link></li>
                                                 <li className={`${current === '/grid-layout-04' ? 'active' : ''}`}><Link href="/grid-layout-04">Grid Layout 04</Link></li>
@@ -194,7 +194,8 @@ export default function NavbarLight() {
 
                             <ul className="nav-menu nav-menu-social align-to-right">
                                 <li>
-                                    <Link href="#login" className="d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#login"><BsPersonCircle className="fs-6 me-1" /><span className="navCl">SignUp or SignIn</span></Link>
+                                    {/* <Link href="#login" className="d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#login"><BsPersonCircle className="fs-6 me-1" /><span className="navCl"> SignIn</span></Link> */}
+                                    <Link href="/login" className="d-flex align-items-center"><BsPersonCircle className="fs-6 me-1" /><span className="navCl"> SignIn</span></Link>
                                 </li>
                                 {/* <li>
                                     <Link href="#cartSlider" className="cart-content" data-bs-toggle="offcanvas" role="button" aria-controls="cartSlider"><BsBasket2 className="" /><span className="head-cart-counter">3</span></Link>
