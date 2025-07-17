@@ -136,7 +136,7 @@ export default function AgeModal() {
 
   return (
     <>
-      <ToastContainer position="top-center" autoClose={3000} />
+      {/* <ToastContainer position="top-center" autoClose={3000} /> */}
       <Modal show={show} backdrop="static" keyboard={false} centered dialogClassName="modal-lg">
         <div className="p-0" style={{ background: '#fff', borderRadius: '1rem' }}>
           <Modal.Body className="text-center p-4">
