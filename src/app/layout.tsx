@@ -1,7 +1,7 @@
-import './globals.css';
 import 'bootstrap/dist/css/bootstrap.css'
 import './style/scss/style.scss'
 import 'animate.css/animate.css'
+import './globals.css';
 // import type { Metadata } from 'next';
 
 // export const metadata: Metadata = {
