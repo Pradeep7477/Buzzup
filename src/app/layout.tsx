@@ -3,7 +3,8 @@ import 'bootstrap/dist/css/bootstrap.css'
 import './style/scss/style.scss'
 import 'animate.css/animate.css'
 import './globals.css' ;
- 
+ import 'react-toastify/dist/ReactToastify.css';
+
  
  
 export const metadata: Metadata = {
