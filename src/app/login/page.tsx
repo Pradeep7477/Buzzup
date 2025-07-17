@@ -65,7 +65,7 @@ export default function Login() {
 
   return (
     <>
-      <ToastContainer position="top-center" autoClose={3000} />
+      {/* <ToastContainer position="top-center" autoClose={3000} /> */}
       <section style={{ backgroundImage: `url('/img/auth-bg.png')`, backgroundPosition: 'center', backgroundRepeat: 'no-repeat', backgroundColor: '#ffe8ee', backgroundSize: 'cover' }}>
         <div className="container">
           <div className="row align-items-center justify-content-center">
