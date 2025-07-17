@@ -96,12 +96,14 @@ export default function HomeFour() {
                     <div className="row align-items-center justify-content-center mt-5">
                         <div className="col-xl-12 col-lg-12 col-md-12 col-12">
                             <div className="text-center">
-                                <button
-                                    type="button"
-                                    className="btn btn-light-primary fw-medium rounded-pill px-md-5"
-                                >
-                                    Explore More listings
-                                </button>
+                                <Link href="/components/advance-search" className="topLink">
+                                    <button
+                                        type="button"
+                                        className="btn btn-light-primary fw-medium rounded-pill px-md-5" >
+
+                                        Explore More listings
+                                    </button>
+                                </Link>
                             </div>
                         </div>
                     </div>

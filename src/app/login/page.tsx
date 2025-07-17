@@ -8,8 +8,12 @@ import authServices from '../services/auth-services';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { Spinner } from 'react-bootstrap';
+import { useRouter } from 'next/navigation';
+
+import { useEffect } from 'react';
 
 export default function Login() {
+  const router = useRouter(); // ✅ move here at the top level
   const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -52,8 +56,8 @@ export default function Login() {
         localStorage.setItem('savedPassword', formData.password);
       }
 
-      // Redirect if needed
-      // router.push('/dashboard');
+      // ✅ call directly here
+      router.push('/bussiness-list');
 
     } catch (error: any) {
       console.error('Login Error:', error);
@@ -162,7 +166,7 @@ export default function Login() {
 }
 
 
-                      {/* <div className="prixer my-5">
+{/* <div className="prixer my-5">
                         <div className="devider-wraps position-relative">
                           <div className="devider-text text-muted text-md">Or signin with email</div>
                         </div>

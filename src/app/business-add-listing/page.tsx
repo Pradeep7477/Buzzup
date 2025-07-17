@@ -338,6 +338,7 @@ export default function BusinessAddListing() {
             <section className="p-0">
                 <div className="container-fluid p-0">
                     <div className="row user-dashboard g-0">
+                        <AdminSidebar />
                         <div className="col-xl-10 col-lg-9 col-md-12 pt-lg-0 pt-5">
                             <div className="user-dashboard-box bg-light">
                                 <div className="dashHeader p-xl-5 p-4 pb-xl-0 pb-0 py-lg-0 py-5">
