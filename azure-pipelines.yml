@@ -6,7 +6,7 @@
 trigger:
   branches:
     include:
-      - main
+      - CI-CD-Branch
  
 pool:
   vmImage: 'ubuntu-latest'
