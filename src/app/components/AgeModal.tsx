@@ -1,6 +1,9 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { Modal, Button, Form, Row, Col } from 'react-bootstrap';
+import { Modal, Button, Form, Row, Col, Spinner } from 'react-bootstrap';
+import authServices from '../services/auth-services';
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 export default function AgeModal() {
   const [show, setShow] = useState(false);
@@ -9,6 +12,7 @@ export default function AgeModal() {
   const [name, setName] = useState('');
   const [mobile, setMobile] = useState('');
   const [isChecked, setIsChecked] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const [errors, setErrors] = useState({
     name: '',
@@ -58,34 +62,58 @@ export default function AgeModal() {
     return newErrors;
   };
 
-  const handleEnter = () => {
+  const handleEnter = async () => {
     setSubmitted(true);
     const validationErrors = validateFields();
     setErrors(validationErrors);
 
     if (Object.keys(validationErrors).length > 0) return;
 
-    localStorage.setItem('ageVerified', 'true');
-    localStorage.setItem('userEmail', email);
-    localStorage.setItem('userName', name);
-    localStorage.setItem('userMobile', mobile);
+    const payload = {
+      firstName: name.trim().split(' ')[0] || name,
+      lastName: name.trim().split(' ').slice(1).join(' ') || 'NA',
+      dateOfBirth: new Date(dob).toISOString(),
+      email,
+      phoneNumber: mobile,
+    };
 
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          const { latitude, longitude } = position.coords;
-          localStorage.setItem('userLat', latitude.toString());
-          localStorage.setItem('userLng', longitude.toString());
-          setShow(false);
-        },
-        (error) => {
-          alert("Location access denied or unavailable.");
-          setShow(false);
-        }
-      );
-    } else {
-      alert("Geolocation is not supported by your browser.");
-      setShow(false);
+    setLoading(true);
+
+    try {
+      const response = await authServices.ageVerification(payload);
+      console.log('Age Verification Success:', response);
+
+      toast.success('Age verified successfully!');
+
+      localStorage.setItem('ageVerified', 'true');
+      localStorage.setItem('userEmail', email);
+      localStorage.setItem('userName', name);
+      localStorage.setItem('userMobile', mobile);
+
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            const { latitude, longitude } = position.coords;
+            localStorage.setItem('userLat', latitude.toString());
+            localStorage.setItem('userLng', longitude.toString());
+            setShow(false);
+            setLoading(false);
+          },
+          (error) => {
+            toast.warn('Location access denied or unavailable.');
+            setShow(false);
+            setLoading(false);
+          }
+        );
+      } else {
+        toast.warn('Geolocation is not supported by your browser.');
+        setShow(false);
+        setLoading(false);
+      }
+    } catch (err) {
+      console.error('Age Verification API Error:', err);
+      toast.error('Failed to verify age. Please try again later.');
+      setLoading(false);
     }
   };
 
@@ -107,108 +135,118 @@ export default function AgeModal() {
   };
 
   return (
-    <Modal show={show} backdrop={true} keyboard={false} centered dialogClassName="modal-lg">
-      <div className="p-0" style={{ background: '#fff', borderRadius: '1rem' }}>
-        <Modal.Body className="text-center p-4">
-          <h3 className="fw-bold mb-2 text-dark">Age Verification</h3>
-          <p className="mb-0 text-secondary">
-            You must be 18 years or older to access this site.
-          </p>
+    <>
+      <ToastContainer position="top-center" autoClose={3000} />
+      <Modal show={show} backdrop="static" keyboard={false} centered dialogClassName="modal-lg">
+        <div className="p-0" style={{ background: '#fff', borderRadius: '1rem' }}>
+          <Modal.Body className="text-center p-4">
+            <h3 className="fw-bold mb-2 text-dark">Age Verification</h3>
+            <p className="mb-0 text-secondary">
+              You must be 18 years or older to access this site.
+            </p>
 
-          <Row className="mb-3">
-            <Col xs={12} md={6}>
-              <Form.Group className="text-start">
-                <Form.Label className="text-muted small">Full Name</Form.Label>
-                <Form.Control
-                  type="text"
-                  placeholder="Your name"
-                  value={name}
-                  onChange={(e) => handleFieldChange('name', e.target.value)}
-                  isInvalid={!!errors.name}
-                  className='ageModel-InputCss'
-                />
-                <Form.Control.Feedback type="invalid">{errors.name}</Form.Control.Feedback>
-              </Form.Group>
-            </Col>
+            <Row className="mb-3">
+              <Col xs={12} md={6}>
+                <Form.Group className="text-start">
+                  <Form.Label className="text-muted small">Full Name</Form.Label>
+                  <Form.Control
+                    type="text"
+                    placeholder="Your name"
+                    value={name}
+                    onChange={(e) => handleFieldChange('name', e.target.value)}
+                    isInvalid={!!errors.name}
+                    className='ageModel-InputCss' 
+                  />
+                  <Form.Control.Feedback type="invalid">{errors.name}</Form.Control.Feedback>
+                </Form.Group>
+              </Col>
 
-            <Col xs={12} md={6}>
-              <Form.Group className="text-start mt-3 mt-md-0">
-                <Form.Label className="text-muted small">Date of Birth</Form.Label>
-                <Form.Control
-                  type="date"
-                  value={dob}
-                  onChange={(e) => handleFieldChange('dob', e.target.value)}
-                  isInvalid={!!errors.dob}
-                  className='ageModel-InputCss'
-                />
-                <Form.Control.Feedback type="invalid">{errors.dob}</Form.Control.Feedback>
-              </Form.Group>
-            </Col>
-          </Row>
+              <Col xs={12} md={6}>
+                <Form.Group className="text-start mt-3 mt-md-0">
+                  <Form.Label className="text-muted small">Date of Birth</Form.Label>
+                  <Form.Control
+                    type="date"
+                    value={dob}
+                    onChange={(e) => handleFieldChange('dob', e.target.value)}
+                    isInvalid={!!errors.dob}
+                    className='ageModel-InputCss'
+                  />
+                  <Form.Control.Feedback type="invalid">{errors.dob}</Form.Control.Feedback>
+                </Form.Group>
+              </Col>
+            </Row>
 
-          <Row className="mb-3">
-            <Col xs={12} md={6}>
-              <Form.Group className="text-start">
-                <Form.Label className="text-muted small">Email</Form.Label>
-                <Form.Control
-                  type="email"
-                  placeholder="you@example.com"
-                  value={email}
-                  onChange={(e) => handleFieldChange('email', e.target.value)}
-                  isInvalid={!!errors.email}
-                  className='ageModel-InputCss'
-                />
-                <Form.Control.Feedback type="invalid">{errors.email}</Form.Control.Feedback>
-              </Form.Group>
-            </Col>
+            <Row className="mb-3">
+              <Col xs={12} md={6}>
+                <Form.Group className="text-start">
+                  <Form.Label className="text-muted small">Email</Form.Label>
+                  <Form.Control
+                    type="email"
+                    placeholder="you@example.com"
+                    value={email}
+                    onChange={(e) => handleFieldChange('email', e.target.value)}
+                    isInvalid={!!errors.email}
+                    className='ageModel-InputCss'
+                  />
+                  <Form.Control.Feedback type="invalid">{errors.email}</Form.Control.Feedback>
+                </Form.Group>
+              </Col>
 
-            <Col xs={12} md={6}>
-              <Form.Group className="text-start mt-3 mt-md-0">
-                <Form.Label className="text-muted small">Mobile Number</Form.Label>
-                <Form.Control
-                  type="tel"
-                  placeholder="10-digit mobile"
-                  maxLength={10}
-                  value={mobile}
-                  onChange={(e) => handleFieldChange('mobile', e.target.value)}
-                  isInvalid={!!errors.mobile}
-                  className='ageModel-InputCss'
-                />
-                <Form.Control.Feedback type="invalid">{errors.mobile}</Form.Control.Feedback>
-              </Form.Group>
-            </Col>
-          </Row>
+              <Col xs={12} md={6}>
+                <Form.Group className="text-start mt-3 mt-md-0">
+                  <Form.Label className="text-muted small">Mobile Number</Form.Label>
+                  <Form.Control
+                    type="tel"
+                    placeholder="10-digit mobile"
+                    maxLength={10}
+                    value={mobile}
+                    onChange={(e) => handleFieldChange('mobile', e.target.value)}
+                    isInvalid={!!errors.mobile}
+                    className='ageModel-InputCss'
+                  />
+                  <Form.Control.Feedback type="invalid">{errors.mobile}</Form.Control.Feedback>
+                </Form.Group>
+              </Col>
+            </Row>
 
-          <Form.Group className="text-start">
-            <Form.Check
-              type="checkbox"
-              label="I confirm that I am over 18 years old."
-              checked={isChecked}
-              onChange={(e) => handleFieldChange('isChecked', e.target.checked)}
-              isInvalid={!!errors.isChecked}
-              className="mb-2 text-muted"
-            />
-            {errors.isChecked && (
-              <div className="text-danger small ms-1">{errors.isChecked}</div>
-            )}
-          </Form.Group>
+            <Form.Group className="text-start">
+              <Form.Check
+                type="checkbox"
+                label="I confirm that I am over 18 years old."
+                checked={isChecked}
+                onChange={(e) => handleFieldChange('isChecked', e.target.checked)}
+                isInvalid={!!errors.isChecked}
+                className="mb-2 text-muted"
+              />
+              {errors.isChecked && (
+                <div className="text-danger small ms-1">{errors.isChecked}</div>
+              )}
+            </Form.Group>
 
-          <div className="d-flex justify-content-between mt-2">
-            <Button variant="outline-secondary" onClick={handleExit}>
-              Exit
-            </Button>
-            <Button variant="primary" onClick={handleEnter}>
-              Submit
-            </Button>
-          </div>
+            <div className="d-flex justify-content-between mt-2">
+              <Button variant="outline-secondary" onClick={handleExit}>
+                Exit
+              </Button>
+              <Button variant="primary" onClick={handleEnter} disabled={loading}>
+                {loading ? (
+                  <>
+                    <Spinner animation="border" size="sm" className="me-2" />
+                    Verifying...
+                  </>
+                ) : (
+                  'Submit'
+                )}
+              </Button>
+            </div>
 
-          <div className="mt-2">
-            <a href="/business-login" className="small text-primary">
-              Login as Business User
-            </a>
-          </div>
-        </Modal.Body>
-      </div>
-    </Modal>
+            <div className="mt-2">
+              <a href="/business-login" className="small text-primary">
+                Login as Business User
+              </a>
+            </div>
+          </Modal.Body>
+        </div>
+      </Modal>
+    </>
   );
 }
