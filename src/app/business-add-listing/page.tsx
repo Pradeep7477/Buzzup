@@ -7,8 +7,8 @@ import axios from 'axios'
 import Select, { MultiValue, SingleValue } from 'react-select';
 import AdminNavbar from '../components/navbar/admin-navbar'
 import AdminSidebar from '../components/admin/admin-sidebar'
-import ImageUplod from '../components/admin/image-uplod'
-
+import ImageUplod from '../components/admin/image-uplod';
+import adminServices from '../services/admin-services';
 import { FaFile, FaHeart } from 'react-icons/fa6'
 import { BsArrowRightCircle, BsFeather, BsGeoAlt, BsImages, BsPatchQuestionFill, BsPlusCircle, BsStopwatch, BsX } from 'react-icons/bs'
 import BackToTop from '../components/back-to-top'
@@ -20,47 +20,67 @@ type ImageUploadProps<T extends FieldValues> = {
     watch: UseFormWatch<T>;
 };
 
+interface GalleryFile {
+    type: 'image' | 'pdf';
+    data: string;
+    name: string;
+}
+
 type FormData = {
-    title: string;
-    category: string;
+    name: string;
+    businessTypeId: string;
     keywords?: string;
     about: string;
-    address: string;
-    city: string;
-    state: string;
-    postalCode: string;
-    zipCode: string;
+    ownerName: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    mobileNumber: string;
+    businessAddressReq: {
+        address: string;
+        city: string;
+        stateId: string;
+        countryId: string;
+        zipcode: string;
+        longitude: number;
+        latitude: number;
+    };
     is24x7: boolean;
-    menuItems: MenuItem[];
-    coupons: Coupon[];
-    logo?: string;
-    featuredImages?: string[];
-    galleryFiles?: Array<{
-        type: 'image' | 'pdf';
-        data: string;
-        name: string;
-    }>;
-    mondayOpening: { value: string; label: string };
-    mondayClosing: { value: string; label: string };
-    tuesdayOpening: { value: string; label: string };
-    tuesdayClosing: { value: string; label: string };
-    wednesdayOpening: { value: string; label: string };
-    wednesdayClosing: { value: string; label: string };
-    thursdayOpening: { value: string; label: string };
-    thursdayClosing: { value: string; label: string };
-    fridayOpening: { value: string; label: string };
-    fridayClosing: { value: string; label: string };
-    saturdayOpening: { value: string; label: string };
-    saturdayClosing: { value: string; label: string };
-    sundayOpening: { value: string; label: string };
-    sundayClosing: { value: string; label: string };
-    [key: `feature_${number}`]: boolean;
+    featuresId: string[];
+    logoImageUrl?: string;
+    featuresImage?: string[];
+    galleryImage?: string[];
+    workingHoursReq: {
+        day: string;
+        openingTime: string;
+        closingTime: string;
+    }[];
+    menuItemsReq: {
+        categoryId: string;
+        itemName: string;
+        itemPrice: number;
+        menuImage?: string;
+    }[];
+    isCoupon: boolean;
+    businessCouponReqs: {
+        code: string;
+        discountType: string;
+        discountValue: number;
+        couponImage?: string;
+        maxDiscountAmount?: number;
+        minOrderAmount?: number;
+        validFrom: string;
+        validUntil: string;
+        applicableCategories?: string[];
+        applicableItems?: string[];
+    }[];
 };
 
 type MenuItem = {
-    category: string;
-    name: string;
-    price: string;
+    categoryId: string;
+    itemName: string;
+    itemPrice: number;
+    menuImage?: string;
 };
 
 type Coupon = {
@@ -73,8 +93,8 @@ type Coupon = {
     maxDiscountAmount?: number;
     applicableCategories?: string[];
     applicableItems?: string[];
+    couponImage?: string;
 };
-
 
 type SelectOption = {
     value: string;
@@ -84,6 +104,77 @@ type SelectOption = {
 type TimeOption = {
     value: string;
     label: string;
+};
+
+type ImageUploadFieldProps = {
+    id: string;
+    label: string;
+    value: string;
+    onChange: (value: string) => void;
+};
+
+const ImageUploadField: React.FC<ImageUploadFieldProps> = ({ id, label, value, onChange }) => {
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                onChange(reader.result as string);
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+
+    const handleRemove = () => {
+        onChange('');
+    };
+
+    return (
+        <div className="form-group form-border">
+            <label className="lableTitle">{label}</label>
+            <div className="d-flex align-items-center gap-3">
+                <div className="flex-grow-1">
+                    <div className="custom-file">
+                        <input
+                            type="file"
+                            id={id}
+                            className="custom-file-input d-none"
+                            accept="image/*"
+                            onChange={handleFileChange}
+                        />
+                        <label
+                            htmlFor={id}
+                            className="btn btn-outline-secondary w-100 text-start"
+                        >
+                            {value ? 'Change Image' : 'Choose Image'}
+                        </label>
+                    </div>
+                </div>
+                {value && (
+                    <div className="flex-shrink-0 position-relative">
+                        <img
+                            src={value}
+                            alt="Preview"
+                            width="50"
+                            height="50"
+                            className="rounded border"
+                        />
+                        <button
+                            type="button"
+                            className="btn btn-sm btn-danger position-absolute top-0 end-0 p-0"
+                            style={{ transform: 'translate(50%, -50%)' }}
+                            onClick={handleRemove}
+                        >
+                            <BsX size={16} />
+                        </button>
+                    </div>
+                )}
+            </div>
+            <small className="text-muted d-block mt-1">
+                {value ? 'Image selected' : 'No image chosen'}
+            </small>
+        </div>
+    );
 };
 
 export default function BusinessAddListing() {
@@ -96,25 +187,58 @@ export default function BusinessAddListing() {
         watch
     } = useForm<FormData>({
         defaultValues: {
-            menuItems: []
+            businessAddressReq: {
+                address: '',
+                city: '',
+                stateId: '',
+                countryId: '',
+                zipcode: '',
+                longitude: 0,
+                latitude: 0
+            },
+            workingHoursReq: [],
+            menuItemsReq: [],
+            businessCouponReqs: [],
+            featuresId: [],
+            isCoupon: false,
+            is24x7: false
         }
     });
 
-    const { fields, append, remove } = useFieldArray({
+    const { fields: menuFields, append: appendMenu, remove: removeMenu } = useFieldArray({
         control,
-        name: "menuItems"
+        name: "menuItemsReq"
+    });
+
+    const { fields: couponFields, append: appendCoupon, remove: removeCoupon } = useFieldArray({
+        control,
+        name: "businessCouponReqs"
     });
 
     const [submitting, setSubmitting] = useState(false);
     const [successMessage, setSuccessMessage] = useState('');
     const [errorMessage, setErrorMessage] = useState('');
     const [currentMenuItem, setCurrentMenuItem] = useState<MenuItem>({
-        category: '',
-        name: '',
-        price: ''
+        categoryId: '',
+        itemName: '',
+        itemPrice: 0,
+        menuImage: ''
     });
 
-    const options: SelectOption[] = [
+    const [currentCoupon, setCurrentCoupon] = useState<Coupon>({
+        code: '',
+        discountType: 'percentage',
+        discountValue: 0,
+        validFrom: new Date().toISOString().split('T')[0],
+        validUntil: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+        minOrderAmount: undefined,
+        maxDiscountAmount: undefined,
+        applicableCategories: [],
+        applicableItems: [],
+        couponImage: '',
+    });
+
+    const businessTypeOptions: SelectOption[] = [
         { value: '1', label: 'Liquor Store' },
         { value: '2', label: 'Pub' },
         { value: '3', label: 'Night Club' },
@@ -125,18 +249,84 @@ export default function BusinessAddListing() {
         { value: '8', label: 'Other Alcohol Services' },
     ];
 
-    const city: SelectOption[] = [
-        { value: '1', label: 'Bhopal' },
-        { value: '2', label: 'Indore' },
-        { value: '3', label: 'Panna' },
-        { value: '4', label: 'Jabalpur' },
-        { value: '5', label: 'Gwalior' },
-        { value: '6', label: 'Satna' },
-        { value: '7', label: 'Katani' },
-        { value: '8', label: 'Chhatarpur' },
-    ]
+    const cityOptions: SelectOption[] = [
+        { value: '1', label: 'Mumbai' },
+        { value: '2', label: 'Delhi' },
+        { value: '3', label: 'Bengaluru' },
+        { value: '4', label: 'Hyderabad' },
+        { value: '5', label: 'Ahmedabad' },
+        { value: '6', label: 'Chennai' },
+        { value: '7', label: 'Kolkata' },
+        { value: '8', label: 'Pune' },
+        { value: '9', label: 'Jaipur' },
+        { value: '10', label: 'Lucknow' },
+        { value: '11', label: 'Bhopal' },
+        { value: '12', label: 'Indore' },
+        { value: '13', label: 'Panna' },
+        { value: '14', label: 'Jabalpur' },
+        { value: '15', label: 'Gwalior' },
+        { value: '16', label: 'Satna' },
+        { value: '17', label: 'Katni' },
+        { value: '18', label: 'Chhatarpur' },
+        { value: '19', label: 'Varanasi' },
+        { value: '20', label: 'Patna' },
+        { value: '21', label: 'Ranchi' },
+        { value: '22', label: 'Raipur' },
+        { value: '23', label: 'Nagpur' },
+        { value: '24', label: 'Kanpur' },
+        { value: '25', label: 'Surat' },
+    ];
 
-    const time: SelectOption[] = [
+
+    const countryOptions: SelectOption[] = [
+        { value: '1', label: 'India' },
+        { value: '2', label: 'Canada' },
+        { value: '3', label: 'United Kingdom' },
+        { value: '4', label: 'Australia' },
+        { value: '5', label: 'United States' },
+    ];
+
+    const stateOptions: SelectOption[] = [
+        { value: 'AN', label: 'Andaman and Nicobar Islands' },
+        { value: 'AP', label: 'Andhra Pradesh' },
+        { value: 'AR', label: 'Arunachal Pradesh' },
+        { value: 'AS', label: 'Assam' },
+        { value: 'BR', label: 'Bihar' },
+        { value: 'CH', label: 'Chandigarh' },
+        { value: 'CT', label: 'Chhattisgarh' },
+        { value: 'DN', label: 'Dadra and Nagar Haveli and Daman and Diu' },
+        { value: 'DL', label: 'Delhi' },
+        { value: 'GA', label: 'Goa' },
+        { value: 'GJ', label: 'Gujarat' },
+        { value: 'HR', label: 'Haryana' },
+        { value: 'HP', label: 'Himachal Pradesh' },
+        { value: 'JK', label: 'Jammu and Kashmir' },
+        { value: 'JH', label: 'Jharkhand' },
+        { value: 'KA', label: 'Karnataka' },
+        { value: 'KL', label: 'Kerala' },
+        { value: 'LA', label: 'Ladakh' },
+        { value: 'LD', label: 'Lakshadweep' },
+        { value: 'MP', label: 'Madhya Pradesh' },
+        { value: 'MH', label: 'Maharashtra' },
+        { value: 'MN', label: 'Manipur' },
+        { value: 'ML', label: 'Meghalaya' },
+        { value: 'MZ', label: 'Mizoram' },
+        { value: 'NL', label: 'Nagaland' },
+        { value: 'OR', label: 'Odisha' },
+        { value: 'PY', label: 'Puducherry' },
+        { value: 'PB', label: 'Punjab' },
+        { value: 'RJ', label: 'Rajasthan' },
+        { value: 'SK', label: 'Sikkim' },
+        { value: 'TN', label: 'Tamil Nadu' },
+        { value: 'TS', label: 'Telangana' },
+        { value: 'TR', label: 'Tripura' },
+        { value: 'UP', label: 'Uttar Pradesh' },
+        { value: 'UT', label: 'Uttarakhand' },
+        { value: 'WB', label: 'West Bengal' }
+    ];
+
+
+    const timeOptions: TimeOption[] = [
         { value: 'closed', label: 'Closed' },
         { value: '1:00 AM', label: '1 :00 AM' },
         { value: '2:00 AM', label: '2 :00 AM' },
@@ -162,9 +352,9 @@ export default function BusinessAddListing() {
         { value: '10:00 PM', label: '10 :00 PM' },
         { value: '11:00 PM', label: '11 :00 PM' },
         { value: '12:00 PM', label: '12 :00 PM' },
-    ]
+    ];
 
-    const menu: SelectOption[] = [
+    const menuCategoryOptions: SelectOption[] = [
         { value: '1', label: 'Cocktails' },
         { value: '2', label: 'Whiskey' },
         { value: '3', label: 'Beer' },
@@ -175,26 +365,26 @@ export default function BusinessAddListing() {
         { value: '8', label: 'Mocktails' },
     ];
 
-    const features = [
-        "Live Music",
-        "Happy Hour",
-        "Outdoor Seating",
-        "Dance Floor",
-        "Smoking Area",
-        "Hookah/Sheesha Available",
-        "Ladies Night",
-        "DJ Available",
-        "Bar Games (Darts, Pool)",
-        "Bottle Service",
-        "Craft Beer Available",
-        "Whiskey Collection",
-        "Cocktail Specials",
-        "Open Late",
-        "21+ Age Only",
-        "Private Events/Parties",
-        "Accepts Credit Cards",
-        "Home Delivery (Liquor)",
-        "Lounge Seating"
+    const featureOptions: SelectOption[] = [
+        { value: '1', label: 'Live Music' },
+        { value: '2', label: 'Happy Hour' },
+        { value: '3', label: 'Outdoor Seating' },
+        { value: '4', label: 'Dance Floor' },
+        { value: '5', label: 'Smoking Area' },
+        { value: '6', label: 'Hookah/Sheesha Available' },
+        { value: '7', label: 'Ladies Night' },
+        { value: '8', label: 'DJ Available' },
+        { value: '9', label: 'Bar Games (Darts, Pool)' },
+        { value: '10', label: 'Bottle Service' },
+        { value: '11', label: 'Craft Beer Available' },
+        { value: '12', label: 'Whiskey Collection' },
+        { value: '13', label: 'Cocktail Specials' },
+        { value: '14', label: 'Open Late' },
+        { value: '15', label: '21+ Age Only' },
+        { value: '16', label: 'Private Events/Parties' },
+        { value: '17', label: 'Accepts Credit Cards' },
+        { value: '18', label: 'Home Delivery (Liquor)' },
+        { value: '19', label: 'Lounge Seating' }
     ];
 
     const days = [
@@ -211,7 +401,7 @@ export default function BusinessAddListing() {
         const { name, value } = e.target;
         setCurrentMenuItem(prev => ({
             ...prev,
-            [name]: value
+            [name]: name === 'itemPrice' ? Number(value) : value
         }));
     };
 
@@ -219,38 +409,22 @@ export default function BusinessAddListing() {
         if (selected) {
             setCurrentMenuItem(prev => ({
                 ...prev,
-                category: selected.value
+                categoryId: selected.value
             }));
         }
     };
 
     const addMenuItem = () => {
-        if (currentMenuItem.category && currentMenuItem.name && currentMenuItem.price) {
-            append(currentMenuItem);
+        if (currentMenuItem.categoryId && currentMenuItem.itemName && currentMenuItem.itemPrice > 0) {
+            appendMenu(currentMenuItem);
             setCurrentMenuItem({
-                category: '',
-                name: '',
-                price: ''
+                categoryId: '',
+                itemName: '',
+                itemPrice: 0,
+                menuImage: ''
             });
         }
     };
-
-    const [currentCoupon, setCurrentCoupon] = useState<Coupon>({
-        code: '',
-        discountType: 'percentage',
-        discountValue: 0,
-        validFrom: new Date().toISOString().split('T')[0],
-        validUntil: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-        minOrderAmount: undefined,
-        maxDiscountAmount: undefined,
-        applicableCategories: [],
-        applicableItems: []
-    });
-
-    const { fields: couponFields, append: appendCoupon, remove: removeCoupon } = useFieldArray({
-        control,
-        name: "coupons"
-    });
 
     const handleCouponChange = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
         const { name, value } = e.target;
@@ -278,7 +452,10 @@ export default function BusinessAddListing() {
 
     const addCoupon = () => {
         if (currentCoupon.code && currentCoupon.discountValue > 0) {
-            appendCoupon(currentCoupon);
+            appendCoupon({
+                ...currentCoupon,
+                discountType: currentCoupon.discountType
+            });
             setCurrentCoupon({
                 code: '',
                 discountType: 'percentage',
@@ -288,7 +465,8 @@ export default function BusinessAddListing() {
                 minOrderAmount: undefined,
                 maxDiscountAmount: undefined,
                 applicableCategories: [],
-                applicableItems: []
+                applicableItems: [],
+                couponImage: ''
             });
         }
     };
@@ -299,25 +477,20 @@ export default function BusinessAddListing() {
             setSuccessMessage('');
             setErrorMessage('');
 
+            // Prepare final form data
             const formData = {
                 ...data,
-                features: features.filter((_, index) => data[`feature_${index}` as keyof FormData]),
-                workingHours: days.map(day => {
-                    const dayLower = day.toLowerCase();
-                    const opening = data[`${dayLower}Opening` as keyof FormData] as TimeOption;
-                    const closing = data[`${dayLower}Closing` as keyof FormData] as TimeOption;
-
-                    return {
-                        day,
-                        openingTime: opening?.value || 'Closed',
-                        closingTime: closing?.value || 'Closed'
-                    };
-                }),
-                is24x7: data.is24x7 || false
+                isCoupon: data.businessCouponReqs.length > 0
             };
 
-            console.log('Form data to be submitted:', formData);
-            setSuccessMessage('Listing submitted successfully!');
+            // Call API service
+            const res = await adminServices.createBusiness(formData);
+
+            if (res.success) {
+                setSuccessMessage('Business created successfully!');
+            } else {
+                setErrorMessage(res.message || 'Failed to create business');
+            }
         } catch (error) {
             console.error('Submission error:', error);
             setErrorMessage('Failed to submit listing. Please try again.');
@@ -369,35 +542,114 @@ export default function BusinessAddListing() {
                                                         <div className="row">
                                                             <div className="col-xl-12 col-lg-12 col-md-12 col-sm-12">
                                                                 <div className="form-group form-border">
-                                                                    <label className="lableTitle">Listing Title<BsPatchQuestionFill className="lableTip" data-bs-toggle="tooltip" data-bs-title="Name of your business" /></label>
+                                                                    <label className="lableTitle">Business Name<BsPatchQuestionFill className="lableTip" data-bs-toggle="tooltip" data-bs-title="Name of your business" /></label>
                                                                     <input
                                                                         type="text"
-                                                                        className={`form-control rounded ${errors.title ? 'is-invalid' : ''}`}
-                                                                        placeholder="Decathlon Sport House"
-                                                                        {...register('title', { required: 'Listing title is required' })}
+                                                                        className={`form-control rounded ${errors.name ? 'is-invalid' : ''}`}
+                                                                        placeholder="Enter Business Name"
+                                                                        {...register('name', { required: 'Business Name is required' })}
                                                                     />
-                                                                    {renderError(errors.title)}
+                                                                    {renderError(errors.name)}
                                                                 </div>
                                                             </div>
+
+                                                            <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
+                                                                <div className="form-group form-border">
+                                                                    <label className="lableTitle">Owner Name</label>
+                                                                    <input
+                                                                        type="text"
+                                                                        className={`form-control rounded ${errors.ownerName ? 'is-invalid' : ''}`}
+                                                                        placeholder="Owner's Full Name"
+                                                                        {...register('ownerName', { required: 'Owner name is required' })}
+                                                                    />
+                                                                    {renderError(errors.ownerName)}
+                                                                </div>
+                                                            </div>
+
+                                                            <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
+                                                                <div className="form-group form-border">
+                                                                    <label className="lableTitle">First Name</label>
+                                                                    <input
+                                                                        type="text"
+                                                                        className={`form-control rounded ${errors.firstName ? 'is-invalid' : ''}`}
+                                                                        placeholder="First Name"
+                                                                        {...register('firstName', { required: 'First name is required' })}
+                                                                    />
+                                                                    {renderError(errors.firstName)}
+                                                                </div>
+                                                            </div>
+
+                                                            <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
+                                                                <div className="form-group form-border">
+                                                                    <label className="lableTitle">Last Name</label>
+                                                                    <input
+                                                                        type="text"
+                                                                        className={`form-control rounded ${errors.lastName ? 'is-invalid' : ''}`}
+                                                                        placeholder="Last Name"
+                                                                        {...register('lastName', { required: 'Last name is required' })}
+                                                                    />
+                                                                    {renderError(errors.lastName)}
+                                                                </div>
+                                                            </div>
+
+                                                            <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
+                                                                <div className="form-group form-border">
+                                                                    <label className="lableTitle">Email</label>
+                                                                    <input
+                                                                        type="email"
+                                                                        className={`form-control rounded ${errors.email ? 'is-invalid' : ''}`}
+                                                                        placeholder="Email Address"
+                                                                        {...register('email', {
+                                                                            required: 'Email is required',
+                                                                            pattern: {
+                                                                                value: /^\S+@\S+$/i,
+                                                                                message: 'Invalid email format'
+                                                                            }
+                                                                        })}
+                                                                    />
+                                                                    {renderError(errors.email)}
+                                                                </div>
+                                                            </div>
+
+                                                            <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
+                                                                <div className="form-group form-border">
+                                                                    <label className="lableTitle">Mobile Number</label>
+                                                                    <input
+                                                                        type="text"
+                                                                        className={`form-control rounded ${errors.mobileNumber ? 'is-invalid' : ''}`}
+                                                                        placeholder="Mobile Number"
+                                                                        {...register('mobileNumber', {
+                                                                            required: 'Mobile number is required',
+                                                                            pattern: {
+                                                                                value: /^[0-9]{10}$/,
+                                                                                message: 'Invalid phone number'
+                                                                            }
+                                                                        })}
+                                                                    />
+                                                                    {renderError(errors.mobileNumber)}
+                                                                </div>
+                                                            </div>
+
                                                             <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                 <div className="form-group form-border">
                                                                     <label className="lableTitle">Category</label>
                                                                     <div className="selects">
                                                                         <Select<SelectOption>
-                                                                            placeholder="Eat & Drinking"
-                                                                            options={options}
-                                                                            className={`categories form-control ${errors.category ? 'is-invalid' : ''}`}
+                                                                            placeholder="Select Category"
+                                                                            options={businessTypeOptions}
+                                                                            className={`categories form-control ${errors.businessTypeId ? 'is-invalid' : ''}`}
                                                                             onChange={(selected) => {
                                                                                 if (selected) {
-                                                                                    setValue('category', selected.value, { shouldValidate: true });
+                                                                                    setValue('businessTypeId', selected.value, { shouldValidate: true });
                                                                                 }
                                                                             }}
-                                                                            value={options.find(option => option.value === watch('category'))}
+                                                                            value={businessTypeOptions.find(option => option.value === watch('businessTypeId'))}
                                                                         />
-                                                                        {renderError(errors.category)}
+                                                                        {renderError(errors.businessTypeId)}
                                                                     </div>
                                                                 </div>
                                                             </div>
+
                                                             <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                 <div className="form-group form-border">
                                                                     <label className="lableTitle">Keywords<BsPatchQuestionFill className="lableTip" data-bs-toggle="tooltip" data-bs-title="Maximum 10 keywords related with business" /></label>
@@ -409,6 +661,7 @@ export default function BusinessAddListing() {
                                                                     />
                                                                 </div>
                                                             </div>
+
                                                             <div className="col-xl-12 col-lg-12 col-md-12 col-sm-12">
                                                                 <div className="form-group form-border">
                                                                     <label className="lableTitle">About Listing</label>
@@ -445,71 +698,82 @@ export default function BusinessAddListing() {
                                                                     <label className="lableTitle">Address</label>
                                                                     <input
                                                                         type="text"
-                                                                        className={`form-control rounded ${errors.address ? 'is-invalid' : ''}`}
+                                                                        className={`form-control rounded ${errors.businessAddressReq?.address ? 'is-invalid' : ''}`}
                                                                         placeholder="202 Near houset market"
-                                                                        {...register('address', { required: 'Address is required' })}
+                                                                        {...register('businessAddressReq.address', { required: 'Address is required' })}
                                                                     />
-                                                                    {renderError(errors.address)}
+                                                                    {renderError(errors.businessAddressReq?.address)}
                                                                 </div>
                                                             </div>
+
                                                             <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                 <div className="form-group form-border">
                                                                     <label className="lableTitle">City</label>
                                                                     <div className="selects">
                                                                         <Select
-                                                                            options={city}
-                                                                            placeholder="City, Country or zip"
-                                                                            className={`location form-control ${errors.city ? 'is-invalid' : ''}`}
+                                                                            options={cityOptions}
+                                                                            placeholder="Select City"
+                                                                            className={`location form-control ${errors.businessAddressReq?.city ? 'is-invalid' : ''}`}
                                                                             onChange={(selected) => {
                                                                                 if (selected) {
-                                                                                    setValue('city', selected.value, { shouldValidate: true });
+                                                                                    setValue('businessAddressReq.city', selected.label, { shouldValidate: true });
                                                                                 }
                                                                             }}
+                                                                            value={cityOptions.find(option => option.label === watch('businessAddressReq.city'))}
                                                                         />
-                                                                        {renderError(errors.city)}
+                                                                        {renderError(errors.businessAddressReq?.city)}
                                                                     </div>
                                                                 </div>
                                                             </div>
+
                                                             <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                 <div className="form-group form-border">
                                                                     <label className="lableTitle">State</label>
-                                                                    <input
-                                                                        type="text"
-                                                                        className={`form-control rounded ${errors.state ? 'is-invalid' : ''}`}
-                                                                        placeholder="State"
-                                                                        {...register('state', { required: 'State is required' })}
-                                                                    />
-                                                                    {renderError(errors.state)}
+                                                                    <div className="selects">
+                                                                        <Select
+                                                                            options={stateOptions}
+                                                                            placeholder="Select State"
+                                                                            className={`location form-control ${errors.businessAddressReq?.stateId ? 'is-invalid' : ''}`}
+                                                                            onChange={(selected) => {
+                                                                                if (selected) {
+                                                                                    setValue('businessAddressReq.stateId', selected.value, { shouldValidate: true });
+                                                                                }
+                                                                            }}
+                                                                            value={stateOptions.find(option => option.value === watch('businessAddressReq.stateId'))}
+                                                                        />
+                                                                        {renderError(errors.businessAddressReq?.stateId)}
+                                                                    </div>
                                                                 </div>
                                                             </div>
 
                                                             <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                 <div className="form-group form-border">
-                                                                    <label className="lableTitle">Postal Code</label>
-                                                                    <input
-                                                                        type="text"
-                                                                        className={`form-control rounded ${errors.postalCode ? 'is-invalid' : ''}`}
-                                                                        placeholder="Postal Code"
-                                                                        {...register('postalCode', {
-                                                                            required: 'Postal code is required',
-                                                                            pattern: {
-                                                                                value: /^[0-9]+$/,
-                                                                                message: 'Postal code should contain only numbers'
-                                                                            }
-                                                                        })}
-                                                                    />
-                                                                    {renderError(errors.postalCode)}
+                                                                    <label className="lableTitle">Country</label>
+                                                                    <div className="selects">
+                                                                        <Select
+                                                                            options={countryOptions}
+                                                                            placeholder="Select Country"
+                                                                            className={`location form-control ${errors.businessAddressReq?.countryId ? 'is-invalid' : ''}`}
+                                                                            onChange={(selected) => {
+                                                                                if (selected) {
+                                                                                    setValue('businessAddressReq.countryId', selected.value, { shouldValidate: true });
+                                                                                }
+                                                                            }}
+                                                                            value={countryOptions.find(option => option.value === watch('businessAddressReq.countryId'))}
+                                                                        />
+                                                                        {renderError(errors.businessAddressReq?.countryId)}
+                                                                    </div>
                                                                 </div>
                                                             </div>
 
                                                             <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                 <div className="form-group form-border">
-                                                                    <label className="lableTitle">Zip-Code</label>
+                                                                    <label className="lableTitle">Zip Code</label>
                                                                     <input
                                                                         type="text"
-                                                                        className={`form-control rounded ${errors.zipCode ? 'is-invalid' : ''}`}
+                                                                        className={`form-control rounded ${errors.businessAddressReq?.zipcode ? 'is-invalid' : ''}`}
                                                                         placeholder="Zip Code"
-                                                                        {...register('zipCode', {
+                                                                        {...register('businessAddressReq.zipcode', {
                                                                             required: 'Zip code is required',
                                                                             pattern: {
                                                                                 value: /^[0-9]+$/,
@@ -517,7 +781,41 @@ export default function BusinessAddListing() {
                                                                             }
                                                                         })}
                                                                     />
-                                                                    {renderError(errors.zipCode)}
+                                                                    {renderError(errors.businessAddressReq?.zipcode)}
+                                                                </div>
+                                                            </div>
+
+                                                            <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
+                                                                <div className="form-group form-border">
+                                                                    <label className="lableTitle">Longitude</label>
+                                                                    <input
+                                                                        type="number"
+                                                                        step="any"
+                                                                        className={`form-control rounded ${errors.businessAddressReq?.longitude ? 'is-invalid' : ''}`}
+                                                                        placeholder="Longitude"
+                                                                        {...register('businessAddressReq.longitude', {
+                                                                            required: 'Longitude is required',
+                                                                            valueAsNumber: true
+                                                                        })}
+                                                                    />
+                                                                    {renderError(errors.businessAddressReq?.longitude)}
+                                                                </div>
+                                                            </div>
+
+                                                            <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
+                                                                <div className="form-group form-border">
+                                                                    <label className="lableTitle">Latitude</label>
+                                                                    <input
+                                                                        type="number"
+                                                                        step="any"
+                                                                        className={`form-control rounded ${errors.businessAddressReq?.latitude ? 'is-invalid' : ''}`}
+                                                                        placeholder="Latitude"
+                                                                        {...register('businessAddressReq.latitude', {
+                                                                            required: 'Latitude is required',
+                                                                            valueAsNumber: true
+                                                                        })}
+                                                                    />
+                                                                    {renderError(errors.businessAddressReq?.latitude)}
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -533,13 +831,15 @@ export default function BusinessAddListing() {
                                                         <h4 className="fs-5 fw-medium"><BsImages className="text-primary me-2" />Logo & Gallery</h4>
                                                     </div>
                                                     <ImageUplod
-                                                        onLogoUpload={(file) => setValue('logo', file)}
-                                                        onFeaturedUpload={(files) => setValue('featuredImages', files)}
-                                                        onGalleryUpload={(files) => setValue('galleryFiles', files)}
+                                                        onLogoUpload={(file) => setValue('logoImageUrl', file)}
+                                                        onFeaturedUpload={(files) => setValue('featuresImage', files)}
+                                                        onGalleryUpload={(files: GalleryFile[]) => {
+                                                            const stringData = files.map(file => file.data);
+                                                            setValue('galleryImage', stringData);
+                                                        }}
                                                     />
                                                 </div>
                                             </div>
-
                                         </div>
 
                                         <div className="row align-items-start g-4 mb-lg-5 mb-4">
@@ -550,42 +850,71 @@ export default function BusinessAddListing() {
                                                     </div>
                                                     <div className="card-body">
                                                         <div className="row">
-                                                            {days.map(day => {
-                                                                const dayLower = day.toLowerCase();
-                                                                return (
-                                                                    <div className="form-group form-border" key={day}>
-                                                                        <div className="row align-items-center g-3">
-                                                                            <label className="lableTitle col-lg-2 col-md-2">{day}</label>
-                                                                            <div className="col-lg-5 col-md-5">
-                                                                                <Select
-                                                                                    className={`openingtime chosen-select border ${errors[`${dayLower}Opening` as keyof FormData] ? 'is-invalid' : ''}`}
-                                                                                    options={time}
-                                                                                    placeholder="Opening Time"
-                                                                                    onChange={(selected) => {
-                                                                                        if (selected) {
-                                                                                            setValue(`${dayLower}Opening` as keyof FormData, selected, { shouldValidate: true });
-                                                                                        }
-                                                                                    }}
-                                                                                />
-                                                                                {renderError(errors[`${dayLower}Opening` as keyof FormData] as FieldError)}
-                                                                            </div>
-                                                                            <div className="col-lg-5 col-md-5">
-                                                                                <Select
-                                                                                    className={`closingtime chosen-select border ${errors[`${dayLower}Closing` as keyof FormData] ? 'is-invalid' : ''}`}
-                                                                                    options={time}
-                                                                                    placeholder="Closing Time"
-                                                                                    onChange={(selected) => {
-                                                                                        if (selected) {
-                                                                                            setValue(`${dayLower}Closing` as keyof FormData, selected, { shouldValidate: true });
-                                                                                        }
-                                                                                    }}
-                                                                                />
-                                                                                {renderError(errors[`${dayLower}Closing` as keyof FormData] as FieldError)}
-                                                                            </div>
+                                                            {days.map(day => (
+                                                                <div className="form-group form-border" key={day}>
+                                                                    <div className="row align-items-center g-3">
+                                                                        <label className="lableTitle col-lg-2 col-md-2">{day}</label>
+                                                                        <div className="col-lg-5 col-md-5">
+                                                                            <Select
+                                                                                className="openingtime chosen-select border"
+                                                                                options={timeOptions}
+                                                                                placeholder="Opening Time"
+                                                                                onChange={(selected) => {
+                                                                                    const currentHours = [...watch('workingHoursReq')];
+                                                                                    const index = currentHours.findIndex(h => h.day === day);
+
+                                                                                    if (index !== -1) {
+                                                                                        currentHours[index] = {
+                                                                                            ...currentHours[index],
+                                                                                            openingTime: selected?.value || ''
+                                                                                        };
+                                                                                    } else {
+                                                                                        currentHours.push({
+                                                                                            day,
+                                                                                            openingTime: selected?.value || '',
+                                                                                            closingTime: ''
+                                                                                        });
+                                                                                    }
+
+                                                                                    setValue('workingHoursReq', currentHours);
+                                                                                }}
+                                                                                value={timeOptions.find(option =>
+                                                                                    option.value === watch('workingHoursReq')?.find(h => h.day === day)?.openingTime
+                                                                                )}
+                                                                            />
+                                                                        </div>
+                                                                        <div className="col-lg-5 col-md-5">
+                                                                            <Select
+                                                                                className="closingtime chosen-select border"
+                                                                                options={timeOptions}
+                                                                                placeholder="Closing Time"
+                                                                                onChange={(selected) => {
+                                                                                    const currentHours = [...watch('workingHoursReq')];
+                                                                                    const index = currentHours.findIndex(h => h.day === day);
+
+                                                                                    if (index !== -1) {
+                                                                                        currentHours[index] = {
+                                                                                            ...currentHours[index],
+                                                                                            closingTime: selected?.value || ''
+                                                                                        };
+                                                                                    } else {
+                                                                                        currentHours.push({
+                                                                                            day,
+                                                                                            openingTime: '',
+                                                                                            closingTime: selected?.value || ''
+                                                                                        });
+                                                                                    }
+
+                                                                                    setValue('workingHoursReq', currentHours);
+                                                                                }}
+                                                                                value={timeOptions.find(option =>
+                                                                                    option.value === watch('workingHoursReq')?.find(h => h.day === day)?.closingTime
+                                                                                )}
+                                                                            />
                                                                         </div>
                                                                     </div>
-                                                                );
-                                                            })}
+                                                                </div>
+                                                            ))}
 
                                                             <div className="form-check mt-4 ps-5">
                                                                 <input
@@ -611,16 +940,26 @@ export default function BusinessAddListing() {
                                                     <div className="card-body">
                                                         <div className="amenitiesFeatures">
                                                             <ul className="p-0 row align-items-start justify-content-start g-4">
-                                                                {features.map((feature, index) => (
+                                                                {featureOptions.map((feature, index) => (
                                                                     <li key={index} className="col-xl-4 col-lg-4 col-md-4 col-sm-6">
                                                                         <div className="form-check">
                                                                             <input
-                                                                                id={`am${index}`}
+                                                                                id={`feature_${index}`}
                                                                                 className="form-check-input"
                                                                                 type="checkbox"
-                                                                                {...register(`feature_${index}` as keyof FormData)}
+                                                                                value={feature.value}
+                                                                                {...register('featuresId', {
+                                                                                    onChange: (e) => {
+                                                                                        const currentFeatures = [...watch('featuresId')];
+                                                                                        if (e.target.checked) {
+                                                                                            setValue('featuresId', [...currentFeatures, feature.value]);
+                                                                                        } else {
+                                                                                            setValue('featuresId', currentFeatures.filter(id => id !== feature.value));
+                                                                                        }
+                                                                                    }
+                                                                                })}
                                                                             />
-                                                                            <label htmlFor={`am${index}`} className="form-check-label">{feature}</label>
+                                                                            <label htmlFor={`feature_${index}`} className="form-check-label">{feature.label}</label>
                                                                         </div>
                                                                     </li>
                                                                 ))}
@@ -639,28 +978,37 @@ export default function BusinessAddListing() {
                                                     </div>
                                                     <div className="card-body">
                                                         <div className="row">
-                                                            <div className="col-xl-12 col-lg-12 col-md-12 col-sm-12">
+                                                            <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
                                                                 <div className="form-group form-border">
                                                                     <label className="lableTitle">Item Name</label>
                                                                     <input
                                                                         type="text"
                                                                         className="form-control rounded"
                                                                         placeholder="Item Name"
-                                                                        name="name"
-                                                                        value={currentMenuItem.name}
+                                                                        name="itemName"
+                                                                        value={currentMenuItem.itemName}
                                                                         onChange={handleMenuChange}
                                                                     />
                                                                 </div>
                                                             </div>
+                                                            <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
+                                                                <ImageUploadField
+                                                                    id="menuItemImage"
+                                                                    label="Menu Item Image"
+                                                                    value={currentMenuItem.menuImage || ''}
+                                                                    onChange={(image) => setCurrentMenuItem(prev => ({ ...prev, menuImage: image }))}
+                                                                />
+                                                            </div>
+
                                                             <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
                                                                 <div className="form-group form-border">
                                                                     <label className="lableTitle">Choose Category<BsPatchQuestionFill className="lableTip" data-bs-toggle="tooltip" data-bs-title="Choose your Item Category" /></label>
                                                                     <div className="selects">
                                                                         <Select
                                                                             className="categories form-control"
-                                                                            options={menu}
+                                                                            options={menuCategoryOptions}
                                                                             placeholder="All Categories"
-                                                                            value={menu.find(option => option.value === currentMenuItem.category)}
+                                                                            value={menuCategoryOptions.find(option => option.value === currentMenuItem.categoryId)}
                                                                             onChange={handleMenuCategoryChange}
                                                                         />
                                                                     </div>
@@ -670,11 +1018,13 @@ export default function BusinessAddListing() {
                                                                 <div className="form-group form-border">
                                                                     <label className="lableTitle">Item Price in USD</label>
                                                                     <input
-                                                                        type="text"
+                                                                        type="number"
+                                                                        min="0"
+                                                                        step="0.01"
                                                                         className="form-control rounded"
                                                                         placeholder="Price"
-                                                                        name="price"
-                                                                        value={currentMenuItem.price}
+                                                                        name="itemPrice"
+                                                                        value={currentMenuItem.itemPrice || ''}
                                                                         onChange={handleMenuChange}
                                                                     />
                                                                 </div>
@@ -687,7 +1037,7 @@ export default function BusinessAddListing() {
                                                                             type="button"
                                                                             className="btn btn-sm btn-light-primary fw-medium rounded-pill"
                                                                             onClick={addMenuItem}
-                                                                            disabled={!currentMenuItem.category || !currentMenuItem.name || !currentMenuItem.price}
+                                                                            disabled={!currentMenuItem.categoryId || !currentMenuItem.itemName || currentMenuItem.itemPrice <= 0}
                                                                         >
                                                                             <BsPlusCircle className="me-1" />Add Item
                                                                         </button>
@@ -695,13 +1045,14 @@ export default function BusinessAddListing() {
                                                                 </div>
                                                             </div>
 
-                                                            {fields.length > 0 && (
+                                                            {menuFields.length > 0 && (
                                                                 <div className="col-xl-12 col-lg-12 col-md-12 col-sm-12 mt-4">
                                                                     <h6>Added Menu Items:</h6>
                                                                     <div className="table-responsive">
                                                                         <table className="table table-striped">
                                                                             <thead>
                                                                                 <tr>
+                                                                                    <th>Item Image</th>
                                                                                     <th>Item Name</th>
                                                                                     <th>Category</th>
                                                                                     <th>Price</th>
@@ -709,16 +1060,26 @@ export default function BusinessAddListing() {
                                                                                 </tr>
                                                                             </thead>
                                                                             <tbody>
-                                                                                {fields.map((item, index) => (
+                                                                                {menuFields.map((item, index) => (
                                                                                     <tr key={item.id}>
-                                                                                        <td>{item.name}</td>
-                                                                                        <td>{menu.find(m => m.value === item.category)?.label}</td>
-                                                                                        <td>${item.price}</td>
+                                                                                        <td>
+                                                                                            {item.menuImage && (
+                                                                                                <img
+                                                                                                    src={item.menuImage}
+                                                                                                    alt={item.itemName}
+                                                                                                    className="img-thumbnail"
+                                                                                                    style={{ maxWidth: '50px', maxHeight: '50px' }}
+                                                                                                />
+                                                                                            )}
+                                                                                        </td>
+                                                                                        <td>{item.itemName}</td>
+                                                                                        <td>{menuCategoryOptions.find(m => m.value === item.categoryId)?.label}</td>
+                                                                                        <td>${item.itemPrice.toFixed(2)}</td>
                                                                                         <td>
                                                                                             <button
                                                                                                 type="button"
                                                                                                 className="btn btn-sm btn-outline-danger"
-                                                                                                onClick={() => remove(index)}
+                                                                                                onClick={() => removeMenu(index)}
                                                                                             >
                                                                                                 <BsX /> Remove
                                                                                             </button>
@@ -757,6 +1118,15 @@ export default function BusinessAddListing() {
                                                                     />
                                                                 </div>
                                                             </div>
+                                                            <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
+                                                                <ImageUploadField
+                                                                    id="couponImage"
+                                                                    label="Coupon Image"
+                                                                    value={currentCoupon.couponImage || ''}
+                                                                    onChange={(image) => setCurrentCoupon(prev => ({ ...prev, couponImage: image }))}
+                                                                />
+                                                            </div>
+
                                                             <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
                                                                 <div className="form-group form-border">
                                                                     <label className="lableTitle">Discount Type</label>
@@ -849,10 +1219,12 @@ export default function BusinessAddListing() {
                                                                     <label className="lableTitle">Applicable Categories (Leave empty for all)</label>
                                                                     <Select
                                                                         isMulti
-                                                                        options={menu}
+                                                                        options={menuCategoryOptions}
                                                                         className="categories form-control"
                                                                         placeholder="Select categories"
-                                                                        value={menu.filter(option => currentCoupon.applicableCategories?.includes(option.value))}
+                                                                        value={menuCategoryOptions.filter(option =>
+                                                                            currentCoupon.applicableCategories?.includes(option.value)
+                                                                        )}
                                                                         onChange={handleCouponCategoryChange}
                                                                     />
                                                                 </div>
@@ -862,12 +1234,12 @@ export default function BusinessAddListing() {
                                                                     <label className="lableTitle">Applicable Items (Leave empty for all in selected categories)</label>
                                                                     <Select
                                                                         isMulti
-                                                                        options={fields.map(item => ({ value: item.name, label: item.name }))}
+                                                                        options={menuFields.map(item => ({ value: item.itemName, label: item.itemName }))}
                                                                         className="items form-control"
                                                                         placeholder="Select specific items"
-                                                                        value={fields
-                                                                            .filter(item => currentCoupon.applicableItems?.includes(item.name))
-                                                                            .map(item => ({ value: item.name, label: item.name }))}
+                                                                        value={menuFields
+                                                                            .filter(item => currentCoupon.applicableItems?.includes(item.itemName))
+                                                                            .map(item => ({ value: item.itemName, label: item.itemName }))}
                                                                         onChange={handleCouponItemChange}
                                                                     />
                                                                 </div>
@@ -895,6 +1267,7 @@ export default function BusinessAddListing() {
                                                                         <table className="table table-striped">
                                                                             <thead>
                                                                                 <tr>
+                                                                                    <th>Image</th>
                                                                                     <th>Code</th>
                                                                                     <th>Discount</th>
                                                                                     <th>Valid Dates</th>
@@ -906,6 +1279,16 @@ export default function BusinessAddListing() {
                                                                             <tbody>
                                                                                 {couponFields.map((coupon, index) => (
                                                                                     <tr key={coupon.id}>
+                                                                                        <td>
+                                                                                            {coupon.couponImage && (
+                                                                                                <img
+                                                                                                    src={coupon.couponImage}
+                                                                                                    alt={coupon.code}
+                                                                                                    className="img-thumbnail"
+                                                                                                    style={{ maxWidth: '50px', maxHeight: '50px' }}
+                                                                                                />
+                                                                                            )}
+                                                                                        </td>
                                                                                         <td><strong>{coupon.code}</strong></td>
                                                                                         <td>
                                                                                             {coupon.discountType === 'percentage'
@@ -925,10 +1308,16 @@ export default function BusinessAddListing() {
                                                                                                 : 'None'}
                                                                                         </td>
                                                                                         <td>
-                                                                                            {(coupon.applicableItems || []).length > 0 && (
+                                                                                            {(coupon.applicableItems || []).length > 0 ? (
                                                                                                 <span className="text-muted small d-block">
                                                                                                     {(coupon.applicableItems || []).length} specific items
                                                                                                 </span>
+                                                                                            ) : coupon.applicableCategories?.length ? (
+                                                                                                <span className="text-muted small d-block">
+                                                                                                    {coupon.applicableCategories.length} categories
+                                                                                                </span>
+                                                                                            ) : (
+                                                                                                <span>All items</span>
                                                                                             )}
                                                                                         </td>
                                                                                         <td>

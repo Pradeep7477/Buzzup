@@ -206,6 +206,7 @@ export default function EventAddListing() {
             <section className="p-0">
                 <div className="container-fluid p-0">
                     <div className="row user-dashboard g-0">
+                        <AdminSidebar />
                         <div className="col-xl-10 col-lg-9 col-md-12 pt-lg-0 pt-5">
                             <div className="user-dashboard-box bg-light">
                                 <div className="dashHeader p-xl-5 p-4 pb-xl-0 pb-0 py-lg-0 py-5">
@@ -705,8 +706,8 @@ export default function EventAddListing() {
                                                                                 <label
                                                                                     htmlFor="galleryImagesUpload"
                                                                                     className="btn btn-outline-primary mb-0"
-                                                                                >  
-                                                                                    <BsPlusCircle className="bi bi-tags text-primary me-2"/>
+                                                                                >
+                                                                                    <BsPlusCircle className="bi bi-tags text-primary me-2" />
                                                                                     Select Images
                                                                                 </label>
                                                                             </div>
