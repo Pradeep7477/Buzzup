@@ -1,5 +1,5 @@
 .ageModel-InputCss{
-    border: 1 solid black !important;
+    border: 1px solid black !important;
   }
   .form-check-input{
       border: var(--bs-border-width) solid #000000;

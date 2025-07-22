@@ -1,7 +1,7 @@
 // services/admin-services.ts
 import axios from 'axios';
+import BASE_URL from '../config/apiConfig';
 
-const BASE_URL = 'https://chugcartapi-dev.azurewebsites.net/api';
 
 // Create Axios instance for admin
 const adminApi = axios.create({

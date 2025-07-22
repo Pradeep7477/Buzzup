@@ -148,7 +148,9 @@ export default function AgeModal() {
             <Row className="mb-3">
               <Col xs={12} md={6}>
                 <Form.Group className="text-start">
-                  <Form.Label className="text-muted small">Full Name</Form.Label>
+                  <Form.Label className="text-muted small">
+                    Full Name <span className="text-danger">*</span>
+                  </Form.Label>
                   <Form.Control
                     type="text"
                     placeholder="Your name"
@@ -163,7 +165,9 @@ export default function AgeModal() {
 
               <Col xs={12} md={6}>
                 <Form.Group className="text-start mt-3 mt-md-0">
-                  <Form.Label className="text-muted small">Date of Birth</Form.Label>
+                  <Form.Label className="text-muted small">
+                    Date of Birth <span className="text-danger">*</span>
+                  </Form.Label>
                   <Form.Control
                     type="date"
                     value={dob}
@@ -179,7 +183,9 @@ export default function AgeModal() {
             <Row className="mb-3">
               <Col xs={12} md={6}>
                 <Form.Group className="text-start">
-                  <Form.Label className="text-muted small">Email</Form.Label>
+                  <Form.Label className="text-muted small">
+                    Email <span className="text-danger">*</span>
+                  </Form.Label>
                   <Form.Control
                     type="email"
                     placeholder="you@example.com"
@@ -194,7 +200,9 @@ export default function AgeModal() {
 
               <Col xs={12} md={6}>
                 <Form.Group className="text-start mt-3 mt-md-0">
-                  <Form.Label className="text-muted small">Mobile Number</Form.Label>
+                  <Form.Label className="text-muted small">
+                    Mobile Number <span className="text-danger">*</span>
+                  </Form.Label>
                   <Form.Control
                     type="tel"
                     placeholder="10-digit mobile"
@@ -212,7 +220,7 @@ export default function AgeModal() {
             <Form.Group className="text-start">
               <Form.Check
                 type="checkbox"
-                label="I confirm that I am over 18 years old."
+                label={<><span className="text-danger">*</span> I confirm that I am over 18 years old.</>}
                 checked={isChecked}
                 onChange={(e) => handleFieldChange('isChecked', e.target.checked)}
                 isInvalid={!!errors.isChecked}
