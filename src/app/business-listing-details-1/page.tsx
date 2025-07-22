@@ -32,7 +32,7 @@ export default function BusinessListingDetails() {
 
     useEffect(() => {
         const fetchData = async () => {
-            const data = await getBusinessById('687df20b733bf673fb4c77ed');
+            const data = await getBusinessById('687e3be6733bf673fb4c77f4');
             setBusiness(data);
         };
         fetchData();
@@ -108,7 +108,7 @@ export default function BusinessListingDetails() {
                             {/* <Maps location={business.businessAddress} /> */}
                             {/* <Statistics /> */}
                             {/* <Reviews businessId={business.id} /> */}
-                            <List />
+                          <List businessTypeId={business.businessTypeId} />
                         </div>
                         <div className="col-xl-4 col-lg-4">
                     <SingleSidebarThree businessData={business} />
