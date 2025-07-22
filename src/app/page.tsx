@@ -74,11 +74,11 @@ export default function HomeFour() {
                 </div>
             </div>
 
-            <section className="py-5 pb-0">
+            {/* <section className="py-5 pb-0">
                 <div className="container">
                     <BrandImage />
                 </div>
-            </section>
+            </section> */}
 
             <section>
                 <div className="container">

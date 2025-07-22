@@ -183,7 +183,7 @@ export default function AdminNavbar() {
                         </ul> */}
 
                         <ul className="nav-menu nav-menu-social align-to-right">
-                            <li>
+                            {/* <li>
                                 <Link href="#cartSlider" className="cart-content" data-bs-toggle="offcanvas" role="button" aria-controls="cartSlider"><BsBasket2 className=""/><span className="head-cart-counter">3</span></Link>
                             </li>
                             <li>
@@ -210,7 +210,7 @@ export default function AdminNavbar() {
                                         </ul>
                                     </div>
                                 </div>
-                            </li>
+                            </li> */}
                             <li className="list-buttons">
                                 <Link href="/register"><BsGeoAlt className="fs-6 me-1"/>Add Listing</Link>
                             </li>

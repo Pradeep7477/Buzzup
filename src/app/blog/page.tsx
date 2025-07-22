@@ -106,7 +106,7 @@ export default function Blog() {
                             return (
                                 <div className="col-xl-4 col-lg-4 col-md-6" key={index}>
                                     <div className="card rounded-4 shadow-sm h-100">
-                                        <Link href={`/blog-detail/${item.id}`} className="d-block bg-gradient rounded-top">
+                                        <Link href="#"className="d-block bg-gradient rounded-top">
                                             <div style={{ position: 'relative', width: '100%', height: '250px' }}>
                                                 <Image
                                                     src={item.image}
@@ -118,12 +118,12 @@ export default function Blog() {
                                             </div>
                                         </Link>
                                         <div className="card-body">
-                                            <Link href={`/blog-detail/${item.id}`}>
+                                            <Link href="#">
                                                 <h4 className="fw-semibold fs-5 lh-base mb-3">{item.title}</h4>
                                             </Link>
                                             <p>{item.desc}</p>
                                             <div className="d-flex align-items-center justify-content-start mt-4">
-                                                <Link href={`/blog-detail/${item.id}`} className="badge badge-primary rounded-pill">
+                                                <Link href="#"className="badge badge-primary rounded-pill">
                                                     Continue Reading
                                                 </Link>
                                             </div>

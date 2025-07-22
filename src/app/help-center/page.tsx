@@ -9,6 +9,7 @@ import NavbarDark from '../components/navbar/navbar-dark'
 import FooterTop from '../components/footer-top'
 import Footer from '../components/footer/footer'
 import BackToTop from '../components/back-to-top'
+import AdminNavbar from '../components/navbar/admin-navbar'
 
 interface Articles{
     title: string;
@@ -18,7 +19,8 @@ interface Articles{
 export default function HelpCenter() {
   return (
     <>
-        <NavbarDark/>
+        {/* <NavbarDark/> */}
+        <AdminNavbar/>
 
         <section className="bg-cover position-relative" style={{backgroundImage:`url('/img/title-bg.png')`, backgroundColor:'#ffe8ee'}}>
             <div className="container">

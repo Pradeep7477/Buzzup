@@ -200,12 +200,12 @@ export default function SortingListing() {
                 <div className="col-xl- 5 col-lg-5 col-md-5 col-sm-6 col-6">
                   <div className="viewOptions">
                     <ul className="nav nav-pills nav-fill gap-2 small d-inline-flex primary-soft rounded-2">
-                      <li className="nav-item" role="presentation">
+                      {/* <li className="nav-item" role="presentation">
                         <Link href="/list-layout-03" className="nav-link rounded-2"><BsList className="me-2" />List</Link>
                       </li>
                       <li className="nav-item" role="presentation">
                         <Link href="/grid-layout-03" className="nav-link rounded-2 active"><BsUiRadiosGrid className="me-2" />Grid</Link>
-                      </li>
+                      </li> */}
                     </ul>
                   </div>
                 </div>
@@ -241,26 +241,26 @@ export default function SortingListing() {
                       <div className="listingitem-container">
                         <div className="singlelisting-item">
                           <div className="listing-top-item">
-                            <Link href={`/single-listing-03/${item.id}`} className="topLink">
+                            <Link href={`/business-listing-details-1`} className="topLink">
                               <div className="position-absolute start-0 top-0 ms-3 mt-3 z-2">
                                 <div className="d-flex align-items-center justify-content-start gap-2">
                                   {item.status === 'open' ? (<span className="badge badge-xs text-uppercase listOpen">Open</span>) : (<span className="badge badge-xs text-uppercase listClose">Closed</span>)}
 
-                                  <span className="badge badge-xs badge-transparent">$$$</span>
+                                  {/* <span className="badge badge-xs badge-transparent">$$$</span> */}
                                 </div>
                               </div>
                               <Image src={item.image} width={0} height={0} sizes='100vw' style={{ width: '100%', height: '100%' }} className="img-fluid" alt="Listing Image" />
                             </Link>
                             <div className="position-absolute end-0 bottom-0 me-3 mb-3 z-2">
-                              <Link href={`/single-listing-03/${item.id}`} className="bookmarkList" data-bs-toggle="tooltip" data-bs-title="Save Listing"><BsSuitHeart className="m-0" /></Link>
+                              <Link href={`/business-listing-details-1`} className="bookmarkList" data-bs-toggle="tooltip" data-bs-title="Save Listing"><BsSuitHeart className="m-0" /></Link>
                             </div>
                           </div>
                           <div className="listing-middle-item">
                             <div className="listing-avatar">
-                              <Link href={`/single-listing-03/${item.id}`} className="avatarImg"><Image src={item.user} width={0} height={0} sizes='100vw' style={{ width: '100%', height: '100%' }} className="img-fluid circle" alt="Avatar" /></Link>
+                              <Link href={`/business-listing-details-1`} className="avatarImg"><Image src={item.user} width={0} height={0} sizes='100vw' style={{ width: '100%', height: '100%' }} className="img-fluid circle" alt="Avatar" /></Link>
                             </div>
                             <div className="listing-details">
-                              <h4 className="listingTitle"><Link href={`/single-listing-03/${item.id}`} className="titleLink">{item.title}<span className="verified"><BsPatchCheckFill className="bi bi-patch-check-fill m-0" /></span></Link></h4>
+                              <h4 className="listingTitle"><Link href={`/business-listing-details-1`} className="titleLink">{item.title}<span className="verified"><BsPatchCheckFill className="bi bi-patch-check-fill m-0" /></span></Link></h4>
                               <p>{item.desc}</p>
                             </div>
                             <div className="listing-info-details">
@@ -274,7 +274,7 @@ export default function SortingListing() {
                             <div className="d-flex align-items-center justify-content-between gap-2">
                               <div className="catdWraps">
                                 <div className="flex-start">
-                                  <Link href={`/single-listing-03/${item.id}`} className="d-flex align-items-center justify-content-start gap-2">
+                                  <Link href={`/business-listing-details-1`} className="d-flex align-items-center justify-content-start gap-2">
                                     <span className={`catIcon ${item.tagIconStyle}`}><Icon className="" /></span>
                                     <span className="catTitle">{item.tag}</span>
                                   </Link>
