@@ -93,42 +93,22 @@ export default function ExploreListingOne() {
                         filteredData.map((item, index) => {
                             return (
                                 <SwiperSlide key={index} style={{ height: '100%' }}>
-                                    <div
-                                        className="listingitem-container h-100"
-                                        style={{
-                                            display: 'flex',
-                                            flexDirection: 'column',
-                                            height: '100%',
-                                        }}
-                                    >
-                                        <div
-                                            className="singlelisting-item d-flex flex-column"
-                                            style={{
-                                                background: '#fff',
-                                                border: '1px solid #eee',
-                                                borderRadius: '8px',
-                                                overflow: 'hidden',
-                                                height: '100%',
-                                            }}
-                                        >
+                                    <div className="singlelisting-item bg-light-primary border-0">
+                                        <div className="listing-top-item">
                                             <div style={{ position: 'relative', width: '100%', height: '250px' }}>
                                                 <Link href="/business-listing-details-1" className="topLink">
                                                     <div className="position-absolute start-0 top-0 ms-3 mt-3 z-2">
-                                                        <div className="d-flex align-items-center gap-2">
+                                                        <div className="d-flex align-items-center justify-content-start gap-2">
                                                             <span
-                                                                className={`badge badge-xs ${item.status === 'open' ? 'listOpen' : 'listClose'}`}
+                                                                className={`badge badge-xs text-uppercase ${item.status === 'open' ? 'listOpen' : 'listClose'}`}
                                                             >
                                                                 {item.status === 'open' ? 'Open' : 'Closed'}
                                                             </span>
-                                                            <span className="badge badge-xs badge-transparent">$$$</span>
-                                                            {item.featured && (
-                                                                <span className="badge badge-xs badge-transparent d-flex align-items-center">
-                                                                    <BsStar className="me-1" />
-                                                                    Featured
-                                                                </span>
-                                                            )}
                                                         </div>
                                                     </div>
+
+
+
                                                     <div style={{ position: 'relative', width: '100%', height: '100%' }}>
                                                         <Image
                                                             src={item.image}
@@ -141,7 +121,7 @@ export default function ExploreListingOne() {
                                                 </Link>
                                                 <div className="position-absolute end-0 bottom-0 me-3 mb-3 z-2">
                                                     <Link
-                                                        href="/single-listing-02"
+                                                        href="/business-listing-details-1"
                                                         className="bookmarkList"
                                                         data-bs-toggle="tooltip"
                                                         data-bs-title="Save Listing"
@@ -154,7 +134,7 @@ export default function ExploreListingOne() {
                                             <div className="listing-middle-item px-3 py-4" style={{ flexGrow: 1 }}>
                                                 <div className="d-flex align-items-start gap-3">
                                                     <div className="listing-avatar flex-shrink-0">
-                                                        <Link href="/single-listing-02" className="avatarImg">
+                                                        <Link href="/business-listing-details-1" className="avatarImg">
                                                             <div className="w-[60px] h-[60px] rounded-full overflow-hidden bg-white">
                                                                 <Image
                                                                     src={item.user || '/images/default-avatar.png'}
@@ -168,7 +148,7 @@ export default function ExploreListingOne() {
 
                                                     <div className="listing-details w-100 mt-2">
                                                         <h4 className="listingTitle mb-1 d-flex align-items-center gap-2">
-                                                            <Link href="/single-listing-02" className="titleLink text-dark text-decoration-none">
+                                                            <Link href="/business-listing-details-1" className="titleLink text-dark text-decoration-none">
                                                                 {item.title}
                                                             </Link>
                                                             <span className="verified">
@@ -204,7 +184,7 @@ export default function ExploreListingOne() {
 
                                                     <div className="catdWraps">
                                                         <Link
-                                                            href="/single-listing-01"
+                                                            href="/business-listing-details-1"
                                                             className="d-flex align-items-center justify-content-start gap-2 text-decoration-none text-dark"
                                                         >
                                                             <span
