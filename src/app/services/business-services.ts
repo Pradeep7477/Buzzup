@@ -1,6 +1,6 @@
 import axios from "axios";
+import BASE_URL from "../config/apiConfig";
 
-const BASE_URL = 'https://chugcartapi-dev.azurewebsites.net/api';
 
 const api = axios.create({
   baseURL: BASE_URL,

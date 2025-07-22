@@ -13,6 +13,7 @@ import { FaFile, FaHeart } from 'react-icons/fa6'
 import { BsArrowRightCircle, BsFeather, BsGeoAlt, BsImages, BsPatchQuestionFill, BsPlusCircle, BsStopwatch, BsX } from 'react-icons/bs'
 import BackToTop from '../components/back-to-top'
 import { UseFormRegister, UseFormSetValue, UseFormWatch, } from 'react-hook-form';
+import { useRouter } from 'next/navigation';
 
 type ImageUploadProps<T extends FieldValues> = {
     register: UseFormRegister<T>;
@@ -114,6 +115,7 @@ type ImageUploadFieldProps = {
 };
 
 const ImageUploadField: React.FC<ImageUploadFieldProps> = ({ id, label, value, onChange }) => {
+
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (file) {
@@ -178,6 +180,7 @@ const ImageUploadField: React.FC<ImageUploadFieldProps> = ({ id, label, value, o
 };
 
 export default function BusinessAddListing() {
+    const router = useRouter();
     const {
         register,
         handleSubmit,
@@ -488,6 +491,7 @@ export default function BusinessAddListing() {
 
             if (res.success) {
                 setSuccessMessage('Business created successfully!');
+                router.push('/bussiness-list');
             } else {
                 setErrorMessage(res.message || 'Failed to create business');
             }
