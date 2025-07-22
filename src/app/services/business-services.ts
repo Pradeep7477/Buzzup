@@ -22,8 +22,14 @@ const getBusinessList = async () => {
   return response.data.data;
 };
 
+const GetMatchingBusinessList = async (id: number) => {
+  const response = await axios.get(`${BASE_URL}/Business/GetMatchingBusinessList?businessTypeId=${id}`);
+    return response.data.data;
+}
+
 // Export all functions in one line
 export {
   getBusinessById,
-  getBusinessList
+  getBusinessList,
+  GetMatchingBusinessList
 };
