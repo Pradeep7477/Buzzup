@@ -118,7 +118,7 @@ export default function EventAddListing() {
         price: ''
     });
 
-    const categories: SelectOption[] = [
+    const Eventscategories: SelectOption[] = [
         { value: 'music', label: 'Music Concert' },
         { value: 'festival', label: 'Festival' },
         { value: 'sports', label: 'Sports Event' },
@@ -129,7 +129,7 @@ export default function EventAddListing() {
         { value: 'other', label: 'Other' },
     ];
 
-    const statusOptions: SelectOption[] = [
+    const EventEventstatusOptions: SelectOption[] = [
         { value: 'upcoming', label: 'Upcoming' },
         { value: 'ongoing', label: 'Ongoing' },
         { value: 'completed', label: 'Completed' },
@@ -140,7 +140,7 @@ export default function EventAddListing() {
         { value: 'video', label: 'Video' },
     ];
 
-    const allFeatures = [
+    const EventallFeatures = [
         { value: 'welcome_drinks', label: 'Welcome Drinks', icon: FaGlassCheers },
         { value: 'live_dj', label: 'Live DJ', icon: FaMusic },
         { value: 'vip_lounge', label: 'VIP Lounge Access', icon: FaUserFriends },
@@ -264,8 +264,8 @@ export default function EventAddListing() {
                                                                     <div className="selects">
                                                                         <CustomSelect
                                                                             placeholder="Select Category"
-                                                                            options={categories}
-                                                                            className={`categories form-control ${errors.category ? 'is-invalid' : ''}`}
+                                                                            options={Eventscategories}
+                                                                            className={`Eventscategories form-control ${errors.category ? 'is-invalid' : ''}`}
                                                                             onChange={(selected: any) => {
                                                                                 if (selected) {
                                                                                     setValue('category', selected.value, { shouldValidate: true });
@@ -282,9 +282,9 @@ export default function EventAddListing() {
                                                                     <div className="selects">
                                                                         <CustomSelect
                                                                             placeholder="Select Status"
-                                                                            options={statusOptions}
-                                                                            defaultValue={statusOptions[0]}
-                                                                            className={`categories form-control ${errors.status ? 'is-invalid' : ''}`}
+                                                                            options={EventEventstatusOptions}
+                                                                            defaultValue={EventEventstatusOptions[0]}
+                                                                            className={`Eventscategories form-control ${errors.status ? 'is-invalid' : ''}`}
                                                                             onChange={(selected: any) => {
                                                                                 if (selected) {
                                                                                     setValue('status', selected.value as 'upcoming' | 'ongoing' | 'completed', { shouldValidate: true });
@@ -392,7 +392,7 @@ export default function EventAddListing() {
                                                                             placeholder="Select Media Type"
                                                                             options={mediaTypeOptions}
                                                                             defaultValue={mediaTypeOptions[0]}
-                                                                            className="categories form-control"
+                                                                            className="Eventscategories form-control"
                                                                             onChange={(selected: any) => {
                                                                                 if (selected) {
                                                                                     setValue('mediaType', selected.value as 'image' | 'video', { shouldValidate: true });
@@ -477,7 +477,7 @@ export default function EventAddListing() {
                                                     <div className="card-body">
                                                         <div className="amenitiesFeatures">
                                                             <ul className="p-0 row align-items-start justify-content-start g-4">
-                                                                {allFeatures.map((feature, index) => (
+                                                                {EventallFeatures.map((feature, index) => (
                                                                     <li key={index} className="col-xl-4 col-lg-4 col-md-4 col-sm-6">
                                                                         <div className="form-check">
                                                                             <input
