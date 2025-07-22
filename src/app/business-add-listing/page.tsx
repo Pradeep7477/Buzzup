@@ -1,5 +1,5 @@
 'use client'
-import React, { useState, ChangeEvent } from 'react'
+import React, { useState, ChangeEvent, useEffect } from 'react'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import { useForm, FieldError, FieldErrorsImpl, Merge, FieldValues, useFieldArray } from 'react-hook-form'
@@ -8,7 +8,7 @@ import Select, { MultiValue, SingleValue } from 'react-select';
 import AdminNavbar from '../components/navbar/admin-navbar'
 import AdminSidebar from '../components/admin/admin-sidebar'
 import ImageUplod from '../components/admin/image-uplod';
-import adminServices from '../services/admin-services';
+import adminServices, { getEventFeatureList } from '../services/admin-services';
 import { FaFile, FaHeart } from 'react-icons/fa6'
 import { BsArrowRightCircle, BsFeather, BsGeoAlt, BsImages, BsPatchQuestionFill, BsPlusCircle, BsStopwatch, BsX } from 'react-icons/bs'
 import BackToTop from '../components/back-to-top'
@@ -25,7 +25,10 @@ interface GalleryFile {
     data: string;
     name: string;
 }
-
+export interface Feature {
+    value: string;
+    label: string;
+}
 type FormData = {
     name: string;
     businessTypeId: string;
@@ -178,6 +181,9 @@ const ImageUploadField: React.FC<ImageUploadFieldProps> = ({ id, label, value, o
 };
 
 export default function BusinessAddListing() {
+
+    const [featureOptions, setFeatureOptions] = useState<Feature[]>([]);
+
     const {
         register,
         handleSubmit,
@@ -365,27 +371,27 @@ export default function BusinessAddListing() {
         { value: '8', label: 'Mocktails' },
     ];
 
-    const featureOptions: SelectOption[] = [
-        { value: '1', label: 'Live Music' },
-        { value: '2', label: 'Happy Hour' },
-        { value: '3', label: 'Outdoor Seating' },
-        { value: '4', label: 'Dance Floor' },
-        { value: '5', label: 'Smoking Area' },
-        { value: '6', label: 'Hookah/Sheesha Available' },
-        { value: '7', label: 'Ladies Night' },
-        { value: '8', label: 'DJ Available' },
-        { value: '9', label: 'Bar Games (Darts, Pool)' },
-        { value: '10', label: 'Bottle Service' },
-        { value: '11', label: 'Craft Beer Available' },
-        { value: '12', label: 'Whiskey Collection' },
-        { value: '13', label: 'Cocktail Specials' },
-        { value: '14', label: 'Open Late' },
-        { value: '15', label: '21+ Age Only' },
-        { value: '16', label: 'Private Events/Parties' },
-        { value: '17', label: 'Accepts Credit Cards' },
-        { value: '18', label: 'Home Delivery (Liquor)' },
-        { value: '19', label: 'Lounge Seating' }
-    ];
+    // const featureOptions: SelectOption[] = [
+    //     { value: '1', label: 'Live Music' },
+    //     { value: '2', label: 'Happy Hour' },
+    //     { value: '3', label: 'Outdoor Seating' },
+    //     { value: '4', label: 'Dance Floor' },
+    //     { value: '5', label: 'Smoking Area' },
+    //     { value: '6', label: 'Hookah/Sheesha Available' },
+    //     { value: '7', label: 'Ladies Night' },
+    //     { value: '8', label: 'DJ Available' },
+    //     { value: '9', label: 'Bar Games (Darts, Pool)' },
+    //     { value: '10', label: 'Bottle Service' },
+    //     { value: '11', label: 'Craft Beer Available' },
+    //     { value: '12', label: 'Whiskey Collection' },
+    //     { value: '13', label: 'Cocktail Specials' },
+    //     { value: '14', label: 'Open Late' },
+    //     { value: '15', label: '21+ Age Only' },
+    //     { value: '16', label: 'Private Events/Parties' },
+    //     { value: '17', label: 'Accepts Credit Cards' },
+    //     { value: '18', label: 'Home Delivery (Liquor)' },
+    //     { value: '19', label: 'Lounge Seating' }
+    // ];
 
     const days = [
         "Monday",
@@ -470,6 +476,25 @@ export default function BusinessAddListing() {
             });
         }
     };
+
+
+    useEffect(() => {
+        const fetchFeatureOptions = async () => {
+            try {
+                const features = await getEventFeatureList();
+                const options: SelectOption[] = features.map((feature: any) => ({
+                    value: feature.id,
+                    label: feature.featureName,
+                }));
+                setFeatureOptions(options);
+            } catch (error) {
+                console.error('Failed to fetch feature options:', error);
+            }
+        };
+
+        fetchFeatureOptions();
+    }, []);
+
 
     const onSubmit = async (data: FormData) => {
         try {
@@ -935,40 +960,49 @@ export default function BusinessAddListing() {
                                             <div className="col-xl-12 col-lg-12 col-md-12">
                                                 <div className="card rounded-3 shadow-sm">
                                                     <div className="card-header py-4 px-4">
-                                                        <h4 className="fs-5 fw-medium"><BsFeather className="text-primary me-2" />Features</h4>
+                                                        <h4 className="fs-5 fw-medium">
+                                                            <BsFeather className="text-primary me-2" />
+                                                            Features
+                                                        </h4>
                                                     </div>
                                                     <div className="card-body">
                                                         <div className="amenitiesFeatures">
                                                             <ul className="p-0 row align-items-start justify-content-start g-4">
-                                                                {featureOptions.map((feature, index) => (
-                                                                    <li key={index} className="col-xl-4 col-lg-4 col-md-4 col-sm-6">
-                                                                        <div className="form-check">
-                                                                            <input
-                                                                                id={`feature_${index}`}
-                                                                                className="form-check-input"
-                                                                                type="checkbox"
-                                                                                value={feature.value}
-                                                                                {...register('featuresId', {
-                                                                                    onChange: (e) => {
-                                                                                        const currentFeatures = [...watch('featuresId')];
-                                                                                        if (e.target.checked) {
-                                                                                            setValue('featuresId', [...currentFeatures, feature.value]);
-                                                                                        } else {
-                                                                                            setValue('featuresId', currentFeatures.filter(id => id !== feature.value));
-                                                                                        }
-                                                                                    }
-                                                                                })}
-                                                                            />
-                                                                            <label htmlFor={`feature_${index}`} className="form-check-label">{feature.label}</label>
-                                                                        </div>
-                                                                    </li>
-                                                                ))}
+                                                                {featureOptions.map((feature, index) => {
+                                                                    const selectedFeatures = watch('featuresId') || [];
+                                                                    const isChecked = selectedFeatures.includes(feature.value);
+
+                                                                    return (
+                                                                        <li key={feature.value} className="col-xl-4 col-lg-4 col-md-4 col-sm-6">
+                                                                            <div className="form-check">
+                                                                                <input
+                                                                                    id={`feature_${index}`}
+                                                                                    className="form-check-input"
+                                                                                    type="checkbox"
+                                                                                    value={feature.value}
+                                                                                    checked={isChecked}
+                                                                                    onChange={(e) => {
+                                                                                        const updated = e.target.checked
+                                                                                            ? [...selectedFeatures, feature.value]
+                                                                                            : selectedFeatures.filter((id) => id !== feature.value);
+
+                                                                                        setValue('featuresId', updated, { shouldValidate: true });
+                                                                                    }}
+                                                                                />
+                                                                                <label htmlFor={`feature_${index}`} className="form-check-label">
+                                                                                    {feature.label}
+                                                                                </label>
+                                                                            </div>
+                                                                        </li>
+                                                                    );
+                                                                })}
                                                             </ul>
                                                         </div>
                                                     </div>
                                                 </div>
                                             </div>
                                         </div>
+
 
                                         <div className="row align-items-start g-4 mb-lg-5 mb-4">
                                             <div className="col-xl-12 col-lg-12 col-md-12">
