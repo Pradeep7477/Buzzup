@@ -70,22 +70,22 @@ export default function CouponsListing() {
                                         <div className="listingitem-container">
                                             <div className="singlelisting-item bg-light-primary border-0">
                                                 <div className="listing-top-item">
-                                                    <Link href="/single-listing-03" className="topLink">
+                                                    <div className="topLink">
                                                         <div className="position-absolute start-0 top-0 ms-3 mt-3 z-2">
                                                             <div className="d-flex align-items-center justify-content-start gap-2">
                                                                 <span className="badge badge-xs text-uppercase listOpen">{item.validity}</span>
                                                             </div>
                                                         </div>
                                                         <Image src={item.image} width={0} height={0} sizes='100vh' style={{ width: '100%', height: '100%' }} className="img-fluid" alt="Listing Image" />
-                                                    </Link>
+                                                    </div>
                                                 </div>
                                                 <div className="listing-footer-item border-0">
                                                     <div className="d-flex align-items-center justify-content-between gap-2">
                                                         <div className="catdWraps">
                                                             <div className="flex-start">
-                                                                <Link href="/single-listing-03" className="d-flex align-items-center justify-content-start gap-2">
+                                                                <div className="d-flex align-items-center justify-content-start gap-2">
                                                                     <span className="catTitle">{item.title}</span>
-                                                                </Link>
+                                                                </div>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -138,10 +138,10 @@ export default function CouponsListing() {
                                                     <div className="d-flex align-items-center justify-content-between gap-2">
                                                         <div className="catdWraps">
                                                             <div className="flex-start">
-                                                                <Link href="/single-listing-03" className="d-flex align-items-center justify-content-start gap-2">
+                                                                <div className="d-flex align-items-center justify-content-start gap-2">
                                                                     <span className={item.tagIconStyle}><Icon className="" /></span>
                                                                     <span className="catTitle">{item.tag}</span>
-                                                                </Link>
+                                                                </div>
                                                             </div>
                                                         </div>
                                                         <div className="listing-shares">
