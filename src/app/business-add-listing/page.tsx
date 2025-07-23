@@ -8,7 +8,8 @@ import Select, { MultiValue, SingleValue } from 'react-select';
 import AdminNavbar from '../components/navbar/admin-navbar'
 import AdminSidebar from '../components/admin/admin-sidebar'
 import ImageUplod from '../components/admin/image-uplod';
-import adminServices, { getEventFeatureList } from '../services/admin-services';
+// import ImageUplod from '../components/admin/business-Image-upload';
+import adminServices, { getBusinessCategoryList, getBusinessMenuCategoryList, getEventFeatureList } from '../services/admin-services';
 import { FaFile, FaHeart } from 'react-icons/fa6'
 import { BsArrowRightCircle, BsFeather, BsGeoAlt, BsImages, BsPatchQuestionFill, BsPlusCircle, BsStopwatch, BsX } from 'react-icons/bs'
 import BackToTop from '../components/back-to-top'
@@ -27,6 +28,16 @@ interface GalleryFile {
     name: string;
 }
 export interface Feature {
+    value: string;
+    label: string;
+}
+
+export interface BusinessType {
+    value: string;
+    label: string;
+}
+
+export interface MenuType {
     value: string;
     label: string;
 }
@@ -187,6 +198,9 @@ export default function BusinessAddListing() {
     const router = useRouter();
 
     const [featureOptions, setFeatureOptions] = useState<Feature[]>([]);
+    const [businessTypeOptions, setBusinessTypeOptions] = useState<BusinessType[]>([]);
+    const [menuCategoryOptions, setmenuCategoryOptions] = useState<MenuType[]>([]);
+
 
     const {
         register,
@@ -248,16 +262,16 @@ export default function BusinessAddListing() {
         couponImage: '',
     });
 
-    const businessTypeOptions: SelectOption[] = [
-        { value: '1', label: 'Liquor Store' },
-        { value: '2', label: 'Pub' },
-        { value: '3', label: 'Night Club' },
-        { value: '4', label: 'Beer Bar' },
-        { value: '5', label: 'Cocktail Lounge' },
-        { value: '6', label: 'Wine Shop' },
-        { value: '7', label: 'Brewery' },
-        { value: '8', label: 'Other Alcohol Services' },
-    ];
+    // const businessTypeOptions: SelectOption[] = [
+    //     { value: '1', label: 'Liquor Store' },
+    //     { value: '2', label: 'Pub' },
+    //     { value: '3', label: 'Night Club' },
+    //     { value: '4', label: 'Beer Bar' },
+    //     { value: '5', label: 'Cocktail Lounge' },
+    //     { value: '6', label: 'Wine Shop' },
+    //     { value: '7', label: 'Brewery' },
+    //     { value: '8', label: 'Other Alcohol Services' },
+    // ];
 
     const cityOptions: SelectOption[] = [
         { value: '1', label: 'Mumbai' },
@@ -364,16 +378,16 @@ export default function BusinessAddListing() {
         { value: '12:00 PM', label: '12 :00 PM' },
     ];
 
-    const menuCategoryOptions: SelectOption[] = [
-        { value: '1', label: 'Cocktails' },
-        { value: '2', label: 'Whiskey' },
-        { value: '3', label: 'Beer' },
-        { value: '4', label: 'Wine' },
-        { value: '5', label: 'Shots & Mixers' },
-        { value: '6', label: 'Bar Snacks' },
-        { value: '7', label: 'Hookah/Sheesha' },
-        { value: '8', label: 'Mocktails' },
-    ];
+    // const menuCategoryOptions: SelectOption[] = [
+    //     { value: '1', label: 'Cocktails' },
+    //     { value: '2', label: 'Whiskey' },
+    //     { value: '3', label: 'Beer' },
+    //     { value: '4', label: 'Wine' },
+    //     { value: '5', label: 'Shots & Mixers' },
+    //     { value: '6', label: 'Bar Snacks' },
+    //     { value: '7', label: 'Hookah/Sheesha' },
+    //     { value: '8', label: 'Mocktails' },
+    // ];
 
     // const featureOptions: SelectOption[] = [
     //     { value: '1', label: 'Live Music' },
@@ -446,10 +460,10 @@ export default function BusinessAddListing() {
         }));
     };
 
-    const handleCouponCategoryChange = (selected: MultiValue<SelectOption>) => {
+    const handleCouponCategoryChange = (selectedValues: string[]) => {
         setCurrentCoupon(prev => ({
             ...prev,
-            applicableCategories: selected ? selected.map(opt => opt.value) : []
+            applicableCategories: selectedValues
         }));
     };
 
@@ -500,6 +514,42 @@ export default function BusinessAddListing() {
     }, []);
 
 
+    useEffect(() => {
+        const fetchBusinessTypeOptions = async () => {
+            try {
+                const businessTypes = await getBusinessCategoryList();
+                const options: BusinessType[] = businessTypes.map((item: any) => ({
+                    value: item.id,
+                    label: item.name,
+                }));
+                setBusinessTypeOptions(options);
+            } catch (error) {
+                console.error('Failed to fetch business types:', error);
+            }
+        };
+
+        fetchBusinessTypeOptions();
+    }, []);
+
+    useEffect(() => {
+        const fetchmenuCategoryOptions = async () => {
+            try {
+                const menuTypes = await getBusinessMenuCategoryList();
+                const options: BusinessType[] = menuTypes.map((item: any) => ({
+                    value: item.id,
+                    label: item.name,
+                }));
+                setmenuCategoryOptions(options);
+            } catch (error) {
+                console.error('Failed to fetch business types:', error);
+            }
+        };
+
+        fetchmenuCategoryOptions();
+    }, []);
+
+
+
     const onSubmit = async (data: FormData) => {
         try {
             setSubmitting(true);
@@ -511,16 +561,17 @@ export default function BusinessAddListing() {
                 ...data,
                 isCoupon: data.businessCouponReqs.length > 0
             };
-
+            console.log('Data is Submitting in Form is=>', formData);
             // Call API service
-            const res = await adminServices.createBusiness(formData);
+            const response = await adminServices.createBusiness(formData);
 
-            if (res.success) {
+            if (response.success) {
                 setSuccessMessage('Business created successfully!');
-                router.push('/bussiness-list');
             } else {
-                setErrorMessage(res.message || 'Failed to create business');
+                setErrorMessage(response.message || 'Failed to create business');
             }
+            setSuccessMessage('Business created successfully!');
+            router.push('/bussiness-list');
         } catch (error) {
             console.error('Submission error:', error);
             setErrorMessage('Failed to submit listing. Please try again.');
@@ -664,7 +715,7 @@ export default function BusinessAddListing() {
                                                                 <div className="form-group form-border">
                                                                     <label className="lableTitle">Category</label>
                                                                     <div className="selects">
-                                                                        <Select<SelectOption>
+                                                                        <Select<BusinessType>
                                                                             placeholder="Select Category"
                                                                             options={businessTypeOptions}
                                                                             className={`categories form-control ${errors.businessTypeId ? 'is-invalid' : ''}`}
@@ -694,7 +745,7 @@ export default function BusinessAddListing() {
 
                                                             <div className="col-xl-12 col-lg-12 col-md-12 col-sm-12">
                                                                 <div className="form-group form-border">
-                                                                    <label className="lableTitle">About Listing</label>
+                                                                    <label className="lableTitle">Deascription</label>
                                                                     <textarea
                                                                         className={`form-control rounded ht-150 ${errors.about ? 'is-invalid' : ''}`}
                                                                         placeholder="Describe your business"
@@ -1041,21 +1092,37 @@ export default function BusinessAddListing() {
 
                                                             <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
                                                                 <div className="form-group form-border">
-                                                                    <label className="lableTitle">Choose Category<BsPatchQuestionFill className="lableTip" data-bs-toggle="tooltip" data-bs-title="Choose your Item Category" /></label>
+                                                                    <label className="lableTitle">
+                                                                        Choose Category
+                                                                        <BsPatchQuestionFill
+                                                                            className="lableTip"
+                                                                            data-bs-toggle="tooltip"
+                                                                            data-bs-title="Choose your Item Category"
+                                                                        />
+                                                                    </label>
                                                                     <div className="selects">
-                                                                        <Select
+                                                                        <Select<MenuType>
                                                                             className="categories form-control"
                                                                             options={menuCategoryOptions}
                                                                             placeholder="All Categories"
-                                                                            value={menuCategoryOptions.find(option => option.value === currentMenuItem.categoryId)}
-                                                                            onChange={handleMenuCategoryChange}
+                                                                            value={menuCategoryOptions.find(
+                                                                                (option) => option.value === currentMenuItem.categoryId
+                                                                            )}
+                                                                            onChange={(selected) => {
+                                                                                if (selected) {
+                                                                                    handleMenuCategoryChange(selected);
+                                                                                }
+                                                                            }}
                                                                         />
                                                                     </div>
                                                                 </div>
                                                             </div>
+
+
+
                                                             <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
                                                                 <div className="form-group form-border">
-                                                                    <label className="lableTitle">Item Price in USD</label>
+                                                                    <label className="lableTitle">Item Price</label>
                                                                     <input
                                                                         type="number"
                                                                         min="0"
@@ -1255,8 +1322,10 @@ export default function BusinessAddListing() {
                                                             )}
                                                             <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
                                                                 <div className="form-group form-border">
-                                                                    <label className="lableTitle">Applicable Categories (Leave empty for all)</label>
-                                                                    <Select
+                                                                    <label className="lableTitle">
+                                                                        Applicable Categories (Leave empty for all)
+                                                                    </label>
+                                                                    <Select<MenuType, true>
                                                                         isMulti
                                                                         options={menuCategoryOptions}
                                                                         className="categories form-control"
@@ -1264,11 +1333,16 @@ export default function BusinessAddListing() {
                                                                         value={menuCategoryOptions.filter(option =>
                                                                             currentCoupon.applicableCategories?.includes(option.value)
                                                                         )}
-                                                                        onChange={handleCouponCategoryChange}
+                                                                        onChange={(selectedOptions) => {
+                                                                            const selectedValues = (selectedOptions as MenuType[]).map(option => option.value);
+                                                                            handleCouponCategoryChange(selectedValues);
+                                                                        }}
                                                                     />
                                                                 </div>
                                                             </div>
-                                                            <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
+
+
+                                                            {/* <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
                                                                 <div className="form-group form-border">
                                                                     <label className="lableTitle">Applicable Items (Leave empty for all in selected categories)</label>
                                                                     <Select
@@ -1282,7 +1356,7 @@ export default function BusinessAddListing() {
                                                                         onChange={handleCouponItemChange}
                                                                     />
                                                                 </div>
-                                                            </div>
+                                                            </div> */}
 
                                                             <div className="col-xl-12 col-lg-12 col-md-12 col-sm-12">
                                                                 <div className="d-flex align-items-center justify-content-between gap-3">
@@ -1311,7 +1385,7 @@ export default function BusinessAddListing() {
                                                                                     <th>Discount</th>
                                                                                     <th>Valid Dates</th>
                                                                                     <th>Min Order</th>
-                                                                                    <th>Applicability</th>
+                                                                                    {/* <th>Applicability</th> */}
                                                                                     <th>Action</th>
                                                                                 </tr>
                                                                             </thead>
@@ -1346,7 +1420,7 @@ export default function BusinessAddListing() {
                                                                                                 ? `$${coupon.minOrderAmount}`
                                                                                                 : 'None'}
                                                                                         </td>
-                                                                                        <td>
+                                                                                        {/* <td>
                                                                                             {(coupon.applicableItems || []).length > 0 ? (
                                                                                                 <span className="text-muted small d-block">
                                                                                                     {(coupon.applicableItems || []).length} specific items
@@ -1358,7 +1432,7 @@ export default function BusinessAddListing() {
                                                                                             ) : (
                                                                                                 <span>All items</span>
                                                                                             )}
-                                                                                        </td>
+                                                                                        </td> */}
                                                                                         <td>
                                                                                             <button
                                                                                                 type="button"
