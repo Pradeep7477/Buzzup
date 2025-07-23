@@ -37,6 +37,18 @@ export const getEventFeatureList = async () => {
     return response.data.data;
 };
 
+// get Master Bussiness Category List
+export const getBusinessCategoryList = async () => {
+    const response = await adminApi.get('/Business/GetCategoryList');
+    return response.data.data;
+};
+
+// get Master Menu Category List
+export const getBusinessMenuCategoryList = async () => {
+    const response = await adminApi.get('/Business/BusinesMenuCategoryList');
+    return response.data.data;
+};
+
 // Get All Business
 export const getAllBusinessList = async () => {
     const response = await adminApi.get('/Business/GetBusinessList');
@@ -60,7 +72,8 @@ export const updateBusiness = async (data: any) => {
 const adminServices = {
     createBusiness,
     getEventFeatureList,
-    getAllBusinessList
+    getAllBusinessList,
+    getBusinessMenuCategoryList
     // getBusinessDetailsById,
     // updateBusiness,
 };

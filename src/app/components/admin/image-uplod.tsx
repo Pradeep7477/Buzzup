@@ -4,7 +4,8 @@ import React, { useCallback, useState } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { BsPatchPlus, BsFilePdf, BsImage } from 'react-icons/bs';
 
-type FileType = 'image' | 'pdf';
+// type FileType = 'image'| 'pdf';
+type FileType = 'image';
 
 type GalleryFile = {
   type: FileType;
@@ -80,9 +81,9 @@ export default function ImageUplod({
         const reader = new FileReader();
         reader.onload = () => {
           const dataUrl = reader.result as string;
-          const type = file.type.includes('image') ? 'image' : 'pdf';
+          // const type = file.type.includes('image') ? 'image' : 'pdf';
           newFiles.push({
-            type,
+            type :'image',
             data: dataUrl,
             name: file.name
           });
@@ -148,7 +149,7 @@ export default function ImageUplod({
       <input {...getGalleryInputProps()} />
       <div className="text-center">
         <BsPatchPlus className='fs-2 mb-3'/>
-        <p className="text-center">Drop gallery files here (images or PDFs)</p>
+        <p className="text-center">Drop gallery images here</p>
       </div>
       <div className="d-flex flex-wrap gap-2 mt-3">
         {galleryFiles.map((file, index) => (
@@ -197,7 +198,7 @@ export default function ImageUplod({
         <div className="col-lg-4 col-md-12">
           <label className="lableTitle">Gallery Files (Multiple)</label>
           {renderGalleryDropzone()}
-          <label className="smart-text text-md">Images or PDFs, max 5 MB each.</label>
+          <label className="smart-text text-md">Images, max 5 MB each.</label>
         </div>
       </div>
     </div>
