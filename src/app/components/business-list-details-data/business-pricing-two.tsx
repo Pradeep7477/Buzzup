@@ -53,30 +53,29 @@ export default function BusinessPricingTwo({ menuItems }: Props) {
       <div id="pricing" className="panel-collapse collapse show">
         <div className="card-body p-3">
           <div className="row g-2">
-            {menuItems?.map((item, index) => {
-              const Icon = categoryIcons[item.categoryId ?? 'special'] || FaTags
-              return (
-                <div className="col-lg-4 col-md-6 col-sm-6" key={index}>
-                  <div className="d-flex align-items-center justify-content-between p-2 bg-light rounded">
-                    <div className="d-flex align-items-center gap-2">
-                      <div className="square--40 circle bg-primary text-white d-flex align-items-center justify-content-center">
-                        <Icon className="fs-6" />
-                      </div>
-                      <span className="fw-medium">{item.itemName}</span>
-                    </div>
-                    <h6 className="text-primary m-0">
-                      ₹{item.itemPrice}
-                    </h6>
+            {menuItems.map((item, index) => (
+              <div className="col-lg-4 col-md-6 col-sm-6" key={index}>
+                <div className="d-flex align-items-center justify-content-between p-2 bg-light rounded">
+                  <div className="d-flex align-items-center gap-2">
+                    <img
+                      src={item.menuImage}
+                      alt={item.itemName}
+                      className="rounded-circle"
+                      style={{ width: '40px', height: '40px', objectFit: 'cover' }}
+                    />
+                    <span className="fw-medium">{item.itemName}</span>
                   </div>
+                  <h6 className="text-primary m-0">₹{item.itemPrice}</h6>
                 </div>
-              )
-            })}
+              </div>
+            ))}
+
           </div>
-          <div className="mt-3 text-muted small text-center">
+          {/* <div className="mt-3 text-muted small text-center">
             <p className="mb-0">
               * Prices inclusive of taxes. Happy Hour applies to select items
             </p>
-          </div>
+          </div> */}
         </div>
       </div>
     </div>

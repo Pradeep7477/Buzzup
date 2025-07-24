@@ -38,20 +38,40 @@ interface WorkingHour {
     closingTime: string;
 }
 
+// interface BusinessData {
+//     ownerName: string;
+//     businessAddress: BusinessAddress;
+//     logoImageUrl: string;
+//     workingHours: WorkingHour[];
+//     galleryImage: string[];
+//     // You can expand this interface as needed
+// }
 interface BusinessData {
-    ownerName: string;
-    businessAddress: BusinessAddress;
-    logoImageUrl: string;
-    workingHours: WorkingHour[];
+    id: string;
+    name: string;
+    keywords: string;
+    about: string;
+    businessTypeId: string;
     galleryImage: string[];
-    // You can expand this interface as needed
+    businessAddress: BusinessAddress;
+    workingHours: WorkingHour[];
+    ownerName: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    mobileNumber: string;
+    logoImageUrl?: string;
+    website?: string; // Optional if not always available
+    // Add other fields as needed...
 }
+
 
 interface Props {
     businessData: BusinessData;
 }
 
-export default function SingleSidebarThree({ businessData }: Props) {debugger
+export default function SingleSidebarThree({ businessData }: Props) {
+    debugger
     const [selectedOptions, setSelectedOptions] = useState<object>([]);
     const [guests, setGuests] = useState<boolean>(false);
     const [adults, setAdults] = useState<number>(1);
@@ -95,12 +115,18 @@ export default function SingleSidebarThree({ businessData }: Props) {debugger
 
             {/* Profile Card */}
             <div className="card">
-                <div className="bg-cover card-header py-3" style={{ backgroundImage: `url('${businessData?.logoImageUrl || "/img/liquorImg/club-2.jpg"}')` }} data-overlay="4">
+                <div
+                    className="bg-cover card-header py-3"
+                    style={{
+                        backgroundImage: `url('${businessData?.logoImageUrl || "/img/liquorImg/club-2.jpg"}')`,
+                    }}
+                    data-overlay="4"
+                >
                     <div className="avatarBox position-relative z-1">
                         <div className="d-flex align-items-center justify-content-start gap-3">
                             <div className="square--80 circle bg-transparents mx-auto p-1 z-2">
                                 <Image
-                                    src={businessData?.logoImageUrl || '/img/icon.png'}
+                                    src={businessData?.logoImageUrl || "/img/icon.png"}
                                     alt="Avatar"
                                     width={80}
                                     height={80}
@@ -109,22 +135,53 @@ export default function SingleSidebarThree({ businessData }: Props) {debugger
                             </div>
                             <div className="listingInfo">
                                 <p className="text-md fw-medium text-light mb-0">Posted By</p>
-                                <h5 className="text-light mb-0">{businessData?.ownerName || 'N/A'}</h5>
+                                <h5 className="text-light mb-0">{businessData?.ownerName || "N/A"}</h5>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <div className="avatarInfo mb-2">
-                    {personal.map((item, index) => {
+                    {[
+                        {
+                            icon: BsEnvelope,
+                            title: "Email",
+                            desc: businessData?.email || "N/A",
+                        },
+                        {
+                            icon: BiPhone,
+                            title: "Phone No.",
+                            desc: businessData?.mobileNumber || "N/A",
+                        },
+                        {
+                            icon: BsBrowserChrome,
+                            title: "Website",
+                            desc: businessData?.website || "https://www.solzit.com",
+                        },
+                    ].map((item, index) => {
                         const Icon = item.icon;
                         return (
                             <div className="py-3 px-3 border-top" key={index}>
                                 <div className="infoFlexio d-flex align-items-center justify-content-start gap-2">
-                                    <div className="square--40 rounded bg-light-primary"><Icon className="text-primary" /></div>
+                                    <div className="square--40 rounded bg-light-primary d-flex align-items-center justify-content-center">
+                                        <Icon className="text-primary" />
+                                    </div>
                                     <div className="infoDetails">
-                                        <p className="text-muted lh-base mb-0">{item.title}</p>
-                                        <p className="text-dark lh-base fw-medium fs-6 mb-0">{item.desc}</p>
+                                        <p className="text-dark lh-base fw-medium fs-6 mb-0">{item.title}</p>
+                                        <p className="text-muted lh-base mb-0">
+                                            {item.title === "Website" ? (
+                                                <a
+                                                    href={item.desc}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="text-decoration-none text-muted"
+                                                >
+                                                    {item.desc}
+                                                </a>
+                                            ) : (
+                                                item.desc
+                                            )}
+                                        </p>
                                     </div>
                                 </div>
                             </div>
@@ -138,13 +195,16 @@ export default function SingleSidebarThree({ businessData }: Props) {debugger
                             const Icon = item.icon;
                             return (
                                 <div className="flexSocial" key={index}>
-                                    <Link href="#" className="square--40 circle border"><Icon className={item.style} /></Link>
+                                    <Link href="#" className="square--40 circle border">
+                                        <Icon className={item.style} />
+                                    </Link>
                                 </div>
                             );
                         })}
                     </div>
                 </div>
             </div>
+
 
             {/* Booking Form */}
             {/* <div className="card overflow-visible">
@@ -153,18 +213,18 @@ export default function SingleSidebarThree({ businessData }: Props) {debugger
                 </div>
                 <div className="p-xl-4 p-3">
                     <div className="contactForm position-relative"> */}
-                        {/* Date Picker */}
-                        {/* <div className="form-group form-border">
+            {/* Date Picker */}
+            {/* <div className="form-group form-border">
                             <input type="text" className="form-control fw-medium" placeholder="Choose A Date" />
                         </div> */}
 
-                        {/* Time Picker */}
-                        {/* <div className="form-group form-border">
+            {/* Time Picker */}
+            {/* <div className="form-group form-border">
                             <Select className="choosetime form-control" options={option2} />
                         </div> */}
 
-                        {/* Guest Picker */}
-                        {/* <div className="form-group form-border">
+            {/* Guest Picker */}
+            {/* <div className="form-group form-border">
                             <div className="booking-form__input guests-input mixer-auto">
                                 <button type="button" onClick={() => setGuests(!guests)}>
                                     <span>{adults} Guest</span> <span>{children} Children</span>
@@ -184,13 +244,13 @@ export default function SingleSidebarThree({ businessData }: Props) {debugger
                             </div>
                         </div> */}
 
-                        {/* Feature Picker */}
-                        {/* <div className="form-group form-border">
+            {/* Feature Picker */}
+            {/* <div className="form-group form-border">
                             <Select className="features form-control" isMulti options={options} value={selectedOptions} onChange={handleChange} />
                         </div> */}
 
-                        {/* Submit Button */}
-                        {/* <div className="form-group">
+            {/* Submit Button */}
+            {/* <div className="form-group">
                             <button type="button" className="btn btn-primary rounded-pill fw-medium w-100">Booking Request</button>
                         </div>
                     </div>

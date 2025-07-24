@@ -32,7 +32,7 @@ export default function BusinessListingDetails() {
 
     useEffect(() => {
         const fetchData = async () => {
-            const data = await getBusinessById('687e3be6733bf673fb4c77f4');
+            const data = await getBusinessById('68820614b83b9a5dc1c4ee67');
             setBusiness(data);
         };
         fetchData();
@@ -62,7 +62,7 @@ export default function BusinessListingDetails() {
                                                 <div className="listingsbasicInfo">
                                                     <div className="d-flex align-items-center flex-wrap gap-2">
                                                         <div className="me-2 text-light d-flex align-items-center"><FaLocationDot className="me-2" />{business.businessAddress.city}, {business.businessAddress.address}</div>
-                                                        <div className="me-2 text-light d-flex align-items-center"><BsBriefcase className="me-2" />{business.businessTypeId}</div>
+                                                        <div className="me-2 text-light d-flex align-items-center"><BsBriefcase className="me-2" />{business.email}</div>
                                                         <div className="d-flex align-items-center gap-1">
                                                             {[...Array(4)].map((_, i) => <BsStarFill key={i} className="text-warning text-sm" />)}
                                                             <BsStarHalf className="text-warning text-sm" />
@@ -73,7 +73,7 @@ export default function BusinessListingDetails() {
                                             </div>
                                         </div>
                                     </div>
-                                    <div className="lastColumn">
+                                    {/* <div className="lastColumn">
                                         <div className="d-flex align-items-center justify-content-md-end flex-wrap gap-3">
                                             <div className="flexStart Priceinfo d-flex flex-column">
                                                 <span className="fw-medium text-light">Price Range</span>
@@ -81,7 +81,7 @@ export default function BusinessListingDetails() {
                                             </div>
                                             <div><button className="btn px-4 btn-whites text-primary fw-medium" data-bs-toggle="modal" data-bs-target="#messageModal"><BsSendCheck className="me-2" />Send Message</button></div>
                                         </div>
-                                    </div>
+                                    </div> */}
                                 </div>
                             </div>
                         </div>
