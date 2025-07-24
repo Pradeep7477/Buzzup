@@ -1,13 +1,36 @@
-// // services/userService.ts
-// import api from './api';
-// import { User } from '@/types/user';
+import axios from 'axios';
+import BASE_URL from '../config/apiConfig';
 
-// export const getUsers = async (): Promise<User[]> => {
-//   const res = await api.get<User[]>('/users');
-//   return res.data;
-// };
 
-// export const getUserById = async (id: number): Promise<User> => {
-//   const res = await api.get<User>(`/users/${id}`);
-//   return res.data;
-// };
+const endUserApi = axios.create({
+    baseURL: BASE_URL,
+    headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+    },
+});
+
+endUserApi.interceptors.request.use((config) => {
+    if (typeof window !== 'undefined') {
+        const token = localStorage.getItem('token');
+        if (token) {
+            config.headers.Authorization = `Bearer ${token}`;
+        }
+    }
+    return config;
+});
+
+// ----------- User End APIs -----------
+
+
+// Get Trending Home Data List
+export const getTrendingHomeDataList = async (latitudeId: string, longitudeId: string) => {
+    const response = await endUserApi.get(`/Business/GetTrendingBusinesslist?longitude=${longitudeId}&latitude=${latitudeId}`);
+    return response.data.data;
+};
+
+const endUserServices = {
+    getTrendingHomeDataList,
+};
+
+export default endUserServices;

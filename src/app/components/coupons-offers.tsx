@@ -2,47 +2,49 @@
 import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { couponlistData } from '../data/home-data'
-import { BsEyeFill, BsGeoAlt, BsPatchCheckFill, BsShareFill, BsStar, BsSuitHeart, BsTelephone } from 'react-icons/bs'
+import { BsTag, BsPatchCheckFill, BsTelephone, BsGeoAlt } from 'react-icons/bs'
 import { Swiper, SwiperSlide } from 'swiper/react'
 import { Autoplay } from 'swiper/modules'
 import 'swiper/css'
-import { IconType } from 'react-icons'
 
-interface couponlistData {
-    id: number;
-    image: string;
-    user: string;
-    validity: string;
-    featured: boolean;
-    title: string;
-    desc: string;
-    call: string;
-    loction: string;
-    tag: string;
-    tagIcon: IconType;
-    tagIconStyle: string;
-    review: string;
-    rating: string;
-    ratingRate: string;
-    instantBooking: boolean;
-    couponCode: string;
+interface Coupon {
+  couponId: string;
+  couponImageUrl: string;
+  validTill: string;
+  couponTitle: string | null;
+  couponDescription: string | null;
+  couponCode: string;
+  businessName: string;
+  discountPercentage: number | null;
+  maxDiscountAmount: number;
+  minOrderAmount: number;
 }
 
-export default function CouponsListing() {
-    const [selectedCoupon, setSelectedCoupon] = useState<couponlistData | null>(null)
+export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
+    const [selectedCoupon, setSelectedCoupon] = useState<Coupon | null>(null)
 
     useEffect(() => {
+        // Initialize Bootstrap tooltips
         const tooltipTriggerList = Array.from(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
         tooltipTriggerList.forEach((tooltipTriggerEl) => {
             new (window as any).bootstrap.Tooltip(tooltipTriggerEl)
         })
     }, [])
 
-    const openModal = (coupon: couponlistData) => {
+    const openModal = (coupon: Coupon) => {
         setSelectedCoupon(coupon)
         const modal = new (window as any).bootstrap.Modal(document.getElementById('couponModal'))
         modal.show()
+    }
+
+    // Format date to readable format
+    const formatDate = (dateString: string) => {
+        const date = new Date(dateString);
+        return date.toLocaleDateString('en-US', { 
+            year: 'numeric', 
+            month: 'short', 
+            day: 'numeric' 
+        });
     }
 
     return (
@@ -63,33 +65,66 @@ export default function CouponsListing() {
                                 1440: { slidesPerView: 4 },
                             }}
                         >
-                            {couponlistData.map((item: couponlistData, index: number) => {
-                                let Icon = item.tagIcon
-                                return (
-                                    <SwiperSlide className="singleItem" key={index}>
+                            {coupons.length === 0 ? (
+                                <SwiperSlide>
+                                    <div className="text-center py-5">
+                                        <p>No coupons available at the moment</p>
+                                    </div>
+                                </SwiperSlide>
+                            ) : (
+                                coupons.map((coupon) => (
+                                    <SwiperSlide className="singleItem" key={coupon.couponId}>
                                         <div className="listingitem-container">
                                             <div className="singlelisting-item bg-light-primary border-0">
                                                 <div className="listing-top-item">
                                                     <div className="topLink">
                                                         <div className="position-absolute start-0 top-0 ms-3 mt-3 z-2">
                                                             <div className="d-flex align-items-center justify-content-start gap-2">
-                                                                <span className="badge badge-xs text-uppercase listOpen">{item.validity}</span>
+                                                                <span className="badge badge-xs text-uppercase listOpen">
+                                                                    Valid till: {formatDate(coupon.validTill)}
+                                                                </span>
                                                             </div>
                                                         </div>
-                                                        <Image src={item.image} width={0} height={0} sizes='100vh' style={{ width: '100%', height: '100%' }} className="img-fluid" alt="Listing Image" />
+                                                        
+                                                        {coupon.couponImageUrl ? (
+                                                            <div style={{ position: 'relative', width: '100%', height: '200px' }}>
+                                                                <Image 
+                                                                    src={coupon.couponImageUrl} 
+                                                                    alt={coupon.couponTitle || coupon.businessName}
+                                                                    fill
+                                                                    className="img-fluid"
+                                                                    style={{ objectFit: 'cover' }}
+                                                                />
+                                                            </div>
+                                                        ) : (
+                                                            <div className="bg-light d-flex align-items-center justify-content-center" 
+                                                                style={{ height: '200px' }}>
+                                                                <div className="text-center p-3">
+                                                                    <BsTag className="text-primary" size={48} />
+                                                                    <p className="mt-2">{coupon.businessName}</p>
+                                                                </div>
+                                                            </div>
+                                                        )}
                                                     </div>
                                                 </div>
+                                                
                                                 <div className="listing-footer-item border-0">
                                                     <div className="d-flex align-items-center justify-content-between gap-2">
                                                         <div className="catdWraps">
                                                             <div className="flex-start">
                                                                 <div className="d-flex align-items-center justify-content-start gap-2">
-                                                                    <span className="catTitle">{item.title}</span>
+                                                                    <span className="text-primary">
+                                                                        <BsTag />
+                                                                    </span>
+                                                                    <span className="catTitle">
+                                                                        {coupon.businessName}
+                                                                    </span>
                                                                 </div>
                                                             </div>
                                                         </div>
                                                     </div>
                                                 </div>
+                                                
                                                 <div
                                                     style={{
                                                         position: 'relative',
@@ -133,14 +168,14 @@ export default function CouponsListing() {
                                                     ></div>
                                                 </div>
 
-
                                                 <div className="listing-footer-item border-0">
                                                     <div className="d-flex align-items-center justify-content-between gap-2">
                                                         <div className="catdWraps">
                                                             <div className="flex-start">
                                                                 <div className="d-flex align-items-center justify-content-start gap-2">
-                                                                    <span className={item.tagIconStyle}><Icon className="" /></span>
-                                                                    <span className="catTitle">{item.tag}</span>
+                                                                    <span className="text-muted">
+                                                                        Code: {coupon.couponCode}
+                                                                    </span>
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -149,44 +184,52 @@ export default function CouponsListing() {
                                                                 <button
                                                                     type="button"
                                                                     className="btn btn-primary fw-medium"
-                                                                    onClick={() => openModal(item)}
+                                                                    onClick={() => openModal(coupon)}
                                                                 >
-                                                                    View Code
+                                                                    View Details
                                                                 </button>
                                                             </div>
                                                         </div>
                                                     </div>
                                                 </div>
-
                                             </div>
                                         </div>
                                     </SwiperSlide>
-                                )
-                            })}
+                                ))
+                            )}
                         </Swiper>
                     </div>
                 </div>
             </div>
+            
             {/* Modal */}
             <div className="modal fade" id="couponModal" tabIndex={-1} aria-labelledby="couponModalLabel" aria-hidden="true">
                 <div className="modal-dialog modal-xl modal-dialog-centered">
                     <div className="modal-content rounded-3 overflow-hidden shadow border-0 bg-white">
-
                         {selectedCoupon && (
                             <div className="row g-0 position-relative">
-
-                                {/* Left Side: Image with Padding */}
+                                {/* Left Side: Image */}
                                 <div className="col-md-6 bg-white d-flex align-items-center justify-content-center p-4">
-                                    <div className="w-100 border rounded p-3 bg-light d-flex align-items-center justify-content-center" style={{ height: '100%', maxHeight: '500px' }}>
-                                        <Image
-                                            src={selectedCoupon.image}
-                                            alt="Coupon Image"
-                                            width={500}
-                                            height={500}
-                                            className="img-fluid object-fit-contain"
-                                            style={{ maxHeight: '100%', maxWidth: '100%' }}
-                                        />
-                                    </div>
+                                    {selectedCoupon.couponImageUrl ? (
+                                        <div className="w-100 border rounded p-3 bg-light d-flex align-items-center justify-content-center" 
+                                            style={{ height: '100%', maxHeight: '500px' }}>
+                                            <Image
+                                                src={selectedCoupon.couponImageUrl}
+                                                alt={selectedCoupon.couponTitle || selectedCoupon.businessName}
+                                                width={500}
+                                                height={500}
+                                                className="img-fluid object-fit-contain"
+                                                style={{ maxHeight: '100%', maxWidth: '100%' }}
+                                            />
+                                        </div>
+                                    ) : (
+                                        <div className="w-100 border rounded p-5 bg-light d-flex flex-column align-items-center justify-content-center text-center" 
+                                            style={{ height: '100%', maxHeight: '500px' }}>
+                                            <BsTag className="text-primary" size={64} />
+                                            <h4 className="mt-3">{selectedCoupon.businessName}</h4>
+                                            <p className="text-muted">Coupon Offer</p>
+                                        </div>
+                                    )}
                                 </div>
 
                                 {/* Vertical Dotted Divider */}
@@ -205,47 +248,53 @@ export default function CouponsListing() {
                                 {/* Right Side: Details */}
                                 <div className="col-md-6 p-4 bg-white">
                                     <div className="modal-header border-0 pb-0">
-                                        <h5 className="modal-title fw-bold" id="couponModalLabel">{selectedCoupon.title}</h5>
+                                        <h5 className="modal-title fw-bold" id="couponModalLabel">
+                                            {selectedCoupon.couponTitle || selectedCoupon.businessName}
+                                        </h5>
                                         <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                     </div>
 
                                     <div className="modal-body p-0 mt-3">
-                                        <p className="text-muted mb-2">{selectedCoupon.desc}</p>
+                                        <p className="text-muted mb-2">
+                                            {selectedCoupon.couponDescription || `Special offer from ${selectedCoupon.businessName}`}
+                                        </p>
 
                                         <div className="bg-light p-3 rounded d-flex justify-content-between align-items-center mb-3">
                                             <span className="fw-bold text-primary">{selectedCoupon.couponCode}</span>
                                             <button
                                                 className="btn btn-sm btn-outline-primary"
-                                                onClick={() => navigator.clipboard.writeText(selectedCoupon.couponCode)}
+                                                onClick={() => {
+                                                    navigator.clipboard.writeText(selectedCoupon.couponCode);
+                                                    const tooltip = new (window as any).bootstrap.Tooltip(
+                                                        document.getElementById('copyButton'),
+                                                        { trigger: 'manual', title: 'Copied!' }
+                                                    );
+                                                    tooltip.show();
+                                                    setTimeout(() => tooltip.hide(), 1500);
+                                                }}
+                                                id="copyButton"
                                             >
                                                 Copy Code
                                             </button>
                                         </div>
 
-                                        <p className="text-muted mb-3"><strong>Valid Till:</strong> {selectedCoupon.validity}</p>
-
-                                        {/* Email Input */}
-                                        <div className="mb-3">
-                                            <label htmlFor="email" className="form-label fw-semibold">Send Code to Email</label>
-                                            <div className="d-flex">
-                                                <input
-                                                    type="email"
-                                                    id="email"
-                                                    placeholder="Enter your email"
-                                                    className="form-control me-2"
-                                                />
-                                                <button type="button" className="btn btn-primary">Send</button>
-                                            </div>
+                                        <div className="mb-4">
+                                            <p className="mb-1"><strong>Discount:</strong> {selectedCoupon.discountPercentage ? 
+                                                `${selectedCoupon.discountPercentage}% off` : 
+                                                `Up to $${selectedCoupon.maxDiscountAmount} off`}
+                                            </p>
+                                            <p className="mb-1"><strong>Minimum Order:</strong> ${selectedCoupon.minOrderAmount}</p>
+                                            <p className="mb-1"><strong>Valid Till:</strong> {formatDate(selectedCoupon.validTill)}</p>
                                         </div>
 
                                         {/* Terms & Conditions */}
                                         <div className="mt-4">
                                             <h6 className="fw-bold mb-2">Terms & Conditions</h6>
                                             <ul className="text-muted small ps-3 mb-0">
-                                                <li>Offer valid only once per user.</li>
-                                                <li>Cannot be combined with other offers.</li>
-                                                <li>Must be redeemed before expiry.</li>
-                                                <li>Valid only on selected stores/products.</li>
+                                                <li>Offer valid only once per user</li>
+                                                <li>Cannot be combined with other offers</li>
+                                                <li>Must be redeemed before expiry</li>
+                                                <li>Valid only at participating locations</li>
                                             </ul>
                                         </div>
                                     </div>
@@ -255,10 +304,6 @@ export default function CouponsListing() {
                     </div>
                 </div>
             </div>
-
-
-
-
         </>
     )
 }

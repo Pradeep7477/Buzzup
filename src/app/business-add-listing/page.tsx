@@ -60,6 +60,9 @@ type FormData = {
     lastName: string;
     email: string;
     mobileNumber: string;
+    websiteURL: string,
+    socialMediaURL: string,
+    secondaryContactNumber: string;
     businessAddressReq: {
         address: string;
         city: string;
@@ -74,6 +77,7 @@ type FormData = {
     logoImageUrl?: string;
     featuresImage?: string[];
     galleryImage?: string[];
+
     workingHoursReq: {
         day: string;
         openingTime: string;
@@ -233,6 +237,9 @@ export default function BusinessAddListing() {
             lastName: '',
             email: '',
             mobileNumber: '',
+            websiteURL: '',
+            socialMediaURL: '',
+            secondaryContactNumber: '',
             businessAddressReq: {
                 address: '',
                 city: '',
@@ -546,6 +553,13 @@ export default function BusinessAddListing() {
                             keywords: business.keywords || '',
                             about: business.about,
                             ownerName: business.ownerName,
+                            firstName: business.firstName,
+                            lastName: business.lastName,
+                            email: business.email,
+                            mobileNumber: business.mobileNumber,
+                            websiteURL: business.websiteURL,
+                            socialMediaURL: business.socialMediaURL,
+                            secondaryContactNumber: business.secondaryContactNumber,
                             businessAddressReq: {
                                 ...business.businessAddress
                             },
@@ -747,20 +761,61 @@ export default function BusinessAddListing() {
 
                                                             <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                 <div className="form-group form-border">
-                                                                    <label className="lableTitle">Mobile Number</label>
+                                                                    <label className="lableTitle">Primary Contact Number</label>
                                                                     <input
                                                                         type="text"
                                                                         className={`form-control rounded ${errors.mobileNumber ? 'is-invalid' : ''}`}
                                                                         placeholder="Mobile Number"
                                                                         {...register('mobileNumber', {
-                                                                            required: 'Mobile number is required',
+                                                                            required: 'Primary contact number is required',
                                                                             pattern: {
                                                                                 value: /^[0-9]{10}$/,
-                                                                                message: 'Invalid phone number'
+                                                                                message: 'Invalid contact number'
                                                                             }
                                                                         })}
                                                                     />
                                                                     {renderError(errors.mobileNumber)}
+                                                                </div>
+                                                            </div>
+                                                            <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
+                                                                <div className="form-group form-border">
+                                                                    <label className="lableTitle">Secondary Contact Number</label>
+                                                                    <input
+                                                                        type="text"
+                                                                        className={`form-control rounded ${errors.secondaryContactNumber ? 'is-invalid' : ''}`}
+                                                                        placeholder="Secondary Contact Number"
+                                                                        {...register('secondaryContactNumber', {
+                                                                            pattern: {
+                                                                                value: /^[0-9]{10}$/,
+                                                                                message: 'Invalid contact number'
+                                                                            }
+                                                                        })}
+                                                                    />
+                                                                    {renderError(errors.secondaryContactNumber)}
+                                                                </div>
+                                                            </div>
+
+                                                            <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
+                                                                <div className="form-group form-border">
+                                                                    <label className="lableTitle">Website URL</label>
+                                                                    <input
+                                                                        type="text"
+                                                                        className="form-control rounded"
+                                                                        placeholder="Enter your website url"
+                                                                        {...register('websiteURL')}
+                                                                    />
+                                                                </div>
+                                                            </div>
+
+                                                            <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
+                                                                <div className="form-group form-border">
+                                                                    <label className="lableTitle">Social Media URL</label>
+                                                                    <input
+                                                                        type="text"
+                                                                         className="form-control rounded"
+                                                                        placeholder="Enter your social media url"
+                                                                        {...register('socialMediaURL')}
+                                                                    />
                                                                 </div>
                                                             </div>
 

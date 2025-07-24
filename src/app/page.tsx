@@ -1,5 +1,5 @@
 'use client';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 
 import BrandImage from "./components/brand-image";
@@ -17,12 +17,62 @@ import FooterTop from './components/footer-top';
 import Footer from './components/footer/footer';
 import BackToTop from './components/back-to-top';
 import AgeModal from './components/AgeModal';
+import endUserServices from './services/endUser-services';
 
 
 import { BsMouse, BsSearch } from 'react-icons/bs';
 import NavbarFull from './components/navbar/navbar-full';
 
 export default function HomeFour() {
+
+    const [trendingStores, setTrendingStores] = useState<any[]>([]);
+    const [trendingCoupons, setTrendingCoupons] = useState<any[]>([]);
+    const [trendingEvents, setTrendingEvents] = useState<any[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+
+    useEffect(() => {
+        const fetchData = async () => {
+            try {
+                if (!navigator.geolocation) {
+                    throw new Error("Geolocation not supported");
+                }
+
+                navigator.geolocation.getCurrentPosition(
+                    async (position) => {
+                        const { latitude, longitude } = position.coords;
+                        try {
+                            const response = await endUserServices.getTrendingHomeDataList(
+                                latitude.toString(),
+                                longitude.toString()
+                            );
+                            setTrendingStores(response?.trandingBusiness || []);
+                            setTrendingCoupons(response?.coupons || []);
+                            setTrendingEvents(response?.events || []);
+                        } catch (apiError) {
+                            console.error("API Error:", apiError);
+                            setError("Failed to fetch data");
+                        } finally {
+                            setLoading(false);
+                        }
+                    },
+                    (geoError) => {
+                        console.error("Geolocation Error:", geoError);
+                        setError("Location access denied");
+                        setLoading(false);
+                    }
+                );
+            } catch (err) {
+                console.error("General Error:", err);
+                setError("Geolocation error");
+                setLoading(false);
+            }
+        };
+
+        fetchData();
+    }, []);
+
+
     const handleSearch = (params: { keyword: string; location: string; category: string }) => {
         console.log('Search triggered with:', params);
     };
@@ -92,7 +142,7 @@ export default function HomeFour() {
                             </div>
                         </div>
                     </div>
-                    <TrendingStoreList />
+                    <TrendingStoreList stores={trendingStores} />
                     <div className="row align-items-center justify-content-center mt-5">
                         <div className="col-xl-12 col-lg-12 col-md-12 col-12">
                             <div className="text-center">
@@ -122,6 +172,7 @@ export default function HomeFour() {
                         </div>
                     </div>
                     <UpcomingEvents />
+                    
                 </div>
             </section>
 
@@ -137,7 +188,7 @@ export default function HomeFour() {
                             </div>
                         </div>
                     </div>
-                    <Couponsoffers />
+                    <Couponsoffers coupons={trendingCoupons} />
                 </div>
             </section>
 
