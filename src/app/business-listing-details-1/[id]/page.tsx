@@ -160,7 +160,7 @@ export default function BusinessListingDetails() {
 
 
                 {/* <Products business={business} /> */}
-                <Features business={{ featuresId: business.featuresId }} />
+                <Features business={business} />
 
                 <Galleries images={business.galleryImage} />
                 {/* <Maps location={business.businessAddress} /> */}
