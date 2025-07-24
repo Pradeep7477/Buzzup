@@ -15,29 +15,36 @@ import {
   FaWheelchair,
 } from 'react-icons/fa';
 
+
+interface Feature {
+  featureId: string;
+  featureName: string;
+}
+
 interface FeatureProps {
   business: {
-    featuresId: string[];
+    features: Feature[];
   };
 }
 
-// Define a mapping between feature IDs and their respective icon + label
+// Map using featureName instead of featureId
 const featureIconMap: Record<string, { icon: any; title: string }> = {
-  'outdoor-seating': { icon: FaCouch, title: 'Outdoor Seating' },
-  'free-wifi': { icon: FaWifi, title: 'Free WiFi' },
-  'wheelchair-accessible': { icon: FaWheelchair, title: 'Wheelchair Accessible' },
-  'live-music': { icon: FaMusic, title: 'Live Music' },
-  'premium-wines': { icon: FaWineBottle, title: 'Premium Wines' },
-  'home-delivery': { icon: FaTruck, title: 'Home Delivery' },
-  'in-store-pickup': { icon: FaStore, title: 'In-Store Pickup' },
-  'card-payments': { icon: FaCreditCard, title: 'Card Payments' },
-  'imported-whiskey': { icon: FaGlassWhiskey, title: 'Imported Whiskey' },
-  'best-offers': { icon: FaTags, title: 'Best Offers' },
+  'Live Music': { icon: FaMusic, title: 'Live Music' },
+  'Outdoor Seating': { icon: FaCouch, title: 'Outdoor Seating' },
+  'Free WiFi': { icon: FaWifi, title: 'Free WiFi' },
+  'Wheelchair Accessible': { icon: FaWheelchair, title: 'Wheelchair Accessible' },
+  'Premium Wines': { icon: FaWineBottle, title: 'Premium Wines' },
+  'Home Delivery': { icon: FaTruck, title: 'Home Delivery' },
+  'In-Store Pickup': { icon: FaStore, title: 'In-Store Pickup' },
+  'Card Payments': { icon: FaCreditCard, title: 'Card Payments' },
+  'Imported Whiskey': { icon: FaGlassWhiskey, title: 'Imported Whiskey' },
+  'Best Offers': { icon: FaTags, title: 'Best Offers' },
+  'Happy Hour': { icon: FaBeer, title: 'Happy Hour' },
 };
 
 const BusinessFeature: React.FC<FeatureProps> = ({ business }) => {
-  if (!business?.featuresId?.length) return null;
-debugger
+  if (!business?.features?.length) return null;
+
   return (
     <div className="listingSingleblock mb-4" id="features">
       <div className="SingleblockHeader">
@@ -59,8 +66,8 @@ debugger
           <div className="interioramenities-block">
             <div className="interioramenities-body">
               <div className="row align-items-start justify-content-start g-3">
-                {business.featuresId.map((featureId, index) => {
-                  const item = featureIconMap[featureId];
+                {business.features.map((feature, index) => {
+                  const item = featureIconMap[feature.featureName];
                   if (!item) return null;
 
                   const Icon = item.icon;
