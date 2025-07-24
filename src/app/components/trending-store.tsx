@@ -2,74 +2,51 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { TrendingStoreListData } from '../data/home-data'
-import { BsEyeFill, BsGeoAlt, BsPatchCheckFill, BsShareFill, BsStar, BsStarFill, BsSuitHeart, BsTelephone } from 'react-icons/bs'
+import { BsEyeFill, BsGeoAlt, BsPatchCheckFill, BsShareFill, BsStar, BsStarFill, BsSuitHeart, BsTelephone } from 'react-icons/bs';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Autoplay, Pagination } from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/pagination';
 
-import { IconType } from 'react-icons';
-
-export const useSearchFilter = () => {
-    const [searchTerm, setSearchTerm] = useState('');
-    return { searchTerm, setSearchTerm };
-};
-
-interface trendingStoreListData {
-    id: number;
-    image: string;
-    user: string;
-    status: string;
-    featured: boolean;
-    title: string;
-    desc: string;
-    call: string;
-    loction: string;
-    tag: string;
-    tagIconStyle: string;
-    review: string;
-    rating: string;
-    ratingRate: string;
-    instantBooking: boolean;
+interface Business {
+    id: string;
+    businessName: string;
+    businessLogoUrl: string;
+    mobileNumber: string | null;
+    averageRatings: number;
+    totalNoOfRatting: number;
+    businessAddress: {
+        address: string;
+        city: string;
+        stateId: string;
+    };
 }
 
-export default function ExploreListingOne() {
-    const [data, setData] = useState<trendingStoreListData[]>([]);
-    const { searchTerm, setSearchTerm } = useSearchFilter();
+export default function TrendingStoreList({ stores }: { stores: Business[] }) {
+    const renderStars = (rating: number) => {
+        debugger
+        const stars = [];
+        const fullStars = Math.floor(rating);
+        const hasHalfStar = rating % 1 >= 0.5;
 
-    useEffect(() => {
-        fetch('/data/listing.json')
-            .then((res) => {
-                if (!res.ok) throw new Error('File not found');
-                return res.json();
-            })
-            .then((res) => setData(res))
-            .catch((err) => console.error('Error loading listing.json:', err));
-    }, []);
+        for (let i = 0; i < fullStars; i++) {
+            stars.push(<BsStarFill className="text-warning" key={`full-${i}`} />);
+        }
 
-    const filteredData = data.filter((item) => {
-        if (!searchTerm) return true;
-        const searchValue = searchTerm.toLowerCase();
-        const itemValues = Object.values(item)
-            .filter((val) => typeof val === 'string')
-            .join(' ')
-            .toLowerCase();
-        return itemValues.includes(searchValue);
-    });
+        if (hasHalfStar) {
+            stars.push(<BsStarFill className="text-warning" key="half" />);
+        }
+
+        const emptyStars = 5 - stars.length;
+        for (let i = 0; i < emptyStars; i++) {
+            stars.push(<BsStar className="text-warning" key={`empty-${i}`} />);
+        }
+
+        return stars;
+    };
 
     return (
         <>
-            {/* <div className="mb-4">
-                <input
-                    type="text"
-                    className="form-control"
-                    placeholder="Search by any keyword..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                />
-            </div> */}
-
             <div className="owl-carousel owl-theme itemslider">
                 <Swiper
                     slidesPerView={4}
@@ -85,157 +62,167 @@ export default function ExploreListingOne() {
                         1440: { slidesPerView: 4 },
                     }}
                 >
-                    {filteredData.length === 0 ? (
+                    {stores.length === 0 ? (
                         <SwiperSlide>
-                            <div className="text-center">No results found.</div>
+                            <div className="text-center">No trending stores found</div>
                         </SwiperSlide>
                     ) : (
-                        filteredData.map((item, index) => {
-                            return (
-                                <SwiperSlide key={index} style={{ height: '100%' }}>
-                                    <div className="singlelisting-item bg-light-primary border-0">
-                                        <div className="listing-top-item">
-                                            <div style={{ position: 'relative', width: '100%', height: '250px' }}>
-                                                <Link href="/business-listing-details-1" className="topLink">
-                                                    <div className="position-absolute start-0 top-0 ms-3 mt-3 z-2">
-                                                        <div className="d-flex align-items-center justify-content-start gap-2">
-                                                            <span
-                                                                className={`badge badge-xs text-uppercase ${item.status === 'open' ? 'listOpen' : 'listClose'}`}
-                                                            >
-                                                                {item.status === 'open' ? 'Open' : 'Closed'}
-                                                            </span>
-                                                        </div>
+                        stores.map((store) => (
+                            <SwiperSlide key={store.id} style={{ height: '100%' }}>
+                                <div className="singlelisting-item bg-light-primary border-0">
+                                    <div className="listing-top-item">
+                                        <div style={{ position: 'relative', width: '100%', height: '250px' }}>
+                                            <Link href={`/business-listing-details-1/${store.id}`} className="topLink">
+                                                <div className="position-absolute start-0 top-0 ms-3 mt-3 z-2">
+                                                    <div className="d-flex align-items-center justify-content-start gap-2">
+                                                        <span className="badge badge-xs text-uppercase listOpen">
+                                                            Open
+                                                        </span>
                                                     </div>
+                                                </div>
 
-
-
+                                                {store.businessLogoUrl ? (
                                                     <div style={{ position: 'relative', width: '100%', height: '100%' }}>
                                                         <Image
-                                                            src={item.image}
-                                                            alt="Listing Image"
+                                                            src={store.businessLogoUrl}
+                                                            alt={store.businessName}
                                                             fill
                                                             className="img-fluid"
                                                             style={{ objectFit: 'cover' }}
                                                         />
                                                     </div>
+                                                ) : (
+                                                    <div style={{
+                                                        width: '100%',
+                                                        height: '100%',
+                                                        backgroundColor: '#e9ecef',
+                                                        display: 'flex',
+                                                        alignItems: 'center',
+                                                        justifyContent: 'center'
+                                                    }}>
+                                                        <span className="text-muted">No Image</span>
+                                                    </div>
+                                                )}
+                                            </Link>
+                                            <div className="position-absolute end-0 bottom-0 me-3 mb-3 z-2">
+                                                <Link
+                                                    href="#"
+                                                    className="bookmarkList"
+                                                    data-bs-toggle="tooltip"
+                                                    data-bs-title="Save Listing"
+                                                >
+                                                    <BsSuitHeart />
                                                 </Link>
-                                                <div className="position-absolute end-0 bottom-0 me-3 mb-3 z-2">
-                                                    <Link
-                                                        href="/business-listing-details-1"
-                                                        className="bookmarkList"
-                                                        data-bs-toggle="tooltip"
-                                                        data-bs-title="Save Listing"
-                                                    >
-                                                        <BsSuitHeart />
-                                                    </Link>
-                                                </div>
                                             </div>
+                                        </div>
 
-                                            <div className="listing-middle-item px-3 py-4" style={{ flexGrow: 1 }}>
-                                                <div className="d-flex align-items-start gap-3">
-                                                    <div className="listing-avatar flex-shrink-0">
-                                                        <Link href="/business-listing-details-1" className="avatarImg">
-                                                            <div className="w-[60px] h-[60px] rounded-full overflow-hidden bg-white">
+                                        <div className="listing-middle-item px-3 py-4" style={{ flexGrow: 1 }}>
+                                            <div className="d-flex align-items-start gap-3">
+                                                <div className="listing-avatar flex-shrink-0">
+                                                    <Link href={`/business-listing-details-1/${store.id}`} className="avatarImg">
+                                                        <div className="w-[60px] h-[60px] rounded-full overflow-hidden bg-white">
+                                                            {store.businessLogoUrl ? (
                                                                 <Image
-                                                                    src={item.user || '/images/default-avatar.png'}
-                                                                    alt="Avatar"
+                                                                    src={store.businessLogoUrl}
+                                                                    alt={store.businessName}
                                                                     fill
                                                                     className="object-cover w-full h-full"
                                                                 />
-                                                            </div>
-                                                        </Link>
-                                                    </div>
+                                                            ) : (
+                                                                <div className="bg-secondary w-full h-full flex items-center justify-center">
+                                                                    <span className="text-white text-sm">LOGO</span>
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                    </Link>
+                                                </div>
 
-                                                    <div className="listing-details w-100 mt-2">
-                                                        <h4 className="listingTitle mb-1 d-flex align-items-center gap-2">
-                                                            <Link href="/business-listing-details-1" className="titleLink text-dark text-decoration-none">
-                                                                {item.title}
-                                                            </Link>
-                                                            <span className="verified">
-                                                                <BsPatchCheckFill className="text-success" />
-                                                            </span>
-                                                        </h4>
-                                                        <p className="mb-2 text-muted small" style={{ lineHeight: 1.4 }}>
-                                                            {item.desc}
-                                                        </p>
-                                                        <div className="listing-info-details d-flex justify-content-between text-muted small">
-                                                            <div className="list-calls d-flex align-items-center">
-                                                                <BsTelephone className="me-2" />
-                                                                {item.call}
-                                                            </div>
-                                                            <div className="list-distance d-flex align-items-center">
-                                                                <BsGeoAlt className="me-2" />
-                                                                {item.loction}
-                                                            </div>
+                                                <div className="listing-details w-100 mt-2">
+                                                    <h4 className="listingTitle mb-1 d-flex align-items-center gap-2">
+                                                        <Link
+                                                            href={`/business-listing-details-1/${store.id}`}
+                                                            className="titleLink text-dark text-decoration-none"
+                                                        >
+                                                            {store.businessName}
+                                                        </Link>
+                                                        <span className="verified">
+                                                            <BsPatchCheckFill className="text-success" />
+                                                        </span>
+                                                    </h4>
+                                                    <p className="mb-2 text-muted small" style={{ lineHeight: 1.4 }}>
+                                                        {store.businessAddress.address}, {store.businessAddress.city}
+                                                    </p>
+                                                    <div className="listing-info-details d-flex justify-content-between text-muted small">
+                                                        <div className="list-calls d-flex align-items-center">
+                                                            <BsTelephone className="me-2" />
+                                                            {store.mobileNumber || 'N/A'}
+                                                        </div>
+                                                        <div className="list-distance d-flex align-items-center">
+                                                            <BsGeoAlt className="me-2" />
+                                                            {store.businessAddress.city}
                                                         </div>
                                                     </div>
                                                 </div>
                                             </div>
+                                        </div>
 
-                                            <div
-                                                className="listing-footer-item border-0"
-                                                style={{
-                                                    padding: '15px 20px',
-                                                    backgroundColor: '#f8f9fa',
-                                                    borderTop: '1px solid #eee',
-                                                }}
-                                            >
-                                                <div className="d-flex align-items-center justify-content-between gap-2 w-100">
-
-                                                    <div className="catdWraps">
-                                                        <Link
-                                                            href="/business-listing-details-1"
-                                                            className="d-flex align-items-center justify-content-start gap-2 text-decoration-none text-dark"
+                                        <div
+                                            className="listing-footer-item border-0"
+                                            style={{
+                                                padding: '15px 20px',
+                                                backgroundColor: '#f8f9fa',
+                                                borderTop: '1px solid #eee',
+                                            }}
+                                        >
+                                            <div className="d-flex align-items-center justify-content-between gap-2 w-100">
+                                                <div className="catdWraps">
+                                                    <Link
+                                                        href={`/business-listing-details-1/${store.id}`}
+                                                        className="d-flex align-items-center justify-content-start gap-2 text-decoration-none text-dark"
+                                                    >
+                                                        <span
+                                                            className="catIcon"
+                                                            style={{
+                                                                display: 'inline-flex',
+                                                                width: '32px',
+                                                                height: '32px',
+                                                                backgroundColor: '#e9ecef',
+                                                                borderRadius: '50%',
+                                                                alignItems: 'center',
+                                                                justifyContent: 'center',
+                                                                fontSize: '16px',
+                                                            }}
                                                         >
-                                                            <span
-                                                                className={`catIcon ${item.tagIconStyle}`}
-                                                                style={{
-                                                                    display: 'inline-flex',
-                                                                    width: '32px',
-                                                                    height: '32px',
-                                                                    backgroundColor: '#e9ecef',
-                                                                    borderRadius: '50%',
-                                                                    alignItems: 'center',
-                                                                    justifyContent: 'center',
-                                                                    fontSize: '16px',
-                                                                }}
-                                                            >
-                                                            </span>
-                                                            <span
-                                                                className="catTitle"
-                                                                style={{
-                                                                    fontWeight: 500,
-                                                                    fontSize: '15px',
-                                                                }}
-                                                            >
-                                                                {item.tag}
-                                                            </span>
-                                                        </Link>
-                                                    </div>
-
-                                                    <div className="listing-rates text-end d-flex flex-column align-items-end">
-                                                        <span className="d-flex align-items-center gap-1 text-sm" style={{ fontSize: '14px' }}>
-                                                            {[...Array(5)].map((_, i) => (
-                                                                <BsStarFill className="text-warning" key={i} />
-                                                            ))}
                                                         </span>
                                                         <span
-                                                            className="text-muted mt-2"
-                                                            style={{ fontSize: '13px', color: '#6c757d' }}
+                                                            className="catTitle"
+                                                            style={{
+                                                                fontWeight: 500,
+                                                                fontSize: '15px',
+                                                            }}
                                                         >
-                                                            (42 Reviews)
+                                                            Liquor Store
                                                         </span>
-                                                    </div>
+                                                    </Link>
+                                                </div>
+
+                                                <div className="listing-rates text-end d-flex flex-column align-items-end">
+                                                    <span className="d-flex align-items-center gap-1 text-sm" style={{ fontSize: '14px' }}>
+                                                        {renderStars(store.averageRatings)}
+                                                    </span>
+                                                    <span
+                                                        className="text-muted mt-2"
+                                                        style={{ fontSize: '13px', color: '#6c757d' }}
+                                                    >
+                                                        ({store.totalNoOfRatting} Reviews)
+                                                    </span>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
-                                </SwiperSlide>
-
-
-
-                            );
-                        })
+                                </div>
+                            </SwiperSlide>
+                        ))
                     )}
                 </Swiper>
             </div>
