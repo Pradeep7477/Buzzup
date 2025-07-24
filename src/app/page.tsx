@@ -138,11 +138,11 @@ export default function HomeFour() {
                                 <h3 className="sectionHeading">
                                     Trending Now: Bars, Booze &<span className="text-primary"> Best Store</span>
                                 </h3>
-                                <p>Explore the pulse of the party — top-rated bars, bold booze, and must-visit stores.</p>
+                                <p>Explore the pulse of the party — top-rated bars, bold booze, and must-visit stores  .</p>
                             </div>
                         </div>
                     </div>
-                    <TrendingStoreList stores={trendingStores} />
+                    <TrendingStoreList stores={trendingStores} />    
                     <div className="row align-items-center justify-content-center mt-5">
                         <div className="col-xl-12 col-lg-12 col-md-12 col-12">
                             <div className="text-center">
