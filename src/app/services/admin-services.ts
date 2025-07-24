@@ -56,9 +56,9 @@ export const getAllBusinessList = async () => {
 };
 
 // Get Business Details By Id
-export const getBusinessDetailsById = async (id: number) => {
+export const getBusinessDetailsById = async (id: string) => {
     const response = await adminApi.get(`/Business/GetBussinessById?businessId=${id}`);
-    return response.data;
+    return response.data.data;
 };
 
 
@@ -73,9 +73,9 @@ const adminServices = {
     createBusiness,
     getEventFeatureList,
     getAllBusinessList,
-    getBusinessMenuCategoryList
-    // getBusinessDetailsById,
-    // updateBusiness,
+    getBusinessMenuCategoryList,
+    getBusinessDetailsById,
+    updateBusiness,
 };
 
 export default adminServices;

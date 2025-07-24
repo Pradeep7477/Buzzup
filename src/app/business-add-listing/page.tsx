@@ -14,13 +14,22 @@ import { FaFile, FaHeart } from 'react-icons/fa6'
 import { BsArrowRightCircle, BsFeather, BsGeoAlt, BsImages, BsPatchQuestionFill, BsPlusCircle, BsStopwatch, BsX } from 'react-icons/bs'
 import BackToTop from '../components/back-to-top'
 import { UseFormRegister, UseFormSetValue, UseFormWatch, } from 'react-hook-form';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useParams } from 'next/navigation';
 
-type ImageUploadProps<T extends FieldValues> = {
-    register: UseFormRegister<T>;
-    setValue: UseFormSetValue<T>;
-    watch: UseFormWatch<T>;
+interface Props {
+    params: { id: string };
+}
+
+type ImageUplodProps = {
+    initialLogo?: string;
+    initialFeatured?: string[];
+    initialGallery?: string[];
+    onLogoUpload?: (file: string) => void;
+    onFeaturedUpload?: (files: string[]) => void;
+    onGalleryUpload?: (files: string[]) => void;
 };
+
 
 interface GalleryFile {
     type: 'image' | 'pdf';
@@ -194,13 +203,16 @@ const ImageUploadField: React.FC<ImageUploadFieldProps> = ({ id, label, value, o
 };
 
 export default function BusinessAddListing() {
-
     const router = useRouter();
+    const searchParams = useSearchParams();
+    const id = searchParams.get('id')
 
     const [featureOptions, setFeatureOptions] = useState<Feature[]>([]);
     const [businessTypeOptions, setBusinessTypeOptions] = useState<BusinessType[]>([]);
     const [menuCategoryOptions, setmenuCategoryOptions] = useState<MenuType[]>([]);
-
+    const [isEditMode, setIsEditMode] = useState(false);
+    const [businessId, setBusinessId] = useState<string | null>(null);
+    const [isLoading, setIsLoading] = useState(true);
 
     const {
         register,
@@ -208,9 +220,19 @@ export default function BusinessAddListing() {
         formState: { errors },
         control,
         setValue,
-        watch
+        watch,
+        reset
     } = useForm<FormData>({
         defaultValues: {
+            name: '',
+            businessTypeId: '',
+            keywords: '',
+            about: '',
+            ownerName: '',
+            firstName: '',
+            lastName: '',
+            email: '',
+            mobileNumber: '',
             businessAddressReq: {
                 address: '',
                 city: '',
@@ -220,14 +242,22 @@ export default function BusinessAddListing() {
                 longitude: 0,
                 latitude: 0
             },
+            is24x7: false,
+            featuresId: [],
+            logoImageUrl: '',
+            featuresImage: [],
+            galleryImage: [],
             workingHoursReq: [],
             menuItemsReq: [],
-            businessCouponReqs: [],
-            featuresId: [],
             isCoupon: false,
-            is24x7: false
+            businessCouponReqs: []
         }
     });
+
+    // Watch image fields
+    const logoImageUrl = watch('logoImageUrl');
+    const featuresImage = watch('featuresImage');
+    const galleryImage = watch('galleryImage');
 
     const { fields: menuFields, append: appendMenu, remove: removeMenu } = useFieldArray({
         control,
@@ -261,6 +291,7 @@ export default function BusinessAddListing() {
         applicableItems: [],
         couponImage: '',
     });
+
 
     // const businessTypeOptions: SelectOption[] = [
     //     { value: '1', label: 'Liquor Store' },
@@ -378,39 +409,6 @@ export default function BusinessAddListing() {
         { value: '12:00 PM', label: '12 :00 PM' },
     ];
 
-    // const menuCategoryOptions: SelectOption[] = [
-    //     { value: '1', label: 'Cocktails' },
-    //     { value: '2', label: 'Whiskey' },
-    //     { value: '3', label: 'Beer' },
-    //     { value: '4', label: 'Wine' },
-    //     { value: '5', label: 'Shots & Mixers' },
-    //     { value: '6', label: 'Bar Snacks' },
-    //     { value: '7', label: 'Hookah/Sheesha' },
-    //     { value: '8', label: 'Mocktails' },
-    // ];
-
-    // const featureOptions: SelectOption[] = [
-    //     { value: '1', label: 'Live Music' },
-    //     { value: '2', label: 'Happy Hour' },
-    //     { value: '3', label: 'Outdoor Seating' },
-    //     { value: '4', label: 'Dance Floor' },
-    //     { value: '5', label: 'Smoking Area' },
-    //     { value: '6', label: 'Hookah/Sheesha Available' },
-    //     { value: '7', label: 'Ladies Night' },
-    //     { value: '8', label: 'DJ Available' },
-    //     { value: '9', label: 'Bar Games (Darts, Pool)' },
-    //     { value: '10', label: 'Bottle Service' },
-    //     { value: '11', label: 'Craft Beer Available' },
-    //     { value: '12', label: 'Whiskey Collection' },
-    //     { value: '13', label: 'Cocktail Specials' },
-    //     { value: '14', label: 'Open Late' },
-    //     { value: '15', label: '21+ Age Only' },
-    //     { value: '16', label: 'Private Events/Parties' },
-    //     { value: '17', label: 'Accepts Credit Cards' },
-    //     { value: '18', label: 'Home Delivery (Liquor)' },
-    //     { value: '19', label: 'Lounge Seating' }
-    // ];
-
     const days = [
         "Monday",
         "Tuesday",
@@ -421,6 +419,7 @@ export default function BusinessAddListing() {
         "Sunday"
     ];
 
+    // Handle menu item changes
     const handleMenuChange = (e: ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
         setCurrentMenuItem(prev => ({
@@ -429,6 +428,7 @@ export default function BusinessAddListing() {
         }));
     };
 
+    // Handle menu category selection
     const handleMenuCategoryChange = (selected: SingleValue<SelectOption>) => {
         if (selected) {
             setCurrentMenuItem(prev => ({
@@ -438,6 +438,7 @@ export default function BusinessAddListing() {
         }
     };
 
+    // Add menu item to form
     const addMenuItem = () => {
         if (currentMenuItem.categoryId && currentMenuItem.itemName && currentMenuItem.itemPrice > 0) {
             appendMenu(currentMenuItem);
@@ -450,6 +451,7 @@ export default function BusinessAddListing() {
         }
     };
 
+    // Handle coupon changes
     const handleCouponChange = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
         const { name, value } = e.target;
         setCurrentCoupon(prev => ({
@@ -460,6 +462,7 @@ export default function BusinessAddListing() {
         }));
     };
 
+    // Handle coupon category selection
     const handleCouponCategoryChange = (selectedValues: string[]) => {
         setCurrentCoupon(prev => ({
             ...prev,
@@ -467,13 +470,7 @@ export default function BusinessAddListing() {
         }));
     };
 
-    const handleCouponItemChange = (selected: MultiValue<SelectOption>) => {
-        setCurrentCoupon(prev => ({
-            ...prev,
-            applicableItems: selected ? selected.map(opt => opt.value) : []
-        }));
-    };
-
+    // Add coupon to form
     const addCoupon = () => {
         if (currentCoupon.code && currentCoupon.discountValue > 0) {
             appendCoupon({
@@ -495,86 +492,142 @@ export default function BusinessAddListing() {
         }
     };
 
+    const [logo, setLogo] = useState<string | null>(null);
+    const [featuredImages, setFeaturedImages] = useState<string[]>([]);
+    const [galleryImages, setGalleryImages] = useState<string[]>([]);
 
+    // Add useEffect to sync form fields with image states
     useEffect(() => {
-        const fetchFeatureOptions = async () => {
-            try {
-                const features = await getEventFeatureList();
-                const options: SelectOption[] = features.map((feature: any) => ({
-                    value: feature.id,
-                    label: feature.featureName,
-                }));
-                setFeatureOptions(options);
-            } catch (error) {
-                console.error('Failed to fetch feature options:', error);
-            }
-        };
-
-        fetchFeatureOptions();
-    }, []);
+        setValue('logoImageUrl', logo || '');
+        setValue('featuresImage', featuredImages);
+        setValue('galleryImage', galleryImages);
+    }, [logo, featuredImages, galleryImages, setValue]);
 
 
     useEffect(() => {
-        const fetchBusinessTypeOptions = async () => {
+        const fetchInitialData = async () => {
             try {
-                const businessTypes = await getBusinessCategoryList();
-                const options: BusinessType[] = businessTypes.map((item: any) => ({
-                    value: item.id,
-                    label: item.name,
-                }));
-                setBusinessTypeOptions(options);
+                // Fetch dropdown options in parallel
+                const [features, businessTypes, menuCategories] = await Promise.all([
+                    getEventFeatureList(),
+                    getBusinessCategoryList(),
+                    getBusinessMenuCategoryList()
+                ]);
+
+                // Set options
+                setFeatureOptions(features.map((f: any) => ({
+                    value: f.id,
+                    label: f.featureName
+                })));
+
+                setBusinessTypeOptions(businessTypes.map((b: any) => ({
+                    value: b.id,
+                    label: b.name
+                })));
+
+                setmenuCategoryOptions(menuCategories.map((m: any) => ({
+                    value: m.id,
+                    label: m.name
+                })));
+
+                if (id && typeof id === 'string') {
+                    setBusinessId(id);
+                    setIsEditMode(true);
+
+                    // Fetch business details
+                    const response = await adminServices.getBusinessDetailsById(id);
+                    if (response) {
+                        const business = response;
+
+                        // Map API response to form values
+                        const formValues: Partial<FormData> = {
+                            name: business.name,
+                            businessTypeId: business.businessTypeId,
+                            keywords: business.keywords || '',
+                            about: business.about,
+                            ownerName: business.ownerName,
+                            businessAddressReq: {
+                                ...business.businessAddress
+                            },
+                            featuresId: business.features.map((f: any) => f.featureId),
+                            logoImageUrl: business.logoImageUrl,
+                            featuresImage: business.featuresImage,
+                            galleryImage: business.galleryImage,
+                            is24x7: business.is24x7,
+                            workingHoursReq: business.workingHours,
+                            menuItemsReq: business.menuItems.map((item: any) => ({
+                                categoryId: item.categoryId,
+                                itemName: item.itemName,
+                                itemPrice: item.itemPrice,
+                                menuImage: item.menuImage
+                            })),
+                            isCoupon: business.isCoupon,
+                        };
+
+                        // Add coupons if they exist
+                        if (business.businessCoupon && business.businessCoupon.length > 0) {
+                            formValues.businessCouponReqs = business.businessCoupon.map((coupon: any) => ({
+                                id: coupon.id,
+                                code: coupon.code,
+                                discountType: coupon.discountType,
+                                discountValue: coupon.discountValue,
+                                couponImage: coupon.couponImage,
+                                maxDiscountAmount: coupon.maxDiscountAmount,
+                                minOrderAmount: coupon.minOrderAmount,
+                                validFrom: coupon.validFrom.split('T')[0],
+                                validUntil: coupon.validUntil.split('T')[0],
+                                applicableCategories: coupon.applicableCategories,
+                                applicableItems: coupon.applicableItems
+                            }));
+                        }
+
+                        // Reset form with fetched values
+                        reset(formValues as FormData);
+                    }
+                }
             } catch (error) {
-                console.error('Failed to fetch business types:', error);
+                console.error('Initial data loading failed:', error);
+                setErrorMessage('Failed to load business data');
+            } finally {
+                setIsLoading(false);
             }
         };
 
-        fetchBusinessTypeOptions();
-    }, []);
+        fetchInitialData();
+    }, [id, reset]);
 
-    useEffect(() => {
-        const fetchmenuCategoryOptions = async () => {
-            try {
-                const menuTypes = await getBusinessMenuCategoryList();
-                const options: BusinessType[] = menuTypes.map((item: any) => ({
-                    value: item.id,
-                    label: item.name,
-                }));
-                setmenuCategoryOptions(options);
-            } catch (error) {
-                console.error('Failed to fetch business types:', error);
-            }
-        };
-
-        fetchmenuCategoryOptions();
-    }, []);
-
-
-
+    // Form submission handler
     const onSubmit = async (data: FormData) => {
         try {
             setSubmitting(true);
             setSuccessMessage('');
             setErrorMessage('');
 
-            // Prepare final form data
-            const formData = {
+            // final payload with id 
+            const payload = {
                 ...data,
-                isCoupon: data.businessCouponReqs.length > 0
+                ...(isEditMode && businessId && { id: businessId }), // Add ID only in edit mode
+                isCoupon: data.businessCouponReqs.length > 0,
             };
-            console.log('Data is Submitting in Form is=>', formData);
-            // Call API service
-            const response = await adminServices.createBusiness(formData);
 
-            if (response.success) {
-                setSuccessMessage('Business created successfully!');
+            let response;
+            if (isEditMode && businessId) {
+                // console.log('Update data=>', businessId, payload);
+                response = await adminServices.updateBusiness(payload);
             } else {
-                setErrorMessage(response.message || 'Failed to create business');
+                // console.log('Create data=>', payload);
+                response = await adminServices.createBusiness(payload);
             }
-            setSuccessMessage('Business created successfully!');
-            router.push('/bussiness-list');
+
+            // if (response.success) {
+            //     setSuccessMessage(`Business ${isEditMode ? 'updated' : 'created'} successfully!`);
+            // } else {
+            //     setErrorMessage(response.message || 'Operation failed');
+            // }
+            router.push('/business-list');
         } catch (error) {
             console.error('Submission error:', error);
-            setErrorMessage('Failed to submit listing. Please try again.');
+            setErrorMessage('Failed to submit. Please try again.');
         } finally {
             setSubmitting(false);
         }
@@ -745,7 +798,7 @@ export default function BusinessAddListing() {
 
                                                             <div className="col-xl-12 col-lg-12 col-md-12 col-sm-12">
                                                                 <div className="form-group form-border">
-                                                                    <label className="lableTitle">Deascription</label>
+                                                                    <label className="lableTitle">Description</label>
                                                                     <textarea
                                                                         className={`form-control rounded ht-150 ${errors.about ? 'is-invalid' : ''}`}
                                                                         placeholder="Describe your business"
@@ -912,12 +965,12 @@ export default function BusinessAddListing() {
                                                         <h4 className="fs-5 fw-medium"><BsImages className="text-primary me-2" />Logo & Gallery</h4>
                                                     </div>
                                                     <ImageUplod
+                                                        initialLogo={logoImageUrl}
+                                                        initialFeatured={featuresImage}
+                                                        initialGallery={galleryImage}
                                                         onLogoUpload={(file) => setValue('logoImageUrl', file)}
                                                         onFeaturedUpload={(files) => setValue('featuresImage', files)}
-                                                        onGalleryUpload={(files: GalleryFile[]) => {
-                                                            const stringData = files.map(file => file.data);
-                                                            setValue('galleryImage', stringData);
-                                                        }}
+                                                        onGalleryUpload={(files) => setValue('galleryImage', files)}
                                                     />
                                                 </div>
                                             </div>
@@ -1484,3 +1537,4 @@ export default function BusinessAddListing() {
         </>
     )
 }
+

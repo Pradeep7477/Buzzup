@@ -101,7 +101,7 @@ export default function MyListings() {
                                     </div>
                                     <div className="mngListinlast">
                                       <div className="d-flex align-items-center justify-content-start gap-3">
-                                        <Link href="#" className="btn btn-sm btn-light-success fw-medium rounded-pill">
+                                        <Link href={`/business-add-listing?id=${item.id}`} className="btn btn-sm btn-light-success fw-medium rounded-pill">
                                           <BsCheck2Circle className="me-1" />Edit
                                         </Link>
                                         <Link href="#" className="btn btn-sm btn-light-danger fw-medium rounded-pill">
