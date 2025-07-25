@@ -32,8 +32,8 @@ export const createBusiness = async (businessData: any) => {
 };
 
 // Get Master Feature
-export const getEventFeatureList = async () => {
-    const response = await adminApi.get('/Business/GetEventFeatureList');
+export const getBusinessFeatureList = async () => {
+    const response = await adminApi.get('/Business/GetBusinessFeatureList');
     return response.data.data;
 };
 
@@ -71,7 +71,7 @@ export const updateBusiness = async (data: any) => {
 // Export services
 const adminServices = {
     createBusiness,
-    getEventFeatureList,
+    getBusinessFeatureList,
     getAllBusinessList,
     getBusinessMenuCategoryList,
     getBusinessDetailsById,

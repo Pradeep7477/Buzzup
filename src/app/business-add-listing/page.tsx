@@ -9,7 +9,7 @@ import AdminNavbar from '../components/navbar/admin-navbar'
 import AdminSidebar from '../components/admin/admin-sidebar'
 import ImageUplod from '../components/admin/image-uplod';
 // import ImageUplod from '../components/admin/business-Image-upload';
-import adminServices, { getBusinessCategoryList, getBusinessMenuCategoryList, getEventFeatureList } from '../services/admin-services';
+import adminServices, { getBusinessCategoryList, getBusinessMenuCategoryList, getBusinessFeatureList } from '../services/admin-services';
 import { FaFile, FaHeart } from 'react-icons/fa6'
 import { BsArrowRightCircle, BsFeather, BsGeoAlt, BsImages, BsPatchQuestionFill, BsPlusCircle, BsStopwatch, BsX } from 'react-icons/bs'
 import BackToTop from '../components/back-to-top'
@@ -516,7 +516,7 @@ export default function BusinessAddListing() {
             try {
                 // Fetch dropdown options in parallel
                 const [features, businessTypes, menuCategories] = await Promise.all([
-                    getEventFeatureList(),
+                    getBusinessFeatureList(),
                     getBusinessCategoryList(),
                     getBusinessMenuCategoryList()
                 ]);
@@ -524,7 +524,7 @@ export default function BusinessAddListing() {
                 // Set options
                 setFeatureOptions(features.map((f: any) => ({
                     value: f.id,
-                    label: f.featureName
+                    label: f.name
                 })));
 
                 setBusinessTypeOptions(businessTypes.map((b: any) => ({
@@ -812,7 +812,7 @@ export default function BusinessAddListing() {
                                                                     <label className="lableTitle">Social Media URL</label>
                                                                     <input
                                                                         type="text"
-                                                                         className="form-control rounded"
+                                                                        className="form-control rounded"
                                                                         placeholder="Enter your social media url"
                                                                         {...register('socialMediaURL')}
                                                                     />

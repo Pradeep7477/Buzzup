@@ -29,6 +29,7 @@ import BackToTop from '../../components/back-to-top';
 import { FiArrowRight } from 'react-icons/fi';
 import { FaLocationDot } from 'react-icons/fa6';
 import { BsBriefcase, BsSendCheck, BsStarFill, BsStarHalf, BsX } from 'react-icons/bs';
+import NavbarLight from '@/app/components/navbar/navbar-light';
 
 interface Props {
   params: { id: string };
@@ -53,7 +54,7 @@ export default function BusinessListingDetails() {
 
   return (
     <>
-      <NavbarDark />
+      <NavbarLight />
 
       <section
         className="bg-cover position-relative ht-500 py-0"
