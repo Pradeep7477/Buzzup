@@ -16,6 +16,7 @@ import BackToTop from '../components/back-to-top'
 import { UseFormRegister, UseFormSetValue, UseFormWatch, } from 'react-hook-form';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useParams } from 'next/navigation';
+import { Suspense } from 'react';
 
 interface Props {
     params: { id: string };
@@ -206,10 +207,20 @@ const ImageUploadField: React.FC<ImageUploadFieldProps> = ({ id, label, value, o
     );
 };
 
+
 export default function BusinessAddListing() {
+    return (
+        <Suspense fallback={<div>Loading...</div>}>
+            <BusinessAddListingContent />
+        </Suspense>
+    );
+}
+
+function BusinessAddListingContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
-    const id = searchParams.get('id')
+    const id = searchParams.get('id');
+
 
     const [featureOptions, setFeatureOptions] = useState<Feature[]>([]);
     const [businessTypeOptions, setBusinessTypeOptions] = useState<BusinessType[]>([]);

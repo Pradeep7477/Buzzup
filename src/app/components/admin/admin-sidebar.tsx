@@ -37,9 +37,10 @@ export default function AdminSidebar() {
                 </ul> */}\
 
                     <ul>
-                        <li><Link href="/bussiness-list" className={`${current === '/bussiness-list' ? 'active' : ''}`}><BsUiRadiosGrid className="me-2" />My Listings</Link></li>
+                        <li><Link href="/bussiness-list" className={`${current === '/bussiness-list' ? 'active' : ''}`}><BsUiRadiosGrid className="me-2" />Business List</Link></li>
                         <li className={`${current === '/business-add-listing' ? 'active' : ''}`}><Link href="/business-add-listing" className='d-flex'><BsPatchPlus className="me-1 align-self-center" />Add Business</Link></li>
-                        <li className={`${current === '/add-events' ? 'active' : ''}`}><Link href="/add-events" className='d-flex'><BsPatchPlus className="me-1 align-self-center" />Add Events</Link></li>
+                         <li className={`${current === '/event-list' ? 'active' : ''}`}><Link href="/event-list" className='d-flex'><BsUiRadiosGrid className="me-1 align-self-center" />Event List</Link></li>
+                        <li className={`${current === '/add-events' ? 'active' : ''}`}><Link href="/add-events" className='d-flex'><BsPatchPlus className="me-1 align-self-center" />Add Event</Link></li>
                     </ul>
                 </div>
             </div>
