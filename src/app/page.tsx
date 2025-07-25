@@ -23,7 +23,7 @@ import endUserServices from './services/endUser-services';
 import { BsMouse, BsSearch } from 'react-icons/bs';
 import NavbarFull from './components/navbar/navbar-full';
 
-export default function HomeFour() {
+export default function HomePage() {
 
     const [trendingStores, setTrendingStores] = useState<any[]>([]);
     const [trendingCoupons, setTrendingCoupons] = useState<any[]>([]);
@@ -138,7 +138,7 @@ export default function HomeFour() {
                                 <h3 className="sectionHeading">
                                     Trending Now: Bars, Booze &<span className="text-primary"> Best Store</span>
                                 </h3>
-                                <p>Explore the pulse of the party — top-rated bars, bold booze, and must-visit stores  .</p>
+                                <p>Explore the pulse of the party — top-rated bars, bold booze, and must-visit stores.</p>
                             </div>
                         </div>
                     </div>

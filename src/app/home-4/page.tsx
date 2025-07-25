@@ -1,5 +1,5 @@
 'use client';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { BsSearch, BsStar } from 'react-icons/bs';
 import NavbarLight from '../components/navbar/navbar-light';
@@ -19,10 +19,62 @@ import BackToTop from '../components/back-to-top';
 
 import { BsMouse } from 'react-icons/bs';
 import AgeModal from '../components/AgeModal';
+import endUserServices from '../services/endUser-services';
+
+
 
 
 
 export default function HomeFour() {
+
+  const [trendingStores, setTrendingStores] = useState<any[]>([]);
+  const [trendingCoupons, setTrendingCoupons] = useState<any[]>([]);
+  const [trendingEvents, setTrendingEvents] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        if (!navigator.geolocation) {
+          throw new Error("Geolocation not supported");
+        }
+
+        navigator.geolocation.getCurrentPosition(
+          async (position) => {
+            const { latitude, longitude } = position.coords;
+            try {
+              const response = await endUserServices.getTrendingHomeDataList(
+                latitude.toString(),
+                longitude.toString()
+              );
+              setTrendingStores(response?.trandingBusiness || []);
+              setTrendingCoupons(response?.coupons || []);
+              setTrendingEvents(response?.events || []);
+            } catch (apiError) {
+              console.error("API Error:", apiError);
+              setError("Failed to fetch data");
+            } finally {
+              setLoading(false);
+            }
+          },
+          (geoError) => {
+            console.error("Geolocation Error:", geoError);
+            setError("Location access denied");
+            setLoading(false);
+          }
+        );
+      } catch (err) {
+        console.error("General Error:", err);
+        setError("Geolocation error");
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+
   const handleSearch = (params: { keyword: string; location: string; category: string }) => {
     console.log('Search triggered with:', params);
   };
@@ -47,7 +99,6 @@ export default function HomeFour() {
               </div>
             </div>
           </div>
-          {/* <FormThree onSearch={handleSearch} /> */}
           <div className="row align-items-start justify-content-center mb-lg-5 mb-4">
             <div className="col-xl-8 col-lg-10 col-md-12 col-sm-12">
               <div className="heroSearch rounded-search style-01">
@@ -75,11 +126,11 @@ export default function HomeFour() {
         </div>
       </div>
 
-      <section className="py-5 pb-0">
-        <div className="container">
-          <BrandImage />
-        </div>
-      </section>
+      {/* <section className="py-5 pb-0">
+                <div className="container">
+                    <BrandImage />
+                </div>
+            </section> */}
 
       <section>
         <div className="container">
@@ -89,20 +140,22 @@ export default function HomeFour() {
                 <h3 className="sectionHeading">
                   Trending Now: Bars, Booze &<span className="text-primary"> Best Store</span>
                 </h3>
-                <p>Explore the pulse of the party — top-rated bars, bold booze, and must-visit stores.</p>
+                <p>Explore the pulse of the party — top-rated bars, bold booze, and must-visit stores  .</p>
               </div>
             </div>
           </div>
-          <TrendingStoreList />
+          <TrendingStoreList stores={trendingStores} />
           <div className="row align-items-center justify-content-center mt-5">
             <div className="col-xl-12 col-lg-12 col-md-12 col-12">
               <div className="text-center">
-                <button
-                  type="button"
-                  className="btn btn-light-primary fw-medium rounded-pill px-md-5"
-                >
-                  Explore More listings
-                </button>
+                <Link href="/components/advance-search" className="topLink">
+                  <button
+                    type="button"
+                    className="btn btn-light-primary fw-medium rounded-pill px-md-5" >
+
+                    Explore More listings
+                  </button>
+                </Link>
               </div>
             </div>
           </div>
@@ -121,6 +174,7 @@ export default function HomeFour() {
             </div>
           </div>
           <UpcomingEvents />
+
         </div>
       </section>
 
@@ -136,7 +190,7 @@ export default function HomeFour() {
               </div>
             </div>
           </div>
-          <Couponsoffers />
+          <Couponsoffers coupons={trendingCoupons} />
         </div>
       </section>
 
