@@ -58,7 +58,7 @@ export default function BusinessListingDetails() {
 
       <section
         className="bg-cover position-relative ht-500 py-0"
-        style={{ backgroundImage: `url('/img/redwine.jpg')` }}
+        style={{ backgroundImage: `url(${business.backgroundImage})` }}
         data-overlay="4"
       >
         <div className="container h-100">
@@ -97,7 +97,7 @@ export default function BusinessListingDetails() {
                             <div className="flexItem me-2">
                               <span className="text-md fw-medium text-light d-flex align-items-center">
                                 <BsBriefcase className="me-2" />
-                                {business.businessTypeId}
+                                {business.email}
                               </span>
                             </div>
                             <div className="flexItem">
@@ -117,7 +117,7 @@ export default function BusinessListingDetails() {
                       </div>
                     </div>
                   </div>
-                  <div className="lastColumn">
+                  {/* <div className="lastColumn">
                     <div className="d-flex align-items-center justify-content-md-end flex-wrap gap-3">
                       <div className="flexStart Priceinfo d-flex flex-column">
                         <span className="fw-medium text-light">Price Range</span>
@@ -135,7 +135,7 @@ export default function BusinessListingDetails() {
                         </button>
                       </div>
                     </div>
-                  </div>
+                  </div> */}
                 </div>
               </div>
             </div>

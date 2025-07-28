@@ -31,6 +31,8 @@ export default function AgeModal() {
     }
   }, []);
 
+  const isValidName = (name: string) =>
+    /^[A-Za-z\s]+$/.test(name.trim()); // allows only letters and spaces
   const isValidEmail = (email: string) =>
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
@@ -53,6 +55,7 @@ export default function AgeModal() {
     const newErrors: any = {};
 
     if (!name.trim()) newErrors.name = 'Please enter your name.';
+    else if (!isValidName(name)) newErrors.name = 'Name must contain only letters and spaces.';
     if (!email || !isValidEmail(email)) newErrors.email = 'Please enter a valid email.';
     if (!isValidMobile(mobile)) newErrors.mobile = 'Please enter a valid 10-digit mobile number.';
     if (!dob) newErrors.dob = 'Please enter your date of birth.';
@@ -156,9 +159,16 @@ export default function AgeModal() {
                     placeholder="Your name"
                     value={name}
                     onChange={(e) => handleFieldChange('name', e.target.value)}
+                    onKeyDown={(e) => {
+                      const key = e.key;
+                      if (!/^[a-zA-Z\s]$/.test(key) && key !== 'Backspace' && key !== 'Tab') {
+                        e.preventDefault();
+                      }
+                    }}
                     isInvalid={!!errors.name}
-                    className='ageModel-InputCss' 
+                    className="ageModel-InputCss"
                   />
+
                   <Form.Control.Feedback type="invalid">{errors.name}</Form.Control.Feedback>
                 </Form.Group>
               </Col>
