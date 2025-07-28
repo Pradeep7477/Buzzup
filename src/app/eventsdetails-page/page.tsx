@@ -1,5 +1,7 @@
 'use client';
-import React, { useRef, useEffect } from 'react';
+
+import React, { useEffect, useState } from 'react';
+import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { BsMouse } from 'react-icons/bs';
 import Image from 'next/image';
@@ -23,10 +25,34 @@ import Footer from '../components/footer/footer';
 import TextwithVideo from '../components/video-in-textbackground';
 import BackToTop from '../components/back-to-top';
 import NavbarLight from '../components/navbar/navbar-light';
+import { getEventDetailsById } from '../services/endUser-services';
 
-export default function SingleListingOne() {
+export default function EventDetails() {
+    debugger
+    const eventId = '688200dd7717c1048140f59d';
+    const params = useParams();
+    // const eventId = params?.id as string;
+    const [eventData, setEventData] = useState<any>(null);
+    console.log(eventData)
 
+    useEffect(() => {
+        debugger
+        const fetchEventDetails = async () => {
+            if (eventId) {
+                const data = await getEventDetailsById(eventId);
+                setEventData(data);
+                console.log(data)
+            }
+        };
+        fetchEventDetails();
+    }, [eventId]);
+
+
+    if (!eventData) {
+        return <div style={{ color: 'white', padding: '2rem' }}>Loading event details...</div>;
+    }
     return (
+
         <>
             <NavbarLight />
             <div style={{
@@ -34,14 +60,7 @@ export default function SingleListingOne() {
                 background: '#000',
                 overflow: 'hidden'
             }}>
-                <section
-                    style={{
-                        position: 'relative',
-                        height: '95vh',
-                        minHeight: '800px',
-                        padding: 0,
-                    }}
-                >
+                <section style={{ position: 'relative', height: '95vh', minHeight: '800px', padding: 0, }}>
                     <video
                         style={{
                             position: 'absolute',
@@ -142,13 +161,8 @@ export default function SingleListingOne() {
                                     padding: '2rem'
                                 }}>
                                     <h3 style={{
-                                        fontSize: '2.5rem',
-                                        marginBottom: '1.5rem',
-                                        fontWeight: 300,
-                                        lineHeight: 1.2,
-                                        color: '#fff',
-                                        position: 'relative',
-                                        display: 'inline-block'
+                                        fontSize: '2.5rem', marginBottom: '1.5rem', fontWeight: 300, lineHeight: 1.2,
+                                        color: '#fff', position: 'relative', display: 'inline-block'
                                     }}>
                                         <span style={{
                                             content: '',
@@ -158,7 +172,7 @@ export default function SingleListingOne() {
                                             width: '60px',
                                             height: '3px',
                                         }} />
-                                        Exclusive Access
+                                        {eventData.title}
                                     </h3>
                                     <p style={{
                                         fontSize: '1.1rem',
@@ -166,8 +180,7 @@ export default function SingleListingOne() {
                                         color: 'rgba(255,255,255,0.9)',
                                         marginBottom: '2rem'
                                     }}>
-                                        Experience the pulse of the night like never before.
-                                        Step into vibrant venues where the music is loud, the lights are dazzling, and the vibe is electric.
+                                        {eventData.description}
                                     </p>
                                     <ul style={{
                                         listStyle: 'none',
@@ -226,24 +239,28 @@ export default function SingleListingOne() {
                         <div className="row align-items-start gx-xl-5 g-4">
                             <div className="col-xl-8 col-lg-8 col-md-12 col-sm-12">
 
-                                <Pricings />
-
+                                <Pricings ticketList={eventData?.getTicketLists || []} />
+                                <Galleries images={eventData?.galleryImages || []} />
                                 <Products />
-
+                                {/* <Features features={eventData?.features || []} /> */}
+                                {/* <Maps location={eventData?.location} /> */}
+                                {/* <Reviews eventId={eventData?.id} />
+                                <List category={eventData?.category} /> */}
+                                {/*    <SingleSidebarOne
+                                    date={eventData?.date}
+                                    time={eventData?.time}
+                                    location={eventData?.location}
+                                /> */}
                                 <Features />
-
-                                <Galleries />
-
-                                <Maps />
-
+                                <map />
                                 <Reviews />
-
                                 <List />
+
 
                             </div>
 
                             <div className="col-xl-4 col-lg-4 col-md-12 col-sm-12">
-                                <SingleSidebarOne />
+                                <SingleSidebarOne   />
                             </div>
 
                         </div>

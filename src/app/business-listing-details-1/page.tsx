@@ -27,18 +27,36 @@ import Reviews from '../components/business-list-details-data/business-reviews';
 import List from '../components/business-list-details-data/business-list';
 import SingleSidebarThree from '../components/business-list-details-data/business-single-sidebar-three';
 
-export default function BusinessListingDetails() {
+interface Props {
+    id: string;
+}
+
+interface Props {
+    id: string;
+}
+
+export default function BusinessListingDetails({ id }: Props) {
     const [business, setBusiness] = useState<any>(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
         const fetchData = async () => {
-            const data = await getBusinessById('68820614b83b9a5dc1c4ee67');
-            setBusiness(data);
+            try {
+                const data = await getBusinessById(id);
+                setBusiness(data);
+            } catch (err) {
+                setError('Failed to load business data');
+            } finally {
+                setLoading(false);
+            }
         };
-        fetchData();
-    }, []);
 
-    if (!business) return <p className="text-center py-5">Loading...</p>;
+        fetchData();
+    }, [id]);
+
+    if (loading) return <p>Loading...</p>;
+    if (error) return <p>{error}</p>;
 
     return (
         <>
@@ -108,10 +126,10 @@ export default function BusinessListingDetails() {
                             {/* <Maps location={business.businessAddress} /> */}
                             {/* <Statistics /> */}
                             {/* <Reviews businessId={business.id} /> */}
-                          <List businessTypeId={business.businessTypeId} />
+                            <List businessTypeId={business.businessTypeId} />
                         </div>
                         <div className="col-xl-4 col-lg-4">
-                    <SingleSidebarThree businessData={business} />
+                            <SingleSidebarThree businessData={business} />
 
                         </div>
                     </div>

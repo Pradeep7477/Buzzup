@@ -50,17 +50,17 @@ export default function SingleSidebarEvent() {
         {
             icon: BsEnvelope,
             title: 'Organizer Email',
-            desc: 'events@listinghub.com'
+            desc: 'Soluzione.S@Solzit.com'
         },
         {
             icon: BiPhone,
             title: 'Contact No.',
-            desc: '+91 98765 43210'
+            desc: '+91 74770 61782'
         },
         {
             icon: BsBrowserChrome,
             title: 'Event Page',
-            desc: 'www.eventslistinghub.com'
+            desc: 'https://chugcartapp-dev.azurewebsites.net/'
         }
     ]
 
@@ -106,7 +106,7 @@ export default function SingleSidebarEvent() {
                         <div className="square--100 circle bg-transparents mx-auto p-2 z-2"><Image src='/img/event-organiser-2.jpg' width={0} height={0} sizes='50vw' style={{ width: '100%', height: '100%' }} className="img-fluid circle" alt="Avatar" /></div>
                         <div className="listingInfo text-center">
                             <p className="text-md text-muted mb-0">Added By</p>
-                            <h6 className="mb-0">Shree K. Patel</h6>
+                            <h6 className="mb-0">SOLUZIONE IT SERVICES</h6>
                         </div>
                     </div>
                     <div className="avatarInfo mb-2">

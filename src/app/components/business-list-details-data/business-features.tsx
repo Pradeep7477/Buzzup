@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+
 import {
   FaWineBottle,
   FaBeer,
@@ -13,8 +14,16 @@ import {
   FaCouch,
   FaCreditCard,
   FaWheelchair,
+  FaBell,
+  FaShieldAlt,
+  FaIdCard,
+  FaVideo,
+  FaMedkit,
+  FaSignOutAlt,
+  
 } from 'react-icons/fa';
 
+import { FaStar } from 'react-icons/fa';
 
 interface Feature {
   featureId: string;
@@ -29,18 +38,25 @@ interface FeatureProps {
 
 // Map using featureName instead of featureId
 const featureIconMap: Record<string, { icon: any; title: string }> = {
-  'Live Music': { icon: FaMusic, title: 'Live Music' },
-  'Outdoor Seating': { icon: FaCouch, title: 'Outdoor Seating' },
-  'Free WiFi': { icon: FaWifi, title: 'Free WiFi' },
-  'Wheelchair Accessible': { icon: FaWheelchair, title: 'Wheelchair Accessible' },
-  'Premium Wines': { icon: FaWineBottle, title: 'Premium Wines' },
-  'Home Delivery': { icon: FaTruck, title: 'Home Delivery' },
-  'In-Store Pickup': { icon: FaStore, title: 'In-Store Pickup' },
-  'Card Payments': { icon: FaCreditCard, title: 'Card Payments' },
-  'Imported Whiskey': { icon: FaGlassWhiskey, title: 'Imported Whiskey' },
-  'Best Offers': { icon: FaTags, title: 'Best Offers' },
-  'Happy Hour': { icon: FaBeer, title: 'Happy Hour' },
+  'Welcome Drinks': { icon: FaBeer, title: 'Welcome Drinks' },
+  'Live DJ': { icon: FaMusic, title: 'Live DJ' },
+  'VIP Lounge Access': { icon: FaCouch, title: 'VIP Lounge Access' },
+  'Reserved Seating': { icon: FaCouch, title: 'Reserved Seating' },
+  'Unlimited Bar Access': { icon: FaWineBottle, title: 'Unlimited Bar Access' },
+  'Rooftop Ambience': { icon: FaStore, title: 'Rooftop Ambience' },
+  'Event Alerts': { icon: FaBell, title: 'Event Alerts' }, // needs import
+  'Signature Cocktails': { icon: FaGlassWhiskey, title: 'Signature Cocktails' },
+  'Free Parking': { icon: FaTruck, title: 'Free Parking' }, // closest match
+  'On-Site Security': { icon: FaShieldAlt, title: 'On-Site Security' }, // needs import
+  'Emergency Exits': { icon: FaSignOutAlt, title: 'Emergency Exits' }, // needs import
+  'First Aid Available': { icon: FaMedkit, title: 'First Aid Available' }, // needs import
+  'CCTV Surveillance': { icon: FaVideo, title: 'CCTV Surveillance' }, // needs import
+  'ID Check Required': { icon: FaIdCard, title: 'ID Check Required' }, // needs import
+  'Celebrity Appearances': { icon: FaStore, title: 'Celebrity Appearances' }, // needs import
 };
+
+
+
 
 const BusinessFeature: React.FC<FeatureProps> = ({ business }) => {
   if (!business?.features?.length) return null;
