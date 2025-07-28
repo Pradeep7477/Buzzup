@@ -29,8 +29,15 @@ export const getTrendingHomeDataList = async (latitudeId: string, longitudeId: s
     return response.data.data;
 };
 
+// Get Trending Home Data List
+export const getEventDetailsById = async (eventId: string) => {
+    const response = await endUserApi.get(`/Business/GetEventById?id=${eventId}`);
+    return response.data.data;
+};
+
 const endUserServices = {
     getTrendingHomeDataList,
+    getEventDetailsById,
 };
 
 export default endUserServices;
