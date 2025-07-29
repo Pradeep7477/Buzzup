@@ -41,7 +41,7 @@ export const getEventDetailsById = async (eventId: string) => {
 };
 
 export const getSimilarEventByCategoryId = async (eventCategoryId: string) => {
-    const response = await endUserApi.get(`/Business/GetSimilarEventList?eventCategoryId=${eventCategoryId}`);
+    const response = await endUserApi.get(`/Business/GetSimillarEventList?eventCategoryId=${eventCategoryId}`);
     return response.data.data;
 };
 

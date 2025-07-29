@@ -14,76 +14,279 @@ import Maps from '@/app/components/event-list-details/events-locations';
 import Reviews from '@/app/components/event-list-details/events-review';
 import List from '@/app/components/event-list-details/similar-events-list';
 import SingleSidebarOne from '@/app/components/event-list-details/events-side-view1';
-import { BsMouse } from 'react-icons/bs';
+import { BsMouse, BsX } from 'react-icons/bs';
 import Link from 'next/link';
 import { getEventDetailsById } from '@/app/services/endUser-services'; // ✅ your API function
 
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
+import TextwithVideo from '@/app/components/video-in-textbackground';
+import { FiArrowRight } from 'react-icons/fi';
+
 export default function EventDetails() {
-    const eventId = '688200dd7717c1048140f59d'; // ✅ hardcoded ID
+    const router = useRouter();
+    const searchParams = useSearchParams();
+    const eventId = searchParams.get('id');
     const [eventData, setEventData] = useState<any>(null);
+    console.log(eventData)
 
     useEffect(() => {
-        const fetchData = async () => {
-            const data = await getEventDetailsById(eventId);
-            setEventData(data);
+        debugger
+        const fetchEventDetails = async () => {
+            if (eventId) {
+                const data = await getEventDetailsById(eventId);
+                setEventData(data);
+                console.log(data)
+            }
         };
-        fetchData();
-    }, []);
+        fetchEventDetails();
+    }, [eventId]);
+
 
     if (!eventData) {
-        return <div style={{ padding: '100px', color: '#fff' }}>Loading event details...</div>;
+        return <div style={{ color: 'white', padding: '2rem' }}>Loading event details...</div>;
     }
-
     return (
+
         <>
             <NavbarLight />
+            <div style={{
+                position: 'relative',
+                background: '#000',
+                overflow: 'hidden'
+            }}>
+                <section style={{ position: 'relative', height: '95vh', minHeight: '800px', padding: 0, }}>
+                    <video
+                        style={{
+                            position: 'absolute',
+                            top: 0,
+                            left: 0,
+                            width: '100%',
+                            height: '100%',
+                            objectFit: 'cover',
+                        }}
+                        src="/img/events_video_1.mp4"
+                        autoPlay
+                        muted
+                        loop
+                        playsInline
+                        controls
+                        disablePictureInPicture
+                        controlsList="nodownload nofullscreen noremoteplayback"
+                    />
+                    <div
+                        style={{
+                            position: 'absolute',
+                            bottom: 0,
+                            left: 0,
+                            width: '100%',
+                            height: '40%',
+                            background:
+                                'linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.3) 50%, rgba(0,0,0,0.7) 80%, #000 100%)',
+                            zIndex: 1,
+                            pointerEvents: 'none',
+                        }}
+                    />
+                    <div
+                        className="mousedrop"
+                        style={{
+                            position: 'absolute',
+                            bottom: '85px',
+                            left: '50%',
+                            transform: 'translateX(-50%)',
+                            zIndex: 3,
+                        }}
+                    >
+                        <Link href="#mains" className="mousewheel center">
+                            <BsMouse style={{ color: '#ffffff', fontSize: '2.5rem', opacity: 0.9 }} />
+                        </Link>
+                    </div>
+                </section>
 
-            <section
-                className="bg-cover position-relative ht-500 py-0"
-                style={{ backgroundImage: `url(${eventData.media})` }}
-                data-overlay="4"
-            >
-                <div className="container h-100">
-                    <div className="row align-items-start">
-                        <div className="col-xl-12 col-lg-12 col-md-12 col-12">
-                            <div className="mainlistingInfo text-white">
-                                <h1>{eventData.title}</h1>
-                                <p>{eventData.location}</p>
-                                <p>{eventData.description}</p>
+                <section style={{
+                    position: 'relative',
+                    padding: '6rem 0 3rem',
+                    marginTop: '-25vh',
+                    background: '#000',
+                    zIndex: 2,
+                    boxShadow: '0 -20px 30px rgba(0,0,0,0.5)'
+                }}>
+                    <div style={{
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        width: '100%',
+                        height: '25vh',
+                        background: 'linear-gradient(to bottom, transparent 0%, #000 100%)',
+                        transform: 'translateY(-100%)',
+                        pointerEvents: 'none'
+                    }} />
+
+                    <div style={{
+                        position: 'relative',
+                        width: '100%',
+                        padding: '0 15px',
+                        margin: '0 auto',
+                        maxWidth: '1140px',
+                        color: 'white',
+                        zIndex: 3
+                    }}>
+                        <div style={{ padding: '0 1rem' }}>
+                            <div style={{
+                                display: 'flex',
+                                flexWrap: 'wrap',
+                                gap: '1.5rem',
+                                marginTop: '1.5rem',
+                                alignItems: 'center'
+                            }}>
+                                <div style={{
+                                    flex: '1 1 45%',
+                                    minWidth: '280px',
+                                    height: '70vh',
+                                    position: 'relative',
+                                    overflow: 'hidden',
+                                    borderRadius: '12px',
+                                    backgroundColor: 'black'
+                                }}>
+                                    <TextwithVideo />
+                                </div>
+                                <div style={{
+                                    flex: '1 1 45%',
+                                    minWidth: '280px',
+                                    padding: '2rem'
+                                }}>
+                                    <h3 style={{
+                                        fontSize: '2.5rem', marginBottom: '1.5rem', fontWeight: 300, lineHeight: 1.2,
+                                        color: '#fff', position: 'relative', display: 'inline-block'
+                                    }}>
+                                        <span style={{
+                                            content: '',
+                                            position: 'absolute',
+                                            bottom: '-10px',
+                                            left: 0,
+                                            width: '60px',
+                                            height: '3px',
+                                        }} />
+                                        {eventData.title}
+                                    </h3>
+                                    <p style={{
+                                        fontSize: '1.1rem',
+                                        lineHeight: '1.8',
+                                        color: 'rgba(255,255,255,0.9)',
+                                        marginBottom: '2rem'
+                                    }}>
+                                        {eventData.description}
+                                    </p>
+                                    <ul style={{
+                                        listStyle: 'none',
+                                        padding: 0,
+                                        margin: '2rem 0'
+                                    }}>
+                                        {[
+                                            'From exclusive DJ sets to high-energy dance floors',
+                                            'Signature cocktails crafted by master mixologists',
+                                            'VIP table service with bottle presentations',
+                                            'Late-night culinary experiences'
+                                        ].map((item, index) => (
+                                            <li key={index} style={{
+                                                padding: '0.5rem 0',
+                                                position: 'relative',
+                                                paddingLeft: '1.8rem'
+                                            }}>
+                                                <span style={{
+                                                    position: 'absolute',
+                                                    left: 0,
+                                                    top: '0.8rem',
+                                                    width: '8px',
+                                                    height: '8px',
+                                                    borderRadius: '50%',
+                                                    background: 'linear-gradient(90deg, #C71F37, #a3152b)'
+                                                }} />
+                                                {item}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                    <button style={{
+                                        padding: '12px 30px',
+                                        background: 'linear-gradient(90deg, #C71F37, #a3152b)',
+                                        color: '#000',
+                                        border: 'none',
+                                        borderRadius: '30px',
+                                        fontWeight: 600,
+                                        fontSize: '1rem',
+                                        cursor: 'pointer',
+                                        transition: 'all 0.3s ease',
+                                        marginTop: '1rem',
+
+                                    }}>
+                                        Book Now
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
-            </section>
-
+                </section>
+            </div>
             <FeatureNav />
             <section className="gray-simple pt-4 pt-xl-5">
-                <div className="container">
-                    <div className="row align-items-start gx-xl-5 g-4">
-                        <div className="col-xl-8 col-lg-8 col-md-12 col-sm-12">
-                            <Pricings ticketList={eventData?.getTicketLists || []} />
-                            <Galleries images={eventData?.galleryImages || []} />
-                            <Products />
-                            <Features features={eventData?.features || []} />
-                            <List categoryId={eventData?.category} />
-                            {/* <Features /> */}
+                <div data-bs-spy="scroll" data-bs-target="#scrollphyNav" data-bs-smooth-scroll="true" className="scrollspy-example" tabIndex={0}>
+                    <div className="container">
+                        <div className="row align-items-start gx-xl-5 g-4">
+                            <div className="col-xl-8 col-lg-8 col-md-12 col-sm-12">
 
-                            {/* <Galleries /> */}
-                            <Maps />
-                            {/* <Reviews /> */}
-                            {/* <List /> */}
-                        </div>
-                        <div className="col-xl-4 col-lg-4 col-md-12 col-sm-12">
-                            <SingleSidebarOne />
+                                <Pricings ticketList={eventData?.getTicketLists || []} />
+                                <Galleries images={eventData?.galleryImages || []} />
+                                <Products />
+                                <Features features={eventData?.features || []} />
+                                <List categoryId={eventData?.category} />
+                                {/* <Maps location={eventData?.location} /> */}
+                                {/* <Reviews eventId={eventData?.id} />
+                                */}
+                                {/*    <SingleSidebarOne
+                                    date={eventData?.date}
+                                    time={eventData?.time}
+                                    location={eventData?.location}
+                                /> */}
+                                {/* <Features /> */}
+                                <map />
+                                {/* <Reviews /> */}
+                                {/* <List /> */}
+
+
+                            </div>
+
+                            <div className="col-xl-4 col-lg-4 col-md-12 col-sm-12">
+                                <SingleSidebarOne />
+                            </div>
 
                         </div>
+
                     </div>
                 </div>
             </section>
+
+
 
             <FooterTop />
             <Footer />
             <BackToTop />
+            <div className="modal modal-lg fade" id="messageModal" tabIndex={-1} aria-labelledby="messageModalLabel" aria-hidden="true">
+                <div className="modal-dialog modal-dialog-centered">
+                    <div className="modal-content">
+                        <div className="modal-header bg-light border-0 px-md-5 d-flex justify-content-between">
+                            <h4 className="modal-title fw-medium" id="messageModalLabel">Send Message</h4>
+                            <Link href="#" data-bs-dismiss="modal" aria-label="Close" className="square--40 circle bg-light-danger text-danger"><BsX className="bi bi-x" /></Link>
+                        </div>
+                        <div className="modal-body p-md-5">
+                            <div className="messageForm">
+                                <div className="form-group form-border">
+                                    <textarea className="form-control" placeholder="Type your Message To Dan"></textarea>
+                                </div>
+                                <button type="button" className="btn btn-primary fw-medium px-md-5">Send message<FiArrowRight className="ms-2" /></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </>
-    );
+    )
 }
