@@ -64,16 +64,17 @@ export default function EventDetails() {
                             <Pricings ticketList={eventData?.getTicketLists || []} />
                             <Galleries images={eventData?.galleryImages || []} />
                             <Products />
-                            {/* <Features features={eventData?.features || []} /> */}
-                            <Features />
+                            <Features features={eventData?.features || []} />
+                            <List categoryId={eventData?.category} />
+                            {/* <Features /> */}
 
                             {/* <Galleries /> */}
                             <Maps />
-                            <Reviews />
-                            <List />
+                            {/* <Reviews /> */}
+                            {/* <List /> */}
                         </div>
                         <div className="col-xl-4 col-lg-4 col-md-12 col-sm-12">
-                             <SingleSidebarOne  />
+                            <SingleSidebarOne />
 
                         </div>
                     </div>

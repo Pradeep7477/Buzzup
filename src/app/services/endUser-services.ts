@@ -35,6 +35,11 @@ export const getEventDetailsById = async (eventId: string) => {
     return response.data.data;
 };
 
+export const getSimilarEventByCategoryId = async (eventCategoryId: string) => {
+    const response = await endUserApi.get(`/Business/GetSimilarEventList?eventCategoryId=${eventCategoryId}`);
+    return response.data.data;
+};
+
 const endUserServices = {
     getTrendingHomeDataList,
     getEventDetailsById,
