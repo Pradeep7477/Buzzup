@@ -34,24 +34,33 @@ export default function HomePage() {
     useEffect(() => {
         const fetchData = async () => {
             try {
-                if (!navigator.geolocation) {
-                    throw new Error("Geolocation not supported");
-                }
+                if (!navigator.geolocation) throw new Error("Geolocation not supported");
 
                 navigator.geolocation.getCurrentPosition(
                     async (position) => {
                         const { latitude, longitude } = position.coords;
+                        debugger
                         try {
-                            const response = await endUserServices.getTrendingHomeDataList(
-                                latitude.toString(),
-                                longitude.toString()
-                            );
-                            setTrendingStores(response?.trandingBusiness || []);
-                            setTrendingCoupons(response?.coupons || []);
-                            setTrendingEvents(response?.events || []);
+                            const [storesAndCouponsResponse, eventsResponse] = await Promise.allSettled([
+                                endUserServices.getTrendingHomeDataList(latitude.toString(), longitude.toString()),
+                                endUserServices.getTrendingHomeEventDataList(latitude.toString(), longitude.toString())
+                            ]);
+                            debugger
+                            if (storesAndCouponsResponse.status === 'fulfilled') {
+                                const res = storesAndCouponsResponse.value;
+                                setTrendingStores(res?.trandingBusiness || []);
+                                setTrendingCoupons(res?.coupons || []);
+                            } else {
+                                console.error("Stores/Coupons API Error:", storesAndCouponsResponse.reason);
+                            }
+                            if (eventsResponse.status === 'fulfilled') {
+                                setTrendingEvents(eventsResponse.value || []);
+                            } else {
+                                console.error("Events API Error:", eventsResponse.reason);
+                            }
                         } catch (apiError) {
-                            console.error("API Error:", apiError);
-                            setError("Failed to fetch data");
+                            console.error("API Processing Error:", apiError);
+                            setError("Failed to process API data");
                         } finally {
                             setLoading(false);
                         }
@@ -63,7 +72,7 @@ export default function HomePage() {
                     }
                 );
             } catch (err) {
-                console.error("General Error:", err);
+                console.error("Initialization Error:", err);
                 setError("Geolocation error");
                 setLoading(false);
             }
@@ -142,7 +151,7 @@ export default function HomePage() {
                             </div>
                         </div>
                     </div>
-                    <TrendingStoreList stores={trendingStores} />    
+                    <TrendingStoreList stores={trendingStores} />
                     <div className="row align-items-center justify-content-center mt-5">
                         <div className="col-xl-12 col-lg-12 col-md-12 col-12">
                             <div className="text-center">
@@ -171,8 +180,8 @@ export default function HomePage() {
                             </div>
                         </div>
                     </div>
-                    <UpcomingEvents />
-                    
+                    {/* <UpcomingEvents /> */}
+                    <UpcomingEvents events={trendingEvents} />
                 </div>
             </section>
 
