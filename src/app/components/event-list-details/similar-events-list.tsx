@@ -123,7 +123,7 @@ export default function EventList({ categoryId }: Props) {
                             <span className="badge bg-warning ms-2">Featured</span>
                           )}
                         </h5>
-                        <p className="text-muted mb-2">{event.description}</p>
+                        {/* <p className="text-muted mb-2">{event.description}</p> */}
 
                         <div className="d-flex align-items-center gap-2 text-muted text-sm mb-1">
                           <BsGeoAlt />

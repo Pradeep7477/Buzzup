@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { BsMouse } from 'react-icons/bs';
 import Image from 'next/image';
@@ -28,10 +28,9 @@ import NavbarLight from '../components/navbar/navbar-light';
 import { getEventDetailsById } from '../services/endUser-services';
 
 export default function EventDetails() {
-    debugger
-    const eventId = '688867b98c7c48014b1ab3b5';
-    const params = useParams();
-    // const eventId = params?.id as string;
+    const router = useRouter();
+    const searchParams = useSearchParams();
+    const eventId = searchParams.get('id');
     const [eventData, setEventData] = useState<any>(null);
     console.log(eventData)
 
@@ -243,7 +242,7 @@ export default function EventDetails() {
                                 <Galleries images={eventData?.galleryImages || []} />
                                 <Products />
                                 <Features features={eventData?.features || []} />
-                                 <List categoryId={eventData?.category} />
+                                <List categoryId={eventData?.category} />
                                 {/* <Maps location={eventData?.location} /> */}
                                 {/* <Reviews eventId={eventData?.id} />
                                 */}
@@ -261,7 +260,7 @@ export default function EventDetails() {
                             </div>
 
                             <div className="col-xl-4 col-lg-4 col-md-12 col-sm-12">
-                                <SingleSidebarOne   />
+                                <SingleSidebarOne />
                             </div>
 
                         </div>

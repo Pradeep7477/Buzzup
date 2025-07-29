@@ -72,7 +72,8 @@ export default function TrendingStoreList({ stores }: { stores: Business[] }) {
                                 <div className="singlelisting-item bg-light-primary border-0">
                                     <div className="listing-top-item">
                                         <div style={{ position: 'relative', width: '100%', height: '250px' }}>
-                                            <Link href={`/business-listing-details-1/${store.id}`} className="topLink">
+                                            <Link href={`/business-listing-details-1?id=${store.id}`} className="topLink">
+                                            
                                                 <div className="position-absolute start-0 top-0 ms-3 mt-3 z-2">
                                                     <div className="d-flex align-items-center justify-content-start gap-2">
                                                         <span className="badge badge-xs text-uppercase listOpen">
@@ -119,7 +120,7 @@ export default function TrendingStoreList({ stores }: { stores: Business[] }) {
                                         <div className="listing-middle-item px-3 py-4" style={{ flexGrow: 1 }}>
                                             <div className="d-flex align-items-start gap-3">
                                                 <div className="listing-avatar flex-shrink-0">
-                                                    <Link href={`/business-listing-details-1/${store.id}`} className="avatarImg">
+                                                    <Link href={`/business-listing-details-1?id=${store.id}`} className="avatarImg">
                                                         <div className="w-[60px] h-[60px] rounded-full overflow-hidden bg-white">
                                                             {store.businessLogoUrl ? (
                                                                 <Image
@@ -140,7 +141,7 @@ export default function TrendingStoreList({ stores }: { stores: Business[] }) {
                                                 <div className="listing-details w-100 mt-2">
                                                     <h4 className="listingTitle mb-1 d-flex align-items-center gap-2">
                                                         <Link
-                                                            href={`/business-listing-details-1/${store.id}`}
+                                                            href={`/business-listing-details-1?id=${store.id}`}
                                                             className="titleLink text-dark text-decoration-none"
                                                         >
                                                             {store.businessName}
@@ -177,7 +178,7 @@ export default function TrendingStoreList({ stores }: { stores: Business[] }) {
                                             <div className="d-flex align-items-center justify-content-between gap-2 w-100">
                                                 <div className="catdWraps">
                                                     <Link
-                                                        href={`/business-listing-details-1/${store.id}`}
+                                                        href={`/business-listing-details-1?id=${store.id}`}
                                                         className="d-flex align-items-center justify-content-start gap-2 text-decoration-none text-dark"
                                                     >
                                                         <span
