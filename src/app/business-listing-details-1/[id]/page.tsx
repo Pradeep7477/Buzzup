@@ -3,7 +3,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { getBusinessById } from '@/app/services/business-services';
 
 import NavbarDark from '../../components/navbar/navbar-dark';
@@ -32,12 +32,15 @@ import { BsBriefcase, BsSendCheck, BsStarFill, BsStarHalf, BsX } from 'react-ico
 import NavbarLight from '@/app/components/navbar/navbar-light';
 
 interface Props {
-  params: { id: string };
+  params: { id: any };
 }
 
 debugger
 export default function BusinessListingDetails() {
-  const { id } = useParams();
+  // const { id } = useParams();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const id = searchParams.get('id');
   const [business, setBusiness] = useState<any>(null);
 
   useEffect(() => {

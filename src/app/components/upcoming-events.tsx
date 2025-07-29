@@ -217,7 +217,7 @@ export default function EventOne({ events }: EventOneProps) {
         return (
           <div className="col-xl-4 col-lg-4 col-md-6" key={item.id}>
             <div className="eventCard">
-              <Link href={`/eventsdetails-page/${item.id}`} className="d-block ht-auto">
+              <Link href={`/eventsdetails-page?id=${item.id}`} className="d-block ht-auto">
                 <div className="eventThumbs position-relative">
                   <div className="eventcats position-absolute top-0 end-0 mt-3 me-3">
                     <div className="rounded bg-dark text-center py-2 px-4">
@@ -261,9 +261,9 @@ export default function EventOne({ events }: EventOneProps) {
                 <div className="eventCaptions p-3 bg-light rounded-bottom border-top shadow-sm">
                   <h6 className="fw-bold text-dark mb-1 fs-6">{item.title}</h6>
 
-                  {item.description && (
+                  {/* {item.description && (
                     <p className="text-muted small mb-2">{item.description}</p>
-                  )}
+                  )} */}
 
                   <p className="text-muted d-flex align-items-center mb-1 small">
                     <BsClock className="text-danger me-2" />
