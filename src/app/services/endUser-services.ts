@@ -29,6 +29,11 @@ export const getTrendingHomeDataList = async (latitudeId: string, longitudeId: s
     return response.data.data;
 };
 
+export const getTrendingHomeEventDataList = async (latitudeId: string, longitudeId: string) => {
+    const response = await endUserApi.get(`/Business/GetTrandingEventList?longitude=${longitudeId}&latitude=${latitudeId}`);
+    return response.data.data;
+};
+
 // Get Trending Home Data List
 export const getEventDetailsById = async (eventId: string) => {
     const response = await endUserApi.get(`/Business/GetEventById?id=${eventId}`);
@@ -42,6 +47,7 @@ export const getSimilarEventByCategoryId = async (eventCategoryId: string) => {
 
 const endUserServices = {
     getTrendingHomeDataList,
+    getTrendingHomeEventDataList,
     getEventDetailsById,
 };
 
