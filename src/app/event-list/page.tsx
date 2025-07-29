@@ -17,6 +17,7 @@ interface Business {
     id: string;
     title: string;
     media: string;
+    mediaType: string;
     location: string;
     category: string[];
 }
@@ -69,15 +70,29 @@ export default function EventListings() {
                                                                             <div className="d-flex align-items-center justify-content-start gap-3 flex-wrap">
                                                                                 <div className="mngListings-thumb">
                                                                                     <figure className="m-0">
-                                                                                        <Image
-                                                                                            src={item.media}
-                                                                                            width={0}
-                                                                                            height={0}
-                                                                                            sizes="100vw"
-                                                                                            style={{ width: '100%', height: 'auto' }}
-                                                                                            className="img-fluid rounded"
-                                                                                            alt={item.title}
-                                                                                        />
+                                                                                        {item.mediaType === 'video' ? (
+                                                                                            <video
+                                                                                                src={item.media}
+                                                                                                className="w-100 h-100 rounded-top"
+                                                                                                autoPlay
+                                                                                                muted
+                                                                                                loop
+                                                                                                playsInline
+                                                                                                disablePictureInPicture
+                                                                                                controlsList="nodownload nofullscreen noremoteplayback"
+                                                                                                style={{ objectFit: 'cover' }}
+                                                                                            />
+                                                                                        ) : (
+                                                                                            <Image
+                                                                                                src={item.media}
+                                                                                                width={0}
+                                                                                                height={0}
+                                                                                                sizes="100vw"
+                                                                                                style={{ width: '100%', height: 'auto' }}
+                                                                                                className="img-fluid rounded"
+                                                                                                alt={item.title}
+                                                                                            />
+                                                                                        )}
                                                                                     </figure>
                                                                                 </div>
 
@@ -99,7 +114,7 @@ export default function EventListings() {
                                                                         </div>
                                                                         <div className="mngListinlast">
                                                                             <div className="d-flex align-items-center justify-content-start gap-3">
-                                                                                <Link href={`/business-add-listing?id=${item.id}`} className="btn btn-sm btn-light-success fw-medium rounded-pill">
+                                                                                <Link href={`/add-events?id=${item.id}`} className="btn btn-sm btn-light-success fw-medium rounded-pill">
                                                                                     <BsCheck2Circle className="me-1" />Edit
                                                                                 </Link>
                                                                                 <Link href="#" className="btn btn-sm btn-light-danger fw-medium rounded-pill">
