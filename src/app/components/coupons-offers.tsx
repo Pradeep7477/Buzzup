@@ -281,9 +281,9 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
                                         <div className="mb-4">
                                             <p className="mb-1"><strong>Discount:</strong> {selectedCoupon.discountPercentage ? 
                                                 `${selectedCoupon.discountPercentage}% off` : 
-                                                `Up to $${selectedCoupon.maxDiscountAmount} off`}
+                                                `Up to ₹${selectedCoupon.maxDiscountAmount} off`}
                                             </p>
-                                            <p className="mb-1"><strong>Minimum Order:</strong> ${selectedCoupon.minOrderAmount}</p>
+                                            <p className="mb-1"><strong>Minimum Order:</strong> ₹{selectedCoupon.minOrderAmount}</p>
                                             <p className="mb-1"><strong>Valid Till:</strong> {formatDate(selectedCoupon.validTill)}</p>
                                         </div>
 

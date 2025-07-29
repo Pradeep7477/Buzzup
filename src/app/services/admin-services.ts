@@ -31,13 +31,13 @@ export const createBusiness = async (businessData: any) => {
     return response.data;
 };
 
-// Get Master Feature
+// Get Busiess Feature
 export const getBusinessFeatureList = async () => {
     const response = await adminApi.get('/Business/GetBusinessFeatureList');
     return response.data.data;
 };
 
-// get Master Bussiness Category List
+// get Bussiness Category List
 export const getBusinessCategoryList = async () => {
     const response = await adminApi.get('/Business/GetCategoryList');
     return response.data.data;
@@ -68,11 +68,42 @@ export const updateBusiness = async (data: any) => {
     return response.data;
 };
 
-// Get All Business
+// Get All Events
 export const getAllEventList = async () => {
     const response = await adminApi.get('/Business/GetEventList');
     return response.data.data;
 };
+
+// Add Event
+export const createEvent = async (eventData: any) => {
+    const response = await adminApi.post('/Business/CreateEvent', eventData);
+    return response.data;
+};
+
+// Get Events Details By Id
+export const getEventDetailsById = async (id: string) => {
+    const response = await adminApi.get(`/Business/GetEventById?id=${id}`);
+    return response.data;
+};
+
+// Update Business
+export const updateEvent = async (data: any) => {
+    const response = await adminApi.post('/Business/UpdateEvent', data);
+    return response.data;
+};
+
+// get Event Feature
+export const getEventFeatureList = async () => {
+    const response = await adminApi.get('/Business/GetEventFeatureList');
+    return response.data;
+};
+
+// get Master Bussiness Category List
+export const getEventCategoryList = async () => {
+    const response = await adminApi.get('/Master/GetEventCategoryList');
+    return response.data;
+};
+
 
 // Export services
 const adminServices = {
@@ -82,7 +113,13 @@ const adminServices = {
     getBusinessMenuCategoryList,
     getBusinessDetailsById,
     updateBusiness,
-    getAllEventList
+    getAllEventList,
+    createEvent,
+    getEventDetailsById,
+    updateEvent,
+    getEventFeatureList,
+    getEventCategoryList
+
 };
 
 export default adminServices;
