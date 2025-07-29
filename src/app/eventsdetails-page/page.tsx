@@ -29,7 +29,7 @@ import { getEventDetailsById } from '../services/endUser-services';
 
 export default function EventDetails() {
     debugger
-    const eventId = '688200dd7717c1048140f59d';
+    const eventId = '688867b98c7c48014b1ab3b5';
     const params = useParams();
     // const eventId = params?.id as string;
     const [eventData, setEventData] = useState<any>(null);
@@ -242,19 +242,20 @@ export default function EventDetails() {
                                 <Pricings ticketList={eventData?.getTicketLists || []} />
                                 <Galleries images={eventData?.galleryImages || []} />
                                 <Products />
-                                {/* <Features features={eventData?.features || []} /> */}
+                                <Features features={eventData?.features || []} />
+                                 <List categoryId={eventData?.category} />
                                 {/* <Maps location={eventData?.location} /> */}
                                 {/* <Reviews eventId={eventData?.id} />
-                                <List category={eventData?.category} /> */}
+                                */}
                                 {/*    <SingleSidebarOne
                                     date={eventData?.date}
                                     time={eventData?.time}
                                     location={eventData?.location}
                                 /> */}
-                                <Features />
+                                {/* <Features /> */}
                                 <map />
-                                <Reviews />
-                                <List />
+                                {/* <Reviews /> */}
+                                {/* <List /> */}
 
 
                             </div>

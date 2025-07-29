@@ -2,7 +2,7 @@
 import React from 'react'
 import Link from 'next/link'
 
-// Import only needed icons
+// Import icons
 import {
   FaGlassCheers,
   FaMusic,
@@ -19,27 +19,31 @@ import {
 } from 'react-icons/fa'
 import { FaMaskVentilator } from 'react-icons/fa6'
 
-export default function EventFeatures() {
-  const features = [
-    { icon: FaGlassCheers, title: 'Welcome Drinks' },
-    { icon: FaMusic, title: 'Live DJ' },
-    { icon: FaUserFriends, title: 'VIP Lounge Access' },
-    { icon: FaCouch, title: 'Reserved Seating' },
-    { icon: FaBeer, title: 'Unlimited Bar Access' },
-    { icon: FaUmbrellaBeach, title: 'Rooftop Ambience' },
-    { icon: FaBell, title: 'Event Alerts' },
-    { icon: FaCocktail, title: 'Signature Cocktails' },
-    { icon: FaStar, title: 'Celebrity Appearances' },
-    { icon: FaParking, title: 'Free Parking' },
+// Props type
+interface Props {
+  features: { featureId: string; featureName: string }[]
+}
 
-    // 🔐 Security Features
-    { icon: FaUserFriends, title: 'On-Site Security' },
-    { icon: FaBell, title: 'Emergency Exits' },
-    { icon: FaMaskVentilator, title: 'First Aid Available' },
-    { icon: FaWifi, title: 'CCTV Surveillance' },
-    { icon: FaPlug, title: 'ID Check Required' }
-  ]
+// Icon map (You can extend this as needed)
+const featureIconMap: { [key: string]: any } = {
+  'Welcome Drinks': FaGlassCheers,
+  'Live Music & DJ': FaMusic,
+  'VIP Lounge Access': FaUserFriends,
+  'Reserved Seating': FaCouch,
+  'Unlimited Bar Access': FaBeer,
+  'Rooftop Ambience': FaUmbrellaBeach,
+  'Event Alerts': FaBell,
+  'Signature Cocktails': FaCocktail,
+  'Celebrity Appearances': FaStar,
+  'Free Parking': FaParking,
+  'On-Site Security': FaUserFriends,
+  'Emergency Exits': FaBell,
+  'First Aid Available': FaMaskVentilator,
+  'CCTV Surveillance': FaWifi,
+  'ID Check Required': FaPlug
+}
 
+export default function EventFeatures({ features }: Props) {
   return (
     <div className="listingSingleblock mb-4" id="features">
       <div className="SingleblockHeader">
@@ -61,16 +65,16 @@ export default function EventFeatures() {
           <div className="interioramenities-block">
             <div className="interioramenities-body">
               <div className="row align-items-start justify-content-start g-3">
-                {features.map((item, index) => {
-                  const Icon = item.icon
+                {features?.map((item, index) => {
+                  const Icon = featureIconMap[item.featureName] || FaStar // Default icon
                   return (
                     <div
                       className="col-xl-4 col-lg-4 col-md-4 col-sm-6"
-                      key={index}
+                      key={item.featureId || index}
                     >
                       <div className="d-flex align-items-center">
                         <Icon className="text-primary me-2" />
-                        {item.title}
+                        {item.featureName}
                       </div>
                     </div>
                   )

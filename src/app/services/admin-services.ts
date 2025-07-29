@@ -74,6 +74,11 @@ export const getAllEventList = async () => {
     return response.data.data;
 };
 
+export const CreateReview = async (data: any) => {
+    const response = await adminApi.post('/Business/CreateReview', data);
+    return response.data;
+};
+
 // Export services
 const adminServices = {
     createBusiness,
