@@ -349,11 +349,11 @@ export const blogData = [
 ];
 
 
-export const footerLink1 = ['About ListingHub', 'Submit Listing', 'ListingHub Report', 'Careers']
+export const footerLink1 = ['About Chugcart', 'Submit Listing', 'Chugcart Report', 'Careers']
 
-export const footerLink2 = ['Trust & Safety', 'Investor Relations', 'Terms of Services', 'Paid Advertising', 'ListingHub Blog']
+export const footerLink2 = ['Trust & Safety', 'Investor Relations', 'Terms of Services', 'Paid Advertising', 'Chugcart Blog']
 
-export const footerLink3 = ['Trust & Safety', 'Investor Relations', 'Terms of Services', 'Paid Advertising', 'ListingHub Blog']
+export const footerLink3 = ['Trust & Safety', 'Investor Relations', 'Terms of Services', 'Paid Advertising', 'Chugcart Blog']
 
 export const cityData = [
     {
@@ -950,7 +950,7 @@ export const articles = [
 export const faqData1 = [
     {
         id: 'collapseOne',
-        title: 'How to Meet ListingHub Directory Agents?',
+        title: 'How to Meet Chugcart Directory Agents?',
         desc: `In a professional context it often happens that private or corporate clients corder a publication to be made and presented with the actual content still not being ready. Think of a news blog that's filled with content hourly on the day of going live. However, reviewers tend to be distracted by comprehensible content, say, a random text copied from a newspaper or the internet. The are likely to focus on the text, disregarding the layout and its elements.`
     },
     {

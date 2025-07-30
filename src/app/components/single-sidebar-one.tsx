@@ -51,7 +51,7 @@ export default function SingleSidebarOne() {
         {
           icon: BsBrowserChrome,
           title:'Website',
-          desc:'www.ListingHub.co.in'  
+          desc:'www.Chugcart.co.in'  
         },
     ]
     const social = [

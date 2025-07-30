@@ -184,7 +184,7 @@ export default function Dashboarduser() {
                                 
                                 <div className="row align-items-start g-4">
                                     <div className="col-xl-12 col-lg-12 col-md-12">
-                                        <p className="text-muted m-0">©ListingHub {new Date().getFullYear()} Design By ShreeThems</p>
+                                        <p className="text-muted m-0">©Chugcart {new Date().getFullYear()} Design By ShreeThems</p>
                                     </div>
                                 </div>
                                 

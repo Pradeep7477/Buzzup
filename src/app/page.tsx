@@ -180,7 +180,6 @@ export default function HomePage() {
                             </div>
                         </div>
                     </div>
-                    {/* <UpcomingEvents /> */}
                     <UpcomingEvents events={trendingEvents} />
                 </div>
             </section>
@@ -227,7 +226,7 @@ export default function HomePage() {
                                 <h3 className="sectionHeading">
                                     Latest Updates <span className="text-primary">News</span>
                                 </h3>
-                                <p>Join ListingHub and get latest & trending updates about listing</p>
+                                <p>Join Chugcart and get latest & trending updates about listing</p>
                             </div>
                         </div>
                     </div>
