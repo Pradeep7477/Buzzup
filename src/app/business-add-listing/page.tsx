@@ -523,6 +523,7 @@ function BusinessAddListingContent() {
 
 
     useEffect(() => {
+        if (!id) return;
         const fetchInitialData = async () => {
             try {
                 // Fetch dropdown options in parallel
