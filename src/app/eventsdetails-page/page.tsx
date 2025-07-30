@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { BsMouse } from 'react-icons/bs';
@@ -27,7 +27,15 @@ import BackToTop from '../components/back-to-top';
 import NavbarLight from '../components/navbar/navbar-light';
 import { getEventDetailsById } from '../services/endUser-services';
 
-export default function EventDetails() {
+
+export default function EventDetailspage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <EventDetails />
+    </Suspense>
+  );
+}
+ function EventDetails() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const eventId = searchParams.get('id');
@@ -35,6 +43,7 @@ export default function EventDetails() {
     console.log(eventData)
 
     useEffect(() => {
+        if (!eventId) return;
         debugger
         const fetchEventDetails = async () => {
             if (eventId) {
