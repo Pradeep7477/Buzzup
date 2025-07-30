@@ -27,40 +27,80 @@ import BackToTop from '../components/back-to-top';
 import NavbarLight from '../components/navbar/navbar-light';
 import { getEventDetailsById } from '../services/endUser-services';
 
-
 export default function EventDetailspage() {
-  return (
-    <Suspense fallback={<div>Loading...</div>}>
-      <EventDetails />
-    </Suspense>
-  );
+    return (
+        <Suspense fallback={<div>Loading...</div>}>
+            <EventDetails />
+        </Suspense>
+    );
 }
- function EventDetails() {
+
+function EventDetails() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const eventId = searchParams.get('id');
     const [eventData, setEventData] = useState<any>(null);
-    console.log(eventData)
 
     useEffect(() => {
         if (!eventId) return;
-        debugger
+
         const fetchEventDetails = async () => {
-            if (eventId) {
+            try {
                 const data = await getEventDetailsById(eventId);
                 setEventData(data);
-                console.log(data)
+            } catch (error) {
+                console.error('Error fetching event details:', error);
             }
         };
+
         fetchEventDetails();
     }, [eventId]);
-
 
     if (!eventData) {
         return <div style={{ color: 'white', padding: '2rem' }}>Loading event details...</div>;
     }
-    return (
 
+    // Unified media component
+    const MediaDisplay = () => {
+        if (eventData.mediaType === 'video') {
+            return (
+                <video
+                    style={{
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover',
+                    }}
+                    src={eventData.media}
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    disablePictureInPicture
+                    controlsList="nodownload nofullscreen noremoteplayback"
+                />
+            );
+        } else {
+            return (
+                <div
+                    style={{
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        width: '100%',
+                        height: '100%',
+                        backgroundImage: `url(${eventData.media})`,
+                        backgroundSize: 'cover',
+                        backgroundPosition: 'center',
+                    }}
+                />
+            );
+        }
+    };
+
+    return (
         <>
             <NavbarLight />
             <div style={{
@@ -68,25 +108,9 @@ export default function EventDetailspage() {
                 background: '#000',
                 overflow: 'hidden'
             }}>
+                {/* Hero Section with Dynamic Media */}
                 <section style={{ position: 'relative', height: '95vh', minHeight: '800px', padding: 0, }}>
-                    <video
-                        style={{
-                            position: 'absolute',
-                            top: 0,
-                            left: 0,
-                            width: '100%',
-                            height: '100%',
-                            objectFit: 'cover',
-                        }}
-                        src="/img/events_video_1.mp4"
-                        autoPlay
-                        muted
-                        loop
-                        playsInline
-                        controls
-                        disablePictureInPicture
-                        controlsList="nodownload nofullscreen noremoteplayback"
-                    />
+                    <MediaDisplay />
                     <div
                         style={{
                             position: 'absolute',
@@ -116,6 +140,7 @@ export default function EventDetailspage() {
                     </div>
                 </section>
 
+                {/* Content Section */}
                 <section style={{
                     position: 'relative',
                     padding: '6rem 0 3rem',
@@ -222,14 +247,15 @@ export default function EventDetailspage() {
                                     <button style={{
                                         padding: '12px 30px',
                                         background: 'linear-gradient(90deg, #C71F37, #a3152b)',
-                                        color: '#000',
+                                        color: '#ffff',
                                         border: 'none',
                                         borderRadius: '30px',
-                                        fontWeight: 600,
+                                        fontWeight: 400,
                                         fontSize: '1rem',
                                         cursor: 'pointer',
                                         transition: 'all 0.3s ease',
                                         marginTop: '1rem',
+
 
                                     }}>
                                         Book Now
@@ -277,9 +303,6 @@ export default function EventDetailspage() {
                     </div>
                 </div>
             </section>
-
-
-
             <FooterTop />
             <Footer />
             <BackToTop />

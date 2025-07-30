@@ -182,7 +182,7 @@ export default function Page() {
                     
                     <div className="row align-items-center justify-content-center mt-5">
                         <div className="col-lg-12 col-md-12 col-sm-12">
-                            <div className="copyrightbox text-center"><p className="mb-0">© {new Date().getFullYear()} ListingHub. Develop with <FaHeart className="ms-1 text-danger"></FaHeart>  By <Link href="https://shreethemes.in/" target="_blank">Shreethemes</Link></p></div>
+                            <div className="copyrightbox text-center"><p className="mb-0">© {new Date().getFullYear()} Chugcart. Develop with <FaHeart className="ms-1 text-danger"></FaHeart>  By <Link href="https://shreethemes.in/" target="_blank">Shreethemes</Link></p></div>
                         </div>
                     </div>
                         

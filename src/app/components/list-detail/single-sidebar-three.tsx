@@ -42,7 +42,7 @@ export default function SingleSidebarThree() {
         {
           icon: BsBrowserChrome,
           title:'Website',
-          desc:'www.ListingHub.co.in'  
+          desc:'www.Chugcart.co.in'  
         },
     ]
     const social = [

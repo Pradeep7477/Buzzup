@@ -1,7 +1,7 @@
 {
-  "name": "listinghub",
+  "name": "Chugcart",
   "version": "1.0.0",
-  "description": "ListingHub - Next Ts Business Directory & Listing Template",
+  "description": "Chugcart - Next Ts Business Directory & Listing Template",
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",

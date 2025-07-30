@@ -5,8 +5,8 @@ import './globals.css';
 // import type { Metadata } from 'next';
 
 // export const metadata: Metadata = {
-//   title: "ListingHub - Next Ts Business Directory & Listing Template",
-//   description: "ListingHub - Next Ts Business Directory & Listing Template",
+//   title: "Chugcart - Next Ts Business Directory & Listing Template",
+//   description: "Chugcart - Next Ts Business Directory & Listing Template",
 // };
 
 export default function RootLayout({
