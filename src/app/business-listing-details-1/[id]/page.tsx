@@ -2,7 +2,7 @@
 
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { getBusinessById } from '@/app/services/business-services';
 
@@ -35,8 +35,14 @@ interface Props {
   params: { id: any };
 }
 
-debugger
 export default function BusinessListingDetails() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <BusinessListingDetail />
+    </Suspense>
+  );
+}
+function BusinessListingDetail() {
   // const { id } = useParams();
   const router = useRouter();
   const searchParams = useSearchParams();

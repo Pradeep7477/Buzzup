@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, ChangeEvent, useEffect } from 'react'
+import React, { useState, ChangeEvent, useEffect, Suspense } from 'react'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import { useForm, FieldError, FieldErrorsImpl, Merge, FieldValues, useFieldArray } from 'react-hook-form'
@@ -93,8 +93,14 @@ type Category = {
     id: string;
     name: string;
 };
-
-export default function EventAddListing() {
+export default function EventAddList() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <EventAddListing />
+    </Suspense>
+  );
+}
+function EventAddListing() {
 
     const router = useRouter();
     const searchParams = useSearchParams();
@@ -153,6 +159,7 @@ export default function EventAddListing() {
 
     // Fetch categories and features on component mount
     useEffect(() => {
+
         const fetchData = async () => {
             try {
                 setLoading(true);
@@ -184,6 +191,7 @@ export default function EventAddListing() {
     }, []);
 
     useEffect(() => {
+        if (!eventId) return;
         if (isEditMode && eventId) {
             const fetchEventDetails = async () => {
                 try {

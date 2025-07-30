@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import NavbarLight from '@/app/components/navbar/navbar-light';
 import FooterTop from '@/app/components/footer-top';
 import Footer from '@/app/components/footer/footer';
@@ -22,7 +22,15 @@ import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import TextwithVideo from '@/app/components/video-in-textbackground';
 import { FiArrowRight } from 'react-icons/fi';
 
-export default function EventDetails() {
+
+export default function EventDetailsgpage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <EventDetails />
+    </Suspense>
+  );
+}
+ function EventDetails() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const eventId = searchParams.get('id');
