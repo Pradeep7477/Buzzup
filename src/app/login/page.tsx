@@ -9,6 +9,7 @@ import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { Spinner } from 'react-bootstrap';
 import { useRouter } from 'next/navigation';
+import SweetAlertService from '../services/SweetAlertService';
 
 import { useEffect } from 'react';
 
@@ -48,8 +49,7 @@ export default function Login() {
         password: formData.password
       });
 
-      console.log('Login Success:', res.data);
-      toast.success('Login successful!');
+      SweetAlertService.success({ message: 'Login successful!' });
 
       const { authenticationToken, usersDetails } = res?.data?.data || {};
 
@@ -70,8 +70,10 @@ export default function Login() {
       router.push('/bussiness-list');
 
     } catch (error: any) {
-      console.error('Login Error:', error);
-      toast.error(error?.response?.data?.message || 'Invalid email or password');
+      SweetAlertService.failed({
+        message: 'Invalid email or password',
+        data: { message: error?.response?.data?.message || '' }
+      });
     } finally {
       setLoading(false);
     }
