@@ -8,7 +8,7 @@ import AdminNavbar from '../components/navbar/admin-navbar';
 import AdminSidebar from '../components/admin/admin-sidebar';
 import BackToTop from '../components/back-to-top';
 
-import { BsCheck2Circle, BsStarFill, BsStarHalf, BsX } from 'react-icons/bs';
+import { BsCheck2Circle, BsPatchPlus, BsStarFill, BsStarHalf, BsX } from 'react-icons/bs';
 import { FaHeart } from 'react-icons/fa6';
 
 import { getAllEventList } from '../services/admin-services';
@@ -23,6 +23,7 @@ interface Business {
 }
 
 export default function EventListings() {
+    const [current, setCurrent] = useState('');
     const [eventsList, setEvents] = useState<Business[]>([]);
 
     useEffect(() => {
@@ -49,8 +50,18 @@ export default function EventListings() {
 
                         <div className="col-xl-10 col-lg-9 col-md-12 pt-lg-0 pt-5">
                             <div className="user-dashboard-box bg-light">
-                                <div className="dashHeader p-xl-5 p-4 pb-xl-0 pb-0 py-lg-0 py-5">
+
+
+                                <div className="dashHeader p-xl-5 p-4 pb-xl-0 pb-0 py-lg-0 py-5 d-flex justify-content-between align-items-center flex-wrap">
                                     <h2 className="fw-medium mb-0">Event List</h2>
+                                    {/* Left Side - Button */}
+                                    <div>
+                                        <li className={`${current === '/add-events' ? 'active' : ''}`} style={{ listStyle: 'none' }}>
+                                            <Link href="/add-events" className="d-flex align-items-center btn btn-primary">
+                                                <BsPatchPlus className="me-2" /> Add Event
+                                            </Link>
+                                        </li>
+                                    </div>
                                 </div>
 
                                 <div className="dashCaption p-xl-5 p-3 p-md-4">
@@ -117,9 +128,9 @@ export default function EventListings() {
                                                                                 <Link href={`/add-events?id=${item.id}`} className="btn btn-sm btn-light-success fw-medium rounded-pill">
                                                                                     <BsCheck2Circle className="me-1" />Edit
                                                                                 </Link>
-                                                                                <Link href="#" className="btn btn-sm btn-light-danger fw-medium rounded-pill">
+                                                                                {/* <Link href="#" className="btn btn-sm btn-light-danger fw-medium rounded-pill">
                                                                                     <BsX className="me-1" />Delete
-                                                                                </Link>
+                                                                                </Link> */}
                                                                             </div>
                                                                         </div>
                                                                     </div>
@@ -137,7 +148,7 @@ export default function EventListings() {
                                             <p className="text-muted m-0">
                                                 © {new Date().getFullYear()} ChugCart. Develop with{' '}
                                                 <FaHeart className="ms-1 text-danger" /> By{' '}
-                                                <Link href="https://shreethemes.in/" target="_blank">Soluzione Services</Link>
+                                                <Link href="https://www.solzit.com/" target="_blank">Soluzione Services</Link>
                                             </p>
                                         </div>
                                     </div>

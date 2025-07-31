@@ -42,6 +42,7 @@ export default function Login() {
     setLoading(true);
 
     try {
+      debugger
       const res = await authServices.userAuthenticate({
         email: formData.email,
         password: formData.password
@@ -50,6 +51,15 @@ export default function Login() {
       console.log('Login Success:', res.data);
       toast.success('Login successful!');
 
+      const { authenticationToken, usersDetails } = res?.data?.data || {};
+
+      if (authenticationToken?.accessToken) {
+        localStorage.setItem('authToken', authenticationToken.accessToken);
+      }
+
+      if (usersDetails) {
+        localStorage.setItem('UserDetails', JSON.stringify(usersDetails));
+      }
       // Save token/user if needed
       if (formData.savePassword) {
         localStorage.setItem('savedEmail', formData.email);

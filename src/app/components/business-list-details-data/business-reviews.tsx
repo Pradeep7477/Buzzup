@@ -6,6 +6,7 @@ import Image from 'next/image'
 import dynamic from 'next/dynamic'
 import { FaStar } from 'react-icons/fa6'
 import { CreateReview, getReview } from '@/app/services/admin-services'
+import SweetAlertService from '@/app/services/SweetAlertService'
 
 
 const Select = dynamic(() => import('react-select'), { ssr: false })
@@ -42,6 +43,7 @@ export default function Reviews({ businessId }: { businessId: string }) {
 
     const handleSubmit = async () => {
         if (!description || !rating?.value) {
+            SweetAlertService.info({ message: 'Please fill all required fields.' });
             // alert('Please fill all required fields');
             return;
         }
@@ -53,7 +55,7 @@ export default function Reviews({ businessId }: { businessId: string }) {
             ratting: parseInt(rating.value),
         };
 
-        try {
+        try {debugger
             await CreateReview(reviewPayload);
             fetchReviews(); // Refresh list
             setEmail('');
@@ -61,7 +63,9 @@ export default function Reviews({ businessId }: { businessId: string }) {
             setDescription('');
             setRating(null);
             // alert('Review submitted successfully!');
+            SweetAlertService.success({ message: 'Review submitted successfully!' });
         } catch (err) {
+            SweetAlertService.error('Something went wrong while submitting the review.');
             console.error('Error submitting review:', err);
         }
     };
