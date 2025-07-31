@@ -30,6 +30,7 @@
     "react-select": "^5.10.1",
     "react-toastify": "^11.0.5",
     "sass": "^1.87.0",
+    "sweetalert2": "^11.22.2",
     "swiper": "^11.2.6",
     "yet-another-react-lightbox": "^3.23.0"
   },

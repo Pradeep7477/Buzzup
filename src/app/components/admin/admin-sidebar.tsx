@@ -9,6 +9,14 @@ import { BsBookmarkStar, BsChatDots, BsJournalCheck, BsPatchPlus, BsPersonLinesF
 export default function AdminSidebar() {
     const [current, setCurrent] = useState('');
     const location = usePathname();
+    const [userDetails, setUserDetails] = useState<any>(null); // or use an interface for better typing
+
+    useEffect(() => {
+        const storedDetails = localStorage.getItem('UserDetails');
+        if (storedDetails) {
+            setUserDetails(JSON.parse(storedDetails));
+        }
+    }, []);
 
     useEffect(() => {
         setCurrent(location)
@@ -20,7 +28,7 @@ export default function AdminSidebar() {
                     <div className="square--80 circle mx-auto mb-1"><Image src='/img/team-2.jpg' width={0} height={0} sizes='100vw' style={{ width: '100%', height: '100%' }} className="img-fluid circle" alt="User Image" /></div>
                     <div className="user-nameTitle text-center">
                         <h4 className="lh-base fw-semibold text-light mb-0">Welcome Back</h4>
-                        <h6 className="text-light fw-medium opacity-75 mb-0">Shreethemes</h6>
+                        <h6 className="text-light fw-medium opacity-75 mb-0">{userDetails?.firstName}</h6>
                     </div>
                 </div>
                 <div className="dashboard_Menu">
@@ -38,9 +46,9 @@ export default function AdminSidebar() {
 
                     <ul>
                         <li><Link href="/bussiness-list" className={`${current === '/bussiness-list' ? 'active' : ''}`}><BsUiRadiosGrid className="me-2" />Business List</Link></li>
-                        <li className={`${current === '/business-add-listing' ? 'active' : ''}`}><Link href="/business-add-listing" className='d-flex'><BsPatchPlus className="me-1 align-self-center" />Add Business</Link></li>
-                         <li className={`${current === '/event-list' ? 'active' : ''}`}><Link href="/event-list" className='d-flex'><BsUiRadiosGrid className="me-1 align-self-center" />Event List</Link></li>
-                        <li className={`${current === '/add-events' ? 'active' : ''}`}><Link href="/add-events" className='d-flex'><BsPatchPlus className="me-1 align-self-center" />Add Event</Link></li>
+                        {/* <li className={`${current === '/business-add-listing' ? 'active' : ''}`}><Link href="/business-add-listing" className='d-flex'><BsPatchPlus className="me-1 align-self-center" />Add Business</Link></li> */}
+                        <li className={`${current === '/event-list' ? 'active' : ''}`}><Link href="/event-list" className='d-flex'><BsUiRadiosGrid className="me-1 align-self-center" />Event List</Link></li>
+                        {/* <li className={`${current === '/add-events' ? 'active' : ''}`}><Link href="/add-events" className='d-flex'><BsPatchPlus className="me-1 align-self-center" />Add Event</Link></li> */}
                     </ul>
                 </div>
             </div>
