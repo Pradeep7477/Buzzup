@@ -4,6 +4,8 @@ import { Modal, Button, Form, Row, Col, Spinner } from 'react-bootstrap';
 import authServices from '../services/auth-services';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import Swal from 'sweetalert2';
+import SweetAlertService from '../services/SweetAlertService';
 
 export default function AgeModal() {
   const [show, setShow] = useState(false);
@@ -86,7 +88,11 @@ export default function AgeModal() {
       const response = await authServices.ageVerification(payload);
       console.log('Age Verification Success:', response);
 
-      toast.success('Age verified successfully!');
+      // toast.success('Age verified successfully!');
+      SweetAlertService.success({
+        message: response?.messageDetail?.message || 'Age verified successfully!',
+      });
+
 
       localStorage.setItem('ageVerified', 'true');
       localStorage.setItem('userEmail', email);
@@ -103,19 +109,24 @@ export default function AgeModal() {
             setLoading(false);
           },
           (error) => {
-            toast.warn('Location access denied or unavailable.');
+            // toast.warn('Location access denied or unavailable.');
+
+            SweetAlertService.info({
+              message: 'Location access denied or unavailable.',
+            });
             setShow(false);
             setLoading(false);
           }
         );
       } else {
-        toast.warn('Geolocation is not supported by your browser.');
+        SweetAlertService.info({
+          message: 'Geolocation is not supported by your browser.',
+        });
         setShow(false);
         setLoading(false);
       }
     } catch (err) {
-      console.error('Age Verification API Error:', err);
-      toast.error('Failed to verify age. Please try again later.');
+      SweetAlertService.error('Failed to verify age. Please try again later.');
       setLoading(false);
     }
   };

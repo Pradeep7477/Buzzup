@@ -9,6 +9,7 @@ import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { Spinner } from 'react-bootstrap';
 import { useRouter } from 'next/navigation';
+import SweetAlertService from '../services/SweetAlertService';
 
 import { useEffect } from 'react';
 
@@ -42,14 +43,23 @@ export default function Login() {
     setLoading(true);
 
     try {
+      debugger
       const res = await authServices.userAuthenticate({
         email: formData.email,
         password: formData.password
       });
 
-      console.log('Login Success:', res.data);
-      toast.success('Login successful!');
+      SweetAlertService.success({ message: 'Login successful!' });
 
+      const { authenticationToken, usersDetails } = res?.data?.data || {};
+
+      if (authenticationToken?.accessToken) {
+        localStorage.setItem('authToken', authenticationToken.accessToken);
+      }
+
+      if (usersDetails) {
+        localStorage.setItem('UserDetails', JSON.stringify(usersDetails));
+      }
       // Save token/user if needed
       if (formData.savePassword) {
         localStorage.setItem('savedEmail', formData.email);
@@ -60,8 +70,10 @@ export default function Login() {
       router.push('/bussiness-list');
 
     } catch (error: any) {
-      console.error('Login Error:', error);
-      toast.error(error?.response?.data?.message || 'Invalid email or password');
+      SweetAlertService.failed({
+        message: 'Invalid email or password',
+        data: { message: error?.response?.data?.message || '' }
+      });
     } finally {
       setLoading(false);
     }
@@ -145,6 +157,11 @@ export default function Login() {
                             <div className="modal-flex-last">
                               <Link href="/forgot-password" className="text-primary fw-medium">Forget Password?</Link>
                             </div>
+                          </div>
+                          <div className="authfooter text-center">
+                            <p className="text-dark mb-0 ">
+                              <Link href="/login" className="fw-medium text-primary"> Login As Business User</Link>
+                            </p>
                           </div>
                         </div>
                       </form>

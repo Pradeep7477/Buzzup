@@ -179,7 +179,7 @@ function BusinessListingDetail() {
                                 <Galleries images={business.galleryImage} />
                                 {/* <Maps location={business.businessAddress} /> */}
                                 {/* <Statistics /> */}
-                                {/* <Reviews businessId={business.id} /> */}
+                                <Reviews businessId={business.id} />
                                 <List businessTypeId={business.businessTypeId} />
                             </div>
 

@@ -16,7 +16,7 @@
     "axios": "^1.10.0",
     "bootstrap": "^5.3.7",
     "google-map-react": "^2.2.5",
-    "next": "15.3.1",
+    "next": "^15.4.5",
     "rc-slider": "^11.1.8",
     "react": "^19.0.0",
     "react-apexcharts": "^1.7.0",
@@ -30,6 +30,7 @@
     "react-select": "^5.10.1",
     "react-toastify": "^11.0.5",
     "sass": "^1.87.0",
+    "sweetalert2": "^11.6.13",
     "swiper": "^11.2.6",
     "yet-another-react-lightbox": "^3.23.0"
   },

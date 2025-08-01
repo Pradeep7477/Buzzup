@@ -1,11 +1,13 @@
-.ageModel-InputCss{
+.ageModel-InputCss {
     border: 1px solid black !important;
-  }
-  .form-check-input{
-      border: var(--bs-border-width) solid #000000;
-  }
-  /* public/globals.css or styles/globals.css */
-  .modal-backdrop {
+}
+
+.form-check-input {
+    border: var(--bs-border-width) solid #000000;
+}
+
+/* public/globals.css or styles/globals.css */
+.modal-backdrop {
     --bs-backdrop-zindex: 1050;
     --bs-backdrop-opacity: 1;
     z-index: var(--bs-backdrop-zindex);
@@ -16,15 +18,121 @@
     top: 0;
     left: 0;
     backdrop-filter: blur(9px) !important;
-  }
-  @keyframes bounce {
+}
+
+@keyframes bounce {
     0%, 20%, 50%, 80%, 100% {
         transform: translateY(0) translateX(-50%);
     }
+
     40% {
         transform: translateY(-20px) translateX(-50%);
     }
+
     60% {
         transform: translateY(-10px) translateX(-50%);
     }
 }
+
+
+
+
+/* ....................................... Sweet Alert CSS Beginning ........................................ */
+.swal-popup-custom {
+    background-color: var(--background) !important;
+    border-radius: var(--radius) !important;
+    color: var(--foreground) !important;
+    padding: 1.5rem 1.25rem !important;
+    max-width: 420px !important;
+}
+
+/* Warning Icon - Using your specified size and primary color */
+.swal-icon-custom {
+    color: var(--primary) !important;
+    border-color: hsl(var(--primary) / 0.3) !important;
+    margin: 1rem auto 0.75rem !important;
+    width: 2.5em !important;
+    height: 2.5em !important;
+}
+
+.swal-icon-custom .swal2-icon-content {
+    font-size: 2.25em !important;
+}
+
+/* Title text */
+.swal-title-custom {
+    font-size: 1rem !important;
+    font-weight: 600 !important;
+    color: var(--foreground) !important;
+    padding: 0 !important;
+}
+
+/* Item name text ("My Board") */
+.swal-html-custom {
+    font-size: 1rem !important;
+    color: var(--muted-foreground) !important;
+    font-weight: 500 !important;
+    margin: 0.25rem 0 0 0 !important;
+    /* Removed bottom margin */
+    padding: 0 !important;
+}
+
+/* Container for the buttons with the line separator */
+.swal-actions-custom {
+    justify-content: flex-end !important;
+    /* Aligns buttons to the right */
+    gap: 0.5rem !important;
+    width: 100% !important;
+    margin-top: 1.5rem !important;
+    /* Space between text and line */
+    padding-top: 1rem !important;
+    /* Space between line and buttons */
+    border-top: 1px solid var(--border) !important;
+    /* The thin line */
+}
+
+/* "Yes" button - styled with your primary color */
+.swal-confirm-button-custom {
+    background-color: var(--primary) !important;
+    color: var(--primary-foreground) !important;
+    /* Use primary-foreground for better contrast */
+    border-radius: var(--radius) !important;
+    padding: 0.5rem 1rem !important;
+    font-weight: 500 !important;
+    font-size: 0.875rem !important;
+    transition: all 0.2s;
+}
+
+.swal-confirm-button-custom:hover {
+    box-shadow: var(--shadow-md);
+    /* As you specified */
+}
+
+/* "No" button - styled like Shadcn's secondary button */
+.swal-cancel-button-custom {
+    background-color: transparent !important;
+    /* Typo Fixed */
+    color: var(--foreground) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: var(--radius) !important;
+    padding: 0.5rem 1rem !important;
+    font-weight: 500 !important;
+    font-size: 0.875rem !important;
+    transition: all 0.2s;
+}
+
+.swal-cancel-button-custom:hover {
+    background-color: var(--accent) !important;
+    color: var(--accent-foreground) !important;
+}
+
+/* Focus rings for accessibility */
+.swal-confirm-button-custom:focus,
+.swal-cancel-button-custom:focus {
+    outline: 2px solid var(--ring) !important;
+    outline-offset: 2px;
+    box-shadow: none !important;
+}
+
+
+/* ....................................... Sweet Alert CSS END ........................................ */

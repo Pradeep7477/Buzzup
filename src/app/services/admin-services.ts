@@ -102,6 +102,13 @@ export const CreateReview = async (data: any) => {
     const response = await adminApi.post('/Business/CreateReview', data);
     return response.data;
 };
+
+
+// Get Events Details By Id
+export const getReview = async (businessId: string) => {
+    const response = await adminApi.get(`/Business/GetReviewListByBusienssId?businessId=${businessId}`);
+    return response.data;
+};
 // get Master Bussiness Category List
 export const getEventCategoryList = async () => {
     const response = await adminApi.get('/Master/GetEventCategoryList');

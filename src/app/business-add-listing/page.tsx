@@ -1,5 +1,5 @@
 'use client'
-import React, { useState, ChangeEvent, useEffect } from 'react'
+import React, { useState, ChangeEvent, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import { useForm, FieldError, FieldErrorsImpl, Merge, FieldValues, useFieldArray } from 'react-hook-form'
@@ -17,6 +17,7 @@ import { UseFormRegister, UseFormSetValue, UseFormWatch, } from 'react-hook-form
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useParams } from 'next/navigation';
 import { Suspense } from 'react';
+import SweetAlertService from '../services/SweetAlertService';
 
 interface Props {
     params: { id: string };
@@ -24,10 +25,10 @@ interface Props {
 
 type ImageUplodProps = {
     initialLogo?: string;
-    initialFeatured?: string[];
+    initialBackground?: string;
     initialGallery?: string[];
     onLogoUpload?: (file: string) => void;
-    onFeaturedUpload?: (files: string[]) => void;
+    onBackgroundUpload?: (files: string[]) => void;
     onGalleryUpload?: (files: string[]) => void;
 };
 
@@ -56,7 +57,6 @@ type FormData = {
     businessTypeId: string;
     keywords?: string;
     about: string;
-    ownerName: string;
     firstName: string;
     lastName: string;
     email: string;
@@ -76,7 +76,7 @@ type FormData = {
     is24x7: boolean;
     featuresId: string[];
     logoImageUrl?: string;
-    featuresImage?: string[];
+    backgroundImage?: string;
     galleryImage?: string[];
 
     workingHoursReq: {
@@ -236,14 +236,14 @@ function BusinessAddListingContent() {
         control,
         setValue,
         watch,
-        reset
+        reset,
+        getValues
     } = useForm<FormData>({
         defaultValues: {
             name: '',
             businessTypeId: '',
             keywords: '',
             about: '',
-            ownerName: '',
             firstName: '',
             lastName: '',
             email: '',
@@ -263,7 +263,7 @@ function BusinessAddListingContent() {
             is24x7: false,
             featuresId: [],
             logoImageUrl: '',
-            featuresImage: [],
+            backgroundImage: '',
             galleryImage: [],
             workingHoursReq: [],
             menuItemsReq: [],
@@ -274,7 +274,7 @@ function BusinessAddListingContent() {
 
     // Watch image fields
     const logoImageUrl = watch('logoImageUrl');
-    const featuresImage = watch('featuresImage');
+    const backgroundImage = watch('backgroundImage');
     const galleryImage = watch('galleryImage');
 
     const { fields: menuFields, append: appendMenu, remove: removeMenu } = useFieldArray({
@@ -309,18 +309,6 @@ function BusinessAddListingContent() {
         applicableItems: [],
         couponImage: '',
     });
-
-
-    // const businessTypeOptions: SelectOption[] = [
-    //     { value: '1', label: 'Liquor Store' },
-    //     { value: '2', label: 'Pub' },
-    //     { value: '3', label: 'Night Club' },
-    //     { value: '4', label: 'Beer Bar' },
-    //     { value: '5', label: 'Cocktail Lounge' },
-    //     { value: '6', label: 'Wine Shop' },
-    //     { value: '7', label: 'Brewery' },
-    //     { value: '8', label: 'Other Alcohol Services' },
-    // ];
 
     const cityOptions: SelectOption[] = [
         { value: '1', label: 'Mumbai' },
@@ -437,7 +425,6 @@ function BusinessAddListingContent() {
         "Sunday"
     ];
 
-    // Handle menu item changes
     const handleMenuChange = (e: ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
         setCurrentMenuItem(prev => ({
@@ -446,7 +433,6 @@ function BusinessAddListingContent() {
         }));
     };
 
-    // Handle menu category selection
     const handleMenuCategoryChange = (selected: SingleValue<SelectOption>) => {
         if (selected) {
             setCurrentMenuItem(prev => ({
@@ -456,7 +442,6 @@ function BusinessAddListingContent() {
         }
     };
 
-    // Add menu item to form
     const addMenuItem = () => {
         if (currentMenuItem.categoryId && currentMenuItem.itemName && currentMenuItem.itemPrice > 0) {
             appendMenu(currentMenuItem);
@@ -469,7 +454,6 @@ function BusinessAddListingContent() {
         }
     };
 
-    // Handle coupon changes
     const handleCouponChange = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
         const { name, value } = e.target;
         setCurrentCoupon(prev => ({
@@ -480,7 +464,6 @@ function BusinessAddListingContent() {
         }));
     };
 
-    // Handle coupon category selection
     const handleCouponCategoryChange = (selectedValues: string[]) => {
         setCurrentCoupon(prev => ({
             ...prev,
@@ -488,7 +471,6 @@ function BusinessAddListingContent() {
         }));
     };
 
-    // Add coupon to form
     const addCoupon = () => {
         if (currentCoupon.code && currentCoupon.discountValue > 0) {
             appendCoupon({
@@ -511,19 +493,43 @@ function BusinessAddListingContent() {
     };
 
     const [logo, setLogo] = useState<string | null>(null);
-    const [featuredImages, setFeaturedImages] = useState<string[]>([]);
+    const [backgroundImages, SetBackgroundImage] = useState<string | null>(null);
     const [galleryImages, setGalleryImages] = useState<string[]>([]);
 
-    // Add useEffect to sync form fields with image states
+
+    const prevWorkingHoursRef = useRef<{ day: string; openingTime: string; closingTime: string; }[]>([]);
+    const is24x7 = watch('is24x7');
+    const firstRender = useRef(true);
+
+    useEffect(() => {
+        if (firstRender.current) {
+            firstRender.current = false;
+            return;
+        }
+
+        if (is24x7) {
+            // Save current working hours
+            prevWorkingHoursRef.current = getValues('workingHoursReq') || [];
+            const newWorkingHours = days.map(day => ({
+                day,
+                openingTime: '12:00 AM',
+                closingTime: '12:00 AM'
+            }));
+            setValue('workingHoursReq', newWorkingHours);
+        } else {
+            // Restore previous working hours
+            setValue('workingHoursReq', prevWorkingHoursRef.current);
+        }
+    }, [is24x7, setValue, getValues]);
+    
     useEffect(() => {
         setValue('logoImageUrl', logo || '');
-        setValue('featuresImage', featuredImages);
+        setValue('backgroundImage', backgroundImages || '');
         setValue('galleryImage', galleryImages);
-    }, [logo, featuredImages, galleryImages, setValue]);
+    }, [logo, backgroundImages, galleryImages, setValue]);
 
 
     useEffect(() => {
-        if (!id) return;
         const fetchInitialData = async () => {
             try {
                 // Fetch dropdown options in parallel
@@ -564,7 +570,6 @@ function BusinessAddListingContent() {
                             businessTypeId: business.businessTypeId,
                             keywords: business.keywords || '',
                             about: business.about,
-                            ownerName: business.ownerName,
                             firstName: business.firstName,
                             lastName: business.lastName,
                             email: business.email,
@@ -575,9 +580,9 @@ function BusinessAddListingContent() {
                             businessAddressReq: {
                                 ...business.businessAddress
                             },
-                            featuresId: business.features.map((f: any) => f.featureId),
+                            featuresId: business.features.map((f: any) => f.id),
                             logoImageUrl: business.logoImageUrl,
-                            featuresImage: business.featuresImage,
+                            backgroundImage: business.backgroundImage,
                             galleryImage: business.galleryImage,
                             is24x7: business.is24x7,
                             workingHoursReq: business.workingHours,
@@ -625,32 +630,54 @@ function BusinessAddListingContent() {
     // Form submission handler
     const onSubmit = async (data: FormData) => {
         try {
+            debugger
             setSubmitting(true);
             setSuccessMessage('');
             setErrorMessage('');
+            let payload;
+            if (isEditMode && businessId) {
+                const {
+                    mobileNumber,
+                    businessAddressReq,
+                    workingHoursReq,
+                    menuItemsReq,
+                    businessCouponReqs,
+                    ...rest
+                } = data;
 
-            // final payload with id 
-            const payload = {
-                ...data,
-                ...(isEditMode && businessId && { id: businessId }), // Add ID only in edit mode
-                isCoupon: data.businessCouponReqs.length > 0,
-            };
+                payload = {
+                    ...rest,
+                    id: businessId,
+                    phoneNumber: mobileNumber,
+                    updateBusinessAddressReq: businessAddressReq,
+                    updaetWorkingHoursReq: workingHoursReq,
+                    updatemenuItemsReq: menuItemsReq,
+                    updatebusinessCouponReqs: businessCouponReqs,
+                    isCoupon: businessCouponReqs.length > 0,
+                };
+            } else {
+                payload = {
+                    ...data,
+                    isCoupon: data.businessCouponReqs.length > 0,
+                };
+            }
+
+            console.log(`${isEditMode ? 'Update' : 'Create'} payload:`, payload);
 
             let response;
             if (isEditMode && businessId) {
-                // console.log('Update data=>', businessId, payload);
                 response = await adminServices.updateBusiness(payload);
             } else {
-                // console.log('Create data=>', payload);
                 response = await adminServices.createBusiness(payload);
             }
+            debugger
+            if (response?.isSuccessful) {
+                SweetAlertService.success({ message: response.messageDetail?.message })
+                router.push('/bussiness-list');
+            } else {
 
-            // if (response.success) {
-            //     setSuccessMessage(`Business ${isEditMode ? 'updated' : 'created'} successfully!`);
-            // } else {
-            //     setErrorMessage(response.message || 'Operation failed');
-            // }
-            router.push('/business-list');
+            }
+
         } catch (error) {
             console.error('Submission error:', error);
             setErrorMessage('Failed to submit. Please try again.');
@@ -710,19 +737,6 @@ function BusinessAddListingContent() {
                                                                         {...register('name', { required: 'Business Name is required' })}
                                                                     />
                                                                     {renderError(errors.name)}
-                                                                </div>
-                                                            </div>
-
-                                                            <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
-                                                                <div className="form-group form-border">
-                                                                    <label className="lableTitle">Owner Name</label>
-                                                                    <input
-                                                                        type="text"
-                                                                        className={`form-control rounded ${errors.ownerName ? 'is-invalid' : ''}`}
-                                                                        placeholder="Owner's Full Name"
-                                                                        {...register('ownerName', { required: 'Owner name is required' })}
-                                                                    />
-                                                                    {renderError(errors.ownerName)}
                                                                 </div>
                                                             </div>
 
@@ -1033,12 +1047,13 @@ function BusinessAddListingContent() {
                                                     </div>
                                                     <ImageUplod
                                                         initialLogo={logoImageUrl}
-                                                        initialFeatured={featuresImage}
+                                                        initialBackground={backgroundImage}
                                                         initialGallery={galleryImage}
                                                         onLogoUpload={(file) => setValue('logoImageUrl', file)}
-                                                        onFeaturedUpload={(files) => setValue('featuresImage', files)}
+                                                        onBackgroundUpload={(file) => setValue('backgroundImage', file)}
                                                         onGalleryUpload={(files) => setValue('galleryImage', files)}
                                                     />
+
                                                 </div>
                                             </div>
                                         </div>
@@ -1060,6 +1075,7 @@ function BusinessAddListingContent() {
                                                                                 className="openingtime chosen-select border"
                                                                                 options={timeOptions}
                                                                                 placeholder="Opening Time"
+                                                                                isDisabled={is24x7}
                                                                                 onChange={(selected) => {
                                                                                     const currentHours = [...watch('workingHoursReq')];
                                                                                     const index = currentHours.findIndex(h => h.day === day);
@@ -1089,6 +1105,7 @@ function BusinessAddListingContent() {
                                                                                 className="closingtime chosen-select border"
                                                                                 options={timeOptions}
                                                                                 placeholder="Closing Time"
+                                                                                isDisabled={is24x7}
                                                                                 onChange={(selected) => {
                                                                                     const currentHours = [...watch('workingHoursReq')];
                                                                                     const index = currentHours.findIndex(h => h.day === day);
