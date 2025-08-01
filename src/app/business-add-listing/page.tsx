@@ -1,5 +1,5 @@
 'use client'
-import React, { useState, ChangeEvent, useEffect } from 'react'
+import React, { useState, ChangeEvent, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import { useForm, FieldError, FieldErrorsImpl, Merge, FieldValues, useFieldArray } from 'react-hook-form'
@@ -17,7 +17,7 @@ import { UseFormRegister, UseFormSetValue, UseFormWatch, } from 'react-hook-form
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useParams } from 'next/navigation';
 import { Suspense } from 'react';
-import SweetAlertService from '../services/SweetAlertService'
+import SweetAlertService from '../services/SweetAlertService';
 
 interface Props {
     params: { id: string };
@@ -236,7 +236,8 @@ function BusinessAddListingContent() {
         control,
         setValue,
         watch,
-        reset
+        reset,
+        getValues
     } = useForm<FormData>({
         defaultValues: {
             name: '',
@@ -495,7 +496,32 @@ function BusinessAddListingContent() {
     const [backgroundImages, SetBackgroundImage] = useState<string | null>(null);
     const [galleryImages, setGalleryImages] = useState<string[]>([]);
 
-    // Add useEffect to sync form fields with image states
+
+    const prevWorkingHoursRef = useRef<{ day: string; openingTime: string; closingTime: string; }[]>([]);
+    const is24x7 = watch('is24x7');
+    const firstRender = useRef(true);
+
+    useEffect(() => {
+        if (firstRender.current) {
+            firstRender.current = false;
+            return;
+        }
+
+        if (is24x7) {
+            // Save current working hours
+            prevWorkingHoursRef.current = getValues('workingHoursReq') || [];
+            const newWorkingHours = days.map(day => ({
+                day,
+                openingTime: '12:00 AM',
+                closingTime: '12:00 AM'
+            }));
+            setValue('workingHoursReq', newWorkingHours);
+        } else {
+            // Restore previous working hours
+            setValue('workingHoursReq', prevWorkingHoursRef.current);
+        }
+    }, [is24x7, setValue, getValues]);
+    
     useEffect(() => {
         setValue('logoImageUrl', logo || '');
         setValue('backgroundImage', backgroundImages || '');
@@ -646,10 +672,10 @@ function BusinessAddListingContent() {
             }
             debugger
             if (response?.isSuccessful) {
-                SweetAlertService.success({message :response.messageDetail?.message})
+                SweetAlertService.success({ message: response.messageDetail?.message })
                 router.push('/bussiness-list');
             } else {
-                
+
             }
 
         } catch (error) {
@@ -1049,6 +1075,7 @@ function BusinessAddListingContent() {
                                                                                 className="openingtime chosen-select border"
                                                                                 options={timeOptions}
                                                                                 placeholder="Opening Time"
+                                                                                isDisabled={is24x7}
                                                                                 onChange={(selected) => {
                                                                                     const currentHours = [...watch('workingHoursReq')];
                                                                                     const index = currentHours.findIndex(h => h.day === day);
@@ -1078,6 +1105,7 @@ function BusinessAddListingContent() {
                                                                                 className="closingtime chosen-select border"
                                                                                 options={timeOptions}
                                                                                 placeholder="Closing Time"
+                                                                                isDisabled={is24x7}
                                                                                 onChange={(selected) => {
                                                                                     const currentHours = [...watch('workingHoursReq')];
                                                                                     const index = currentHours.findIndex(h => h.day === day);
