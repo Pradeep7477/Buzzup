@@ -212,33 +212,62 @@ import React, { useCallback, useState, useEffect } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { BsPatchPlus, BsX } from 'react-icons/bs';
 
-type ImageUplodProps = {
+// Configurable dimensions
+const LOGO_DIMENSIONS = { width: 640, height: 454 };
+const BACKGROUND_DIMENSIONS = { width: 1920, height: 1280 };
+const GALLERY_DIMENSIONS = { width: 1920, height: 1280 };
+
+// Configurable file sizes
+const LOGO_MAX_SIZE = 2 * 1024 * 1024; // 2MB
+const BACKGROUND_MAX_SIZE = 5 * 1024 * 1024; // 5MB
+const GALLERY_MAX_SIZE = 5 * 1024 * 1024; // 5MB
+const GALLERY_MAX_COUNT = 10;
+
+type ImageUploadProps = {
   initialLogo?: string;
-  initialFeatured?: string[];
+  initialBackground?: string;
   initialGallery?: string[];
   onLogoUpload?: (file: string) => void;
-  onFeaturedUpload?: (files: string[]) => void;
+  onBackgroundUpload?: (file: string) => void;
   onGalleryUpload?: (files: string[]) => void;
 };
 
-export default function ImageUplod({ 
+export default function ImageUpload({ 
   initialLogo, 
-  initialFeatured, 
+  initialBackground, 
   initialGallery,
   onLogoUpload, 
-  onFeaturedUpload, 
+  onBackgroundUpload, 
   onGalleryUpload 
-}: ImageUplodProps) {
+}: ImageUploadProps) {
   const [logo, setLogo] = useState<string | null>(null);
-  const [featuredImages, setFeaturedImages] = useState<string[]>([]);
+  const [backgroundImage, setBackgroundImage] = useState<string | null>(null);
   const [galleryImages, setGalleryImages] = useState<string[]>([]);
+  const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
   // Initialize with props
   useEffect(() => {
     if (initialLogo) setLogo(initialLogo);
-    if (initialFeatured) setFeaturedImages(initialFeatured);
+    if (initialBackground) setBackgroundImage(initialBackground);
     if (initialGallery) setGalleryImages(initialGallery);
-  }, [initialLogo, initialFeatured, initialGallery]);
+  }, [initialLogo, initialBackground, initialGallery]);
+
+  // Validate image dimensions
+  const validateImageDimensions = async (
+    file: File, 
+    requiredWidth: number, 
+    requiredHeight: number
+  ): Promise<boolean> => {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        const isValid = img.naturalWidth === requiredWidth && img.naturalHeight === requiredHeight;
+        URL.revokeObjectURL(img.src);
+        resolve(isValid);
+      };
+      img.src = URL.createObjectURL(file);
+    });
+  };
 
   // Logo upload
   const { getRootProps: getLogoRootProps, getInputProps: getLogoInputProps } = useDropzone({
@@ -246,40 +275,72 @@ export default function ImageUplod({
       'image/*': ['.jpeg', '.jpg', '.png']
     },
     maxFiles: 1,
-    onDrop: useCallback((acceptedFiles: File[]) => {
-      acceptedFiles.forEach((file) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const dataUrl = reader.result as string;
-          setLogo(dataUrl);
-          onLogoUpload?.(dataUrl);
-        };
-        reader.readAsDataURL(file);
-      });
+    maxSize: LOGO_MAX_SIZE,
+    onDrop: useCallback(async (acceptedFiles: File[]) => {
+      setErrors(prev => ({ ...prev, logo: '' }));
+      
+      const file = acceptedFiles[0];
+      
+      // Validate dimensions
+      const isValidDimensions = await validateImageDimensions(
+        file, 
+        LOGO_DIMENSIONS.width, 
+        LOGO_DIMENSIONS.height
+      );
+      
+      if (!isValidDimensions) {
+        setErrors(prev => ({ 
+          ...prev, 
+          logo: `Logo must be exactly ${LOGO_DIMENSIONS.width}×${LOGO_DIMENSIONS.height} pixels` 
+        }));
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = reader.result as string;
+        setLogo(dataUrl);
+        onLogoUpload?.(dataUrl);
+      };
+      reader.readAsDataURL(file);
     }, [onLogoUpload])
   });
 
-  // Featured images upload
-  const { getRootProps: getFeaturedRootProps, getInputProps: getFeaturedInputProps } = useDropzone({
+  // Background image upload
+  const { getRootProps: getBackgroundRootProps, getInputProps: getBackgroundInputProps } = useDropzone({
     accept: {
       'image/*': ['.jpeg', '.jpg', '.png']
     },
-    onDrop: useCallback((acceptedFiles: File[]) => {
-      const newImages: string[] = [];
-      acceptedFiles.forEach((file) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const dataUrl = reader.result as string;
-          newImages.push(dataUrl);
-          if (newImages.length === acceptedFiles.length) {
-            const updatedImages = [...featuredImages, ...newImages];
-            setFeaturedImages(updatedImages);
-            onFeaturedUpload?.(updatedImages);
-          }
-        };
-        reader.readAsDataURL(file);
-      });
-    }, [featuredImages, onFeaturedUpload])
+    maxFiles: 1,
+    maxSize: BACKGROUND_MAX_SIZE,
+    onDrop: useCallback(async (acceptedFiles: File[]) => {
+      setErrors(prev => ({ ...prev, background: '' }));
+      
+      const file = acceptedFiles[0];
+      
+      // Validate dimensions
+      const isValidDimensions = await validateImageDimensions(
+        file, 
+        BACKGROUND_DIMENSIONS.width, 
+        BACKGROUND_DIMENSIONS.height
+      );
+      
+      if (!isValidDimensions) {
+        setErrors(prev => ({ 
+          ...prev, 
+          background: `Background must be exactly ${BACKGROUND_DIMENSIONS.width}×${BACKGROUND_DIMENSIONS.height} pixels` 
+        }));
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = reader.result as string;
+        setBackgroundImage(dataUrl);
+        onBackgroundUpload?.(dataUrl);
+      };
+      reader.readAsDataURL(file);
+    }, [onBackgroundUpload])
   });
 
   // Gallery files upload
@@ -287,41 +348,78 @@ export default function ImageUplod({
     accept: {
       'image/*': ['.jpeg', '.jpg', '.png']
     },
-    onDrop: useCallback((acceptedFiles: File[]) => {
+    maxSize: GALLERY_MAX_SIZE,
+    onDrop: useCallback(async (acceptedFiles: File[]) => {
+      setErrors(prev => ({ ...prev, gallery: '' }));
+      
+      // Check total file limit
+      if (galleryImages.length + acceptedFiles.length > GALLERY_MAX_COUNT) {
+        setErrors(prev => ({ 
+          ...prev, 
+          gallery: `Maximum ${GALLERY_MAX_COUNT} gallery images allowed` 
+        }));
+        return;
+      }
+
       const newImages: string[] = [];
-      acceptedFiles.forEach((file) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const dataUrl = reader.result as string;
-          newImages.push(dataUrl);
-          if (newImages.length === acceptedFiles.length) {
-            const updatedImages = [...galleryImages, ...newImages];
-            setGalleryImages(updatedImages);
-            onGalleryUpload?.(updatedImages);
-          }
-        };
-        reader.readAsDataURL(file);
-      });
+      const validFiles: File[] = [];
+
+      // Validate each file dimensions
+      for (const file of acceptedFiles) {
+        const isValidDimensions = await validateImageDimensions(
+          file, 
+          GALLERY_DIMENSIONS.width, 
+          GALLERY_DIMENSIONS.height
+        );
+        
+        if (file.size > GALLERY_MAX_SIZE) {
+          continue; // Skip oversized files
+        }
+        
+        if (!isValidDimensions) {
+          continue; // Skip invalid dimensions
+        }
+        
+        validFiles.push(file);
+      }
+
+      // Process valid files
+      for (const file of validFiles) {
+        const dataUrl = await new Promise<string>((resolve) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result as string);
+          reader.readAsDataURL(file);
+        });
+        newImages.push(dataUrl);
+      }
+
+      if (newImages.length > 0) {
+        const updatedImages = [...galleryImages, ...newImages];
+        setGalleryImages(updatedImages);
+        onGalleryUpload?.(updatedImages);
+      }
     }, [galleryImages, onGalleryUpload])
   });
 
   const removeLogo = (e: React.MouseEvent) => {
     e.stopPropagation();
     setLogo(null);
+    setErrors(prev => ({ ...prev, logo: '' }));
     onLogoUpload?.('');
   };
 
-  const removeFeaturedImage = (index: number, e: React.MouseEvent) => {
+  const removeBackgroundImage = (e: React.MouseEvent) => {
     e.stopPropagation();
-    const updated = featuredImages.filter((_, i) => i !== index);
-    setFeaturedImages(updated);
-    onFeaturedUpload?.(updated);
+    setBackgroundImage(null);
+    setErrors(prev => ({ ...prev, background: '' }));
+    onBackgroundUpload?.('');
   };
 
   const removeGalleryImage = (index: number, e: React.MouseEvent) => {
     e.stopPropagation();
     const updated = galleryImages.filter((_, i) => i !== index);
     setGalleryImages(updated);
+    setErrors(prev => ({ ...prev, gallery: '' }));
     onGalleryUpload?.(updated);
   };
 
@@ -351,36 +449,37 @@ export default function ImageUplod({
           </button>
         </div>
       )}
+      {errors.logo && <div className="text-danger small mt-2">{errors.logo}</div>}
     </div>
   );
 
-  const renderFeaturedDropzone = () => (
-    <div {...getFeaturedRootProps()} className="dropzone dz-clickable p-4 my-3">
-      <input {...getFeaturedInputProps()} />
-      <div className="text-center">
-        <BsPatchPlus className='fs-2 mb-3'/>
-        <p className="text-center">Drop featured images here</p>
-      </div>
-      <div className="d-flex flex-wrap gap-2 mt-3">
-        {featuredImages.map((img, index) => (
-          <div key={index} className="position-relative" style={{ width: '100px', height: '100px' }}>
-            <img
-              src={img}
-              alt={`Featured ${index + 1}`}
-              className="img-cover rounded border"
-              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-            />
-            <button
-              type="button"
-              className="btn btn-sm btn-danger position-absolute top-0 end-0 p-0"
-              style={{ transform: 'translate(50%, -50%)' }}
-              onClick={(e) => removeFeaturedImage(index, e)}
-            >
-              <BsX size={16} />
-            </button>
-          </div>
-        ))}
-      </div>
+  const renderBackgroundDropzone = () => (
+    <div {...getBackgroundRootProps()} className="dropzone dz-clickable p-4 my-3">
+      <input {...getBackgroundInputProps()} />
+      {!backgroundImage ? (
+        <div className="text-center">
+          <BsPatchPlus className='fs-2 mb-3'/>
+          <p className="text-center">Drop background image here</p>
+        </div>
+      ) : (
+        <div className="position-relative">
+          <img 
+            src={backgroundImage} 
+            alt="Background" 
+            className="img-fluid"
+            style={{ maxHeight: '200px' }}
+          />
+          <button
+            type="button"
+            className="btn btn-sm btn-danger position-absolute top-0 end-0 p-0"
+            style={{ transform: 'translate(50%, -50%)' }}
+            onClick={removeBackgroundImage}
+          >
+            <BsX size={16} />
+          </button>
+        </div>
+      )}
+      {errors.background && <div className="text-danger small mt-2">{errors.background}</div>}
     </div>
   );
 
@@ -411,6 +510,7 @@ export default function ImageUplod({
           </div>
         ))}
       </div>
+      {errors.gallery && <div className="text-danger small mt-2">{errors.gallery}</div>}
     </div>
   );
 
@@ -420,19 +520,25 @@ export default function ImageUplod({
         <div className="col-lg-4 col-md-6">
           <label className="lableTitle">Upload Logo (Single)</label>
           {renderLogoDropzone()}
-          <label className="smart-text text-md">Maximum file size: 2 MB.</label>
+          <label className="smart-text text-md">
+            Dimensions: {LOGO_DIMENSIONS.width}×{LOGO_DIMENSIONS.height}px • Max size: {LOGO_MAX_SIZE / (1024 * 1024)}MB
+          </label>
         </div>
 
         <div className="col-lg-4 col-md-6">
-          <label className="lableTitle">Featured Images (Multiple)</label>
-          {renderFeaturedDropzone()}
-          <label className="smart-text text-md">Maximum file size: 2 MB each.</label>
+          <label className="lableTitle">Background Image (Single)</label>
+          {renderBackgroundDropzone()}
+          <label className="smart-text text-md">
+            Dimensions: {BACKGROUND_DIMENSIONS.width}×{BACKGROUND_DIMENSIONS.height}px • Max size: {BACKGROUND_MAX_SIZE / (1024 * 1024)}MB
+          </label>
         </div>
 
         <div className="col-lg-4 col-md-12">
-          <label className="lableTitle">Gallery Files (Multiple)</label>
+          <label className="lableTitle">Gallery Files (Max {GALLERY_MAX_COUNT})</label>
           {renderGalleryDropzone()}
-          <label className="smart-text text-md">Images, max 5 MB each.</label>
+          <label className="smart-text text-md">
+            Dimensions: {GALLERY_DIMENSIONS.width}×{GALLERY_DIMENSIONS.height}px • Max size: {GALLERY_MAX_SIZE / (1024 * 1024)}MB each
+          </label>
         </div>
       </div>
     </div>
