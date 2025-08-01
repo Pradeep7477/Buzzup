@@ -158,6 +158,11 @@ export default function Login() {
                               <Link href="/forgot-password" className="text-primary fw-medium">Forget Password?</Link>
                             </div>
                           </div>
+                          <div className="authfooter text-center">
+                            <p className="text-dark mb-0 ">
+                              <Link href="/login" className="fw-medium text-primary"> Login As Business User</Link>
+                            </p>
+                          </div>
                         </div>
                       </form>
                     </div>
