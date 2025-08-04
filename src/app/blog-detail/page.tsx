@@ -1,6 +1,5 @@
 import React from 'react'
 import Link from 'next/link'
-import NavbarDark from '../components/navbar/navbar-dark'
 import BlogSidebar from '../components/blog-sidebar'
 import FooterTop from '../components/footer-top'
 import Footer from '../components/footer/footer'
@@ -10,12 +9,13 @@ import { MdArrowForwardIos } from 'react-icons/md'
 import { FaQuoteLeft, FaQuoteRight, FaThumbsDown, FaThumbsUp } from 'react-icons/fa6'
 import { BsReply } from 'react-icons/bs'
 import Image from 'next/image'
+import NavbarLight from '../components/navbar/navbar-light'
 
 export default function BlogDetail() {
     return (
 
         <div className='bg-light'>
-            <NavbarDark />
+                   <NavbarLight />
             <section>
                 <div className="container">
                     <div className="row justify-content-start align-items-center">

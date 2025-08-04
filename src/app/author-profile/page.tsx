@@ -1,8 +1,6 @@
 import React from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-
-import NavLightThree from '../components/navbar/nav-light-three'
 import FooterTop from '../components/footer-top'
 import Footer from '../components/footer/footer'
 import BackToTop from '../components/back-to-top'
@@ -35,8 +33,6 @@ interface ListData{
 export default function AuthorProfile() {
   return (
     <>
-    <NavLightThree/>  
-
     <section className="bg-light py-5">
         <div className="container">
             <div className="row g-4">

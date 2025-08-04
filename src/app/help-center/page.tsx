@@ -4,8 +4,6 @@ import Link from 'next/link'
 import { articles, helpData } from '../data/data'
 
 import { BsBoxArrowInRight } from 'react-icons/bs'
-
-import NavbarDark from '../components/navbar/navbar-dark'
 import FooterTop from '../components/footer-top'
 import Footer from '../components/footer/footer'
 import BackToTop from '../components/back-to-top'

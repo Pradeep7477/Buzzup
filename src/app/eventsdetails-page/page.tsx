@@ -9,7 +9,6 @@ import { FaLocationDot } from 'react-icons/fa6';
 import { BiBriefcase } from 'react-icons/bi';
 import { BsSendCheck, BsX } from 'react-icons/bs';
 import { FiArrowRight } from 'react-icons/fi';
-import NavLightTwo from '../components/navbar/nav-light-two';
 import Pricings from '../components/event-list-details/events-ticket-pricing';
 import FeatureNav from '../components/navbar/event-feature-nav';
 import Products from '../components/event-list-details/events-highlights';

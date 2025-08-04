@@ -1,6 +1,5 @@
 'use client'
 import React, { useEffect, useState } from 'react'
-import FormOne from '../form/form-one'
 import PopularSearch from '../popular-search'
 
 export default function Splash() {
@@ -31,8 +30,6 @@ export default function Splash() {
                         </div>
                     </div>
                 </div>
-                
-                <FormOne/>
                 
                 <div className="row justify-content-center align-items-center">
                     <div className="col-xl-7 col-lg-8 col-md-11 col-sm-12">

@@ -22,7 +22,6 @@ import Products from '../components/business-list-details-data/business-products
 import Features from '../components/business-list-details-data/business-features';
 import Galleries from '../components/business-list-details-data/business-galleries';
 import Maps from '../components/business-list-details-data/business-maps';
-import Statistics from '../components/list-detail/statistics';
 import Reviews from '../components/business-list-details-data/business-reviews';
 import List from '../components/business-list-details-data/business-list';
 import SingleSidebarThree from '../components/business-list-details-data/business-single-sidebar-three';

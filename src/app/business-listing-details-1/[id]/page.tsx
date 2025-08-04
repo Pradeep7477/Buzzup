@@ -6,7 +6,6 @@ import React, { Suspense, useEffect, useState } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { getBusinessById } from '@/app/services/business-services';
 
-import NavbarDark from '../../components/navbar/navbar-dark';
 import Link from 'next/link';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
@@ -18,7 +17,6 @@ import Products from '../../components/business-list-details-data/business-produ
 import Features from '../../components/business-list-details-data/business-features';
 import Galleries from '../../components/business-list-details-data/business-galleries';
 import Maps from '../../components/business-list-details-data/business-maps';
-import Statistics from '../../components/list-detail/statistics';
 import Reviews from '../../components/business-list-details-data/business-reviews';
 import List from '../../components/business-list-details-data/business-list';
 import SingleSidebarThree from '../../components/business-list-details-data/business-single-sidebar-three';
