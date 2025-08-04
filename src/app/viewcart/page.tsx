@@ -2,14 +2,13 @@
 import React, { useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-
-import NavbarDark from '../components/navbar/navbar-dark'
 import FooterTop from '../components/footer-top'
 import Footer from '../components/footer/footer'
 import BackToTop from '../components/back-to-top'
 
 import { MdArrowForwardIos } from 'react-icons/md'
 import { BsXLg } from 'react-icons/bs'
+import NavbarLight from '../components/navbar/navbar-light'
 
 export default function Viewcart() {
 
@@ -29,8 +28,7 @@ export default function Viewcart() {
 
     return (
         <>
-            <NavbarDark />
-
+           <NavbarLight />
             <section className="bg-light">
                 <div className="container">
                     <div className="row justify-content-start align-items-center">

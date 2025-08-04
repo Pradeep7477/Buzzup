@@ -2,15 +2,10 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 
-import BrandImage from "./components/brand-image";
 import NavbarLight from './components/navbar/navbar-light';
-import FormThree from './components/form/form-three';
-import CategoryOne from './components/categories/category-one';
 import Couponsoffers from './components/coupons-offers';
 import UpcomingEvents from './components/upcoming-events';
 import TrendingStoreList from './components/trending-store';
-import ExploreCity from './components/explore-city';
-import AboutOne from './components/about-one';
 import ClientOne from './components/client-one';
 import BlogOne from './components/blog-one';
 import FooterTop from './components/footer-top';
@@ -21,8 +16,6 @@ import endUserServices from './services/endUser-services';
 
 
 import { BsMouse, BsSearch } from 'react-icons/bs';
-import NavbarFull from './components/navbar/navbar-full';
-
 export default function HomePage() {
 
     const [trendingStores, setTrendingStores] = useState<any[]>([]);
