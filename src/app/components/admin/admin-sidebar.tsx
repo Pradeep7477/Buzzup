@@ -45,7 +45,7 @@ export default function AdminSidebar() {
                 </ul> */}\
 
                     <ul>
-                        {userDetails?.roleId === 'Admin' && (
+                        {userDetails?.roleName === 'Admin' && (
                             <li>
                                 <Link href="/dashboard-my-bookings" className={`${current === '/dashboard-my-bookings' ? 'active' : ''}`}>
                                     <BsJournalCheck className="me-2" />
@@ -54,7 +54,7 @@ export default function AdminSidebar() {
                             </li>
                         )}
 
-                        {(userDetails?.roleId === 'Business' || userDetails?.roleId === 'Admin') && (
+                        {(userDetails?.roleName === 'Business' || userDetails?.roleName === 'Admin') && (
                             <>
                                 <li>
                                     <Link href="/bussiness-list" className={`${current === '/bussiness-list' ? 'active' : ''}`}>
