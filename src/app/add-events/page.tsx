@@ -94,11 +94,11 @@ type Category = {
     name: string;
 };
 export default function EventAddList() {
-  return (
-    <Suspense fallback={<div>Loading...</div>}>
-      <EventAddListing />
-    </Suspense>
-  );
+    return (
+        <Suspense fallback={<div>Loading...</div>}>
+            <EventAddListing />
+        </Suspense>
+    );
 }
 function EventAddListing() {
 
@@ -259,32 +259,21 @@ function EventAddListing() {
     };
 
     const onSubmit = async (data: FormData) => {
+        debugger
         try {
             setSuccessMessage('');
             setErrorMessage('');
             console.log('Submitting data =>', data);
             // Prepare the event data for API
             const eventData: any = {
-                title: data.title,
-                organizer: data.organizer,
-                description: data.description,
-                date: data.date,
-                time: data.time,
-                location: data.location,
-                category: data.category,
-                isFeatured: data.isFeatured,
-                status: data.status,
-                media: data.media,
-                mediaType: data.mediaType,
-                galleryImages: data.galleryImages,
-                features: data.features,
-                ticketsReq: data.tickets
+                ...data,
             };
+            debugger
             console.log('Submitting eventData', eventData);
             // If editing, add event ID
             if (isEditMode && eventId) {
                 eventData.id = eventId;
-                // await adminServices.updateEvent(eventData);
+                await adminServices.updateEvent(eventData);
                 setSuccessMessage('Event updated successfully!');
             } else {
                 await adminServices.createEvent(eventData);
