@@ -12,6 +12,7 @@ import BackToTop from '../components/back-to-top'
 import adminServices from '../services/admin-services';
 import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { convertImageToBase64 } from '../utils/fileUtils';
+import SweetAlertService from '../services/SweetAlertService';
 
 const CustomSelect = dynamic(
     () => import('react-select').then(mod => {
@@ -259,34 +260,38 @@ function EventAddListing() {
     };
 
     const onSubmit = async (data: FormData) => {
-        debugger
+        debugger;
         try {
             setSuccessMessage('');
             setErrorMessage('');
             console.log('Submitting data =>', data);
-            // Prepare the event data for API
+            
             const eventData: any = {
                 ...data,
+                ...(isEditMode && eventId ? { id: eventId } : {}),
             };
-            debugger
+
             console.log('Submitting eventData', eventData);
-            // If editing, add event ID
+
+            let response;
             if (isEditMode && eventId) {
-                eventData.id = eventId;
-                await adminServices.updateEvent(eventData);
-                setSuccessMessage('Event updated successfully!');
+                response = await adminServices.updateEvent(eventData);
             } else {
-                await adminServices.createEvent(eventData);
-                setSuccessMessage('Event created successfully!');
+                response = await adminServices.createEvent(eventData);
             }
-            router.push('/event-list');
-            console.log('Event Data:', eventData);
+
+            debugger;
+            if (response?.isSuccessful) {
+                SweetAlertService.success({ message: response.messageDetail?.message });
+                router.push('/event-list');
+            }
         } catch (error: any) {
             console.error('Submission error:', error);
             const message = error.response?.data?.message || 'Failed to submit event. Please try again.';
             setErrorMessage(message);
         }
     };
+
 
 
     const renderError = (error: FieldError | Merge<FieldError, FieldErrorsImpl<any>> | undefined) => {
@@ -361,24 +366,25 @@ function EventAddListing() {
                                                             <div className="row">
                                                                 <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                     <div className="form-group form-border">
-                                                                        <label className="lableTitle">Event Title</label>
+                                                                        <label className="lableTitle">Event Title <span style={{ color: 'red' }}>*</span></label>
                                                                         <input
                                                                             type="text"
+                                                                            maxLength={200}
                                                                             className={`form-control rounded ${errors.title ? 'is-invalid' : ''}`}
                                                                             placeholder="Summer Music Festival"
-                                                                            {...register('title', { required: 'Event title is required' })}
+                                                                            {...register('title', { required: 'Event title is required.' })}
                                                                         />
                                                                         {renderError(errors.title)}
                                                                     </div>
                                                                 </div>
                                                                 <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                     <div className="form-group form-border">
-                                                                        <label className="lableTitle">Organizer</label>
+                                                                        <label className="lableTitle">Organizer<span style={{ color: 'red' }}>*</span></label>
                                                                         <input
                                                                             type="text"
                                                                             className={`form-control rounded ${errors.organizer ? 'is-invalid' : ''}`}
                                                                             placeholder="Event Organizer Name"
-                                                                            {...register('organizer', { required: 'Organizer is required' })}
+                                                                            {...register('organizer', { required: 'Organizer is required.' })}
                                                                         />
                                                                         {renderError(errors.organizer)}
                                                                     </div>
@@ -387,13 +393,14 @@ function EventAddListing() {
 
                                                                 <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                     <div className="form-group form-border">
-                                                                        <label className="lableTitle">Email</label>
+                                                                        <label className="lableTitle">Email<span style={{ color: 'red' }}>*</span></label>
                                                                         <input
                                                                             type="email"
+                                                                            maxLength={80}
                                                                             className={`form-control rounded ${errors.email ? 'is-invalid' : ''}`}
                                                                             placeholder="Enter Email"
                                                                             {...register('email', {
-                                                                                required: 'Email is required',
+                                                                                required: 'Email is required.',
                                                                                 pattern: {
                                                                                     value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
                                                                                     message: 'Invalid email address'
@@ -406,16 +413,25 @@ function EventAddListing() {
 
                                                                 <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                     <div className="form-group form-border">
-                                                                        <label className="lableTitle">Mobile Number</label>
+                                                                        <label className="lableTitle">Mobile Number<span style={{ color: 'red' }}>*</span></label>
                                                                         <input
                                                                             type="tel"
+                                                                            maxLength={10}
                                                                             className={`form-control rounded ${errors.contactNumber ? 'is-invalid' : ''}`}
                                                                             placeholder="Enter Mobile Number"
                                                                             {...register('contactNumber', {
-                                                                                required: 'Mobile Number is required',
+                                                                                required: 'Mobile Number is required.',
                                                                                 pattern: {
                                                                                     value: /^[0-9]{7,15}$/,
-                                                                                    message: 'Invalid phone number (7-15 digits)'
+                                                                                    message: 'Invalid Mobile number.'
+                                                                                },
+                                                                                maxLength: {
+                                                                                    value: 10,
+                                                                                    message: 'Mobile number cannot exceed 10 digits.'
+                                                                                },
+                                                                                minLength: {
+                                                                                    value: 10,
+                                                                                    message: 'Mobile number must be 10 digits.'
                                                                                 }
                                                                             })}
                                                                         />
@@ -425,13 +441,13 @@ function EventAddListing() {
 
                                                                 <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                     <div className="form-group form-border">
-                                                                        <label className="lableTitle">Social Media URL</label>
+                                                                        <label className="lableTitle">Social Media URL<span style={{ color: 'red' }}>*</span></label>
                                                                         <input
                                                                             type="url"
                                                                             className={`form-control rounded ${errors.socialMediaURL ? 'is-invalid' : ''}`}
                                                                             placeholder="Enter Social Media URL (e.g., https://...)"
                                                                             {...register('socialMediaURL', {
-                                                                                required: 'Social Media URL is required',
+                                                                                required: 'Social Media URL is required.',
                                                                                 pattern: {
                                                                                     value: /^(https?:\/\/)?(www\.)?[a-z0-9\-]+\.[a-z]{2,}(\/\S*)?$/i,
                                                                                     message: 'Invalid URL format'
@@ -444,13 +460,14 @@ function EventAddListing() {
 
                                                                 <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                     <div className="form-group form-border">
-                                                                        <label className="lableTitle">Category</label>
+                                                                        <label className="lableTitle">Event's Category<span style={{ color: 'red' }}>*</span></label>
                                                                         <div className="selects">
                                                                             <CustomSelect
                                                                                 placeholder="Select Category"
                                                                                 options={eventCategories}
                                                                                 className={`Eventscategories form-control ${errors.category ? 'is-invalid' : ''}`}
                                                                                 value={eventCategories.find(option => option.value === watch('category'))}
+                                                                                {...register('category', { required: `Event's Category is required.` })}
                                                                                 onChange={(selected: any) => {
                                                                                     if (selected) {
                                                                                         setValue('category', selected.value, { shouldValidate: true });
@@ -462,7 +479,7 @@ function EventAddListing() {
                                                                     </div>
                                                                 </div>
 
-                                                                <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
+                                                                {/* <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                     <div className="form-group form-border">
                                                                         <label className="lableTitle">Status</label>
                                                                         <div className="selects">
@@ -481,25 +498,25 @@ function EventAddListing() {
                                                                             />
                                                                         </div>
                                                                     </div>
-                                                                </div>
+                                                                </div> */}
                                                                 <div className="col-xl-12 col-lg-12 col-md-12 col-sm-12">
                                                                     <div className="form-group form-border">
-                                                                        <label className="lableTitle">Event Description</label>
+                                                                        <label className="lableTitle">Event's Description</label>
                                                                         <textarea
                                                                             className={`form-control rounded ht-150 ${errors.description ? 'is-invalid' : ''}`}
                                                                             placeholder="Describe your event"
                                                                             {...register('description', {
-                                                                                required: 'Description is required',
+                                                                                required: `Event's Description is required.`,
                                                                                 minLength: {
                                                                                     value: 50,
-                                                                                    message: 'Description should be at least 50 characters'
+                                                                                    message: `Event's Description should be at least 50 characters`
                                                                                 }
                                                                             })}
                                                                         ></textarea>
                                                                         {renderError(errors.description)}
                                                                     </div>
                                                                 </div>
-                                                                <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
+                                                                {/* <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                     <div className="form-check mt-3 ps-5">
                                                                         <input
                                                                             id="featured"
@@ -509,7 +526,7 @@ function EventAddListing() {
                                                                         />
                                                                         <label htmlFor="featured" className="form-check-label text-dark">Featured Event</label>
                                                                     </div>
-                                                                </div>
+                                                                </div> */}
                                                             </div>
                                                         </div>
                                                     </div>
@@ -527,35 +544,35 @@ function EventAddListing() {
                                                             <div className="row">
                                                                 <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                     <div className="form-group form-border">
-                                                                        <label className="lableTitle">Event Date</label>
+                                                                        <label className="lableTitle">Event Date<span style={{ color: 'red' }}>*</span></label>
                                                                         <input
                                                                             type="date"
                                                                             className={`form-control rounded ${errors.date ? 'is-invalid' : ''}`}
-                                                                            {...register('date', { required: 'Event date is required' })}
+                                                                            {...register('date', { required: 'Event date is required.' })}
                                                                         />
                                                                         {renderError(errors.date)}
                                                                     </div>
                                                                 </div>
                                                                 <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                     <div className="form-group form-border">
-                                                                        <label className="lableTitle">Event Time</label>
+                                                                        <label className="lableTitle">Event Time<span style={{ color: 'red' }}>*</span></label>
                                                                         <input
                                                                             type="text"
                                                                             className={`form-control rounded ${errors.time ? 'is-invalid' : ''}`}
                                                                             placeholder="10:00 AM - 8:00 PM"
-                                                                            {...register('time', { required: 'Event time is required' })}
+                                                                            {...register('time', { required: 'Event time is required.' })}
                                                                         />
                                                                         {renderError(errors.time)}
                                                                     </div>
                                                                 </div>
                                                                 <div className="col-xl-12 col-lg-12 col-md-12 col-sm-12">
                                                                     <div className="form-group form-border">
-                                                                        <label className="lableTitle">Location</label>
+                                                                        <label className="lableTitle">Location<span style={{ color: 'red' }}>*</span></label>
                                                                         <input
                                                                             type="text"
                                                                             className={`form-control rounded ${errors.location ? 'is-invalid' : ''}`}
                                                                             placeholder="Event venue address"
-                                                                            {...register('location', { required: 'Location is required' })}
+                                                                            {...register('location', { required: 'Location is required.' })}
                                                                         />
                                                                         {renderError(errors.location)}
                                                                     </div>
@@ -563,14 +580,14 @@ function EventAddListing() {
 
                                                                 <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                     <div className="form-group form-border">
-                                                                        <label className="lableTitle">Longitude</label>
+                                                                        <label className="lableTitle">Longitude<span style={{ color: 'red' }}>*</span></label>
                                                                         <input
                                                                             type="number"
                                                                             step="any"
                                                                             className={`form-control rounded ${errors.longitude ? 'is-invalid' : ''}`}
                                                                             placeholder="Longitude"
                                                                             {...register('longitude', {
-                                                                                required: 'Longitude is required',
+                                                                                required: 'Longitude is required.',
                                                                                 valueAsNumber: true
                                                                             })}
                                                                         />
@@ -580,14 +597,14 @@ function EventAddListing() {
 
                                                                 <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                     <div className="form-group form-border">
-                                                                        <label className="lableTitle">Latitude</label>
+                                                                        <label className="lableTitle">Latitude<span style={{ color: 'red' }}>*</span></label>
                                                                         <input
                                                                             type="number"
                                                                             step="any"
                                                                             className={`form-control rounded ${errors.latitude ? 'is-invalid' : ''}`}
                                                                             placeholder="Latitude"
                                                                             {...register('latitude', {
-                                                                                required: 'Latitude is required',
+                                                                                required: 'Latitude is required.',
                                                                                 valueAsNumber: true
                                                                             })}
                                                                         />
@@ -613,13 +630,14 @@ function EventAddListing() {
                                                             <div className="row">
                                                                 <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                     <div className="form-group form-border">
-                                                                        <label className="lableTitle">Media Type</label>
+                                                                        <label className="lableTitle">Media Type<span style={{ color: 'red' }}>*</span></label>
                                                                         <div className="selects">
                                                                             <CustomSelect
                                                                                 placeholder="Select Media Type"
                                                                                 options={mediaTypeOptions}
                                                                                 className="Eventscategories form-control"
                                                                                 value={mediaTypeOptions.find(option => option.value === watch('mediaType'))}
+                                                                                {...register('mediaType', { required: 'Media Type is required.' })}
                                                                                 onChange={(selected: any) => {
                                                                                     if (selected) {
                                                                                         setValue('mediaType', selected.value, { shouldValidate: true });

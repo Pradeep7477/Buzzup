@@ -521,13 +521,32 @@ function BusinessAddListingContent() {
             setValue('workingHoursReq', prevWorkingHoursRef.current);
         }
     }, [is24x7, setValue, getValues]);
-    
+
     useEffect(() => {
         setValue('logoImageUrl', logo || '');
         setValue('backgroundImage', backgroundImages || '');
         setValue('galleryImage', galleryImages);
     }, [logo, backgroundImages, galleryImages, setValue]);
 
+    const isCouponChecked = watch('isCoupon');
+
+    useEffect(() => {
+        if (!isCouponChecked) {
+            setCurrentCoupon({
+                code: '',
+                discountType: 'percentage',
+                discountValue: 0,
+                validFrom: new Date().toISOString().split('T')[0],
+                validUntil: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                minOrderAmount: undefined,
+                maxDiscountAmount: undefined,
+                applicableCategories: [],
+                applicableItems: [],
+                couponImage: ''
+            });
+            setValue('businessCouponReqs', []);
+        }
+    }, [isCouponChecked, setValue]);
 
     useEffect(() => {
         const fetchInitialData = async () => {
@@ -627,7 +646,6 @@ function BusinessAddListingContent() {
         fetchInitialData();
     }, [id, reset]);
 
-    // Form submission handler
     const onSubmit = async (data: FormData) => {
         try {
             debugger
@@ -674,10 +692,7 @@ function BusinessAddListingContent() {
             if (response?.isSuccessful) {
                 SweetAlertService.success({ message: response.messageDetail?.message })
                 router.push('/bussiness-list');
-            } else {
-
             }
-
         } catch (error) {
             console.error('Submission error:', error);
             setErrorMessage('Failed to submit. Please try again.');
@@ -729,12 +744,13 @@ function BusinessAddListingContent() {
                                                         <div className="row">
                                                             <div className="col-xl-12 col-lg-12 col-md-12 col-sm-12">
                                                                 <div className="form-group form-border">
-                                                                    <label className="lableTitle">Business Name<BsPatchQuestionFill className="lableTip" data-bs-toggle="tooltip" data-bs-title="Name of your business" /></label>
+                                                                    <label className="lableTitle">Business Name <span style={{ color: 'red' }}>*</span></label>
                                                                     <input
                                                                         type="text"
+                                                                        maxLength={200}
                                                                         className={`form-control rounded ${errors.name ? 'is-invalid' : ''}`}
                                                                         placeholder="Enter Business Name"
-                                                                        {...register('name', { required: 'Business Name is required' })}
+                                                                        {...register('name', { required: 'Business Name is required.' })}
                                                                     />
                                                                     {renderError(errors.name)}
                                                                 </div>
@@ -742,12 +758,13 @@ function BusinessAddListingContent() {
 
                                                             <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                 <div className="form-group form-border">
-                                                                    <label className="lableTitle">First Name</label>
+                                                                    <label className="lableTitle">First Name<span style={{ color: 'red' }}>*</span></label>
                                                                     <input
                                                                         type="text"
+                                                                        maxLength={100}
                                                                         className={`form-control rounded ${errors.firstName ? 'is-invalid' : ''}`}
                                                                         placeholder="First Name"
-                                                                        {...register('firstName', { required: 'First name is required' })}
+                                                                        {...register('firstName', { required: 'First name is required.' })}
                                                                     />
                                                                     {renderError(errors.firstName)}
                                                                 </div>
@@ -755,12 +772,13 @@ function BusinessAddListingContent() {
 
                                                             <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                 <div className="form-group form-border">
-                                                                    <label className="lableTitle">Last Name</label>
+                                                                    <label className="lableTitle">Last Name<span style={{ color: 'red' }}>*</span></label>
                                                                     <input
                                                                         type="text"
+                                                                        maxLength={50}
                                                                         className={`form-control rounded ${errors.lastName ? 'is-invalid' : ''}`}
                                                                         placeholder="Last Name"
-                                                                        {...register('lastName', { required: 'Last name is required' })}
+                                                                        {...register('lastName', { required: 'Last name is required.' })}
                                                                     />
                                                                     {renderError(errors.lastName)}
                                                                 </div>
@@ -768,16 +786,17 @@ function BusinessAddListingContent() {
 
                                                             <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                 <div className="form-group form-border">
-                                                                    <label className="lableTitle">Email</label>
+                                                                    <label className="lableTitle">Email<span style={{ color: 'red' }}>*</span></label>
                                                                     <input
                                                                         type="email"
+                                                                        maxLength={50}
                                                                         className={`form-control rounded ${errors.email ? 'is-invalid' : ''}`}
                                                                         placeholder="Email Address"
                                                                         {...register('email', {
-                                                                            required: 'Email is required',
+                                                                            required: 'Email is required.',
                                                                             pattern: {
                                                                                 value: /^\S+@\S+$/i,
-                                                                                message: 'Invalid email format'
+                                                                                message: 'Invalid email format.'
                                                                             }
                                                                         })}
                                                                     />
@@ -787,33 +806,52 @@ function BusinessAddListingContent() {
 
                                                             <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                 <div className="form-group form-border">
-                                                                    <label className="lableTitle">Primary Contact Number</label>
+                                                                    <label className="lableTitle">Primary Contact Number<span style={{ color: 'red' }}>*</span></label>
                                                                     <input
                                                                         type="text"
+                                                                        maxLength={10}
                                                                         className={`form-control rounded ${errors.mobileNumber ? 'is-invalid' : ''}`}
                                                                         placeholder="Mobile Number"
                                                                         {...register('mobileNumber', {
-                                                                            required: 'Primary contact number is required',
+                                                                            required: 'Primary contact number is required.',
                                                                             pattern: {
                                                                                 value: /^[0-9]{10}$/,
-                                                                                message: 'Invalid contact number'
+                                                                                message: 'Invalid contact number.'
+                                                                            },
+                                                                            maxLength: {
+                                                                                value: 10,
+                                                                                message: 'Contact number cannot exceed 10 digits.'
+                                                                            },
+                                                                            minLength: {
+                                                                                value: 10,
+                                                                                message: 'Contact number must be 10 digits.'
                                                                             }
                                                                         })}
                                                                     />
                                                                     {renderError(errors.mobileNumber)}
                                                                 </div>
                                                             </div>
+
                                                             <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                 <div className="form-group form-border">
                                                                     <label className="lableTitle">Secondary Contact Number</label>
                                                                     <input
                                                                         type="text"
+                                                                        maxLength={10}
                                                                         className={`form-control rounded ${errors.secondaryContactNumber ? 'is-invalid' : ''}`}
                                                                         placeholder="Secondary Contact Number"
                                                                         {...register('secondaryContactNumber', {
                                                                             pattern: {
                                                                                 value: /^[0-9]{10}$/,
-                                                                                message: 'Invalid contact number'
+                                                                                message: 'Invalid contact number.'
+                                                                            },
+                                                                            maxLength: {
+                                                                                value: 10,
+                                                                                message: 'Contact number cannot exceed 10 digits.'
+                                                                            },
+                                                                            minLength: {
+                                                                                value: 10,
+                                                                                message: 'Contact number must be 10 digits.'
                                                                             }
                                                                         })}
                                                                     />
@@ -821,11 +859,13 @@ function BusinessAddListingContent() {
                                                                 </div>
                                                             </div>
 
+
                                                             <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                 <div className="form-group form-border">
                                                                     <label className="lableTitle">Website URL</label>
                                                                     <input
                                                                         type="text"
+                                                                        maxLength={100}
                                                                         className="form-control rounded"
                                                                         placeholder="Enter your website url"
                                                                         {...register('websiteURL')}
@@ -838,6 +878,7 @@ function BusinessAddListingContent() {
                                                                     <label className="lableTitle">Social Media URL</label>
                                                                     <input
                                                                         type="text"
+                                                                        maxLength={100}
                                                                         className="form-control rounded"
                                                                         placeholder="Enter your social media url"
                                                                         {...register('socialMediaURL')}
@@ -847,12 +888,13 @@ function BusinessAddListingContent() {
 
                                                             <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                 <div className="form-group form-border">
-                                                                    <label className="lableTitle">Category</label>
+                                                                    <label className="lableTitle">Business's Category<span style={{ color: 'red' }}>*</span></label>
                                                                     <div className="selects">
                                                                         <Select<BusinessType>
                                                                             placeholder="Select Category"
                                                                             options={businessTypeOptions}
                                                                             className={`categories form-control ${errors.businessTypeId ? 'is-invalid' : ''}`}
+                                                                            {...register('businessTypeId', { required: `Business's Category is required.` })}
                                                                             onChange={(selected) => {
                                                                                 if (selected) {
                                                                                     setValue('businessTypeId', selected.value, { shouldValidate: true });
@@ -870,6 +912,7 @@ function BusinessAddListingContent() {
                                                                     <label className="lableTitle">Keywords<BsPatchQuestionFill className="lableTip" data-bs-toggle="tooltip" data-bs-title="Maximum 10 keywords related with business" /></label>
                                                                     <input
                                                                         type="text"
+                                                                        maxLength={200}
                                                                         className="form-control rounded"
                                                                         placeholder="Type keywords by comma's"
                                                                         {...register('keywords')}
@@ -879,15 +922,16 @@ function BusinessAddListingContent() {
 
                                                             <div className="col-xl-12 col-lg-12 col-md-12 col-sm-12">
                                                                 <div className="form-group form-border">
-                                                                    <label className="lableTitle">Description</label>
+                                                                    <label className="lableTitle">Description<span style={{ color: 'red' }}>*</span></label>
                                                                     <textarea
                                                                         className={`form-control rounded ht-150 ${errors.about ? 'is-invalid' : ''}`}
+                                                                        maxLength={1500}
                                                                         placeholder="Describe your business"
                                                                         {...register('about', {
-                                                                            required: 'About listing is required',
+                                                                            required: 'Description is required.',
                                                                             minLength: {
                                                                                 value: 50,
-                                                                                message: 'Description should be at least 50 characters'
+                                                                                message: 'Description should be at least 50 characters.'
                                                                             }
                                                                         })}
                                                                     ></textarea>
@@ -910,12 +954,13 @@ function BusinessAddListingContent() {
                                                         <div className="row">
                                                             <div className="col-xl-12 col-lg-12 col-md-12 col-sm-12">
                                                                 <div className="form-group form-border">
-                                                                    <label className="lableTitle">Address</label>
+                                                                    <label className="lableTitle">Address<span style={{ color: 'red' }}>*</span></label>
                                                                     <input
                                                                         type="text"
+                                                                        maxLength={200}
                                                                         className={`form-control rounded ${errors.businessAddressReq?.address ? 'is-invalid' : ''}`}
                                                                         placeholder="202 Near houset market"
-                                                                        {...register('businessAddressReq.address', { required: 'Address is required' })}
+                                                                        {...register('businessAddressReq.address', { required: 'Address is required.' })}
                                                                     />
                                                                     {renderError(errors.businessAddressReq?.address)}
                                                                 </div>
@@ -923,12 +968,13 @@ function BusinessAddListingContent() {
 
                                                             <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                 <div className="form-group form-border">
-                                                                    <label className="lableTitle">City</label>
+                                                                    <label className="lableTitle">City<span style={{ color: 'red' }}>*</span></label>
                                                                     <div className="selects">
                                                                         <Select
                                                                             options={cityOptions}
                                                                             placeholder="Select City"
                                                                             className={`location form-control ${errors.businessAddressReq?.city ? 'is-invalid' : ''}`}
+                                                                            {...register('businessAddressReq.city', { required: 'City is required.' })}
                                                                             onChange={(selected) => {
                                                                                 if (selected) {
                                                                                     setValue('businessAddressReq.city', selected.label, { shouldValidate: true });
@@ -943,12 +989,13 @@ function BusinessAddListingContent() {
 
                                                             <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                 <div className="form-group form-border">
-                                                                    <label className="lableTitle">State</label>
+                                                                    <label className="lableTitle">State<span style={{ color: 'red' }}>*</span></label>
                                                                     <div className="selects">
                                                                         <Select
                                                                             options={stateOptions}
                                                                             placeholder="Select State"
                                                                             className={`location form-control ${errors.businessAddressReq?.stateId ? 'is-invalid' : ''}`}
+                                                                            {...register('businessAddressReq.stateId', { required: 'State is required.' })}
                                                                             onChange={(selected) => {
                                                                                 if (selected) {
                                                                                     setValue('businessAddressReq.stateId', selected.value, { shouldValidate: true });
@@ -963,12 +1010,13 @@ function BusinessAddListingContent() {
 
                                                             <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                 <div className="form-group form-border">
-                                                                    <label className="lableTitle">Country</label>
+                                                                    <label className="lableTitle">Country<span style={{ color: 'red' }}>*</span></label>
                                                                     <div className="selects">
                                                                         <Select
                                                                             options={countryOptions}
                                                                             placeholder="Select Country"
                                                                             className={`location form-control ${errors.businessAddressReq?.countryId ? 'is-invalid' : ''}`}
+                                                                            {...register('businessAddressReq.countryId', { required: 'Country is required.' })}
                                                                             onChange={(selected) => {
                                                                                 if (selected) {
                                                                                     setValue('businessAddressReq.countryId', selected.value, { shouldValidate: true });
@@ -983,19 +1031,29 @@ function BusinessAddListingContent() {
 
                                                             <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                 <div className="form-group form-border">
-                                                                    <label className="lableTitle">Zip Code</label>
+                                                                    <label className="lableTitle">Zip Code<span style={{ color: 'red' }}>*</span></label>
                                                                     <input
                                                                         type="text"
+                                                                        maxLength={6}
                                                                         className={`form-control rounded ${errors.businessAddressReq?.zipcode ? 'is-invalid' : ''}`}
                                                                         placeholder="Zip Code"
                                                                         {...register('businessAddressReq.zipcode', {
-                                                                            required: 'Zip code is required',
+                                                                            required: 'Zip code is required.',
                                                                             pattern: {
                                                                                 value: /^[0-9]+$/,
-                                                                                message: 'Zip code should contain only numbers'
-                                                                            }
+                                                                                message: 'Zip code should contain only numbers.',
+                                                                            },
+                                                                            min: {
+                                                                                value: 100000,
+                                                                                message: 'Zip code must be at least 6 digits.',
+                                                                            },
+                                                                            max: {
+                                                                                value: 999999,
+                                                                                message: 'Zip code cannot exceed 6 digits.',
+                                                                            },
                                                                         })}
                                                                     />
+
                                                                     {renderError(errors.businessAddressReq?.zipcode)}
                                                                 </div>
                                                             </div>
@@ -1009,7 +1067,7 @@ function BusinessAddListingContent() {
                                                                         className={`form-control rounded ${errors.businessAddressReq?.longitude ? 'is-invalid' : ''}`}
                                                                         placeholder="Longitude"
                                                                         {...register('businessAddressReq.longitude', {
-                                                                            required: 'Longitude is required',
+                                                                            required: 'Longitude is required.',
                                                                             valueAsNumber: true
                                                                         })}
                                                                     />
@@ -1026,7 +1084,7 @@ function BusinessAddListingContent() {
                                                                         className={`form-control rounded ${errors.businessAddressReq?.latitude ? 'is-invalid' : ''}`}
                                                                         placeholder="Latitude"
                                                                         {...register('businessAddressReq.latitude', {
-                                                                            required: 'Latitude is required',
+                                                                            required: 'Latitude is required.',
                                                                             valueAsNumber: true
                                                                         })}
                                                                     />
@@ -1348,138 +1406,152 @@ function BusinessAddListingContent() {
                                                     </div>
                                                     <div className="card-body">
                                                         <div className="row">
-                                                            <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
-                                                                <div className="form-group form-border">
-                                                                    <label className="lableTitle">Coupon Code</label>
-                                                                    <input
-                                                                        type="text"
-                                                                        className="form-control rounded"
-                                                                        placeholder="e.g. SUMMER20"
-                                                                        name="code"
-                                                                        value={currentCoupon.code}
-                                                                        onChange={handleCouponChange}
-                                                                    />
-                                                                </div>
-                                                            </div>
-                                                            <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
-                                                                <ImageUploadField
-                                                                    id="couponImage"
-                                                                    label="Coupon Image"
-                                                                    value={currentCoupon.couponImage || ''}
-                                                                    onChange={(image) => setCurrentCoupon(prev => ({ ...prev, couponImage: image }))}
+                                                            <div className="form-check mb-4 ps-5">
+                                                                <input
+                                                                    id="t24"
+                                                                    className="form-check-input"
+                                                                    type="checkbox"
+                                                                    {...register('isCoupon')}
                                                                 />
+                                                                <label htmlFor="t24" className="form-check-label text-dark">Add Coupons/Offers</label>
                                                             </div>
+                                                        </div>
 
-                                                            <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
-                                                                <div className="form-group form-border">
-                                                                    <label className="lableTitle">Discount Type</label>
-                                                                    <select
-                                                                        className="form-control rounded"
-                                                                        name="discountType"
-                                                                        value={currentCoupon.discountType}
-                                                                        onChange={handleCouponChange}
-                                                                    >
-                                                                        <option value="percentage">Percentage</option>
-                                                                        <option value="fixed">Fixed Amount</option>
-                                                                    </select>
-                                                                </div>
-                                                            </div>
-                                                            <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
-                                                                <div className="form-group form-border">
-                                                                    <label className="lableTitle">
-                                                                        {currentCoupon.discountType === 'percentage' ? 'Discount Percentage' : 'Discount Amount'}
-                                                                    </label>
-                                                                    <input
-                                                                        type="number"
-                                                                        className="form-control rounded"
-                                                                        placeholder={currentCoupon.discountType === 'percentage' ? "e.g. 20" : "e.g. 5"}
-                                                                        name="discountValue"
-                                                                        value={currentCoupon.discountValue}
-                                                                        onChange={handleCouponChange}
-                                                                        min="0"
-                                                                        max={currentCoupon.discountType === 'percentage' ? "100" : undefined}
-                                                                    />
-                                                                </div>
-                                                            </div>
-                                                            <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
-                                                                <div className="form-group form-border">
-                                                                    <label className="lableTitle">Minimum Order Amount</label>
-                                                                    <input
-                                                                        type="number"
-                                                                        className="form-control rounded"
-                                                                        placeholder="No minimum"
-                                                                        name="minOrderAmount"
-                                                                        value={currentCoupon.minOrderAmount || ''}
-                                                                        onChange={handleCouponChange}
-                                                                        min="0"
-                                                                    />
-                                                                </div>
-                                                            </div>
-                                                            <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
-                                                                <div className="form-group form-border">
-                                                                    <label className="lableTitle">Valid From</label>
-                                                                    <input
-                                                                        type="date"
-                                                                        className="form-control rounded"
-                                                                        name="validFrom"
-                                                                        value={currentCoupon.validFrom}
-                                                                        onChange={handleCouponChange}
-                                                                        min={new Date().toISOString().split('T')[0]}
-                                                                    />
-                                                                </div>
-                                                            </div>
-                                                            <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
-                                                                <div className="form-group form-border">
-                                                                    <label className="lableTitle">Valid Until</label>
-                                                                    <input
-                                                                        type="date"
-                                                                        className="form-control rounded"
-                                                                        name="validUntil"
-                                                                        value={currentCoupon.validUntil}
-                                                                        onChange={handleCouponChange}
-                                                                        min={currentCoupon.validFrom}
-                                                                    />
-                                                                </div>
-                                                            </div>
-                                                            {currentCoupon.discountType === 'percentage' && (
+                                                        {watch('isCoupon') && (
+
+                                                            <div className="row">
                                                                 <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
                                                                     <div className="form-group form-border">
-                                                                        <label className="lableTitle">Maximum Discount Amount</label>
+                                                                        <label className="lableTitle">Coupon Code</label>
+                                                                        <input
+                                                                            type="text"
+                                                                            className="form-control rounded"
+                                                                            placeholder="e.g. SUMMER20"
+                                                                            name="code"
+                                                                            value={currentCoupon.code}
+                                                                            onChange={handleCouponChange}
+                                                                        />
+                                                                    </div>
+                                                                </div>
+                                                                <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
+                                                                    <ImageUploadField
+                                                                        id="couponImage"
+                                                                        label="Coupon Image"
+                                                                        value={currentCoupon.couponImage || ''}
+                                                                        onChange={(image) => setCurrentCoupon(prev => ({ ...prev, couponImage: image }))}
+                                                                    />
+                                                                </div>
+
+                                                                <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
+                                                                    <div className="form-group form-border">
+                                                                        <label className="lableTitle">Discount Type</label>
+                                                                        <select
+                                                                            className="form-control rounded"
+                                                                            name="discountType"
+                                                                            value={currentCoupon.discountType}
+                                                                            onChange={handleCouponChange}
+                                                                        >
+                                                                            <option value="percentage">Percentage</option>
+                                                                            <option value="fixed">Fixed Amount</option>
+                                                                        </select>
+                                                                    </div>
+                                                                </div>
+                                                                <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
+                                                                    <div className="form-group form-border">
+                                                                        <label className="lableTitle">
+                                                                            {currentCoupon.discountType === 'percentage' ? 'Discount Percentage' : 'Discount Amount'}
+                                                                        </label>
                                                                         <input
                                                                             type="number"
                                                                             className="form-control rounded"
-                                                                            placeholder="No maximum"
-                                                                            name="maxDiscountAmount"
-                                                                            value={currentCoupon.maxDiscountAmount || ''}
+                                                                            placeholder={currentCoupon.discountType === 'percentage' ? "e.g. 20" : "e.g. 5"}
+                                                                            name="discountValue"
+                                                                            value={currentCoupon.discountValue}
+                                                                            onChange={handleCouponChange}
+                                                                            min="0"
+                                                                            max={currentCoupon.discountType === 'percentage' ? "100" : undefined}
+                                                                        />
+                                                                    </div>
+                                                                </div>
+                                                                <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
+                                                                    <div className="form-group form-border">
+                                                                        <label className="lableTitle">Minimum Order Amount</label>
+                                                                        <input
+                                                                            type="number"
+                                                                            className="form-control rounded"
+                                                                            placeholder="No minimum"
+                                                                            name="minOrderAmount"
+                                                                            value={currentCoupon.minOrderAmount || ''}
                                                                             onChange={handleCouponChange}
                                                                             min="0"
                                                                         />
                                                                     </div>
                                                                 </div>
-                                                            )}
-                                                            <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
-                                                                <div className="form-group form-border">
-                                                                    <label className="lableTitle">
-                                                                        Applicable Categories (Leave empty for all)
-                                                                    </label>
-                                                                    <Select<MenuType, true>
-                                                                        isMulti
-                                                                        options={menuCategoryOptions}
-                                                                        className="categories form-control"
-                                                                        placeholder="Select categories"
-                                                                        value={menuCategoryOptions.filter(option =>
-                                                                            currentCoupon.applicableCategories?.includes(option.value)
-                                                                        )}
-                                                                        onChange={(selectedOptions) => {
-                                                                            const selectedValues = (selectedOptions as MenuType[]).map(option => option.value);
-                                                                            handleCouponCategoryChange(selectedValues);
-                                                                        }}
-                                                                    />
+                                                                <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
+                                                                    <div className="form-group form-border">
+                                                                        <label className="lableTitle">Valid From</label>
+                                                                        <input
+                                                                            type="date"
+                                                                            className="form-control rounded"
+                                                                            name="validFrom"
+                                                                            value={currentCoupon.validFrom}
+                                                                            onChange={handleCouponChange}
+                                                                            min={new Date().toISOString().split('T')[0]}
+                                                                        />
+                                                                    </div>
                                                                 </div>
-                                                            </div>
+                                                                <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
+                                                                    <div className="form-group form-border">
+                                                                        <label className="lableTitle">Valid Until</label>
+                                                                        <input
+                                                                            type="date"
+                                                                            className="form-control rounded"
+                                                                            name="validUntil"
+                                                                            value={currentCoupon.validUntil}
+                                                                            onChange={handleCouponChange}
+                                                                            min={currentCoupon.validFrom}
+                                                                        />
+                                                                    </div>
+                                                                </div>
+                                                                {currentCoupon.discountType === 'percentage' && (
+                                                                    <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
+                                                                        <div className="form-group form-border">
+                                                                            <label className="lableTitle">Maximum Discount Amount</label>
+                                                                            <input
+                                                                                type="number"
+                                                                                className="form-control rounded"
+                                                                                placeholder="No maximum"
+                                                                                name="maxDiscountAmount"
+                                                                                value={currentCoupon.maxDiscountAmount || ''}
+                                                                                onChange={handleCouponChange}
+                                                                                min="0"
+                                                                            />
+                                                                        </div>
+                                                                    </div>
+                                                                )}
+                                                                <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
+                                                                    <div className="form-group form-border">
+                                                                        <label className="lableTitle">
+                                                                            Applicable Categories (Leave empty for all)
+                                                                        </label>
+                                                                        <Select<MenuType, true>
+                                                                            isMulti
+                                                                            options={menuCategoryOptions}
+                                                                            className="categories form-control"
+                                                                            placeholder="Select categories"
+                                                                            value={menuCategoryOptions.filter(option =>
+                                                                                currentCoupon.applicableCategories?.includes(option.value)
+                                                                            )}
+                                                                            onChange={(selectedOptions) => {
+                                                                                const selectedValues = (selectedOptions as MenuType[]).map(option => option.value);
+                                                                                handleCouponCategoryChange(selectedValues);
+                                                                            }}
+                                                                        />
+                                                                    </div>
+                                                                </div>
 
 
-                                                            {/* <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
+                                                                {/* <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
                                                                 <div className="form-group form-border">
                                                                     <label className="lableTitle">Applicable Items (Leave empty for all in selected categories)</label>
                                                                     <Select
@@ -1495,69 +1567,69 @@ function BusinessAddListingContent() {
                                                                 </div>
                                                             </div> */}
 
-                                                            <div className="col-xl-12 col-lg-12 col-md-12 col-sm-12">
-                                                                <div className="d-flex align-items-center justify-content-between gap-3">
-                                                                    <div className="addItem">
-                                                                        <button
-                                                                            type="button"
-                                                                            className="btn btn-sm btn-light-primary fw-medium rounded-pill"
-                                                                            onClick={addCoupon}
-                                                                            disabled={!currentCoupon.code || currentCoupon.discountValue <= 0}
-                                                                        >
-                                                                            <BsPlusCircle className="me-1" />Add Coupon
-                                                                        </button>
+                                                                <div className="col-xl-12 col-lg-12 col-md-12 col-sm-12">
+                                                                    <div className="d-flex align-items-center justify-content-between gap-3">
+                                                                        <div className="addItem">
+                                                                            <button
+                                                                                type="button"
+                                                                                className="btn btn-sm btn-light-primary fw-medium rounded-pill"
+                                                                                onClick={addCoupon}
+                                                                                disabled={!currentCoupon.code || currentCoupon.discountValue <= 0}
+                                                                            >
+                                                                                <BsPlusCircle className="me-1" />Add Coupon
+                                                                            </button>
+                                                                        </div>
                                                                     </div>
                                                                 </div>
-                                                            </div>
 
-                                                            {couponFields.length > 0 && (
-                                                                <div className="col-xl-12 col-lg-12 col-md-12 col-sm-12 mt-4">
-                                                                    <h6>Added Coupons:</h6>
-                                                                    <div className="table-responsive">
-                                                                        <table className="table table-striped">
-                                                                            <thead>
-                                                                                <tr>
-                                                                                    <th>Image</th>
-                                                                                    <th>Code</th>
-                                                                                    <th>Discount</th>
-                                                                                    <th>Valid Dates</th>
-                                                                                    <th>Min Order</th>
-                                                                                    {/* <th>Applicability</th> */}
-                                                                                    <th>Action</th>
-                                                                                </tr>
-                                                                            </thead>
-                                                                            <tbody>
-                                                                                {couponFields.map((coupon, index) => (
-                                                                                    <tr key={coupon.id}>
-                                                                                        <td>
-                                                                                            {coupon.couponImage && (
-                                                                                                <img
-                                                                                                    src={coupon.couponImage}
-                                                                                                    alt={coupon.code}
-                                                                                                    className="img-thumbnail"
-                                                                                                    style={{ maxWidth: '50px', maxHeight: '50px' }}
-                                                                                                />
-                                                                                            )}
-                                                                                        </td>
-                                                                                        <td><strong>{coupon.code}</strong></td>
-                                                                                        <td>
-                                                                                            {coupon.discountType === 'percentage'
-                                                                                                ? `${coupon.discountValue}%`
-                                                                                                : `$${coupon.discountValue}`}
-                                                                                            {coupon.maxDiscountAmount && coupon.discountType === 'percentage' && (
-                                                                                                <span className="text-muted small d-block">(Max ${coupon.maxDiscountAmount})</span>
-                                                                                            )}
-                                                                                        </td>
-                                                                                        <td>
-                                                                                            {new Date(coupon.validFrom).toLocaleDateString()} -<br />
-                                                                                            {new Date(coupon.validUntil).toLocaleDateString()}
-                                                                                        </td>
-                                                                                        <td>
-                                                                                            {coupon.minOrderAmount
-                                                                                                ? `$${coupon.minOrderAmount}`
-                                                                                                : 'None'}
-                                                                                        </td>
-                                                                                        {/* <td>
+                                                                {couponFields.length > 0 && (
+                                                                    <div className="col-xl-12 col-lg-12 col-md-12 col-sm-12 mt-4">
+                                                                        <h6>Added Coupons:</h6>
+                                                                        <div className="table-responsive">
+                                                                            <table className="table table-striped">
+                                                                                <thead>
+                                                                                    <tr>
+                                                                                        <th>Image</th>
+                                                                                        <th>Code</th>
+                                                                                        <th>Discount</th>
+                                                                                        <th>Valid Dates</th>
+                                                                                        <th>Min Order</th>
+                                                                                        {/* <th>Applicability</th> */}
+                                                                                        <th>Action</th>
+                                                                                    </tr>
+                                                                                </thead>
+                                                                                <tbody>
+                                                                                    {couponFields.map((coupon, index) => (
+                                                                                        <tr key={coupon.id}>
+                                                                                            <td>
+                                                                                                {coupon.couponImage && (
+                                                                                                    <img
+                                                                                                        src={coupon.couponImage}
+                                                                                                        alt={coupon.code}
+                                                                                                        className="img-thumbnail"
+                                                                                                        style={{ maxWidth: '50px', maxHeight: '50px' }}
+                                                                                                    />
+                                                                                                )}
+                                                                                            </td>
+                                                                                            <td><strong>{coupon.code}</strong></td>
+                                                                                            <td>
+                                                                                                {coupon.discountType === 'percentage'
+                                                                                                    ? `${coupon.discountValue}%`
+                                                                                                    : `$${coupon.discountValue}`}
+                                                                                                {coupon.maxDiscountAmount && coupon.discountType === 'percentage' && (
+                                                                                                    <span className="text-muted small d-block">(Max ${coupon.maxDiscountAmount})</span>
+                                                                                                )}
+                                                                                            </td>
+                                                                                            <td>
+                                                                                                {new Date(coupon.validFrom).toLocaleDateString()} -<br />
+                                                                                                {new Date(coupon.validUntil).toLocaleDateString()}
+                                                                                            </td>
+                                                                                            <td>
+                                                                                                {coupon.minOrderAmount
+                                                                                                    ? `$${coupon.minOrderAmount}`
+                                                                                                    : 'None'}
+                                                                                            </td>
+                                                                                            {/* <td>
                                                                                             {(coupon.applicableItems || []).length > 0 ? (
                                                                                                 <span className="text-muted small d-block">
                                                                                                     {(coupon.applicableItems || []).length} specific items
@@ -1570,23 +1642,25 @@ function BusinessAddListingContent() {
                                                                                                 <span>All items</span>
                                                                                             )}
                                                                                         </td> */}
-                                                                                        <td>
-                                                                                            <button
-                                                                                                type="button"
-                                                                                                className="btn btn-sm btn-outline-danger"
-                                                                                                onClick={() => removeCoupon(index)}
-                                                                                            >
-                                                                                                <BsX /> Remove
-                                                                                            </button>
-                                                                                        </td>
-                                                                                    </tr>
-                                                                                ))}
-                                                                            </tbody>
-                                                                        </table>
+                                                                                            <td>
+                                                                                                <button
+                                                                                                    type="button"
+                                                                                                    className="btn btn-sm btn-outline-danger"
+                                                                                                    onClick={() => removeCoupon(index)}
+                                                                                                >
+                                                                                                    <BsX /> Remove
+                                                                                                </button>
+                                                                                            </td>
+                                                                                        </tr>
+                                                                                    ))}
+                                                                                </tbody>
+                                                                            </table>
+                                                                        </div>
                                                                     </div>
-                                                                </div>
-                                                            )}
-                                                        </div>
+                                                                )}
+                                                            </div>
+
+                                                        )}
                                                     </div>
                                                 </div>
                                             </div>
