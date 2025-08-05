@@ -12,6 +12,7 @@ import { BsCheck2Circle, BsPatchPlus, BsStarFill, BsStarHalf, BsX } from 'react-
 import { FaHeart } from 'react-icons/fa6';
 
 import { getBusinessList } from '../services/business-services';
+const falbackImage = '/img/black-bacardi.jpeg'
 
 interface Business {
   id: string;
@@ -85,7 +86,7 @@ export default function MyListings() {
                                         <div className="mngListings-thumb">
                                           <figure className="m-0">
                                             <Image
-                                              src={item.logoImageUrl}
+                                              src={item?.logoImageUrl || falbackImage}
                                               width={0}
                                               height={0}
                                               sizes="100vw"
@@ -97,8 +98,8 @@ export default function MyListings() {
                                         </div>
 
                                         <div className="mngListings-caps">
-                                          <h5 className="mnglstTitle">{item.name}</h5>
-                                          <span>{item.businessAddress?.city}</span>
+                                          <h5 className="mnglstTitle">{item?.name}</h5>
+                                          <span>{item?.businessAddress?.city}</span>
                                           <div className="d-flex align-items-center justify-content-start gap-2 mt-3">
                                             <div className="ratingView" data-rating="5.0">
                                               <BsStarFill className="text-warning me-1" />
