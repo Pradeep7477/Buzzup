@@ -45,10 +45,23 @@ export const getSimilarEventByCategoryId = async (eventCategoryId: string) => {
     return response.data.data;
 };
 
+// Get All Business
+export const getAllBusinessList = async () => {
+    const response = await endUserApi.get('/Business/GetBusinessList');
+    return response.data;
+};
+
+export const compareBusiness = async (businessIds: string[]) => {
+    const queryString = businessIds.map(id => `businessIds=${encodeURIComponent(id)}`).join('&');
+    const response = await endUserApi.get(`/Business/CompareBusiness?${queryString}`);
+    return response.data.data;
+};
+
 const endUserServices = {
     getTrendingHomeDataList,
     getTrendingHomeEventDataList,
     getEventDetailsById,
+    compareBusiness
 };
 
 export default endUserServices;

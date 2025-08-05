@@ -7,6 +7,7 @@ import AdminNavbar from '../components/navbar/admin-navbar';
 import BackToTop from '../components/back-to-top';
 import { BsCheck2Circle, BsStarFill, BsStarHalf, BsX, BsXLg, BsArrowLeft, BsArrowRight } from 'react-icons/bs';
 import { FaHeart } from 'react-icons/fa6';
+import AdminSidebar from '../components/admin/admin-sidebar';
 
 interface Business {
   id: string;
@@ -344,6 +345,7 @@ export default function MyListings() {
       <section className="p-0">
         <div className="container-fluid p-0">
           <div className="row user-dashboard g-0">
+            <AdminSidebar />
             <div className="col-xl-10 col-lg-9 col-md-12 pt-lg-0 pt-5">
               <div className="user-dashboard-box bg-light">
                 <div className="dashHeader p-xl-5 p-4 pb-xl-0 pb-0 py-lg-0 py-5">

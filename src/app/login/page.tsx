@@ -66,8 +66,18 @@ export default function Login() {
         localStorage.setItem('savedPassword', formData.password);
       }
 
-      // ✅ call directly here
-      router.push('/bussiness-list');
+      if (usersDetails?.roleId == '6890734c300a1e50ba68cb5a') { //User
+        router.push('/comparison-store');
+      }
+      if (usersDetails?.roleId == '6890735b300a1e50ba68cb5b') { //BusinessOwner
+        router.push('/bussiness-list');
+      }
+      if (usersDetails?.roleId == '68907343300a1e50ba68cb59') { //Admin
+
+        router.push('/dashboard-user');
+      }
+
+
 
     } catch (error: any) {
       SweetAlertService.failed({

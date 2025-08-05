@@ -45,17 +45,26 @@ export default function AdminSidebar() {
                 </ul> */}\
 
                     <ul>
-                        {userDetails?.roleName === 'Admin' && (
+
+                        {userDetails?.roleName === 'User' && (
                             <li>
-                                <Link href="/dashboard-my-bookings" className={`${current === '/dashboard-my-bookings' ? 'active' : ''}`}>
-                                    <BsJournalCheck className="me-2" />
-                                    My Bookings
-                                </Link>
+                                <li className={`${current === '/comparison-store' ? 'active' : ''}`}><Link href="/comparison-store" className='d-flex'><BsUiRadiosGrid className="me-1 align-self-center" />Comparison Business </Link></li>
                             </li>
                         )}
-
-                        {(userDetails?.roleName === 'Business' || userDetails?.roleName === 'Admin') && (
+                        {userDetails?.roleName === 'Admin' && (
                             <>
+                                <li>
+                                    <Link href="/dashboard-user" className={`${current === '/dashboard-user' ? 'active' : ''}`}>
+                                        <BsJournalCheck className="me-2" />
+                                        My Dashboard
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link href="/dashboard-my-bookings" className={`${current === '/dashboard-my-bookings' ? 'active' : ''}`}>
+                                        <BsJournalCheck className="me-2" />
+                                        My Bookings
+                                    </Link>
+                                </li>
                                 <li>
                                     <Link href="/bussiness-list" className={`${current === '/bussiness-list' ? 'active' : ''}`}>
                                         <BsUiRadiosGrid className="me-2" />
@@ -68,8 +77,37 @@ export default function AdminSidebar() {
                                         Event List
                                     </Link>
                                 </li>
+
                             </>
                         )}
+
+                        {userDetails?.roleName === 'BusinessOwner' && (
+                            <>
+                                <li>
+                                    <Link href="/dashboard-my-bookings" className={`${current === '/dashboard-my-bookings' ? 'active' : ''}`}>
+                                        <BsJournalCheck className="me-2" />
+                                        My Bookings
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link href="/bussiness-list" className={`${current === '/bussiness-list' ? 'active' : ''}`}>
+                                        <BsUiRadiosGrid className="me-2" />
+                                        Business List
+                                    </Link>
+                                </li>
+                                <li className={`${current === '/event-list' ? 'active' : ''}`}>
+                                    <Link href="/event-list" className="d-flex">
+                                        <BsUiRadiosGrid className="me-1 align-self-center" />
+                                        Event List
+                                    </Link>
+                                </li>
+
+                            </>
+
+                        )}
+
+
+
 
                         {/* <li><Link href="/bussiness-list" className={`${current === '/bussiness-list' ? 'active' : ''}`}><BsUiRadiosGrid className="me-2" />Business List</Link></li>
                         <li className={`${current === '/business-add-listing' ? 'active' : ''}`}><Link href="/business-add-listing" className='d-flex'><BsPatchPlus className="me-1 align-self-center" />Add Business</Link></li>
