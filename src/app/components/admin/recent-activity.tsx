@@ -1,33 +1,74 @@
-import React from 'react'
-import Link from 'next/link'
+'use client' // if using Next.js 13+ app directory
 
+import React, { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { BsCheckCircle, BsHeart, BsStar } from 'react-icons/bs'
 
+import { getReview } from '@/app/services/admin-services'
+
+interface Review {
+    id: string;
+    businessId: string;
+    userId: string;
+    userName: string;
+    description: string;
+    rating: number;
+}
+
 export default function RecentActivity() {
-  return (
+    const [reviews, setReviews] = useState<Review[]>([])
+    const businessId = '68820614b83b9a5dc1c4ee67' // Replace with dynamic ID as needed
+
+    useEffect(() => {
+        const fetchData = async () => {
+            try {
+                const data = await getReview(businessId)
+                setReviews(data?.data || [])
+            } catch (error) {
+                console.error('Failed to fetch reviews', error)
+            }
+        }
+
+        fetchData()
+    }, [businessId])
+
+    const getRatingClass = (rating: number) => {
+        if (rating >= 4) return 'ratting high'
+        if (rating >= 3) return 'ratting mid'
+        return 'ratting low'
+    }
+
+    return (
         <div className="card-body p-0">
             <ul className="dashboardListgroup">
-            <li>
-                <span className="icons bg-light-warning text-warning"><BsStar className=""/></span>
-                <div className="listCaps">Mortin Musk left a review<span className="ratting high">4.2</span>on <Link href="/single-listing-01" className="listing-link">Snow Restaurants</Link></div>
-            </li>
-            <li>
-                <span className="icons bg-light-danger text-danger"><BsHeart className=""/></span>
-                <div className="listCaps">Someone bookmark your <Link href="/single-listing-01" className="listing-link">Pepsco Cafe</Link> Listing</div>
-            </li>
-            <li>
-                <span className="icons bg-light-warning text-warning"><BsStar className=""/></span>
-                <div className="listCaps">Arun Kovil left a review<span className="ratting mid">3.7</span>on <Link href="/single-listing-01" className="listing-link">Blue Crystel</Link></div>
-            </li>
-            <li>
-                <span className="icons bg-light-success text-success"><BsCheckCircle className=""/></span>
-                <div className="listCaps">Your listing <Link href="/single-listing-01" className="listing-link">Craft Casino</Link> has been approved!</div>
-            </li>
-            <li>
-                <span className="icons bg-light-warning text-warning"><BsStar className=""/></span>
-                <div className="listCaps">Arun Kovil left a review<span className="ratting low">2.9</span>on <Link href="/single-listing-01" className="listing-link">Sagar Salon</Link></div>
-            </li>
+                {reviews.map((review) => (
+                    <li key={review.id}>
+                        <span className="icons bg-light-warning text-warning">
+                            <BsStar />
+                        </span>
+                        <div className="listCaps">
+                            {review.userName} left a review
+                            <span className={getRatingClass(review.rating)}> {review.rating}</span>
+                            on <Link href={`/business-listing-details-1?id=68820614b83b9a5dc1c4ee67`}>Listing Name</Link>
+                            {/* Replace `/single-listing-01` with actual dynamic route if available */}
+                        </div>
+                    </li>
+                ))}
+
+                {/* Optionally include static or other activities like bookmarks */}
+                {/* <li>
+                    <span className="icons bg-light-danger text-danger"><BsHeart /></span>
+                    <div className="listCaps">
+                        Someone bookmarked your <Link href="/single-listing-01">Pepsco Cafe</Link> Listing
+                    </div>
+                </li>
+                <li>
+                    <span className="icons bg-light-success text-success"><BsCheckCircle /></span>
+                    <div className="listCaps">
+                        Your listing <Link href="/single-listing-01">Craft Casino</Link> has been approved!
+                    </div>
+                </li> */}
             </ul>
         </div>
-  )
+    )
 }
