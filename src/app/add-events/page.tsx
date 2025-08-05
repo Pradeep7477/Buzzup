@@ -265,7 +265,7 @@ function EventAddListing() {
             setSuccessMessage('');
             setErrorMessage('');
             console.log('Submitting data =>', data);
-            
+
             const eventData: any = {
                 ...data,
                 ...(isEditMode && eventId ? { id: eventId } : {}),
@@ -501,7 +501,7 @@ function EventAddListing() {
                                                                 </div> */}
                                                                 <div className="col-xl-12 col-lg-12 col-md-12 col-sm-12">
                                                                     <div className="form-group form-border">
-                                                                        <label className="lableTitle">Event's Description</label>
+                                                                        <label className="lableTitle">Event's Description<span style={{ color: 'red' }}>*</span></label>
                                                                         <textarea
                                                                             className={`form-control rounded ht-150 ${errors.description ? 'is-invalid' : ''}`}
                                                                             placeholder="Describe your event"
