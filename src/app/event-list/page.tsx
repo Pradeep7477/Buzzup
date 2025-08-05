@@ -12,6 +12,7 @@ import { BsCheck2Circle, BsPatchPlus, BsStarFill, BsStarHalf, BsX } from 'react-
 import { FaHeart } from 'react-icons/fa6';
 
 import { getAllEventList } from '../services/admin-services';
+const falbackImage = '/img/black-bacardi.jpeg'
 
 interface Business {
     id: string;
@@ -83,7 +84,7 @@ export default function EventListings() {
                                                                                     <figure className="m-0">
                                                                                         {item.mediaType === 'video' ? (
                                                                                             <video
-                                                                                                src={item.media}
+                                                                                                src={item.media || falbackImage}
                                                                                                 className="w-100 h-100 rounded-top"
                                                                                                 autoPlay
                                                                                                 muted
@@ -95,7 +96,7 @@ export default function EventListings() {
                                                                                             />
                                                                                         ) : (
                                                                                             <Image
-                                                                                                src={item.media}
+                                                                                                src={item.media || falbackImage}
                                                                                                 width={0}
                                                                                                 height={0}
                                                                                                 sizes="100vw"
