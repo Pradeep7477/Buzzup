@@ -16,6 +16,7 @@ import endUserServices from './services/endUser-services';
 
 
 import { BsMouse, BsSearch } from 'react-icons/bs';
+import BrandImage from './components/brand-image';
 export default function HomePage() {
 
     const [trendingStores, setTrendingStores] = useState<any[]>([]);
@@ -74,6 +75,18 @@ export default function HomePage() {
         fetchData();
     }, []);
 
+    const baseText = "What are you looking for? ";
+    const placeholderOptions = ["Pub", "Club", "Bar", "Whisky", "Vodka", "Rum", "Liquor", "Event", "Coupon"];
+    const [currentIndex, setCurrentIndex] = useState(0);
+
+    useEffect(() => {
+        const interval = setInterval(() => {
+            setCurrentIndex((prev) => (prev + 1) % placeholderOptions.length);
+        }, 2000); // Change every 2 seconds
+
+        return () => clearInterval(interval); // Cleanup on unmount
+    }, []);
+
 
     const handleSearch = (params: { keyword: string; location: string; category: string }) => {
         console.log('Search triggered with:', params);
@@ -84,6 +97,80 @@ export default function HomePage() {
             < AgeModal />
             <NavbarLight />
             <div
+                className="image-cover hero-header full-height position-relative"
+            >
+                <video
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    style={{
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover',
+                        zIndex: 0,
+                    }}
+                >
+                    <source src="https://bsinxtgenstorage.blob.core.windows.net/publicassests/testing/Web%20video%20chugcart.mp4" />
+                </video>
+                <div className="container">
+                    <div className="row justify-content-center align-items-center mb-5 pt-lg-0 pt-5"  >
+                        <div className="col-xl-10 col-lg-11 col-md-12 col-sm-12">
+                            <div className="position-relative text-center ">
+                                <h1 className="text-white" >Explore Booze, Bars & Beyond.</h1>
+                                <p className="fs-5 fw-light text-white">
+                                    ChugCart helps you find nearby liquor stores, events, tastings & more – all in one tap.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="row align-items-start justify-content-center mb-lg-5 mb-4">
+                        <div className="col-xl-8 col-lg-10 col-md-12 col-sm-12">
+                            <div className="heroSearch rounded-search style-01">
+                                <div className="row gx-lg-2 gx-md-2 gx-3 gy-sm-2 gy-2">
+                                    <div className="col-xl-10 col-lg-9 col-md-8 col-sm-12">
+                                        <div className="form-group position-relative">
+                                            <input
+                                                type="text"
+                                                className="form-control fs-6 fw-medium border-0"
+                                                placeholder={`${baseText} ${placeholderOptions[currentIndex]}`} style={{
+                                                    animation: 'scrollUp 2s ease-in-out',
+                                                }}
+                                            />
+                                            <div className="position-absolute top-50 end-0 translate-middle-y d-md-block d-none">
+                                                <span className="badge badge-xs badge-primary rounded-pill">22k listing found</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div className="col-xl-2 col-lg-3 col-md-4 col-sm-12">
+                                        <div className="form-group">
+                                            <button type="button" className="btn btn-primary full-width fw-medium rounded-pill">
+                                                <BsSearch className="me-2" />Search
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div className="mousedrop z-1">
+                    <Link href="#mains" className="mousewheel center">
+                        <BsMouse className="" />
+                    </Link>
+                </div>
+                <div className="mousedrop z-1">
+                    <Link href="#mains" className="mousewheel center">
+                        <BsMouse className="" />
+                    </Link>
+                </div>
+
+
+            </div>
+            {/* <div
                 className="image-cover hero-header full-height position-relative"
                 style={{ backgroundImage: `url('/img/liquor_store.jpg')` }}
                 data-overlay="6"
@@ -105,13 +192,21 @@ export default function HomePage() {
                                 <div className="row gx-lg-2 gx-md-2 gx-3 gy-sm-2 gy-2">
                                     <div className="col-xl-10 col-lg-9 col-md-8 col-sm-12">
                                         <div className="form-group position-relative">
-                                            <input type="text" className="form-control fs-6 fw-medium border-0" placeholder="What are you looking for?" />
-                                            <div className="position-absolute top-50 end-0 translate-middle-y d-md-block d-none"><span className="badge badge-xs badge-primary rounded-pill">22k listing found</span></div>
+                                            <input
+                                                type="text"
+                                                className="form-control fs-6 fw-medium border-0"
+                                                placeholder={`${baseText} ${placeholderOptions[currentIndex]}`}
+                                            />
+                                            <div className="position-absolute top-50 end-0 translate-middle-y d-md-block d-none">
+                                                <span className="badge badge-xs badge-primary rounded-pill">22k listing found</span>
+                                            </div>
                                         </div>
                                     </div>
                                     <div className="col-xl-2 col-lg-3 col-md-4 col-sm-12">
                                         <div className="form-group">
-                                            <button type="button" className="btn btn-primary full-width fw-medium rounded-pill"><BsSearch className="me-2" />Search</button>
+                                            <button type="button" className="btn btn-primary full-width fw-medium rounded-pill">
+                                                <BsSearch className="me-2" />Search
+                                            </button>
                                         </div>
                                     </div>
                                 </div>
@@ -124,13 +219,13 @@ export default function HomePage() {
                         <BsMouse className="" />
                     </Link>
                 </div>
-            </div>
+            </div> */}
 
-            {/* <section className="py-5 pb-0">
+            <section className="py-5 pb-0">
                 <div className="container">
                     <BrandImage />
                 </div>
-            </section> */}
+            </section>
 
             <section>
                 <div className="container">

@@ -516,7 +516,7 @@ function EventAddListing() {
                                                                         {renderError(errors.description)}
                                                                     </div>
                                                                 </div>
-                                                                {/* <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
+                                                                <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                     <div className="form-check mt-3 ps-5">
                                                                         <input
                                                                             id="featured"
@@ -526,7 +526,7 @@ function EventAddListing() {
                                                                         />
                                                                         <label htmlFor="featured" className="form-check-label text-dark">Featured Event</label>
                                                                     </div>
-                                                                </div> */}
+                                                                </div>
                                                             </div>
                                                         </div>
                                                     </div>

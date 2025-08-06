@@ -6,6 +6,7 @@ import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import Swal from 'sweetalert2';
 import SweetAlertService from '../services/SweetAlertService';
+import Image from 'next/image';
 
 export default function AgeModal() {
   const [show, setShow] = useState(false);
@@ -151,15 +152,24 @@ export default function AgeModal() {
   return (
     <>
       {/* <ToastContainer position="top-center" autoClose={3000} /> */}
-      <Modal show={show} backdrop="static" keyboard={false} centered dialogClassName="modal-lg">
-        <div className="p-0" style={{ background: '#fff', borderRadius: '1rem' }}>
+      <Modal show={show} backdrop="static" keyboard={false} centered dialogClassName="modal-lg age-modal">
+        <div className='gradient-bg' style={{ height: '600px', width: '900px', borderRadius: '20px' }}>
+        <div className="p-2 bg-dark" style={{ height: '350px', width: '350px', borderRadius: '20px' }}>
           <Modal.Body className="text-center p-4">
-            <h3 className="fw-bold mb-2 text-dark">Age Verification</h3>
-            <p className="mb-0 text-secondary">
-              You must be 18 years or older to access this site.
+            <Image
+                                                                    src='/img/logo-chug.jpeg'
+                                                                    width={200}
+                                                                    height={200}
+                                                                    className="img-fluid rounded-circle border border-5 border-light mb-4"
+                                                                    style={{marginTop: '-45%'}}
+                                                                    alt="Avatar"
+                                                                />
+            <h3 className="fw-bold mb-3 text-white">Age Verification</h3>
+            <p className="mb-3 text-white">
+             Are you of legal drinking age in your country?
             </p>
 
-            <Row className="mb-3">
+            {/* <Row className="mb-3">
               <Col xs={12} md={6}>
                 <Form.Group className="text-start">
                   <Form.Label className="text-muted small">
@@ -250,30 +260,31 @@ export default function AgeModal() {
               {errors.isChecked && (
                 <div className="text-danger small ms-1">{errors.isChecked}</div>
               )}
-            </Form.Group>
+            </Form.Group> */}
 
-            <div className="d-flex justify-content-between mt-2">
-              <Button variant="outline-secondary" onClick={handleExit}>
-                Exit
+            <div className="d-flex justify-content-between mt-2 gap-3 px-3">
+              <Button variant="outline-light btn-sm rounded-pill w-100" onClick={handleExit}>
+                No, I'm Not
               </Button>
-              <Button variant="primary" onClick={handleEnter} disabled={loading}>
+              <Button variant="primary btn-sm rounded-pill w-100" onClick={handleEnter} disabled={loading}>
                 {loading ? (
                   <>
                     <Spinner animation="border" size="sm" className="me-2" />
                     Verifying...
                   </>
                 ) : (
-                  'Submit'
+                  'Yes, I am'
                 )}
               </Button>
             </div>
 
-            <div className="mt-2">
+            {/* <div className="mt-2">
               <a href="/business-login" className="small text-primary">
                 Login as Business User
               </a>
-            </div>
+            </div> */}
           </Modal.Body>
+        </div>
         </div>
       </Modal>
     </>
