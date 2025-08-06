@@ -17,8 +17,31 @@
     position: fixed;
     top: 0;
     left: 0;
-    backdrop-filter: blur(9px) !important;
 }
+
+.modal > .age-modal { 
+    --bs-modal-width: 900px !important;
+    .modal-content{
+    border-radius: 20px !important;
+    border: none !important;
+    background-color: transparent !important;
+}
+}
+
+.gradient-bg{
+    background: rgba(171, 171, 171, 3.25);
+    background: linear-gradient(180deg, rgba(171, 171, 171, 0.50) 0%, rgba(33, 37, 41, 0.50) 100%);
+    justify-items: center;
+    align-content: center;
+}
+
+/* .modal > .age-modal { 
+    .model-content{
+        border-radius: 20px !important;
+        border: none !important;
+        background-color: transparent !important;
+    }
+} */
 
 @keyframes bounce {
     0%, 20%, 50%, 80%, 100% {
