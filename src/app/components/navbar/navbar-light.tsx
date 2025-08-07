@@ -72,7 +72,7 @@ export default function NavbarLight() {
                                 <Image src='/img/logo.svg' width={0} height={0} sizes='100vw' style={{ width: '140px', height: 'auto' }} className='img-fluid lightLogo' alt='Logo' />
                             </div>
                             <span className='nav-menus-wrapper-close-button' onClick={() => setIsToggle(!toggle)}>✕</span>
-                            <ul className="nav-menu">
+                            <ul className="nav-menu nav-center">
                                 {/* <li className="active"><Link href="#">Home<span className="submenu-indicator"><span className="submenu-indicator-chevron"></span></span></Link> */}
                                 <li className={`${current === '/' ? 'active' : ''}`}><Link href="/">Home</Link>
                                     {/* <ul className="nav-dropdown nav-submenu"> */}
@@ -94,8 +94,8 @@ export default function NavbarLight() {
                                 <li className={`${current === '/about-us' ? 'active' : ''}`}><Link href="/about-us" className='d-flex'>About Us</Link></li>
                                 <li className={`${current === '/blog' ? 'active' : ''}`}><Link href="/blog" className='d-flex'>Blog Page</Link></li>
 
-                                <li className={`${current === '/privacy-policy' ? 'active' : ''}`}><Link href="/privacy-policy" className='d-flex'>Privacy Policy</Link></li>
-                                <li className={`${current === '/help-center' ? 'active' : ''}`}><Link href="/help-center" className='d-flex'>Help Center</Link></li>
+                                {/* <li className={`${current === '/privacy-policy' ? 'active' : ''}`}><Link href="/privacy-policy" className='d-flex'>Privacy Policy</Link></li>
+                                <li className={`${current === '/help-center' ? 'active' : ''}`}><Link href="/help-center" className='d-flex'>Help Center</Link></li> */}
                                 {/* <li className={`${['/grid-layout-01', '/grid-layout-02', '/grid-layout-03', '/grid-layout-04', '/grid-layout-05', '/grid-layout-06', '/list-layout-01', '/list-layout-02', '/list-layout-03', '/list-layout-04', '/list-layout-05', '/half-map-01', '/half-map-02', '/half-map-03', '/half-map-04', '/half-map-05', '/single-listing-01', '/single-listing-02', '/single-listing-03', '/single-listing-04', '/single-listing-05'].includes(current) ? 'active' : ''}`}><Link href="#">Listings<span className="submenu-indicator"><span className="submenu-indicator-chevron"></span></span></Link>
 
                                     <ul className="nav-dropdown nav-submenu"> */}

@@ -125,7 +125,7 @@ export default function HomePage() {
 
     return (
         <>
-            {/* < AgeModal /> */}
+            < AgeModal />
             <NavbarLight />
             <div
                 className="image-cover hero-header full-height position-relative"

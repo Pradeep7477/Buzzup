@@ -1,113 +1,39 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import { Modal, Button, Form, Row, Col, Spinner } from 'react-bootstrap';
-import authServices from '../services/auth-services';
+import authServices, { ageVerification } from '../services/auth-services';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import Swal from 'sweetalert2';
 import SweetAlertService from '../services/SweetAlertService';
 import Image from 'next/image';
+import cookie from 'js-cookie';
+import moment from 'moment';
 
 export default function AgeModal() {
   const [show, setShow] = useState(false);
-  const [dob, setDob] = useState('');
-  const [email, setEmail] = useState('');
-  const [name, setName] = useState('');
-  const [mobile, setMobile] = useState('');
-  const [isChecked, setIsChecked] = useState(false);
-  const [loading, setLoading] = useState(false);
-
-  const [errors, setErrors] = useState({
-    name: '',
-    email: '',
-    mobile: '',
-    dob: '',
-    isChecked: ''
-  });
-
-  const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
-    const isVerified = localStorage.getItem('ageVerified');
-    if (!isVerified) {
+    const isVerified = cookie.get('ageVerification');
+    if (isVerified !== 'true') {
       setShow(true);
     }
   }, []);
 
-  const isValidName = (name: string) =>
-    /^[A-Za-z\s]+$/.test(name.trim()); // allows only letters and spaces
-  const isValidEmail = (email: string) =>
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-
-  const isValidMobile = (mobile: string) =>
-    /^[0-9]{10}$/.test(mobile);
-
-  const isValidAge = () => {
-    if (!dob) return false;
-    const birthDate = new Date(dob);
-    const today = new Date();
-    let age = today.getFullYear() - birthDate.getFullYear();
-    const m = today.getMonth() - birthDate.getMonth();
-    if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
-      age--;
-    }
-    return age >= 18;
-  };
-
-  const validateFields = () => {
-    const newErrors: any = {};
-
-    if (!name.trim()) newErrors.name = 'Please enter your name.';
-    else if (!isValidName(name)) newErrors.name = 'Name must contain only letters and spaces.';
-    if (!email || !isValidEmail(email)) newErrors.email = 'Please enter a valid email.';
-    if (!isValidMobile(mobile)) newErrors.mobile = 'Please enter a valid 10-digit mobile number.';
-    if (!dob) newErrors.dob = 'Please enter your date of birth.';
-    else if (!isValidAge()) newErrors.dob = 'You must be at least 18 years old.';
-    if (!isChecked) newErrors.isChecked = 'You must confirm your age.';
-
-    return newErrors;
-  };
+  
 
   const handleEnter = async () => {
-    setSubmitted(true);
-    const validationErrors = validateFields();
-    setErrors(validationErrors);
-
-    if (Object.keys(validationErrors).length > 0) return;
-
-    const payload = {
-      firstName: name.trim().split(' ')[0] || name,
-      lastName: name.trim().split(' ').slice(1).join(' ') || 'NA',
-      dateOfBirth: new Date(dob).toISOString(),
-      email,
-      phoneNumber: mobile,
-    };
-
-    setLoading(true);
-
-    try {
-      const response = await authServices.ageVerification(payload);
-      console.log('Age Verification Success:', response);
-
-      // toast.success('Age verified successfully!');
-      SweetAlertService.success({
-        message: response?.messageDetail?.message || 'Age verified successfully!',
-      });
-
-
-      localStorage.setItem('ageVerified', 'true');
-      localStorage.setItem('userEmail', email);
-      localStorage.setItem('userName', name);
-      localStorage.setItem('userMobile', mobile);
-
-      if (navigator.geolocation) {
+    let expirationDate = moment().add( 7 , 'days').toDate();
+    console.log(expirationDate)
+    cookie.set('ageVerification', 'true', { expires : expirationDate});
+    console.log(navigator.geolocation, navigator)
+    if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(
           (position) => {
             const { latitude, longitude } = position.coords;
             localStorage.setItem('userLat', latitude.toString());
             localStorage.setItem('userLng', longitude.toString());
             setShow(false);
-            setLoading(false);
           },
           (error) => {
             // toast.warn('Location access denied or unavailable.');
@@ -116,7 +42,6 @@ export default function AgeModal() {
               message: 'Location access denied or unavailable.',
             });
             setShow(false);
-            setLoading(false);
           }
         );
       } else {
@@ -124,26 +49,9 @@ export default function AgeModal() {
           message: 'Geolocation is not supported by your browser.',
         });
         setShow(false);
-        setLoading(false);
       }
-    } catch (err) {
-      SweetAlertService.error('Failed to verify age. Please try again later.');
-      setLoading(false);
-    }
   };
 
-  const handleFieldChange = (field: string, value: string | boolean) => {
-    if (field === 'name') setName(value as string);
-    if (field === 'email') setEmail(value as string);
-    if (field === 'mobile') setMobile(value as string);
-    if (field === 'dob') setDob(value as string);
-    if (field === 'isChecked') setIsChecked(value as boolean);
-
-    if (submitted) {
-      const newErrors = validateFields();
-      setErrors(newErrors);
-    }
-  };
 
   const handleExit = () => {
     window.location.href = 'https://www.google.com';
@@ -266,15 +174,8 @@ export default function AgeModal() {
               <Button variant="outline-light btn-sm rounded-pill w-100" onClick={handleExit}>
                 No, I'm Not
               </Button>
-              <Button variant="primary btn-sm rounded-pill w-100" onClick={handleEnter} disabled={loading}>
-                {loading ? (
-                  <>
-                    <Spinner animation="border" size="sm" className="me-2" />
-                    Verifying...
-                  </>
-                ) : (
-                  'Yes, I am'
-                )}
+              <Button variant="primary btn-sm rounded-pill w-100" onClick={handleEnter}>
+                  Yes, I am
               </Button>
             </div>
 
