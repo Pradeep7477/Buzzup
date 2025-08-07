@@ -1,10 +1,9 @@
 // services/endUser-services.ts
 import axios from 'axios';
-import BASE_URL from '../config/apiConfig';
 
 
 const api = axios.create({
-  baseURL: BASE_URL,
+  baseURL: process.env.BASE_API_URL,
   headers: {
     'Content-Type': 'application/json',
     Accept: 'application/json',
