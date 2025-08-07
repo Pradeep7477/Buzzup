@@ -10,19 +10,19 @@ const businessApi = axios.create({
 });
 
 const getBusinessById = async (businessId: string) => {
-  const response = await axios.get(`${businessApi}/Business/GetBussinessById`, {
+  const response = await businessApi.get(`/Business/GetBussinessById`, {
     params: { businessId },
   });
   return response.data.data;
 };
 
 const getBusinessList = async () => {
-  const response = await axios.get(`${businessApi}/Business/GetBusinessList`);
+  const response = await businessApi.get(`/Business/GetBusinessList`);
   return response.data.data;
 };
 
 const GetMatchingBusinessList = async (id: number) => {
-  const response = await axios.get(`${businessApi}/Business/GetMatchingBusinessList?businessTypeId=${id}`);
+  const response = await businessApi.get(`/Business/GetMatchingBusinessList?businessTypeId=${id}`);
     return response.data.data;
 }
 

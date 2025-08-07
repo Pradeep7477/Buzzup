@@ -37,15 +37,6 @@ interface WorkingHour {
     openingTime: string;
     closingTime: string;
 }
-
-// interface BusinessData {
-//     ownerName: string;
-//     businessAddress: BusinessAddress;
-//     logoImageUrl: string;
-//     workingHours: WorkingHour[];
-//     galleryImage: string[];
-//     // You can expand this interface as needed
-// }
 interface BusinessData {
     id: string;
     name: string;
@@ -65,6 +56,24 @@ interface BusinessData {
     // Add other fields as needed...
 }
 
+interface BusinessCoupon {
+    id: string;
+    code: string;
+    discountType: string;
+    discountValue: number;
+    couponImage: string;
+    maxDiscountAmount: number;
+    minOrderAmount: number;
+    validFrom: string;
+    validUntil: string;
+    applicableCategories: string[];
+    applicableItems: string[];
+}
+interface BusinessData {
+    // ... other fields ...
+    businessCoupon: BusinessCoupon[];
+}
+
 
 interface Props {
     businessData: BusinessData;
@@ -73,9 +82,6 @@ interface Props {
 export default function SingleSidebarThree({ businessData }: Props) {
     debugger
     const [selectedOptions, setSelectedOptions] = useState<object>([]);
-    const [guests, setGuests] = useState<boolean>(false);
-    const [adults, setAdults] = useState<number>(1);
-    const [children, setChildren] = useState<number>(0);
 
     const personal: Personal[] = [
         {
@@ -112,6 +118,55 @@ export default function SingleSidebarThree({ businessData }: Props) {
 
     return (
         <div className="sidebarGroups d-flex flex-column gap-4">
+            {/* Coupon Card (Dynamic) */}
+            {businessData.businessCoupon?.length > 0 && (
+                <div className="card p-0">
+                    <div
+                        className="card-header bg-cover ht-150"
+                        style={{
+                            backgroundImage: `url('${businessData.businessCoupon[0].couponImage || "/img/avatar-bg-2.jpg"}')`
+                        }}
+                        data-overlay="4"
+                    ></div>
+                    <div className="card-body px-4">
+                        <div className="text-center d-block py-xl-4">
+                            <div className="offerTitles d-block mb-4">
+                                <h2 className="fw-semibold lh-base m-0">
+                                    {businessData.businessCoupon[0].discountValue}
+                                    {businessData.businessCoupon[0].discountType === "percentage" ? "% Off" : "₹ Off"}
+                                </h2>
+                                <p className="text-md text-dark">
+                                    On orders above{" "}
+                                    <span className="fw-medium">
+                                        ₹{businessData.businessCoupon[0].minOrderAmount}
+                                    </span>{" "}
+                                    (Max Discount: ₹{businessData.businessCoupon[0].maxDiscountAmount})<br />
+                                    Valid till{" "}
+                                    <span className="fw-medium">
+                                        {new Date(businessData.businessCoupon[0].validUntil).toLocaleDateString("en-IN", {
+                                            day: "numeric",
+                                            month: "long",
+                                            year: "numeric",
+                                        })}
+                                    </span>
+                                </p>
+                            </div>
+                            <div className="couponCodes d-block">
+                                <div className="couponCode">
+                                    <div className="couponcodeText border-opacity-25">
+                                        {businessData.businessCoupon[0].code}
+                                    </div>
+                                    <div className="copyCoupon">
+                                        <Link href="#" className="fw-medium text-sm text-muted text-uppercase">
+                                            Copy Code
+                                        </Link>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
 
             {/* Profile Card */}
             <div className="card">
@@ -204,58 +259,6 @@ export default function SingleSidebarThree({ businessData }: Props) {
                     </div>
                 </div>
             </div>
-
-
-            {/* Booking Form */}
-            {/* <div className="card overflow-visible">
-                <div className="card-header py-3">
-                    <div className="headerFirst"><h6><BsCalendar className="me-2" />Book Your Table</h6></div>
-                </div>
-                <div className="p-xl-4 p-3">
-                    <div className="contactForm position-relative"> */}
-            {/* Date Picker */}
-            {/* <div className="form-group form-border">
-                            <input type="text" className="form-control fw-medium" placeholder="Choose A Date" />
-                        </div> */}
-
-            {/* Time Picker */}
-            {/* <div className="form-group form-border">
-                            <Select className="choosetime form-control" options={option2} />
-                        </div> */}
-
-            {/* Guest Picker */}
-            {/* <div className="form-group form-border">
-                            <div className="booking-form__input guests-input mixer-auto">
-                                <button type="button" onClick={() => setGuests(!guests)}>
-                                    <span>{adults} Guest</span> <span>{children} Children</span>
-                                </button>
-                                <div className={`guests-input__options ${guests ? 'open' : ''}`}>
-                                    <div>
-                                        <span className="guests-input__ctrl minus" onClick={() => setAdults(Math.max(1, adults - 1))}><FaMinus /></span>
-                                        <span className="guests-input__value">{adults} Guests</span>
-                                        <span className="guests-input__ctrl plus" onClick={() => setAdults(adults + 1)}><FaPlus /></span>
-                                    </div>
-                                    <div>
-                                        <span className="guests-input__ctrl minus" onClick={() => setChildren(Math.max(0, children - 1))}><FaMinus /></span>
-                                        <span className="guests-input__value">{children} Children</span>
-                                        <span className="guests-input__ctrl plus" onClick={() => setChildren(children + 1)}><FaPlus /></span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div> */}
-
-            {/* Feature Picker */}
-            {/* <div className="form-group form-border">
-                            <Select className="features form-control" isMulti options={options} value={selectedOptions} onChange={handleChange} />
-                        </div> */}
-
-            {/* Submit Button */}
-            {/* <div className="form-group">
-                            <button type="button" className="btn btn-primary rounded-pill fw-medium w-100">Booking Request</button>
-                        </div>
-                    </div>
-                </div>
-            </div> */}
 
             {/* Opening Hours */}
             <div className="card">
