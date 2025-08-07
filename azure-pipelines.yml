@@ -31,7 +31,7 @@ stages:
             displayName: 'Install Dependencies'
  
           - script: |
-              npm run build
+              npm run build:dev
             displayName: 'Build Next.js App'
           - task: CopyFiles@2
             inputs:
@@ -69,7 +69,7 @@ stages:
             displayName: 'Install Dependencies'
  
           - script: |
-              npm run build
+              npm run build:qa
             displayName: 'Build Next.js App'
           - task: CopyFiles@2
             inputs:
@@ -143,7 +143,7 @@ stages:
                     WebAppName: 'chugcartapp'
                     deployToSlotOrASE: true
                     ResourceGroupName: 'chugcart_rg'
-                    SlotName: dev
+                    SlotName: qa
                     package: '$(System.DefaultWorkingDirectory)/$(Build.BuildId).zip'
 
                     
