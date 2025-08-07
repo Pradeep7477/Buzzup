@@ -671,12 +671,10 @@ function BusinessAddListingContent() {
                     updaetWorkingHoursReq: workingHoursReq,
                     updatemenuItemsReq: menuItemsReq,
                     updatebusinessCouponReqs: businessCouponReqs,
-                    isCoupon: businessCouponReqs.length > 0,
                 };
             } else {
                 payload = {
                     ...data,
-                    isCoupon: data.businessCouponReqs.length > 0,
                 };
             }
 

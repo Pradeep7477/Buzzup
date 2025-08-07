@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 
 import NavbarLight from './components/navbar/navbar-light';
@@ -77,16 +77,47 @@ export default function HomePage() {
 
     const baseText = "What are you looking for? ";
     const placeholderOptions = ["Pub", "Club", "Bar", "Whisky", "Vodka", "Rum", "Liquor", "Event", "Coupon"];
+
     const [currentIndex, setCurrentIndex] = useState(0);
+    const [currentText, setCurrentText] = useState('');
+    const [isDeleting, setIsDeleting] = useState(false);
+    const [typingSpeed, setTypingSpeed] = useState(150);
+    const timerRef = useRef<NodeJS.Timeout | null>(null);
 
     useEffect(() => {
-        const interval = setInterval(() => {
-            setCurrentIndex((prev) => (prev + 1) % placeholderOptions.length);
-        }, 2000); // Change every 2 seconds
+        const currentOption = placeholderOptions[currentIndex];
 
-        return () => clearInterval(interval); // Cleanup on unmount
-    }, []);
+        const handleTyping = () => {
+            if (!isDeleting && currentText !== currentOption) {
+                timerRef.current = setTimeout(() => {
+                    setCurrentText(currentOption.substring(0, currentText.length + 1));
+                }, typingSpeed);
+            } else if (isDeleting && currentText !== '') {
+                timerRef.current = setTimeout(() => {
+                    setCurrentText(currentText.substring(0, currentText.length - 1));
+                }, typingSpeed / 2);
+            } else if (currentText === currentOption) {
+                timerRef.current = setTimeout(() => {
+                    setIsDeleting(true);
+                    setTypingSpeed(75);
+                }, 1000);
+            } else if (isDeleting && currentText === '') {
+                timerRef.current = setTimeout(() => {
+                    setIsDeleting(false);
+                    setCurrentIndex((prev) => (prev + 1) % placeholderOptions.length);
+                    setTypingSpeed(150);
+                }, 300);
+            }
+        };
 
+        handleTyping();
+
+        return () => {
+            if (timerRef.current) {
+                clearTimeout(timerRef.current);
+            }
+        };
+    }, [currentText, isDeleting, currentIndex, typingSpeed]);
 
     const handleSearch = (params: { keyword: string; location: string; category: string }) => {
         console.log('Search triggered with:', params);
@@ -94,7 +125,7 @@ export default function HomePage() {
 
     return (
         <>
-            < AgeModal />
+            {/* < AgeModal /> */}
             <NavbarLight />
             <div
                 className="image-cover hero-header full-height position-relative"
@@ -136,13 +167,12 @@ export default function HomePage() {
                                             <input
                                                 type="text"
                                                 className="form-control fs-6 fw-medium border-0"
-                                                placeholder={`${baseText} ${placeholderOptions[currentIndex]}`} style={{
-                                                    animation: 'scrollUp 2s ease-in-out',
-                                                }}
+                                                placeholder={`${baseText}${currentText}`}
+                                                aria-label="Search for venues and drinks"
                                             />
-                                            <div className="position-absolute top-50 end-0 translate-middle-y d-md-block d-none">
+                                            {/* <div className="position-absolute top-50 end-0 translate-middle-y d-md-block d-none">
                                                 <span className="badge badge-xs badge-primary rounded-pill">22k listing found</span>
-                                            </div>
+                                            </div> */}
                                         </div>
                                     </div>
                                     <div className="col-xl-2 col-lg-3 col-md-4 col-sm-12">
@@ -170,56 +200,6 @@ export default function HomePage() {
 
 
             </div>
-            {/* <div
-                className="image-cover hero-header full-height position-relative"
-                style={{ backgroundImage: `url('/img/liquor_store.jpg')` }}
-                data-overlay="6"
-            >
-                <div className="container">
-                    <div className="row justify-content-center align-items-center mb-5 pt-lg-0 pt-5">
-                        <div className="col-xl-10 col-lg-11 col-md-12 col-sm-12">
-                            <div className="position-relative text-center">
-                                <h1>Explore Booze, Bars & Beyond.</h1>
-                                <p className="fs-5 fw-light">
-                                    ChugCart helps you find nearby liquor stores, events, tastings & more – all in one tap.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                    <div className="row align-items-start justify-content-center mb-lg-5 mb-4">
-                        <div className="col-xl-8 col-lg-10 col-md-12 col-sm-12">
-                            <div className="heroSearch rounded-search style-01">
-                                <div className="row gx-lg-2 gx-md-2 gx-3 gy-sm-2 gy-2">
-                                    <div className="col-xl-10 col-lg-9 col-md-8 col-sm-12">
-                                        <div className="form-group position-relative">
-                                            <input
-                                                type="text"
-                                                className="form-control fs-6 fw-medium border-0"
-                                                placeholder={`${baseText} ${placeholderOptions[currentIndex]}`}
-                                            />
-                                            <div className="position-absolute top-50 end-0 translate-middle-y d-md-block d-none">
-                                                <span className="badge badge-xs badge-primary rounded-pill">22k listing found</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div className="col-xl-2 col-lg-3 col-md-4 col-sm-12">
-                                        <div className="form-group">
-                                            <button type="button" className="btn btn-primary full-width fw-medium rounded-pill">
-                                                <BsSearch className="me-2" />Search
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div className="mousedrop z-1">
-                    <Link href="#mains" className="mousewheel center">
-                        <BsMouse className="" />
-                    </Link>
-                </div>
-            </div> */}
 
             <section className="py-5 pb-0">
                 <div className="container">
