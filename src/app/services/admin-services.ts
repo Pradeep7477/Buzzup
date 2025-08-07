@@ -4,7 +4,7 @@ import axios from 'axios';
 
 // Create Axios instance for admin
 const adminApi = axios.create({
-    baseURL: process.env.BASE_API_URL,
+    baseURL: process.env.NEXT_PUBLIC_BASE_API_URL,
     headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',
