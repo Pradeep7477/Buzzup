@@ -245,54 +245,54 @@ export const listData = [
 
 
 export const reviewData = [
-  {
-    rate: [FaStar, FaStar, FaStar, FaStar, FaStar],
-    title: '"Best Night Out Experience!"',
-    desc: `This bar has an amazing vibe and a killer cocktail menu. Every weekend we hang out here and it never disappoints!`,
-    image: '/img/clubShopkeeper1.png',
-    name: 'Aryan Mehta',
-    position: 'Bar Regular'
-  },
-  {
-    rate: [FaStar, FaStar, FaStar, FaStar, FaStar],
-    title: '"My Go-To Liquor Store!"',
-    desc: `Great selection of spirits and the staff always helps me find the perfect bottle. Highly recommended!`,
-    image: '/img/clubShopkeeper2.png',
-    name: 'Megha Sinha',
-    position: 'Whiskey Enthusiast'
-  },
-  {
-    rate: [FaStar, FaStar, FaStar, FaStar, FaStar],
-    title: '"Unforgettable Club Vibes"',
-    desc: `The DJ here absolutely killed it! Lights, sound, drinks – everything was top-notch. Best nightclub experience in town.`,
-    image: '/img/clubShopkeeper3.png',
-    name: 'Rohit Raj',
-    position: 'Partygoer'
-  },
-  {
-    rate: [FaStar, FaStar, FaStar, FaStar, FaStar],
-    title: '"Amazing Pub Atmosphere"',
-    desc: `Perfect place to chill after work. Love the craft beer and the live music on Fridays. A hidden gem!`,
-    image: '/img/clubShopkeeper4.png',
-    name: 'Riya Kapoor',
-    position: 'Craft Beer Lover'
-  },
-  {
-    rate: [FaStar, FaStar, FaStar, FaStar, FaStar],
-    title: '"Great Spot for Weekend Fun"',
-    desc: `Whether it's drinks with friends or a dance night, this place covers it all. Friendly staff and great energy!`,
-    image: '/img/clubShopkeeper5.png',
-    name: 'Kabir Singh',
-    position: 'Weekend Explorer'
-  },
-  {
-    rate: [FaStar, FaStar, FaStar, FaStar, FaStar],
-    title: '"Top Shelf Selection & Service"',
-    desc: `I was surprised by the variety of international wines and spirits. The staff even gave me cocktail tips!`,
-    image: '/img/clubShopkeeper1.png',
-    name: 'Naina Sharma',
-    position: 'Wine Aficionado'
-  },
+    {
+        rate: [FaStar, FaStar, FaStar, FaStar, FaStar],
+        title: '"Best Night Out Experience!"',
+        desc: `This bar has an amazing vibe and a killer cocktail menu. Every weekend we hang out here and it never disappoints!`,
+        image: '/img/clubShopkeeper1.png',
+        name: 'Aryan Mehta',
+        position: 'Bar Regular'
+    },
+    {
+        rate: [FaStar, FaStar, FaStar, FaStar, FaStar],
+        title: '"My Go-To Liquor Store!"',
+        desc: `Great selection of spirits and the staff always helps me find the perfect bottle. Highly recommended!`,
+        image: '/img/clubShopkeeper2.png',
+        name: 'Megha Sinha',
+        position: 'Whiskey Enthusiast'
+    },
+    {
+        rate: [FaStar, FaStar, FaStar, FaStar, FaStar],
+        title: '"Unforgettable Club Vibes"',
+        desc: `The DJ here absolutely killed it! Lights, sound, drinks – everything was top-notch. Best nightclub experience in town.`,
+        image: '/img/clubShopkeeper3.png',
+        name: 'Rohit Raj',
+        position: 'Partygoer'
+    },
+    {
+        rate: [FaStar, FaStar, FaStar, FaStar, FaStar],
+        title: '"Amazing Pub Atmosphere"',
+        desc: `Perfect place to chill after work. Love the craft beer and the live music on Fridays. A hidden gem!`,
+        image: '/img/clubShopkeeper4.png',
+        name: 'Riya Kapoor',
+        position: 'Craft Beer Lover'
+    },
+    {
+        rate: [FaStar, FaStar, FaStar, FaStar, FaStar],
+        title: '"Great Spot for Weekend Fun"',
+        desc: `Whether it's drinks with friends or a dance night, this place covers it all. Friendly staff and great energy!`,
+        image: '/img/clubShopkeeper5.png',
+        name: 'Kabir Singh',
+        position: 'Weekend Explorer'
+    },
+    {
+        rate: [FaStar, FaStar, FaStar, FaStar, FaStar],
+        title: '"Top Shelf Selection & Service"',
+        desc: `I was surprised by the variety of international wines and spirits. The staff even gave me cocktail tips!`,
+        image: '/img/clubShopkeeper1.png',
+        name: 'Naina Sharma',
+        position: 'Wine Aficionado'
+    },
 ];
 
 
@@ -349,11 +349,30 @@ export const blogData = [
 ];
 
 
-export const footerLink1 = ['About Chugcart', 'Submit Listing', 'Chugcart Report', 'Careers']
+export const footerLink1 = [
+    { label: 'About Chugcart', href: '/about-us' },
+    { label: 'Submit Listing', href: '/#' },
+    { label: 'Chugcart Report', href: '/#' },
+    { label: 'Careers', href: '/#' },
+];
 
-export const footerLink2 = ['Trust & Safety', 'Investor Relations', 'Terms of Services', 'Paid Advertising', 'Chugcart Blog']
+export const footerLink2 = [
+    { label: 'Chugcart Blog', href: '/blog' },
+    { label: 'Chugcart Privacy & Policy', href: '/privacy-policy' },
+    { label: 'Trust & Safety', href: '/#' },
+    { label: 'Investor Relations', href: '/#' },
+    { label: 'Terms of Services', href: '/#' },
+    { label: 'Paid Advertising', href: '#' },
+];
 
-export const footerLink3 = ['Trust & Safety', 'Investor Relations', 'Terms of Services', 'Paid Advertising', 'Chugcart Blog']
+export const footerLink3 = [
+    { label: 'Help Center', href: '/help-center' },
+    { label: 'Contact Us', href: '/contact-us' },
+    { label: 'Chugcart Business Center', href: '/#' },
+    { label: 'Advertise With Us', href: '/#' },
+    { label: 'Affiliates', href: '/#' },
+];
+
 
 export const cityData = [
     {

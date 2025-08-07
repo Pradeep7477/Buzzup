@@ -54,14 +54,15 @@ export const getAllBusinessList = async () => {
 export const compareBusiness = async (businessIds: string[]) => {
     const queryString = businessIds.map(id => `businessIds=${encodeURIComponent(id)}`).join('&');
     const response = await endUserApi.get(`/Business/CompareBusiness?${queryString}`);
-    return response.data.data;
+    return response.data;
 };
 
 const endUserServices = {
     getTrendingHomeDataList,
     getTrendingHomeEventDataList,
     getEventDetailsById,
-    compareBusiness
+    getAllBusinessList,
+    compareBusiness,
 };
 
 export default endUserServices;

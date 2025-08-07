@@ -8,16 +8,16 @@ import { Autoplay } from 'swiper/modules'
 import 'swiper/css'
 
 interface Coupon {
-  couponId: string;
-  couponImageUrl: string;
-  validTill: string;
-  couponTitle: string | null;
-  couponDescription: string | null;
-  couponCode: string;
-  businessName: string;
-  discountPercentage: number | null;
-  maxDiscountAmount: number;
-  minOrderAmount: number;
+    couponId: string;
+    couponImageUrl: string;
+    validTill: string;
+    couponTitle: string | null;
+    couponDescription: string | null;
+    couponCode: string;
+    businessName: string;
+    discountPercentage: number | null;
+    maxDiscountAmount: number;
+    minOrderAmount: number;
 }
 
 export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
@@ -40,10 +40,10 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
     // Format date to readable format
     const formatDate = (dateString: string) => {
         const date = new Date(dateString);
-        return date.toLocaleDateString('en-US', { 
-            year: 'numeric', 
-            month: 'short', 
-            day: 'numeric' 
+        return date.toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric'
         });
     }
 
@@ -85,11 +85,11 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
                                                                 </span>
                                                             </div>
                                                         </div>
-                                                        
+
                                                         {coupon.couponImageUrl ? (
                                                             <div style={{ position: 'relative', width: '100%', height: '200px' }}>
-                                                                <Image 
-                                                                    src={coupon.couponImageUrl} 
+                                                                <Image
+                                                                    src={coupon.couponImageUrl}
                                                                     alt={coupon.couponTitle || coupon.businessName}
                                                                     fill
                                                                     className="img-fluid"
@@ -97,7 +97,7 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
                                                                 />
                                                             </div>
                                                         ) : (
-                                                            <div className="bg-light d-flex align-items-center justify-content-center" 
+                                                            <div className="bg-light d-flex align-items-center justify-content-center"
                                                                 style={{ height: '200px' }}>
                                                                 <div className="text-center p-3">
                                                                     <BsTag className="text-primary" size={48} />
@@ -107,7 +107,7 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
                                                         )}
                                                     </div>
                                                 </div>
-                                                
+
                                                 <div className="listing-footer-item border-0">
                                                     <div className="d-flex align-items-center justify-content-between gap-2">
                                                         <div className="catdWraps">
@@ -124,7 +124,7 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
                                                         </div>
                                                     </div>
                                                 </div>
-                                                
+
                                                 <div
                                                     style={{
                                                         position: 'relative',
@@ -173,9 +173,9 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
                                                         <div className="catdWraps">
                                                             <div className="flex-start">
                                                                 <div className="d-flex align-items-center justify-content-start gap-2">
-                                                                    <span className="text-muted">
+                                                                    {/* <span className="text-muted">
                                                                         Code: {coupon.couponCode}
-                                                                    </span>
+                                                                    </span> */}
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -201,7 +201,7 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
                     </div>
                 </div>
             </div>
-            
+
             {/* Modal */}
             <div className="modal fade" id="couponModal" tabIndex={-1} aria-labelledby="couponModalLabel" aria-hidden="true">
                 <div className="modal-dialog modal-xl modal-dialog-centered">
@@ -211,7 +211,7 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
                                 {/* Left Side: Image */}
                                 <div className="col-md-6 bg-white d-flex align-items-center justify-content-center p-4">
                                     {selectedCoupon.couponImageUrl ? (
-                                        <div className="w-100 border rounded p-3 bg-light d-flex align-items-center justify-content-center" 
+                                        <div className="w-100 border rounded p-3 bg-light d-flex align-items-center justify-content-center"
                                             style={{ height: '100%', maxHeight: '500px' }}>
                                             <Image
                                                 src={selectedCoupon.couponImageUrl}
@@ -223,7 +223,7 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
                                             />
                                         </div>
                                     ) : (
-                                        <div className="w-100 border rounded p-5 bg-light d-flex flex-column align-items-center justify-content-center text-center" 
+                                        <div className="w-100 border rounded p-5 bg-light d-flex flex-column align-items-center justify-content-center text-center"
                                             style={{ height: '100%', maxHeight: '500px' }}>
                                             <BsTag className="text-primary" size={64} />
                                             <h4 className="mt-3">{selectedCoupon.businessName}</h4>
@@ -279,8 +279,8 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
                                         </div>
 
                                         <div className="mb-4">
-                                            <p className="mb-1"><strong>Discount:</strong> {selectedCoupon.discountPercentage ? 
-                                                `${selectedCoupon.discountPercentage}% off` : 
+                                            <p className="mb-1"><strong>Discount:</strong> {selectedCoupon.discountPercentage ?
+                                                `${selectedCoupon.discountPercentage}% off` :
                                                 `Up to ₹${selectedCoupon.maxDiscountAmount} off`}
                                             </p>
                                             <p className="mb-1"><strong>Minimum Order:</strong> ₹{selectedCoupon.minOrderAmount}</p>

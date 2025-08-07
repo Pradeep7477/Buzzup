@@ -12,7 +12,7 @@ interface Business {
     id: string;
     businessName: string;
     businessLogoUrl: string;
-    mobileNumber: string | null;
+    primaryContactNumber: string | null;
     averageRatings: number;
     totalNoOfRatting: number;
     businessAddress: {
@@ -24,7 +24,6 @@ interface Business {
 
 export default function TrendingStoreList({ stores }: { stores: Business[] }) {
     const renderStars = (rating: number) => {
-        debugger
         const stars = [];
         const fullStars = Math.floor(rating);
         const hasHalfStar = rating % 1 >= 0.5;
@@ -68,12 +67,12 @@ export default function TrendingStoreList({ stores }: { stores: Business[] }) {
                         </SwiperSlide>
                     ) : (
                         stores.map((store) => (
-                            <SwiperSlide key={store.id} style={{ height: '100%' }}>
+                            <SwiperSlide className="flex h-auto" key={store.id} style={{ height: '100%' }}>
                                 <div className="singlelisting-item bg-light-primary border-0">
                                     <div className="listing-top-item">
                                         <div style={{ position: 'relative', width: '100%', height: '250px' }}>
                                             <Link href={`/business-listing-details-1?id=${store.id}`} className="topLink">
-                                            
+
                                                 <div className="position-absolute start-0 top-0 ms-3 mt-3 z-2">
                                                     <div className="d-flex align-items-center justify-content-start gap-2">
                                                         <span className="badge badge-xs text-uppercase listOpen">
@@ -117,7 +116,7 @@ export default function TrendingStoreList({ stores }: { stores: Business[] }) {
                                             </div>
                                         </div>
 
-                                        <div className="listing-middle-item px-3 py-4" style={{ flexGrow: 1 }}>
+                                        <div className="listing-middle-item px-3 py-4 !h-auto flex" style={{ flexGrow: 1 }}>
                                             <div className="d-flex align-items-start gap-3">
                                                 <div className="listing-avatar flex-shrink-0">
                                                     <Link href={`/business-listing-details-1?id=${store.id}`} className="avatarImg">
@@ -150,13 +149,13 @@ export default function TrendingStoreList({ stores }: { stores: Business[] }) {
                                                             <BsPatchCheckFill className="text-success" />
                                                         </span>
                                                     </h4>
-                                                    <p className="mb-2 text-muted small" style={{ lineHeight: 1.4 }}>
+                                                    <p className="mb-2 text-muted text-sm leading-snug line-clamp-2 h-[2.5rem] overflow-hidden">
                                                         {store.businessAddress.address}, {store.businessAddress.city}
                                                     </p>
                                                     <div className="listing-info-details d-flex justify-content-between text-muted small">
                                                         <div className="list-calls d-flex align-items-center">
                                                             <BsTelephone className="me-2" />
-                                                            {store.mobileNumber || 'N/A'}
+                                                            {store.primaryContactNumber || 'N/A'}
                                                         </div>
                                                         <div className="list-distance d-flex align-items-center">
                                                             <BsGeoAlt className="me-2" />
