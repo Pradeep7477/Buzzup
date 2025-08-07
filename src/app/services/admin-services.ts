@@ -1,11 +1,10 @@
 // services/admin-services.ts
 import axios from 'axios';
-import BASE_URL from '../config/apiConfig';
 
 
 // Create Axios instance for admin
 const adminApi = axios.create({
-    baseURL: BASE_URL,
+    baseURL: process.env.NEXT_PUBLIC_BASE_API_URL,
     headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',

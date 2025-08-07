@@ -7,13 +7,15 @@ trigger:
   branches:
     include:
       - CI-CD-Branch
+      - CI-CD-QA
  
 pool:
   vmImage: 'ubuntu-latest'
  
 stages:
-  - stage: Build
+  - stage: Build_DEV
     displayName: 'Build'
+    condition: eq(variables['Build.SourceBranch'], 'refs/heads/CI-CD-Branch')
     jobs:
       - job: Build
         displayName: 'Build Next App'
@@ -29,7 +31,45 @@ stages:
             displayName: 'Install Dependencies'
  
           - script: |
-              npm run build
+              npm run build:dev
+            displayName: 'Build Next.js App'
+          - task: CopyFiles@2
+            inputs:
+              SourceFolder: '$(System.DefaultWorkingDirectory)'
+              Contents: '**/*'
+              TargetFolder: '$(Build.ArtifactStagingDirectory)'
+              CleanTargetFolder: true
+          - task: ArchiveFiles@2
+            inputs:
+              rootFolderOrFile: '$(Build.ArtifactStagingDirectory)'
+              includeRootFolder: false
+              archiveType: 'zip'
+              archiveFile: '$(Build.ArtifactStagingDirectory)/$(Build.BuildId).zip'
+              replaceExistingArchive: true
+          - task: PublishBuildArtifacts@1
+            inputs:
+              PathtoPublish: '$(Build.ArtifactStagingDirectory)/$(Build.BuildId).zip'
+              ArtifactName: 'drop'    
+              publishLocation: 'Container'
+  - stage: Build_QA
+    displayName: 'Build'
+    condition: eq(variables['Build.SourceBranch'], 'refs/heads/CI-CD-QA')
+    jobs:
+      - job: Build
+        displayName: 'Build Next App'
+        steps:
+        
+          - task: NodeTool@0
+            inputs:
+              versionSpec: '20.x'
+            displayName: 'Install Node.js'
+ 
+          - script: |
+              npm i --force
+            displayName: 'Install Dependencies'
+ 
+          - script: |
+              npm run build:qa
             displayName: 'Build Next.js App'
           - task: CopyFiles@2
             inputs:
@@ -50,9 +90,10 @@ stages:
               ArtifactName: 'drop'    
               publishLocation: 'Container'
  
-  - stage: Deploy
+  - stage: Deploy_DEV
     displayName: 'Deploy App'
-    dependsOn: Build
+    dependsOn: Build_DEV
+    condition: eq(variables['Build.SourceBranch'], 'refs/heads/CI-CD-Branch')
     jobs:
       - deployment: Deploy
         environment: 'dev'
@@ -76,3 +117,33 @@ stages:
                     ResourceGroupName: 'chugcart_rg'
                     SlotName: dev
                     package: '$(System.DefaultWorkingDirectory)/$(Build.BuildId).zip'
+
+  - stage: Deploy_QA
+    displayName: 'Deploy App'
+    dependsOn: Build_QA
+    condition: eq(variables['Build.SourceBranch'], 'refs/heads/CI-CD-QA')
+    jobs:
+      - deployment: Deploy
+        environment: 'dev'
+        displayName: 'Deploy to Development Environment'
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: DownloadPipelineArtifact@2
+                  inputs:
+                    artifactName: 'drop'
+                    targetPath: '$(System.DefaultWorkingDirectory)'
+                  displayName: 'Download Build Artifacts'
+                - task: AzureRmWebAppDeployment@4
+                  displayName: 'Deploy Azure App Service'
+                  inputs:
+                    azureSubscription: '355a4bde-3af7-482f-a25d-6b61d1a60b80'
+                    appType: 'webApp'
+                    WebAppName: 'chugcartapp'
+                    deployToSlotOrASE: true
+                    ResourceGroupName: 'chugcart_rg'
+                    SlotName: qa
+                    package: '$(System.DefaultWorkingDirectory)/$(Build.BuildId).zip'
+
+                    

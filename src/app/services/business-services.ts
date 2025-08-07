@@ -1,9 +1,8 @@
 import axios from "axios";
-import BASE_URL from "../config/apiConfig";
 
 
-const api = axios.create({
-  baseURL: BASE_URL,
+const businessApi = axios.create({
+  baseURL: process.env.NEXT_PUBLIC_BASE_API_URL,
   headers: {
     'Content-Type': 'application/json',
     Accept: 'application/json',
@@ -11,19 +10,19 @@ const api = axios.create({
 });
 
 const getBusinessById = async (businessId: string) => {
-  const response = await axios.get(`${BASE_URL}/Business/GetBussinessById`, {
+  const response = await businessApi.get(`/Business/GetBussinessById`, {
     params: { businessId },
   });
   return response.data.data;
 };
 
 const getBusinessList = async () => {
-  const response = await axios.get(`${BASE_URL}/Business/GetBusinessList`);
+  const response = await businessApi.get(`/Business/GetBusinessList`);
   return response.data.data;
 };
 
 const GetMatchingBusinessList = async (id: number) => {
-  const response = await axios.get(`${BASE_URL}/Business/GetMatchingBusinessList?businessTypeId=${id}`);
+  const response = await businessApi.get(`/Business/GetMatchingBusinessList?businessTypeId=${id}`);
     return response.data.data;
 }
 

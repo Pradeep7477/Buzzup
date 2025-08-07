@@ -1,9 +1,8 @@
 import axios from 'axios';
-import BASE_URL from '../config/apiConfig';
 
 
 const endUserApi = axios.create({
-    baseURL: BASE_URL,
+    baseURL: process.env.NEXT_PUBLIC_BASE_API_URL,
     headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',
@@ -56,6 +55,27 @@ export const compareBusiness = async (businessIds: string[]) => {
     const response = await endUserApi.get(`/Business/CompareBusiness?${queryString}`);
     return response.data;
 };
+
+
+export const getBusinessesAdvancedFilter = async (filterParams: {
+    latitude: any;
+    longitude: any;
+    minDistanceKm: any;
+    maxDistanceKm: any;
+    minPrice: any;
+    maxPrice: any;
+}) => {
+    try {
+        const response = await endUserApi.get('/Business/GetBusinessesAdvanced/advanced-filter', {
+            params: filterParams
+        });
+        return response.data;
+    } catch (error) {
+        console.error('Error fetching advanced filtered businesses:', error);
+        throw error;
+    }
+};
+
 
 const endUserServices = {
     getTrendingHomeDataList,
