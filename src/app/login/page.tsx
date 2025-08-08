@@ -12,6 +12,8 @@ import { useRouter } from 'next/navigation';
 import SweetAlertService from '../services/SweetAlertService';
 
 import { useEffect } from 'react';
+import { useGoogleLogin } from '@react-oauth/google';
+import { endUserApi } from '../services/endUser-services';
 
 export default function Login() {
   const router = useRouter(); // ✅ move here at the top level
@@ -89,10 +91,34 @@ export default function Login() {
     }
   };
 
+  const onLoginGoogleAuthentication = useGoogleLogin({
+        onSuccess: async (tokenResponse) => {
+            try {
+                // 1. Fetch profile using the access_token
+                const res = await endUserApi.get(
+                    'https://www.googleapis.com/oauth2/v3/userinfo',
+                    {
+                        headers: {
+                            Authorization: `Bearer ${tokenResponse.access_token}`,
+                        },
+                    }
+                );
+
+                const userInfo = res.data
+                console.log(tokenResponse, res)
+              }
+             catch (err) {
+                console.error(err)
+            }
+        },
+            onError: () => {
+            alert('Google Login Failed')
+        },
+          })
+
   return (
     <>
-      {/* <ToastContainer position="top-center" autoClose={3000} /> */}
-      <section style={{ backgroundImage: `url('/img/auth-bg.png')`, backgroundPosition: 'center', backgroundRepeat: 'no-repeat', backgroundColor: '#ffe8ee', backgroundSize: 'cover' }}>
+      <section className='w-100' style={{ backgroundImage: `url('/img/auth-bg.png')`, backgroundPosition: 'center', backgroundRepeat: 'no-repeat', backgroundColor: '#ffe8ee', backgroundSize: 'cover', height: '100vh' }}>
         <div className="container">
           <div className="row align-items-center justify-content-center">
             <div className="col-xl-5 col-lg-7 col-md-9">
@@ -137,20 +163,6 @@ export default function Login() {
                               />
                             </div>
                           </div>
-
-                          <div className="form-group mb-4">
-                            <button type="submit" className="btn btn-primary full-width fw-medium" disabled={loading}>
-                              {loading ? (
-                                <>
-                                  <Spinner animation="border" size="sm" className="me-2" />
-                                  Logging in...
-                                </>
-                              ) : (
-                                'Log In'
-                              )}
-                            </button>
-                          </div>
-
                           <div className="modal-flex-item d-flex align-items-center justify-content-between mb-3">
                             <div className="modal-flex-first">
                               <div className="form-check form-check-inline">
@@ -168,21 +180,57 @@ export default function Login() {
                               <Link href="/forgot-password" className="text-primary fw-medium">Forget Password?</Link>
                             </div>
                           </div>
-                          <div className="authfooter text-center">
+                          <div className="form-group mb-4">
+                            <button type="submit" className="btn btn-primary full-width fw-medium" disabled={loading}>
+                              {loading ? (
+                                <>
+                                  <Spinner animation="border" size="sm" className="me-2" />
+                                  Logging in...
+                                </>
+                              ) : (
+                                'Log In'
+                              )}
+                            </button>
+                          </div>
+
+                          
+                          {/* <div className="authfooter text-center">
                             <p className="text-dark mb-0 ">
                               <Link href="/login" className="fw-medium text-primary"> Login As Business User</Link>
                             </p>
-                          </div>
+                          </div> */}
                         </div>
                       </form>
+                      <div className="prixer my-5">
+                        <div className="devider-wraps position-relative">
+                          <div className="devider-text text-muted text-md">Or signin with email</div>
+                        </div>
+                      </div>
+
+                      <div className="social-login">
+                        <div className="d-flex align-items-center justify-content-center flex-wrap gap-3 p-0">
+                          <div className="flex-first flex-fill mob-100">
+                            <Link href="#" className="btn bg-white border  text-dark full-width" onClick={() => onLoginGoogleAuthentication()}>
+                              <FaGooglePlusG className="color--googleplus me-2" />
+                              <span className="fw-medium text-md">Signin with Google</span>
+                            </Link>
+                          </div>
+                          {/* <div className="flex-last flex-fill mob-100">
+                            <Link href="#" className="btn bg-white border  text-dark full-width">
+                              <FaFacebook className="color--facebook me-2" />
+                              <span className="fw-medium text-md">Signin with Facebook</span>
+                            </Link>
+                          </div> */}
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
-                <div className="authfooter text-center">
+                {/* <div className="authfooter text-center">
                   <p className="text-dark mb-0">Are you new here?
                     <Link href="/register" className="fw-medium text-primary"> Create an account</Link>
                   </p>
-                </div>
+                </div> */}
               </div>
             </div>
           </div>
@@ -192,26 +240,3 @@ export default function Login() {
   );
 }
 
-
-{/* <div className="prixer my-5">
-                        <div className="devider-wraps position-relative">
-                          <div className="devider-text text-muted text-md">Or signin with email</div>
-                        </div>
-                      </div>
-
-                      <div className="social-login">
-                        <div className="d-flex align-items-center justify-content-center flex-wrap gap-3 p-0">
-                          <div className="flex-first flex-fill mob-100">
-                            <Link href="#" className="btn bg-white border  text-dark full-width">
-                              <FaGooglePlusG className="color--googleplus me-2" />
-                              <span className="fw-medium text-md">Signin with Google</span>
-                            </Link>
-                          </div>
-                          <div className="flex-last flex-fill mob-100">
-                            <Link href="#" className="btn bg-white border  text-dark full-width">
-                              <FaFacebook className="color--facebook me-2" />
-                              <span className="fw-medium text-md">Signin with Facebook</span>
-                            </Link>
-                          </div>
-                        </div>
-                      </div> */}
