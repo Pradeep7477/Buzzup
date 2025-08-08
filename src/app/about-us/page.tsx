@@ -35,19 +35,34 @@ export default function AboutUs() {
         <>
             <NavbarLight />
 
-            <section className="bg-cover position-relative" style={{ backgroundImage: `url('/img/title.jpg')` }} data-overlay="6">
+            <section className="bg-cover position-relative" data-overlay="5">
+                <video
+                    style={{
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover',
+                    }}
+                    src="/img/Web-video chugcart.mp4"
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                />
                 <div className="container">
                     <div className="row justify-content-center align-items-center">
                         <div className="col-xl-7 col-lg-9 col-md-12 col-sm-12">
                             <div className="position-relative text-center mb-5 pt-5 pt-lg-0">
-                                <h1 className="text-light xl-heading">About Page</h1>
-                                <nav id="breadcrumbs" className="breadcrumbs light">
+                                <h1 className="text-light mt-2 xl-heading">About ChugCart</h1>
+                                {/* <nav id="breadcrumbs" className="breadcrumbs light">
                                     <ul>
                                         <li><Link href="#">Home</Link></li><MdArrowForwardIos className='ms-2' />
                                         <li><Link href="#">Pages</Link></li><MdArrowForwardIos className='ms-2' />
                                         <li >About Us</li>
                                     </ul>
-                                </nav>
+                                </nav> */}
                             </div>
                         </div>
                     </div>
@@ -68,7 +83,7 @@ export default function AboutUs() {
                         <div className="row justify-content-between align-items-center g-4 mb-5">
                             <div className="col-xl-5 col-lg-5 col-md-6 col-sm-12">
                                 <div className="missionImg">
-                                    <Image src="/img/side-img.png" width={0} height={0} sizes='100vw' style={{ width: '100%', height: '100%' }} className="img-fluid" alt="" />
+                                    <Image src="/img/liquor-2703076.jpg" width={0} height={0} sizes='100vw' style={{ width: '100%', height: '100%' }} className="img-fluid" alt="" />
                                 </div>
                             </div>
                             <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">

@@ -92,7 +92,7 @@ export default function NavbarLight() {
                                 </li>
                                 <li className={`${current === '/contact-us' ? 'active' : ''}`}><Link href="/contact-us" className='d-flex'>Contact Us</Link></li>
                                 <li className={`${current === '/about-us' ? 'active' : ''}`}><Link href="/about-us" className='d-flex'>About Us</Link></li>
-                                <li className={`${current === '/blog' ? 'active' : ''}`}><Link href="/blog" className='d-flex'>Blog Page</Link></li>
+                                <li className={`${current === '/blog' ? 'active' : ''}`}><Link href="/blog" className='d-flex'>Blogs</Link></li>
 
                                 {/* <li className={`${current === '/privacy-policy' ? 'active' : ''}`}><Link href="/privacy-policy" className='d-flex'>Privacy Policy</Link></li>
                                 <li className={`${current === '/help-center' ? 'active' : ''}`}><Link href="/help-center" className='d-flex'>Help Center</Link></li> */}

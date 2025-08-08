@@ -235,11 +235,12 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { BsEyeFill, BsGeoAlt, BsPatchCheckFill, BsShareFill, BsStar, BsStarFill, BsSuitHeart, BsTelephone } from 'react-icons/bs';
+import { BsBarChart, BsEyeFill, BsGeoAlt, BsPatchCheckFill, BsShareFill, BsStar, BsStarFill, BsSuitHeart, BsTelephone } from 'react-icons/bs';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Autoplay, Pagination } from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/pagination';
+import { BiGitCompare } from 'react-icons/bi';
 
 interface Business {
     id: string;
@@ -418,16 +419,29 @@ export default function TrendingStoreList({ stores }: { stores: Business[] }) {
                                                     </div>
                                                 )}
                                             </Link>
-                                            <div className="position-absolute end-0 bottom-0 me-3 mb-3 z-2">
-                                                <Link
-                                                    href="#"
-                                                    className="bookmarkList"
-                                                    data-bs-toggle="tooltip"
-                                                    data-bs-title="Save Listing"
-                                                >
-                                                    <BsSuitHeart />
-                                                </Link>
+                                            <div className="position-absolute end-0 bottom-0 me-3 mb-3 z-2 flex gap-2">
+                                                <div className="row gap-2">
+                                                    <Link
+                                                        href={`/comparison-store?id=${store.id}`}
+                                                        className="bookmarkList"
+                                                        data-bs-toggle="tooltip"
+                                                        data-bs-title="Compare Listing"
+                                                    >
+                                                        <BiGitCompare />
+                                                    </Link>
+                                                    <Link
+                                                        href="/login"
+                                                        className="bookmarkList"
+                                                        data-bs-toggle="tooltip"
+                                                        data-bs-title="Save Listing"
+                                                    >
+                                                        <BsSuitHeart />
+                                                    </Link>
+
+                                                </div>
+
                                             </div>
+
                                         </div>
 
                                         <div className="listing-middle-item px-3 py-4 !h-auto flex" style={{ flexGrow: 1 }}>

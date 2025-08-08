@@ -19,7 +19,7 @@ export default function ContactUs() {
       <section
         className="bg-cover position-relative text-white"
         style={{
-          backgroundImage: `url('/img/contectUsImg-1.jpg')`,
+          backgroundImage: `url('/img/liquor_store.jpg')`,
           padding: '120px 0',
           backgroundPosition: 'center',
           backgroundSize: 'cover'
@@ -27,8 +27,8 @@ export default function ContactUs() {
         data-overlay="6"
       >
         <div className="container text-center">
-          <h1 className="display-4 fw-bold">Contact Us</h1>
-          <p className="lead mt-3 mb-0">We’re here to answer your questions and help you get started.</p>
+          <h1 className="display-4 fw-bold text-white">Contact Us</h1>
+          <p className="lead mt-3 mb-0 text-white">We’re here to answer your questions and help you get started.</p>
         </div>
       </section>
 
@@ -124,11 +124,11 @@ export default function ContactUs() {
                   </div>
 
                   {/* Success Message */}
-                  <div className="col-12">
+                  {/* <div className="col-12">
                     <div className="alert alert-success mt-3 mb-0" role="alert">
                       Message Sent Successfully to Solzit. We’ll get back to you soon.
                     </div>
-                  </div>
+                  </div> */}
                 </div>
               </form>
             </div>
