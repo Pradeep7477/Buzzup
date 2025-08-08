@@ -77,7 +77,16 @@ interface Business {
   }[];
 }
 
+
 export default function BusinessComparison() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <BusinessComparisonContent />
+    </Suspense>
+  );
+}
+
+function BusinessComparisonContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const initialStoreId = searchParams.get('id');
