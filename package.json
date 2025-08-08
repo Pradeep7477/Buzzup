@@ -8,14 +8,14 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "build:local": "dotenv -e .env.local -- next build", 
+    "build:local": "dotenv -e .env.local -- next build",
     "build:dev": "dotenv -e .env.development -- next build",
-    "build:qa": "dotenv -e .env.qa -- next build", 
+    "build:qa": "dotenv -e .env.qa -- next build",
     "build:prod": "dotenv -e .env.production -- next build"
- 
   },
   "dependencies": {
     "@react-google-maps/api": "^2.20.6",
+    "@react-oauth/google": "^0.12.2",
     "animate.css": "^4.1.1",
     "apexcharts": "^4.7.0",
     "axios": "^1.10.0",

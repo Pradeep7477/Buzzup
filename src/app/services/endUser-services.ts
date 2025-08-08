@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 
-const endUserApi = axios.create({
+export const endUserApi = axios.create({
     baseURL: process.env.NEXT_PUBLIC_BASE_API_URL,
     headers: {
         'Content-Type': 'application/json',
@@ -64,6 +64,7 @@ export const getBusinessesAdvancedFilter = async (filterParams: {
     maxDistanceKm: any;
     minPrice: any;
     maxPrice: any;
+    pageNumber: number;
 }) => {
     try {
         const response = await endUserApi.get('/Business/GetBusinessesAdvanced/advanced-filter', {
