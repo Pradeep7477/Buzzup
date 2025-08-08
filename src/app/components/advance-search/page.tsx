@@ -164,6 +164,7 @@ export default function SortingListing() {
           maxDistanceKm: null,
           minPrice: null,
           maxPrice: null,
+          pageNumber: 1
         });
 
         const result = res.data || []; // Adjust according to API response

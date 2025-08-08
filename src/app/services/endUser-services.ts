@@ -64,6 +64,7 @@ export const getBusinessesAdvancedFilter = async (filterParams: {
     maxDistanceKm: any;
     minPrice: any;
     maxPrice: any;
+    pageNumber: number;
 }) => {
     try {
         const response = await endUserApi.get('/Business/GetBusinessesAdvanced/advanced-filter', {
