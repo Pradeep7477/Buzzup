@@ -91,6 +91,11 @@ export const getBusinessesListByAdvancedFilter = async (filters: Record<string, 
         throw error;
     }
 };
+// Update Business
+export const AddQuery = async (data: any) => {
+    const response = await endUserApi.post('/Business/CreateEnquiry', data);
+    return response.data;
+};
 
 
 const endUserServices = {
@@ -101,7 +106,8 @@ const endUserServices = {
     compareBusiness,
     getBusinessCategoryList,
     getBusinessFeatureList,
-    getBusinessesListByAdvancedFilter
+    getBusinessesListByAdvancedFilter,
+    AddQuery
 };
 
 export default endUserServices;

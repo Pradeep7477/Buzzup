@@ -1,16 +1,132 @@
-import React from 'react'
+'use client';
+import React, { useState, ChangeEvent, FormEvent } from 'react'
 import Link from 'next/link'
 import {
   FaBriefcase, FaDribbble, FaFacebookF, FaGlobe, FaHeadset,
   FaInstagram, FaPaperPlane, FaTwitter
 } from 'react-icons/fa6'
+import { toast } from 'react-toastify'
+import 'react-toastify/dist/ReactToastify.css'
 
 import NavbarLight from '../components/navbar/navbar-light'
 import FooterTop from '../components/footer-top'
 import Footer from '../components/footer/footer'
-import BackToTop from '../components/back-to-top'
+import BackToTop from '../components/back-to-top';
+import endUserServices from '../services/endUser-services';
+import SweetAlertService from '../services/SweetAlertService';
+
+interface FormData {
+  name: string;
+  email: string;
+  phoneNumber: string;
+  subject: string;
+  query: string;
+}
+
+interface FormErrors {
+  name?: string;
+  email?: string;
+  phoneNumber?: string;
+  subject?: string;
+  query?: string;
+}
 
 export default function ContactUs() {
+  const [formData, setFormData] = useState<FormData>({
+    name: '',
+    email: '',
+    phoneNumber: '',
+    subject: '',
+    query: ''
+  })
+  const [errors, setErrors] = useState<FormErrors>({})
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isSuccess, setIsSuccess] = useState(false)
+
+  const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target
+    setFormData(prev => ({
+      ...prev,
+      [name]: value
+    }))
+    // Clear error when user types
+    if (errors[name as keyof FormErrors]) {
+      setErrors(prev => ({
+        ...prev,
+        [name]: ''
+      }))
+    }
+  }
+
+  const validateForm = (): boolean => {
+    const newErrors: FormErrors = {};
+    const nameRegex = /^[a-zA-Z]+(?: [a-zA-Z]+)*$/;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const phoneRegex = /^[0-9]{10,15}$/;
+
+    if (!formData.name.trim()) {
+      newErrors.name = "Name is required";
+    } else if (!nameRegex.test(formData.name.trim())) {
+      newErrors.name = "Please enter a valid name (letters only, spaces allowed)";
+    }
+    if (!formData.email.trim() && !formData.phoneNumber.trim()) {
+      newErrors.email = "Email  is required";
+      newErrors.phoneNumber = "Phone number is required";
+    } else {
+      if (formData.email.trim() && !emailRegex.test(formData.email.trim())) {
+        newErrors.email = "Please enter a valid email address";
+      }
+      if (formData.phoneNumber.trim() && !phoneRegex.test(formData.phoneNumber.trim())) {
+        newErrors.phoneNumber = "Please enter a valid phone number (10-15 digits)";
+      }
+    }
+    if (!formData.subject.trim()) {
+      newErrors.subject = "Subject is required";
+    }
+    if (!formData.query.trim()) {
+      newErrors.query = "Query is required";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault()
+
+    if (!validateForm()) {
+      return
+    }
+
+    setIsSubmitting(true)
+
+    try {
+      let response;
+      response = await endUserServices.AddQuery(formData);
+      if (response) {
+        setIsSuccess(true)
+        setFormData({
+          name: '',
+          email: '',
+          phoneNumber: '',
+          subject: '',
+          query: ''
+        })
+        if (response?.isSuccessful) {
+          SweetAlertService.success({ message: response.messageDetail?.message });
+        }
+      } else {
+        toast.error(response.message || 'Failed to send message. Please try again.')
+      }
+    } catch (error) {
+      toast.error('An error occurred. Please try again.')
+      console.error('Error submitting form:', error)
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
   return (
     <>
       <NavbarLight />
@@ -28,7 +144,7 @@ export default function ContactUs() {
       >
         <div className="container text-center">
           <h1 className="display-4 fw-bold text-white">Contact Us</h1>
-          <p className="lead mt-3 mb-0 text-white">We’re here to answer your questions and help you get started.</p>
+          <p className="lead mt-3 mb-0 text-white">We're here to answer your questions and help you get started.</p>
         </div>
       </section>
 
@@ -42,7 +158,7 @@ export default function ContactUs() {
                 title: 'Drop a Mail',
                 content: (
                   <>
-                    Pradeep.s@solzit.com
+                    chugcart@solzit.com
                     <br />
                     support@solzit.com
                   </>
@@ -64,7 +180,7 @@ export default function ContactUs() {
                 title: 'Connect with Social',
                 content: (
                   <>
-                    <p>Let’s connect via social media</p>
+                    <p>Let's connect via social media</p>
                     <div className="d-flex justify-content-center gap-2">
                       <Link className="btn btn-outline-dark btn-sm rounded-circle" href="#"><FaFacebookF /></Link>
                       <Link className="btn btn-outline-dark btn-sm rounded-circle" href="#"><FaInstagram /></Link>
@@ -96,39 +212,85 @@ export default function ContactUs() {
               <h2 className="mb-3">Drop Us a Line</h2>
               <p className="text-muted mb-4">Get in touch via form below and we will reply as soon as we can.</p>
 
-              <form>
+              <form onSubmit={handleSubmit}>
                 <div className="row g-3">
-                  {[
-                    { label: 'Your Name', type: 'text' },
-                    { label: 'Email ID', type: 'email' },
-                    { label: 'Phone No.', type: 'text' },
-                    { label: 'Subject', type: 'text' }
-                  ].map((field, i) => (
-                    <div className="col-md-6" key={i}>
-                      <div className="form-group">
-                        <label className="form-label">{field.label}</label>
-                        <input type={field.type} className="form-control rounded-3 shadow-sm bg-light border-0" />
-                      </div>
+                  <div className="col-md-6">
+                    <div className="form-group">
+                      <label className="form-label">Your Name</label>
+                      <input
+                        type="text"
+                        name="name"
+                        className={`form-control rounded-3 shadow-sm bg-light ${errors.name ? 'border-danger' : 'border-0'}`}
+                        value={formData.name}
+                        onChange={handleChange}
+                      />
+                      {errors.name && <div className="text-danger small mt-1">{errors.name}</div>}
                     </div>
-                  ))}
+                  </div>
+
+                  <div className="col-md-6">
+                    <div className="form-group">
+                      <label className="form-label">Email ID</label>
+                      <input
+                        type="email"
+                        name="email"
+                        className={`form-control rounded-3 shadow-sm bg-light ${errors.email ? 'border-danger' : 'border-0'}`}
+                        value={formData.email}
+                        onChange={handleChange}
+                      />
+                      {errors.email && <div className="text-danger small mt-1">{errors.email}</div>}
+                    </div>
+                  </div>
+
+                  <div className="col-md-6">
+                    <div className="form-group">
+                      <label className="form-label">Phone No.</label>
+                      <input
+                        type="text"
+                        name="phoneNumber"
+                        className={`form-control rounded-3 shadow-sm bg-light ${errors.phoneNumber ? 'border-danger' : 'border-0'}`}
+                        value={formData.phoneNumber}
+                        onChange={handleChange}
+                      />
+                      {errors.phoneNumber && <div className="text-danger small mt-1">{errors.phoneNumber}</div>}
+                    </div>
+                  </div>
+
+                  <div className="col-md-6">
+                    <div className="form-group">
+                      <label className="form-label">Subject</label>
+                      <input
+                        type="text"
+                        name="subject"
+                        className={`form-control rounded-3 shadow-sm bg-light ${errors.subject ? 'border-danger' : 'border-0'}`}
+                        value={formData.subject}
+                        onChange={handleChange}
+                      />
+                      {errors.subject && <div className="text-danger small mt-1">{errors.subject}</div>}
+                    </div>
+                  </div>
 
                   <div className="col-12">
                     <label className="form-label">Your Query</label>
-                    <textarea className="form-control rounded-3 shadow-sm bg-light border-0" rows={5}></textarea>
+                    <textarea
+                      name="query"
+                      className={`form-control rounded-3 shadow-sm bg-light ${errors.query ? 'border-danger' : 'border-0'}`}
+                      rows={5}
+                      value={formData.query}
+                      onChange={handleChange}
+                    ></textarea>
+                    {errors.query && <div className="text-danger small mt-1">{errors.query}</div>}
                   </div>
 
                   <div className="col-12">
-                    <button type="button" className="btn btn-primary d-flex align-items-center gap-2">
-                      Send Message <FaPaperPlane />
+                    <button
+                      type="submit"
+                      className="btn btn-primary d-flex align-items-center gap-2"
+                      disabled={isSubmitting}
+                    >
+                      {isSubmitting ? 'Sending...' : 'Send Message'} <FaPaperPlane />
                     </button>
                   </div>
-
-                  {/* Success Message */}
-                  {/* <div className="col-12">
-                    <div className="alert alert-success mt-3 mb-0" role="alert">
-                      Message Sent Successfully to Solzit. We’ll get back to you soon.
-                    </div>
-                  </div> */}
                 </div>
               </form>
             </div>
@@ -155,5 +317,5 @@ export default function ContactUs() {
       <Footer />
       <BackToTop />
     </>
-  );
+  )
 }
