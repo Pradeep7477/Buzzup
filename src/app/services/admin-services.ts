@@ -114,6 +114,13 @@ export const getEventCategoryList = async () => {
     return response.data;
 };
 
+// Get All Query List
+export const getAllQueryList = async () => {
+    const response = await adminApi.get('/Business/GetEnquiryList');
+    return response.data.data;
+};
+
+
 
 // Export services
 const adminServices = {
@@ -128,7 +135,8 @@ const adminServices = {
     getEventDetailsById,
     updateEvent,
     getEventFeatureList,
-    getEventCategoryList
+    getEventCategoryList,
+    getAllQueryList
 
 };
 

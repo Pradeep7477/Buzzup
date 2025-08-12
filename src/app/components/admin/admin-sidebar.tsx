@@ -77,6 +77,12 @@ export default function AdminSidebar() {
                                         Event List
                                     </Link>
                                 </li>
+                                <li className={`${current === '/query' ? 'active' : ''}`}>
+                                    <Link href="/query" className="d-flex">
+                                        <BsYelp className="me-1 align-self-center" />
+                                        query List
+                                    </Link>
+                                </li>
 
                             </>
                         )}
