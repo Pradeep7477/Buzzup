@@ -1,250 +1,261 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import ThemNavbar from '../navbar/them-navbar';
 import ListSidebarOne from '../advance-search-filter-list';
 import FooterTop from '../footer-top';
 import Footer from '../footer/footer';
 import BackToTop from '../back-to-top';
-import { listData } from '@/app/data/data';
-import { useEffect } from 'react';
-import { getBusinessesAdvancedFilter } from '@/app/services/endUser-services';
+import { getBusinessesListByAdvancedFilter } from '@/app/services/endUser-services';
 import NavbarLight from '../navbar/navbar-light';
 import { BsGeoAlt, BsPatchCheckFill, BsSearch, BsSuitHeart, BsTelephone } from 'react-icons/bs';
 import { FaArrowLeft, FaArrowRight } from 'react-icons/fa6';
 import { IconType } from 'react-icons';
-
 import Image from 'next/image';
 
 interface ListData {
-  id: number;
-  image: string;
-  logoImageUrl: string;
-  user: string;
-  status: string;
-  featured: boolean;
-  title: string;
-  desc: string;
-  call: string;
-  loction: string;
-  tag: string;
-  tagIcon: IconType;
-  tagIconStyle: string;
-  review: string;
-  rating: string;
-  ratingRate: string;
-  instantBooking: boolean;
+  id: string;
   name: string;
   description: string;
-  phoneNumber: string;
-  address: any;
-  averageRattings: string;
-  noOfUsers: string
-  backgroundImage: string;
+  businessTypeId: string;
   businessTypeName: string;
+  backgroundImage: string;
+  phoneNumber: string;
+  averageRattings: number;
+  noOfUsers: number;
+  logoImageUrl: string;
+  address: {
+    address: string;
+    city: string;
+    stateId: string;
+    countryId: string;
+    zipcode: string;
+    longitude: number;
+    latitude: number;
+  };
 }
 
-// const BusinessList = () => {
-//   const [businesses, setBusinesses] = useState([]);
-
-//   useEffect(() => {
-//     const fetchBusinesses = async () => {
-//       try {
-//         const data = await getBusinessesAdvancedFilter({
-//           latitude: null,
-//           longitude: null,
-//           minDistanceKm: null,
-//           maxDistanceKm: null,
-//           minPrice: null,
-//           maxPrice: null,
-//         });
-//         setBusinesses(data.result); // Adjust depending on API response structure
-//       } catch (error) {
-//         console.error('Error fetching businesses:', error);
-//       }
-//     };
-
-//     fetchBusinesses();
-//   }, []);
-// }
-
-// export default function SortingListing() {
-//   debugger
-//   const [sortedData, setSortedData] = useState<ListData[]>(listData);
-//   const [searchQuery, setSearchQuery] = useState('');
-//   const [locationQuery, setLocationQuery] = useState('');
-
-//   const [filters, setFilters] = useState({
-//     rating: 'all',
-//     categories: [] as string[],
-//     amenities: [] as string[],
-//   });
-
-//   const handleSort = (criteria: string) => {
-//     let sorted = [...listData];
-
-//     switch (criteria) {
-//       case 'highestRated':
-//         sorted.sort((a, b) => parseFloat(b.ratingRate) - parseFloat(a.ratingRate));
-//         break;
-//       case 'mostReviewed':
-//         sorted.sort((a, b) => parseInt(b.review) - parseInt(a.review));
-//         break;
-//       case 'newest':
-//         sorted.sort((a, b) => b.id - a.id);
-//         break;
-//       case 'oldest':
-//         sorted.sort((a, b) => a.id - b.id);
-//         break;
-//       case 'featured':
-//         sorted = sorted.filter((item) => item.featured);
-//         break;
-//       case 'aToZ':
-//         sorted.sort((a, b) => a.title.localeCompare(b.title));
-//         break;
-//       default:
-//         sorted = [...listData];
-//         break;
-//     }
-
-//     setSortedData(sorted);
-//   };
-//   useEffect(() => {
-//     let filtered = [...listData];
-
-//     if (filters.rating !== 'all') {
-//       filtered = filtered.filter(item => parseFloat(item.ratingRate) >= parseFloat(filters.rating));
-//     }
-
-//     if (filters.categories.length > 0) {
-//       filtered = filtered.filter(item => filters.categories.includes(item.tag));
-//     }
-
-//     // if (filters.amenities.length > 0) {
-//     //   filtered = filtered.filter(item =>
-//     //     filters.amenities.every(am => item.amenities?.includes(am))
-//     //   );
-//     // }
-
-//     setSortedData(filtered);
-//   }, [filters]);
-
-//   const handleSearch = () => {
-//     const filtered = listData.filter((item) => {
-//       const matchTitle = item.title.toLowerCase().includes(searchQuery.toLowerCase());
-//       const matchLocation = item.loction.toLowerCase().includes(locationQuery.toLowerCase());
-//       return matchTitle && matchLocation;
-//     });
-//     setSortedData(filtered);
-//   };
-
-
-
+interface FilterState {
+  name?: string;
+  categoryId?: string[];
+  rating?: number;
+  features?: string[];
+  latitude?: number;
+  longitude?: number;
+  minDistanceKm?: number;
+  maxDistanceKm?: number;
+  minPrice?: number;
+  maxPrice?: number;
+  pageNumber: number;
+}
 
 export default function SortingListing() {
-  const [originalData, setOriginalData] = useState<ListData[]>([]);
-  const [sortedData, setSortedData] = useState<ListData[]>([]);
+  const [businesses, setBusinesses] = useState<ListData[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
   const [searchQuery, setSearchQuery] = useState('');
   const [locationQuery, setLocationQuery] = useState('');
-  const [filters, setFilters] = useState({
-    rating: 'all',
-    categories: [] as string[],
-    amenities: [] as string[],
+
+  const [filters, setFilters] = useState<FilterState>({
+    pageNumber: 1
   });
 
-  // ✅ Fetch businesses on mount
-  useEffect(() => {
-    const fetchBusinesses = async () => {
-      debugger
-      try {
-        const res = await getBusinessesAdvancedFilter({
-          latitude: null,
-          longitude: null,
-          minDistanceKm: null,
-          maxDistanceKm: null,
-          minPrice: null,
-          maxPrice: null,
-          pageNumber: 1
-        });
-
-        const result = res.data || []; // Adjust according to API response
-        setOriginalData(result);
-        setSortedData(result);
-      } catch (error) {
-        console.error('Failed to load data', error);
-      }
+  // Debounce function to prevent too many API calls
+  const debounce = <F extends (...args: any[]) => any>(func: F, delay: number) => {
+    let timer: NodeJS.Timeout;
+    return (...args: Parameters<F>): void => {
+      clearTimeout(timer);
+      timer = setTimeout(() => func(...args), delay);
     };
+  };
+  // Fetch businesses based on current filters
+  const fetchBusinesses = useCallback(async (newFilters?: Partial<FilterState>) => {
+    setLoading(true);
+    try {
+      const queryFilters = { ...filters, ...newFilters };
 
-    fetchBusinesses();
-  }, []);
+      // Add search query to filters if exists
+      if (searchQuery.trim()) {
+        queryFilters.name = searchQuery;
+      }
 
-  // 🔁 Handle sorting
+      // Special handling for clear filters case
+      const isClearingFilters = queryFilters.rating === undefined &&
+        queryFilters.categoryId === undefined &&
+        queryFilters.features === undefined &&
+        queryFilters.minPrice === undefined &&
+        queryFilters.maxPrice === undefined &&
+        queryFilters.minDistanceKm === undefined &&
+        queryFilters.maxDistanceKm === undefined &&
+        queryFilters.name === undefined;
+
+      // Clean filter object based on whether we're clearing filters or not
+      const cleanFilters = isClearingFilters
+        ? {
+          pageNumber: queryFilters.pageNumber || 1,
+          latitude: queryFilters.latitude,
+          longitude: queryFilters.longitude
+        }
+        : Object.fromEntries(
+          Object.entries(queryFilters).filter(([key, value]) => {
+            if (key === 'pageNumber') return true; // Always include pageNumber
+            if (key === 'latitude') return true; // Always include latitude if present
+            if (key === 'longitude') return true; // Always include longitude if present
+            return value !== undefined && value !== null && value !== '' &&
+              !(Array.isArray(value) && value.length === 0);
+          })
+        );
+
+      // Ensure pageNumber is always present
+      if (!cleanFilters.pageNumber) {
+        cleanFilters.pageNumber = 1;
+      }
+
+      const response = await getBusinessesListByAdvancedFilter(cleanFilters);
+
+      if (response?.isSuccessful && response.data) {
+        setBusinesses(response.data);
+        // If pagination info is available in response
+        if (response.pagination) {
+          setTotalPages(Math.ceil(response.pagination.total / response.pagination.pageSize));
+        } else {
+          // Estimate based on response length
+          setTotalPages(response.data.length === 0 ? 1 : Math.max(1, Math.ceil(response.data.length / 8)));
+        }
+      } else {
+        setBusinesses([]);
+      }
+    } catch (error) {
+      console.error('Failed to fetch businesses:', error);
+      setBusinesses([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [filters, searchQuery]);
+  // Debounced version of fetchBusinesses
+  const debouncedFetchBusinesses = useCallback(debounce(fetchBusinesses, 500), [fetchBusinesses]);
+
+  // Initial load and when filters change
+  useEffect(() => {
+    debouncedFetchBusinesses();
+  }, [debouncedFetchBusinesses]);
+
+  // Handle pagination
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+    const newFilters = { ...filters, pageNumber: page };
+    setFilters(newFilters);
+    fetchBusinesses(newFilters);
+  };
+
+  // Handle search
+  const handleSearch = () => {
+    const newFilters = { ...filters, pageNumber: 1 };
+    setCurrentPage(1);
+    setFilters(newFilters);
+    fetchBusinesses(newFilters);
+  };
+
+  // Handle filter changes from sidebar
+  const handleFiltersChange = useCallback((newFilters: any) => {
+    // Check if this is a clear filters action
+    const isClearingFilters = newFilters.rating === undefined &&
+      newFilters.categories === undefined &&
+      newFilters.amenities === undefined &&
+      newFilters.priceRange === undefined &&
+      newFilters.distanceRange === undefined &&
+      newFilters.searchTerm === undefined;
+
+    const updatedFilters = isClearingFilters
+      ? {
+        pageNumber: 1,
+        latitude: newFilters.latitude,
+        longitude: newFilters.longitude,
+        // Explicitly set other filters to undefined
+        rating: undefined,
+        categoryId: undefined,
+        features: undefined,
+        minPrice: undefined,
+        maxPrice: undefined,
+        minDistanceKm: undefined,
+        maxDistanceKm: undefined,
+        name: undefined
+      }
+      : {
+        ...filters,
+        pageNumber: 1, // Reset to first page when filters change
+        // Only add filters that have values
+        ...(newFilters.categories && newFilters.categories.length > 0 && { categoryId: newFilters.categories }),
+        ...(newFilters.amenities && newFilters.amenities.length > 0 && { features: newFilters.amenities }),
+        ...(newFilters.rating && newFilters.rating !== 'all' && { rating: parseInt(newFilters.rating) }),
+        ...(newFilters.priceRange && newFilters.priceRange[0] !== undefined && { minPrice: newFilters.priceRange[0] }),
+        ...(newFilters.priceRange && newFilters.priceRange[1] !== undefined && { maxPrice: newFilters.priceRange[1] }),
+        ...(newFilters.distanceRange && newFilters.distanceRange[0] !== undefined && { minDistanceKm: newFilters.distanceRange[0] }),
+        ...(newFilters.distanceRange && newFilters.distanceRange[1] !== undefined && { maxDistanceKm: newFilters.distanceRange[1] }),
+        ...(newFilters.latitude && { latitude: newFilters.latitude }),
+        ...(newFilters.longitude && { longitude: newFilters.longitude }),
+        ...(newFilters.searchTerm && { name: newFilters.searchTerm })
+      };
+
+    setCurrentPage(1);
+    setFilters(updatedFilters);
+  }, [filters]);
+  // Handle sorting
   const handleSort = (criteria: string) => {
-    let sorted = [...sortedData];
+    let sorted = [...businesses];
 
     switch (criteria) {
       case 'highestRated':
-        sorted.sort((a, b) => parseFloat(b.averageRattings) - parseFloat(a.averageRattings));
+        sorted.sort((a, b) => b.averageRattings - a.averageRattings);
         break;
       case 'mostReviewed':
-        sorted.sort((a, b) => parseInt(b.noOfUsers) - parseInt(a.noOfUsers));
-        break;
-      case 'newest':
-        sorted.sort((a, b) => b.id - a.id);
-        break;
-      case 'oldest':
-        sorted.sort((a, b) => a.id - b.id);
-        break;
-      case 'featured':
-        sorted = sorted.filter((item) => item.featured);
+        sorted.sort((a, b) => b.noOfUsers - a.noOfUsers);
         break;
       case 'aToZ':
         sorted.sort((a, b) => a.name.localeCompare(b.name));
         break;
+      case 'zToA':
+        sorted.sort((a, b) => b.name.localeCompare(a.name));
+        break;
       default:
-        sorted = [...originalData];
+        // Default order - no sorting
         break;
     }
 
-    setSortedData(sorted);
+    setBusinesses(sorted);
   };
 
-  // 🔁 Apply filters
-  useEffect(() => {
-    let filtered = [...originalData];
+  // Generate page numbers for pagination
+  const generatePageNumbers = () => {
+    const pages = [];
+    const maxVisible = 5;
 
-    if (filters.rating !== 'all') {
-      filtered = filtered.filter(item => parseFloat(item.ratingRate) >= parseFloat(filters.rating));
+    if (totalPages <= maxVisible) {
+      for (let i = 1; i <= totalPages; i++) {
+        pages.push(i);
+      }
+    } else {
+      if (currentPage <= 3) {
+        for (let i = 1; i <= 5; i++) {
+          pages.push(i);
+        }
+      } else if (currentPage >= totalPages - 2) {
+        for (let i = totalPages - 4; i <= totalPages; i++) {
+          pages.push(i);
+        }
+      } else {
+        for (let i = currentPage - 2; i <= currentPage + 2; i++) {
+          pages.push(i);
+        }
+      }
     }
 
-    if (filters.categories.length > 0) {
-      filtered = filtered.filter(item => filters.categories.includes(item.tag));
-    }
-
-    // if (filters.amenities.length > 0) {
-    //   filtered = filtered.filter(item =>
-    //     filters.amenities.every(am => item.amenities?.includes(am))
-    //   );
-    // }
-
-    setSortedData(filtered);
-  }, [filters, originalData]);
-
-  // 🔍 Handle search
-  const handleSearch = () => {
-    const filtered = originalData.filter((item) => {
-      const matchTitle = item.title.toLowerCase().includes(searchQuery.toLowerCase());
-      const matchLocation = item.loction.toLowerCase().includes(locationQuery.toLowerCase());
-      return matchTitle && matchLocation;
-    });
-
-    setSortedData(filtered);
+    return pages;
   };
-
 
   return (
     <>
-      {/* <ThemNavbar /> */}
       <NavbarLight />
 
       <div
@@ -275,6 +286,7 @@ export default function SortingListing() {
                                 placeholder="What are you looking for?"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
+                                onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
                               />
                             </div>
                           </div>
@@ -291,6 +303,7 @@ export default function SortingListing() {
                                 placeholder="Location"
                                 value={locationQuery}
                                 onChange={(e) => setLocationQuery(e.target.value)}
+                                onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
                               />
                             </div>
                           </div>
@@ -303,9 +316,10 @@ export default function SortingListing() {
                           type="button"
                           className="btn btn-primary rounded-pill full-width fw-medium"
                           onClick={handleSearch}
+                          disabled={loading}
                         >
                           <BsSearch className="me-2" />
-                          Search
+                          {loading ? 'Searching...' : 'Search'}
                         </button>
                       </div>
                     </div>
@@ -321,41 +335,36 @@ export default function SortingListing() {
         <div className="container">
           <div className="row g-4">
             <div className="col-xl-4 col-lg-4 col-md-12 col-sm-12">
-              <ListSidebarOne filters={filters} setFilters={setFilters} />
+              <ListSidebarOne onFiltersChange={handleFiltersChange} />
             </div>
 
             <div className="col-xl-8 col-lg-8 col-md-12 col-sm-12">
-
               <div className="row align-items-center justify-content-between mb-4">
-                <div className="col-xl- 5 col-lg-5 col-md-5 col-sm-6 col-6">
-                  <div className="viewOptions">
-                    <ul className="nav nav-pills nav-fill gap-2 small d-inline-flex primary-soft rounded-2">
-                      {/* <li className="nav-item" role="presentation">
-                        <Link href="/list-layout-03" className="nav-link rounded-2"><BsList className="me-2" />List</Link>
-                      </li>
-                      <li className="nav-item" role="presentation">
-                        <Link href="/grid-layout-03" className="nav-link rounded-2 active"><BsUiRadiosGrid className="me-2" />Grid</Link>
-                      </li> */}
-                    </ul>
+                <div className="col-xl-5 col-lg-5 col-md-5 col-sm-6 col-6">
+                  <div className="text-muted">
+                    {/* {businesses.length} businesses found */}
                   </div>
                 </div>
 
-                <div className="col-xl- 5 col-lg-5 col-md-5 col-sm-6 col-6">
+                <div className="col-xl-5 col-lg-5 col-md-5 col-sm-6 col-6">
                   <div className="text-end">
                     <div className="dropdown d-inline-flex p-0">
-                      <Link href="#" className="py-2 px-3 dropdown-toggle toogleDrops" id="shortfilter" data-bs-toggle="dropdown" aria-expanded="false">
-                        Short Listings
+                      <Link
+                        href="#"
+                        className="py-2 px-3 dropdown-toggle toogleDrops"
+                        id="shortfilter"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false"
+                      >
+                        Sort Listings
                       </Link>
                       <div className="dropdown-menu border shadow-sm">
                         <ul className="card rounded-0 p-0">
                           <li><span className="dropdown-item" onClick={() => handleSort('default')}>Default Order</span></li>
                           <li><span className="dropdown-item" onClick={() => handleSort('highestRated')}>Highest Rated</span></li>
                           <li><span className="dropdown-item" onClick={() => handleSort('mostReviewed')}>Most Reviewed</span></li>
-                          <li><span className="dropdown-item" onClick={() => handleSort('newest')}>Newest Listings</span></li>
-                          <li><span className="dropdown-item" onClick={() => handleSort('oldest')}>Oldest Listings</span></li>
-                          <li><span className="dropdown-item" onClick={() => handleSort('featured')}>Featured Listings</span></li>
-                          <li><span className="dropdown-item" onClick={() => handleSort('aToZ')}>Short By A To Z</span></li>
-
+                          <li><span className="dropdown-item" onClick={() => handleSort('aToZ')}>A to Z</span></li>
+                          <li><span className="dropdown-item" onClick={() => handleSort('zToA')}>Z to A</span></li>
                         </ul>
                       </div>
                     </div>
@@ -363,151 +372,186 @@ export default function SortingListing() {
                 </div>
               </div>
 
-              <div className="row align-items-center justify-content-center g-xl-4 g-3">
-                {sortedData.slice(0, 8).map((item: ListData, index: number) => {
-                  const Icon = item.tagIcon;
-                  return (
-                    <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12" key={index}>
-                      <div className="listingitem-container">
-                        <div className="singlelisting-item">
-                          {/* Top */}
-                          <div className="listing-top-item">
-                            <Link href={`/business-listing-details-1`} className="topLink">
-                              <div className="position-absolute start-0 top-0 ms-3 mt-3 z-2">
-                                <div className="d-flex align-items-center justify-content-start gap-2">
-                                  {item.status === 'open' ? (
+              {loading ? (
+                <div className="text-center py-5">
+                  <div className="spinner-border text-primary" role="status">
+                    <span className="visually-hidden">Loading...</span>
+                  </div>
+                  <p className="mt-3">Loading businesses...</p>
+                </div>
+              ) : (
+                <div className="row align-items-center justify-content-center g-xl-4 g-3">
+                  {businesses.length === 0 ? (
+                    <div className="col-12 text-center py-5">
+                      <p className="text-muted">No businesses found matching your criteria.</p>
+                    </div>
+                  ) : (
+                    businesses.map((item: ListData, index: number) => (
+                      <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12" key={item.id}>
+                        <div className="listingitem-container">
+                          <div className="singlelisting-item">
+                            <div className="listing-top-item">
+                              <Link href={`/business-listing-details-1`} className="topLink">
+                                <div className="position-absolute start-0 top-0 ms-3 mt-3 z-2">
+                                  <div className="d-flex align-items-center justify-content-start gap-2">
                                     <span className="badge badge-xs text-uppercase listOpen">Open</span>
-                                  ) : (
-                                    <span className="badge badge-xs text-uppercase listClose">Closed</span>
-                                  )}
+                                  </div>
                                 </div>
-                              </div>
-                              <Image
-                                src={item.backgroundImage || '/img/black-bacardi.jpeg'}
-                                width={0}
-                                height={0}
-                                sizes="100vw"
-                                style={{ width: '100%', height: '100%' }}
-                                className="img-fluid"
-                                alt="Listing Image"
-                              />
-                            </Link>
-                            <div className="position-absolute end-0 bottom-0 me-3 mb-3 z-2">
-                              <Link href={`/business-listing-details-1`} className="bookmarkList">
-                                <BsSuitHeart className="m-0" />
-                              </Link>
-                            </div>
-                          </div>
-
-                          {/* Middle */}
-                          <div className="listing-middle-item">
-                            <div className="listing-avatar">
-                              <Link href={`/business-listing-details-1`} className="avatarImg">
                                 <Image
-                                  src={item.logoImageUrl || '/img/black-bacardi.jpeg'}
+                                  src={item.backgroundImage || '/img/black-bacardi.jpeg'}
                                   width={0}
                                   height={0}
                                   sizes="100vw"
-                                  style={{ width: '100%', height: '100%' }}
-                                  className="img-fluid circle"
-                                  alt="Avatar"
+                                  style={{ width: '100%', height: '250px', objectFit: 'cover' }}
+                                  className="img-fluid"
+                                  alt="Listing Image"
                                 />
                               </Link>
-                            </div>
-                            <div className="listing-details">
-                              <h4 className="listingTitle">
-                                <Link href={`/business-listing-details-1`} className="titleLink">
-                                  {item.name}
-                                  <span className="verified">
-                                    <BsPatchCheckFill className="bi bi-patch-check-fill m-0" />
-                                  </span>
+                              <div className="position-absolute end-0 bottom-0 me-3 mb-3 z-2">
+                                <Link href={`/business-listing-details-1`} className="bookmarkList">
+                                  <BsSuitHeart className="m-0" />
                                 </Link>
-                              </h4>
-                              {/* <p>{item.description}</p> */}
-                            </div>
-                            <div className="listing-info-details">
-                              <div className="d-flex align-items-center justify-content-start gap-4">
-                                <div className="list-calls">
-                                  <BsTelephone className="mb-0 me-2" />
-                                  {item.phoneNumber}
-                                </div>
-                                <div className="list-distance">
-                                  <BsGeoAlt className="mb-0 me-2" />
-                                  {item.address.city}
-                                </div>
                               </div>
                             </div>
-                          </div>
 
-                          {/* Footer */}
-                          <div className="listing-footer-item">
-                            <div className="d-flex align-items-center justify-content-between gap-2">
-                              <div className="catdWraps">
-                                <div className="flex-start">
-                                  <Link
-                                    href={`/business-listing-details-1`}
-                                    className="d-flex align-items-center justify-content-start gap-2"
-                                  >
-                                    <span className={`catIcon }`}>
-                                      <img
-                                        src="/img/logo-chug.jpeg" // Replace with your actual image path
-                                        alt={item.businessTypeName}
-                                        className="img-fluid"
-                                        style={{ width: 24, height: 24 }}
-                                      />
+                            <div className="listing-middle-item">
+                              <div className="listing-avatar">
+                                <Link href={`/business-listing-details-1`} className="avatarImg">
+                                  <Image
+                                    src={item.logoImageUrl || '/img/black-bacardi.jpeg'}
+                                    width={0}
+                                    height={0}
+                                    sizes="100vw"
+                                    style={{ width: '60px', height: '60px', objectFit: 'cover' }}
+                                    className="img-fluid circle"
+                                    alt="Avatar"
+                                  />
+                                </Link>
+                              </div>
+                              <div className="listing-details">
+                                <h4 className="listingTitle">
+                                  <Link href={`/business-listing-details-1`} className="titleLink">
+                                    {item.name}
+                                    <span className="verified">
+                                      <BsPatchCheckFill className="bi bi-patch-check-fill m-0" />
                                     </span>
-
-                                    <span className="catTitle">{item.businessTypeName}</span>
                                   </Link>
-                                </div>
-                             
+                                </h4>
+                                <p className="text-muted small">{item.description?.substring(0, 100)}...</p>
                               </div>
-                              <div className="listing-rates">
-                                <div className="d-flex align-items-center justify-content-start gap-1">
-                                  <span className={`ratingAvarage ${item.averageRattings}`}>
-                                    {item.averageRattings}
-                                  </span>
-                                  <span className="overallrates">{item.noOfUsers} Reviews</span>
+                              <div className="listing-info-details">
+                                <div className="d-flex align-items-center justify-content-start gap-4">
+                                  {item.phoneNumber && (
+                                    <div className="list-calls">
+                                      <BsTelephone className="mb-0 me-2" />
+                                      {item.phoneNumber}
+                                    </div>
+                                  )}
+                                  <div className="list-distance">
+                                    <BsGeoAlt className="mb-0 me-2" />
+                                    {item.address.city}
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="listing-footer-item">
+                              <div className="d-flex align-items-center justify-content-between gap-2">
+                                <div className="catdWraps">
+                                  <div className="flex-start">
+                                    <Link
+                                      href={`/business-listing-details-1`}
+                                      className="d-flex align-items-center justify-content-start gap-2"
+                                    >
+                                      <span className="catIcon">
+                                        <img
+                                          src="/img/logo-chug.jpeg"
+                                          alt={item.businessTypeName}
+                                          className="img-fluid"
+                                          style={{ width: 24, height: 24 }}
+                                        />
+                                      </span>
+                                      <span className="catTitle">{item.businessTypeName}</span>
+                                    </Link>
+                                  </div>
+                                </div>
+                                <div className="listing-rates">
+                                  <div className="d-flex align-items-center justify-content-start gap-1">
+                                    <span className="ratingAvarage">
+                                      {item.averageRattings?.toFixed(1) || '0.0'}
+                                    </span>
+                                    <span className="overallrates">
+                                      {item.noOfUsers || 0} Reviews
+                                    </span>
+                                  </div>
                                 </div>
                               </div>
                             </div>
                           </div>
                         </div>
                       </div>
-                    </div>
-                  );
-                })}
-              </div>
-
-
-              <div className="row align-items-center justify-content-center mt-5">
-                <div className="col-xl-12 col-lg-12 col-md-12">
-                  <nav aria-label="Page navigation example">
-                    <ul className="pagination justify-content-center">
-                      <li className="page-item">
-                        <Link href="#" className="page-link"><FaArrowLeft /></Link>
-                      </li>
-                      <li className="page-item"><Link href="#" className="page-link">1</Link></li>
-                      <li className="page-item active"><Link href="#" className="page-link">2</Link></li>
-                      <li className="page-item"><Link href="#" className="page-link">3</Link></li>
-                      <li className="page-item"><Link href="#" className="page-link">4</Link></li>
-                      <li className="page-item"><Link href="#" className="page-link">5</Link></li>
-                      <li className="page-item">
-                        <Link href="#" className="page-link"><FaArrowRight className="" /></Link>
-                      </li>
-                    </ul>
-                  </nav>
+                    ))
+                  )}
                 </div>
-              </div>
+              )}
+
+              {/* Pagination */}
+              {businesses.length > 0 && (
+                <div className="row align-items-center justify-content-center mt-5">
+                  <div className="col-xl-12 col-lg-12 col-md-12">
+                    <nav aria-label="Page navigation example">
+                      <ul className="pagination justify-content-center">
+                        {/* Prev Button */}
+                        <li className={`page-item ${currentPage === 1 ? 'disabled' : ''}`}>
+                          <button
+                            className="page-link"
+                            onClick={() => handlePageChange(currentPage - 1)}
+                            disabled={currentPage === 1}
+                          >
+                            <FaArrowLeft />
+                          </button>
+                        </li>
+
+                        {/* Page Numbers */}
+                        {generatePageNumbers().map((page) => (
+                          <li
+                            key={page}
+                            className={`page-item ${currentPage === page ? 'active' : ''}`}
+                          >
+                            <button
+                              className="page-link"
+                              onClick={() => handlePageChange(page)}
+                            >
+                              {page}
+                            </button>
+                          </li>
+                        ))}
+
+                        {/* Next Button */}
+                        <li className={`page-item ${currentPage === totalPages ? 'disabled' : ''}`}>
+                          <button
+                            className="page-link"
+                            onClick={() => handlePageChange(currentPage + 1)}
+                            disabled={currentPage === totalPages}
+                          >
+                            <FaArrowRight />
+                          </button>
+                        </li>
+                      </ul>
+                    </nav>
+                  </div>
+                </div>
+              )}
+
+
             </div>
           </div>
         </div>
-      </section >
+      </section>
 
       <FooterTop />
       <Footer />
       <BackToTop />
-
     </>
-  )
+  );
 }

@@ -56,21 +56,36 @@ export const compareBusiness = async (businessIds: string[]) => {
     return response.data;
 };
 
+// Get Busiess Feature
+export const getBusinessFeatureList = async () => {
+    const response = await endUserApi.get('/Business/GetBusinessFeatureList');
+    return response.data;
+};
 
-export const getBusinessesAdvancedFilter = async (filterParams: {
-    latitude: any;
-    longitude: any;
-    minDistanceKm: any;
-    maxDistanceKm: any;
-    minPrice: any;
-    maxPrice: any;
-    pageNumber: number;
-}) => {
+// get Bussiness Category List
+export const getBusinessCategoryList = async () => {
+    const response = await endUserApi.get('/Business/GetCategoryList');
+    return response.data;
+};
+
+
+export const getBusinessesListByAdvancedFilter = async (filters: Record<string, any>) => {
     try {
-        const response = await endUserApi.get('/Business/GetBusinessesAdvanced/advanced-filter', {
-            params: filterParams
-        });
+        const queryString = Object.entries(filters)
+            .flatMap(([key, value]) => {
+                if (Array.isArray(value)) {
+                    return value.map(v => `${encodeURIComponent(key)}=${encodeURIComponent(v)}`);
+                }
+                if (value !== undefined && value !== null && value !== '') {
+                    return `${encodeURIComponent(key)}=${encodeURIComponent(value)}`;
+                }
+                return [];
+            })
+            .join('&');
+
+        const response = await endUserApi.get(`/Business/GetBusinessesAdvanced/advanced-filter?${queryString}`);
         return response.data;
+
     } catch (error) {
         console.error('Error fetching advanced filtered businesses:', error);
         throw error;
@@ -84,6 +99,9 @@ const endUserServices = {
     getEventDetailsById,
     getAllBusinessList,
     compareBusiness,
+    getBusinessCategoryList,
+    getBusinessFeatureList,
+    getBusinessesListByAdvancedFilter
 };
 
 export default endUserServices;
