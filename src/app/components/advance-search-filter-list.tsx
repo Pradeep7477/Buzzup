@@ -1,68 +1,202 @@
 'use client';
-import React, { useState } from 'react';
-import { BsFunnel, BsStarFill } from 'react-icons/bs'
+import React, { useState, useEffect } from 'react';
+import { BsFunnel, BsStarFill } from 'react-icons/bs';
 import Link from "next/link";
 import RangeSlider from './range-slider';
 import RangeAdvanceFilterSlider from './range-advance-filter-slider';
+import { getBusinessCategoryList, getBusinessFeatureList } from '@/app/services/endUser-services';
 
-
-import { categoryData } from "@/app/data/data"
-
-
-interface FilterProps {
-    filters: {
-        rating: string;
-        categories: string[];
-        amenities: string[];
-    };
-    setFilters: React.Dispatch<React.SetStateAction<{
-        rating: string;
-        categories: string[];
-        amenities: string[];
-    }>>;
+interface Category {
+    id: string;
+    name: string;
 }
 
+interface Feature {
+    id: string;
+    name: string;
+}
 
-const ListSidebarOne: React.FC<FilterProps> = ({ filters, setFilters }) => {
-    if (!filters) return <p>Loading Filters...</p>;
-    const [priceRange, setPriceRange] = useState<[number, number]>([20, 80]);
+interface FilterProps {
+    onFiltersChange: (filters: any) => void;
+}
 
+const ListSidebarOne: React.FC<FilterProps> = ({ onFiltersChange }) => {
+    const [categories, setCategories] = useState<Category[]>([]);
+    const [features, setFeatures] = useState<Feature[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [geoLoading, setGeoLoading] = useState(true);
+
+    const [selectedRating, setSelectedRating] = useState('all');
+    const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+    const [selectedFeatures, setSelectedFeatures] = useState<string[]>([]);
+    const [priceRange, setPriceRange] = useState<[number, number]>([0, 20000]);
+    const [distanceRange, setDistanceRange] = useState<[number, number]>([0, 50]);
+    const [searchTerm, setSearchTerm] = useState('');
+    const [latitude, setLatitude] = useState<number | null>(null);
+    const [longitude, setLongitude] = useState<number | null>(null);
+
+    // Get user's current location
+    useEffect(() => {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    setLatitude(position.coords.latitude);
+                    setLongitude(position.coords.longitude);
+                    setGeoLoading(false);
+                },
+                (error) => {
+                    console.error("Error getting location:", error);
+                    // Default to India coordinates if geolocation fails
+                    setLatitude(20.5937);
+                    setLongitude(78.9629);
+                    setGeoLoading(false);
+                }
+            );
+        } else {
+            console.log("Geolocation is not supported by this browser.");
+            // Default to India coordinates if geolocation not supported
+            setLatitude(20.5937);
+            setLongitude(78.9629);
+            setGeoLoading(false);
+        }
+    }, []);
+
+    // Fetch categories and features on component mount
+    useEffect(() => {
+        const fetchData = async () => {
+            try {
+                setLoading(true);
+                const [categoriesResponse, featuresResponse] = await Promise.all([
+                    getBusinessCategoryList(),
+                    getBusinessFeatureList()
+                ]);
+
+                if (categoriesResponse?.isSuccessful && categoriesResponse.data) {
+                    setCategories(categoriesResponse.data);
+                }
+
+                if (featuresResponse?.isSuccessful && featuresResponse.data) {
+                    setFeatures(featuresResponse.data);
+                }
+            } catch (error) {
+                console.error('Failed to fetch filter data:', error);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchData();
+    }, []);
+
+    // Trigger API call whenever any filter changes
+    useEffect(() => {
+        if (!geoLoading && latitude !== null && longitude !== null) {
+            applyFilters();
+        }
+    }, [selectedRating, selectedCategories, selectedFeatures, priceRange, distanceRange, searchTerm, geoLoading]);
+
+    // Handle rating change
     const handleRatingChange = (value: string) => {
-        setFilters((prev) => ({ ...prev, rating: value }));
+        setSelectedRating(value);
     };
 
-    const handleCategoryChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const { id, checked } = e.target;
-        setFilters((prev) => {
-            const categories = checked
-                ? [...prev.categories, id]
-                : prev.categories.filter((cat) => cat !== id);
-            return { ...prev, categories };
-        });
+    // Handle category change
+    const handleCategoryChange = (categoryId: string) => {
+        const updatedCategories = selectedCategories.includes(categoryId)
+            ? selectedCategories.filter(id => id !== categoryId)
+            : [...selectedCategories, categoryId];
+
+        setSelectedCategories(updatedCategories);
     };
-    const uniqueCategories = Array.from(new Set(categoryData.map((item) => item.title)));
+
+    // Handle feature change
+    const handleFeatureChange = (featureId: string) => {
+        const updatedFeatures = selectedFeatures.includes(featureId)
+            ? selectedFeatures.filter(id => id !== featureId)
+            : [...selectedFeatures, featureId];
+
+        setSelectedFeatures(updatedFeatures);
+    };
+
+    // Apply filters
+    const applyFilters = () => {
+        if (latitude === null || longitude === null) return;
+
+        const filters = {
+            rating: selectedRating,
+            categories: selectedCategories,
+            amenities: selectedFeatures,
+            priceRange: priceRange,
+            distanceRange: distanceRange,
+            searchTerm: searchTerm.trim(),
+            latitude: latitude,
+            longitude: longitude
+        };
+
+        onFiltersChange(filters);
+    };
+
+    // Clear all filters - Minimal payload version
+    const clearFilters = () => {
+        // Reset all local state
+        setSelectedRating('all');
+        setSelectedCategories([]);
+        setSelectedFeatures([]);
+        setPriceRange([0, 20000]);
+        setDistanceRange([0, 50]);
+        setSearchTerm('');
+
+        // Prepare the minimal filter object with only required fields
+        const filters = {
+            pageNumber: 1,
+            latitude: latitude,
+            longitude: longitude
+        };
+
+        onFiltersChange(filters);
+    };
+    if (loading || geoLoading) {
+        return (
+            <div className="searchingSidebar pe-xl-5">
+                <div className="text-center py-5">
+                    <div className="spinner-border text-primary" role="status">
+                        <span className="visually-hidden">Loading filters...</span>
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
     return (
         <>
             <div className="searchingSidebar pe-xl-5">
-
                 <div className="offcanvas offcanvas-start largeshow" data-bs-scroll="true" tabIndex={-1} id="filterSlider" aria-labelledby="filterSliderLabel">
                     <div className="offcanvas-header border-bottom py-3">
                         <h3 className="h5">Filters</h3>
                         <button type="button" className="btn-close text-sm d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#filterSidebar" aria-label="Close"></button>
                     </div>
                     <div className="offcanvas-body overflow-x-hidden p-4 p-lg-0" id="filterSliderLabel">
-
                         <div className="searchInner">
-
                             <div className="search-inner">
 
+                                {/* Search Box */}
                                 <div className="filter-search-box mb-4">
                                     <div className="form-group form-border mb-0">
-                                        <input type="text" className="form-control" placeholder="Search listing.." />
+                                        <input
+                                            type="text"
+                                            className="form-control"
+                                            placeholder="Search listing.."
+                                            value={searchTerm}
+                                            onChange={(e) => setSearchTerm(e.target.value)}
+                                        />
                                     </div>
                                 </div>
 
+                                {/* Rating Filter */}
                                 <div className="prtsTypes mb-4">
+                                    <div className="filtersearch-title">
+                                        <h6 className="mb-2 lh-base text-sm text-uppercase fw-medium">Rating</h6>
+                                    </div>
                                     <div className="filterButton">
                                         {['all', '3', '4', '5'].map((rating) => (
                                             <div className="filterFlex" key={rating}>
@@ -71,7 +205,7 @@ const ListSidebarOne: React.FC<FilterProps> = ({ filters, setFilters }) => {
                                                     className="btn-check"
                                                     name="ratingsfilter"
                                                     id={`rating-${rating}`}
-                                                    checked={filters.rating === rating}
+                                                    checked={selectedRating === rating}
                                                     onChange={() => handleRatingChange(rating)}
                                                 />
                                                 <label className="btn" htmlFor={`rating-${rating}`}>
@@ -83,36 +217,44 @@ const ListSidebarOne: React.FC<FilterProps> = ({ filters, setFilters }) => {
                                     </div>
                                 </div>
 
+                                {/* Categories Filter */}
                                 <div className="filter-search-box mb-4">
                                     <div className="filtersearch-title">
                                         <h6 className="mb-2 lh-base text-sm text-uppercase fw-medium">Categories</h6>
                                     </div>
                                     <div className="row align-items-center justify-content-between gy-2">
                                         <div className="col-xl-12 col-lg-12 col-md-12">
-                                            <div className="d-flex align-items-center justify-content-center flex-wrap gap-2 mb-3">
-                                                {uniqueCategories.map((category) => (
-                                                    <div className="form-checks flex-fill" key={category}>
-                                                        <input
-                                                            type="checkbox"
-                                                            className="btn-check"
-                                                            id={category}
-                                                            checked={filters.categories.includes(category)}
-                                                            onChange={handleCategoryChange}
-                                                        />
-                                                        <label
-                                                            className="btn btn-sm btn-secondary rounded-1 fw-medium full-width"
-                                                            htmlFor={category}
-                                                        >
-                                                            {category}
-                                                        </label>
-                                                    </div>
-                                                ))}
-                                            </div>
+                                            {categories.length === 0 ? (
+                                                <div className="text-center py-2">
+                                                    <small className="text-muted">Loading categories...</small>
+                                                </div>
+                                            ) : (
+                                                <div className="d-flex align-items-center justify-content-center flex-wrap gap-2 mb-3">
+                                                    {categories.map((category) => (
+                                                        <div className="form-checks flex-fill" key={category.id}>
+                                                            <input
+                                                                type="checkbox"
+                                                                className="btn-check"
+                                                                id={`category-${category.id}`}
+                                                                checked={selectedCategories.includes(category.id)}
+                                                                onChange={() => handleCategoryChange(category.id)}
+                                                            />
+                                                            <label
+                                                                className="btn btn-sm btn-secondary rounded-1 fw-medium full-width"
+                                                                htmlFor={`category-${category.id}`}
+                                                                title={category.name}
+                                                            >
+                                                                {category.name}
+                                                            </label>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            )}
                                         </div>
                                     </div>
                                 </div>
 
-
+                                {/* Price Range Filter */}
                                 <div className="filter-search-box mb-4">
                                     <div className="filtersearch-title">
                                         <h6 className="mb-2 lh-base text-sm text-uppercase fw-medium">
@@ -121,7 +263,15 @@ const ListSidebarOne: React.FC<FilterProps> = ({ filters, setFilters }) => {
                                     </div>
                                     <div className="row align-items-center justify-content-between">
                                         <div className="col-12">
-                                            <RangeAdvanceFilterSlider value={priceRange} onChange={setPriceRange} />
+                                            <RangeAdvanceFilterSlider
+                                                value={priceRange}
+                                                onChange={(newRange) => {
+                                                    setPriceRange(newRange);
+                                                }}
+                                                min={0}
+                                                max={100000}
+                                                step={50}
+                                            />
                                         </div>
                                     </div>
                                 </div>
@@ -135,102 +285,80 @@ const ListSidebarOne: React.FC<FilterProps> = ({ filters, setFilters }) => {
                                     </div>
                                     <div className="row align-items-center justify-content-between">
                                         <div className="col-12">
-                                            <RangeSlider />
+                                            <RangeSlider
+                                                value={distanceRange}
+                                                onChange={(newRange) => {
+                                                    setDistanceRange(newRange);
+                                                }}
+                                                min={0}
+                                                max={100}
+                                                step={5}
+                                            />
                                         </div>
                                     </div>
                                 </div>
 
+                                {/* Amenities/Features Filter */}
                                 <div className="filter-search-box mb-4">
                                     <div className="filtersearch-title">
                                         <h6 className="mb-2 lh-base text-sm text-uppercase fw-medium">Amenities</h6>
                                     </div>
                                     <div className="row align-items-center justify-content-between gy-2">
-
-                                        <div className="col-6">
-                                            <div className="form-check">
-                                                <input className="form-check-input" type="checkbox" id="aircondition" />
-                                                <label className="form-check-label" htmlFor="aircondition">Air Condition</label>
+                                        {features.length === 0 ? (
+                                            <div className="col-12 text-center py-2">
+                                                <small className="text-muted">Loading amenities...</small>
                                             </div>
-                                        </div>
-
-                                        <div className="col-6">
-                                            <div className="form-check">
-                                                <input className="form-check-input" type="checkbox" id="liveMusic" />
-                                                <label className="form-check-label" htmlFor="liveMusic">Live Music</label>
-                                            </div>
-                                        </div>
-
-                                        <div className="col-6">
-                                            <div className="form-check">
-                                                <input className="form-check-input" type="checkbox" id="djSetup" />
-                                                <label className="form-check-label" htmlFor="djSetup">DJ Setup</label>
-                                            </div>
-                                        </div>
-
-                                        <div className="col-6">
-                                            <div className="form-check">
-                                                <input className="form-check-input" type="checkbox" id="danceFloor" />
-                                                <label className="form-check-label" htmlFor="danceFloor">Dance Floor</label>
-                                            </div>
-                                        </div>
-
-                                        <div className="col-6">
-                                            <div className="form-check">
-                                                <input className="form-check-input" type="checkbox" id="parking" />
-                                                <label className="form-check-label" htmlFor="parking">Parking</label>
-                                            </div>
-                                        </div>
-
-                                        <div className="col-6">
-                                            <div className="form-check">
-                                                <input className="form-check-input" type="checkbox" id="smokingArea" />
-                                                <label className="form-check-label" htmlFor="smokingArea">Smoking Area</label>
-                                            </div>
-                                        </div>
-
-                                        <div className="col-6">
-                                            <div className="form-check">
-                                                <input className="form-check-input" type="checkbox" id="cocktails" />
-                                                <label className="form-check-label" htmlFor="cocktails">Signature Cocktails</label>
-                                            </div>
-                                        </div>
-
-                                        <div className="col-6">
-                                            <div className="form-check">
-                                                <input className="form-check-input" type="checkbox" id="ladiesNight" />
-                                                <label className="form-check-label" htmlFor="ladiesNight">Ladies Night</label>
-                                            </div>
-                                        </div>
-
-                                        <div className="col-6">
-                                            <div className="form-check">
-                                                <input className="form-check-input" type="checkbox" id="karaoke" />
-                                                <label className="form-check-label" htmlFor="karaoke">Karaoke</label>
-                                            </div>
-                                        </div>
-
-                                        <div className="col-6">
-                                            <div className="form-check">
-                                                <input className="form-check-input" type="checkbox" id="valetService" />
-                                                <label className="form-check-label" htmlFor="valetService">Valet Service</label>
-                                            </div>
-                                        </div>
-
+                                        ) : (
+                                            features.map((feature) => (
+                                                <div className="col-6" key={feature.id}>
+                                                    <div className="form-check">
+                                                        <input
+                                                            className="form-check-input"
+                                                            type="checkbox"
+                                                            id={`feature-${feature.id}`}
+                                                            checked={selectedFeatures.includes(feature.id)}
+                                                            onChange={() => handleFeatureChange(feature.id)}
+                                                        />
+                                                        <label
+                                                            className="form-check-label"
+                                                            htmlFor={`feature-${feature.id}`}
+                                                            title={feature.name}
+                                                        >
+                                                            {feature.name}
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            ))
+                                        )}
                                     </div>
                                 </div>
 
-
-                                <div className="form-group filter_button mb-0">
-                                    <button type="submit" className="btn btn-primary fw-medium full-width">Save & Update</button>
+                                {/* Filter Action Buttons */}
+                                <div className="form-group mb-3">
+                                    <button
+                                        type="button"
+                                        className="btn btn-outline-secondary fw-medium full-width"
+                                        onClick={clearFilters}
+                                    >
+                                        Clear All Filters
+                                    </button>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-            <Link href="#filterSlider" data-bs-toggle="offcanvas" data-bs-target="#filterSlider" aria-controls="filterSlider" className="fixed-bottom z-sticky d-lg-none filterButtons"><BsFunnel className="" />Filter Options</Link>
+            <Link
+                href="#filterSlider"
+                data-bs-toggle="offcanvas"
+                data-bs-target="#filterSlider"
+                aria-controls="filterSlider"
+                className="fixed-bottom z-sticky d-lg-none filterButtons"
+            >
+                <BsFunnel className="" />Filter Options
+            </Link>
         </>
+    );
+};
 
-    )
-}
 export default ListSidebarOne;

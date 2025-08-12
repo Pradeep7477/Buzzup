@@ -163,7 +163,7 @@ export default function FilterTwo() {
                                 <div className="card rounded-3">
                                     <div className="card-body">
                                         <p className="fw-medium">Price Range in $ USD</p>
-                                       <RangeSlider/>	
+                                       {/* <RangeSlider/>	 */}
                                     </div>
                                 </div>
                             </div>
@@ -177,7 +177,7 @@ export default function FilterTwo() {
                                 <div className="card rounded-3">
                                     <div className="card-body">
                                         <p className="fw-medium">Distance Filter Show in Km</p>
-                                        <RangeSlider/>
+                                        {/* <RangeSlider/> */}
                                     </div>
                                 </div>
                             </div>
@@ -357,7 +357,7 @@ export default function FilterTwo() {
                             <div className="filtersearch-title"><h6 className="mb-2 lh-base text-sm text-uppercase fw-medium">Price Range in USD</h6></div>
                             <div className="row align-items-center justify-content-between">
                                 <div className="col-12">
-                                    <RangeSlider/>
+                                    {/* <RangeSlider/> */}
                                 </div>
                             </div>
                         </div>
@@ -366,7 +366,7 @@ export default function FilterTwo() {
                             <div className="filtersearch-title"><h6 className="mb-2 lh-base text-sm text-uppercase fw-medium">Distance Filter in Km</h6></div>
                             <div className="row align-items-center justify-content-between">
                                 <div className="col-12">
-                                    <RangeSlider/>
+                                    {/* <RangeSlider/> */}
                                 </div>
                             </div>
                         </div>
