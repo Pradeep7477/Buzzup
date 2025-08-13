@@ -11,7 +11,7 @@ const axiosInstance = axios.create({
 // Request interceptor
 axiosInstance.interceptors.request.use(
     (config) => {
-        
+
         if (typeof window !== 'undefined') {
             const token = localStorage.getItem('authToken');
             if (token) {
@@ -23,7 +23,7 @@ axiosInstance.interceptors.request.use(
         } else {
             console.warn('Running on server side - token not available');
         }
-        
+
         return config;
     },
     (error) => {
@@ -43,16 +43,16 @@ axiosInstance.interceptors.response.use(
         console.error('Method:', error.config?.method?.toUpperCase());
         console.error('Request Headers:', error.config?.headers);
         console.error('Response Data:', error.response?.data);
-        
+
         if (error.response?.status === 401) {
             console.error('Unauthorized access - Token might be invalid or expired');
-        
+
             if (typeof window !== 'undefined') {
                 localStorage.removeItem('authToken');
-                
+
             }
         }
-        
+
         return Promise.reject(error);
     }
 );

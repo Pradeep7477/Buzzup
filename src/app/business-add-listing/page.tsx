@@ -103,6 +103,7 @@ type FormData = {
         applicableCategories?: string[];
         applicableItems?: string[];
     }[];
+    businessStatus: string;
 };
 
 type MenuItem = {
@@ -268,7 +269,8 @@ function BusinessAddListingContent() {
             workingHoursReq: [],
             menuItemsReq: [],
             isCoupon: false,
-            businessCouponReqs: []
+            businessCouponReqs: [],
+            businessStatus: '',
         }
     });
 
@@ -548,110 +550,163 @@ function BusinessAddListingContent() {
         }
     }, [isCouponChecked, setValue]);
 
-    useEffect(() => {
-        const fetchInitialData = async () => {
-            try {
-                // Fetch dropdown options in parallel
-                const [features, businessTypes, menuCategories] = await Promise.all([
-                    getBusinessFeatureList(),
-                    getBusinessCategoryList(),
-                    getBusinessMenuCategoryList()
-                ]);
-
-                // Set options
-                setFeatureOptions(features.map((f: any) => ({
-                    value: f.id,
-                    label: f.name
-                })));
-
-                setBusinessTypeOptions(businessTypes.map((b: any) => ({
-                    value: b.id,
-                    label: b.name
-                })));
-
-                setmenuCategoryOptions(menuCategories.map((m: any) => ({
-                    value: m.id,
-                    label: m.name
-                })));
-
-                if (id && typeof id === 'string') {
-                    setBusinessId(id);
-                    setIsEditMode(true);
-
-                    // Fetch business details
-                    const response = await adminServices.getBusinessDetailsById(id);
-                    if (response) {
-                        const business = response;
-
-                        // Map API response to form values
-                        const formValues: Partial<FormData> = {
-                            name: business.name,
-                            businessTypeId: business.businessTypeId,
-                            keywords: business.keywords || '',
-                            about: business.about,
-                            firstName: business.firstName,
-                            lastName: business.lastName,
-                            email: business.email,
-                            mobileNumber: business.mobileNumber,
-                            websiteURL: business.websiteURL,
-                            socialMediaURL: business.socialMediaURL,
-                            secondaryContactNumber: business.secondaryContactNumber,
-                            businessAddressReq: {
-                                ...business.businessAddress
-                            },
-                            featuresId: business.features.map((f: any) => f.id),
-                            logoImageUrl: business.logoImageUrl,
-                            backgroundImage: business.backgroundImage,
-                            galleryImage: business.galleryImage,
-                            is24x7: business.is24x7,
-                            workingHoursReq: business.workingHours,
-                            menuItemsReq: business.menuItems.map((item: any) => ({
-                                categoryId: item.categoryId,
-                                itemName: item.itemName,
-                                itemPrice: item.itemPrice,
-                                menuImage: item.menuImage
-                            })),
-                            isCoupon: business.isCoupon,
-                        };
-
-                        // Add coupons if they exist
-                        if (business.businessCoupon && business.businessCoupon.length > 0) {
-                            formValues.businessCouponReqs = business.businessCoupon.map((coupon: any) => ({
-                                id: coupon.id,
-                                code: coupon.code,
-                                discountType: coupon.discountType,
-                                discountValue: coupon.discountValue,
-                                couponImage: coupon.couponImage,
-                                maxDiscountAmount: coupon.maxDiscountAmount,
-                                minOrderAmount: coupon.minOrderAmount,
-                                validFrom: coupon.validFrom.split('T')[0],
-                                validUntil: coupon.validUntil.split('T')[0],
-                                applicableCategories: coupon.applicableCategories,
-                                applicableItems: coupon.applicableItems
-                            }));
-                        }
-
-                        // Reset form with fetched values
-                        reset(formValues as FormData);
-                    }
-                }
-            } catch (error) {
-                console.error('Initial data loading failed:', error);
-                setErrorMessage('Failed to load business data');
-            } finally {
-                setIsLoading(false);
-            }
-        };
-
-        fetchInitialData();
-    }, [id, reset]);
-
-    const onSubmit = async (data: FormData) => {
+   useEffect(() => {
+    const fetchInitialData = async () => {
         try {
-            debugger
+            // Fetch dropdown options in parallel
+            const [features, businessTypes, menuCategories] = await Promise.all([
+                getBusinessFeatureList(),
+                getBusinessCategoryList(),
+                getBusinessMenuCategoryList()
+            ]);
+
+            // Set options
+            setFeatureOptions(features.map((f: any) => ({
+                value: f.id,
+                label: f.name
+            })));
+
+            setBusinessTypeOptions(businessTypes.map((b: any) => ({
+                value: b.id,
+                label: b.name
+            })));
+
+            setmenuCategoryOptions(menuCategories.map((m: any) => ({
+                value: m.id,
+                label: m.name
+            })));
+
+            if (id && typeof id === 'string') {
+                setBusinessId(id);
+                setIsEditMode(true);
+
+                // Fetch business details
+                const response = await adminServices.getBusinessDetailsById(id);
+                if (response) {
+                    const business = response;
+
+                    // Map API response to form values
+                    const formValues: Partial<FormData> = {
+                        name: business.name,
+                        businessTypeId: business.businessTypeId,
+                        keywords: business.keywords || '',
+                        about: business.about,
+                        firstName: business.firstName,
+                        lastName: business.lastName,
+                        email: business.email,
+                        mobileNumber: business.mobileNumber,
+                        websiteURL: business.websiteURL,
+                        socialMediaURL: business.socialMediaURL,
+                        secondaryContactNumber: business.secondaryContactNumber,
+                        businessAddressReq: {
+                            ...business.businessAddress
+                        },
+                        featuresId: business.features ? business.features.map((f: any) => f.id) : [], // Added null check
+                        logoImageUrl: business.logoImageUrl,
+                        backgroundImage: business.backgroundImage,
+                        galleryImage: business.galleryImage,
+                        is24x7: business.is24x7,
+                        workingHoursReq: business.workingHours,
+                        menuItemsReq: business.menuItems ? business.menuItems.map((item: any) => ({
+                            categoryId: item.categoryId,
+                            itemName: item.itemName,
+                            itemPrice: item.itemPrice,
+                            menuImage: item.menuImage
+                        })) : [], // Added null check for menuItems
+                        isCoupon: business.isCoupon,
+                        businessStatus: business.businessStatusId,
+                    };
+
+                    // Add coupons if they exist
+                    if (business.businessCoupon && business.businessCoupon.length > 0) {
+                        formValues.businessCouponReqs = business.businessCoupon.map((coupon: any) => ({
+                            id: coupon.id,
+                            code: coupon.code,
+                            discountType: coupon.discountType,
+                            discountValue: coupon.discountValue,
+                            couponImage: coupon.couponImage,
+                            maxDiscountAmount: coupon.maxDiscountAmount,
+                            minOrderAmount: coupon.minOrderAmount,
+                            validFrom: coupon.validFrom.split('T')[0],
+                            validUntil: coupon.validUntil.split('T')[0],
+                            applicableCategories: coupon.applicableCategories,
+                            applicableItems: coupon.applicableItems
+                        }));
+                    }
+
+                    // Reset form with fetched values
+                    reset(formValues as FormData);
+                }
+            }
+        } catch (error) {
+            console.error('Initial data loading failed:', error);
+            setErrorMessage('Failed to load business data');
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    fetchInitialData();
+}, [id, reset]);
+
+    const BUSINESS_STATUS = {
+        DRAFT: '688c97065b2b885e6c987251',
+        PENDING_APPROVAL: '688c971d5b2b885e6c987252'
+    };
+
+    const submitDraft = async (data: FormData) => {
+        try {
             setSubmitting(true);
             setSuccessMessage('');
             setErrorMessage('');
+            const payload = {
+                ...data, 
+                businessStatus: BUSINESS_STATUS.DRAFT,
+                isDraft: true,
+                workingHoursReq: data.workingHoursReq || [],
+                menuItemsReq: data.menuItemsReq || [],
+                businessCouponReqs: data.businessCouponReqs || [],
+                featuresId: data.featuresId || [],
+                galleryImage: data.galleryImage || [],
+                businessAddressReq: {
+                    address: data.businessAddressReq?.address || '',
+                    city: data.businessAddressReq?.city || '',
+                    stateId: data.businessAddressReq?.stateId || '',
+                    countryId: data.businessAddressReq?.countryId || '',
+                    zipcode: data.businessAddressReq?.zipcode || '',
+                    longitude: data.businessAddressReq?.longitude || 0,
+                    latitude: data.businessAddressReq?.latitude || 0
+                }
+            };
+
+            // console.log('Draft payload:', payload);
+
+            let response;
+            if (isEditMode && businessId) {
+                response = await adminServices.updateBusiness({ ...payload, id: businessId });
+            } else {
+                response = await adminServices.createBusiness(payload);
+            }
+
+            if (response?.isSuccessful) {
+                SweetAlertService.success({ message: response.messageDetail?.message });
+                router.push('/bussiness-list');
+            }
+        } catch (error) {
+            console.error('Draft submission error:', error);
+            setErrorMessage('Failed to save draft. Please try again.');
+        } finally {
+            setSubmitting(false);
+        }
+    };
+
+    // Update your submitForm function
+    const onSubmit = async (data: FormData) => {
+        try {
+            setSubmitting(true);
+            setSuccessMessage('');
+            setErrorMessage('');
+
             let payload;
             if (isEditMode && businessId) {
                 const {
@@ -671,14 +726,16 @@ function BusinessAddListingContent() {
                     updaetWorkingHoursReq: workingHoursReq,
                     updatemenuItemsReq: menuItemsReq,
                     updatebusinessCouponReqs: businessCouponReqs,
+                    businessStatus: BUSINESS_STATUS.PENDING_APPROVAL
                 };
             } else {
                 payload = {
                     ...data,
+                    businessStatus: BUSINESS_STATUS.PENDING_APPROVAL
                 };
             }
 
-            console.log(`${isEditMode ? 'Update' : 'Create'} payload:`, payload);
+            // console.log(`${isEditMode ? 'Update' : 'Create'} payload:`, payload);
 
             let response;
             if (isEditMode && businessId) {
@@ -686,9 +743,9 @@ function BusinessAddListingContent() {
             } else {
                 response = await adminServices.createBusiness(payload);
             }
-            debugger
+
             if (response?.isSuccessful) {
-                SweetAlertService.success({ message: response.messageDetail?.message })
+                SweetAlertService.success({ message: response.messageDetail?.message });
                 router.push('/bussiness-list');
             }
         } catch (error) {
@@ -699,10 +756,71 @@ function BusinessAddListingContent() {
         }
     };
 
+    // Create validation functions
+    const validateDraft = (data: FormData): string | null => {
+        if (!data.name) return "Business Name is required";
+        if (!data.businessTypeId) return "Business Category is required";
+        if (!data.email) return "Email is required";
+        if (!data.firstName) return "First Name is required";
+        if (!data.lastName) return "Last Name is required";
+        return null;
+    };
+
+    const validateFull = (data: FormData): string | null => {
+        const draftError = validateDraft(data);
+        if (draftError) return draftError;
+
+        if (!data.about) return "Description is required";
+        if (!data.mobileNumber) return "Primary Contact Number is required";
+        if (!data.businessAddressReq?.address) return "Address is required";
+        if (!data.businessAddressReq?.city) return "City is required";
+        if (!data.businessAddressReq?.stateId) return "State is required";
+        if (!data.businessAddressReq?.countryId) return "Country is required";
+        if (!data.businessAddressReq?.zipcode) return "Zip Code is required";
+
+        // Add any other required field validations...
+        if (!data.workingHoursReq || data.workingHoursReq.length === 0) {
+            return "Working hours are required";
+        }
+
+        return null;
+    };
+
+    // Create handlers using handleSubmit
+    const handleSaveDraft = handleSubmit(async (data) => {
+        const error = validateDraft(data);
+        if (error) {
+            SweetAlertService.error(error);
+            return;
+        }
+        await submitDraft(data);
+    });
+
+    const handleSubmitForApproval = handleSubmit(async (data) => {
+        const error = validateFull(data);
+        if (error) {
+            SweetAlertService.error(error);
+            return;
+        }
+        await onSubmit(data);
+    });
+
+    const [isDraftMode, setIsDraftMode] = useState(false);
+    const onDraftClick = () => {
+        setIsDraftMode(true);
+        handleSaveDraft();
+    };
+
+    const onApprovalClick = () => {
+        setIsDraftMode(false);
+        handleSubmitForApproval();
+    };
+
     const renderError = (error: FieldError | Merge<FieldError, FieldErrorsImpl<any>> | undefined) => {
         if (!error) return null;
         return <div className="invalid-feedback">{error.message as React.ReactNode}</div>;
     };
+
 
     return (
         <>
@@ -730,7 +848,7 @@ function BusinessAddListingContent() {
                                         </div>
                                     )}
 
-                                    <form onSubmit={handleSubmit(onSubmit)}>
+                                    <form>
 
                                         <div className="row align-items-start g-4 mb-lg-5 mb-4">
                                             <div className="col-xl-12 col-lg-12 col-md-12">
@@ -748,7 +866,7 @@ function BusinessAddListingContent() {
                                                                         maxLength={200}
                                                                         className={`form-control rounded ${errors.name ? 'is-invalid' : ''}`}
                                                                         placeholder="Enter Business Name"
-                                                                        {...register('name', { required: 'Business Name is required.' })}
+                                                                        {...register('name', { required: !isDraftMode && 'Business Name is required.' })}
                                                                     />
                                                                     {renderError(errors.name)}
                                                                 </div>
@@ -762,7 +880,7 @@ function BusinessAddListingContent() {
                                                                         maxLength={100}
                                                                         className={`form-control rounded ${errors.firstName ? 'is-invalid' : ''}`}
                                                                         placeholder="First Name"
-                                                                        {...register('firstName', { required: 'First name is required.' })}
+                                                                        {...register('firstName', { required: !isDraftMode && 'First name is required.' })}
                                                                     />
                                                                     {renderError(errors.firstName)}
                                                                 </div>
@@ -776,7 +894,7 @@ function BusinessAddListingContent() {
                                                                         maxLength={50}
                                                                         className={`form-control rounded ${errors.lastName ? 'is-invalid' : ''}`}
                                                                         placeholder="Last Name"
-                                                                        {...register('lastName', { required: 'Last name is required.' })}
+                                                                        {...register('lastName', { required: !isDraftMode && 'Last name is required.' })}
                                                                     />
                                                                     {renderError(errors.lastName)}
                                                                 </div>
@@ -791,7 +909,7 @@ function BusinessAddListingContent() {
                                                                         className={`form-control rounded ${errors.email ? 'is-invalid' : ''}`}
                                                                         placeholder="Email Address"
                                                                         {...register('email', {
-                                                                            required: 'Email is required.',
+                                                                            required: !isDraftMode && 'Email is required.',
                                                                             pattern: {
                                                                                 value: /^\S+@\S+$/i,
                                                                                 message: 'Invalid email format.'
@@ -811,7 +929,7 @@ function BusinessAddListingContent() {
                                                                         className={`form-control rounded ${errors.mobileNumber ? 'is-invalid' : ''}`}
                                                                         placeholder="Mobile Number"
                                                                         {...register('mobileNumber', {
-                                                                            required: 'Primary contact number is required.',
+                                                                            required: !isDraftMode && 'Primary contact number is required.',
                                                                             pattern: {
                                                                                 value: /^[0-9]{10}$/,
                                                                                 message: 'Invalid contact number.'
@@ -892,7 +1010,7 @@ function BusinessAddListingContent() {
                                                                             placeholder="Select Category"
                                                                             options={businessTypeOptions}
                                                                             className={`categories form-control ${errors.businessTypeId ? 'is-invalid' : ''}`}
-                                                                            {...register('businessTypeId', { required: `Business's Category is required.` })}
+                                                                            {...register('businessTypeId', { required: !isDraftMode && `Business's Category is required.` })}
                                                                             onChange={(selected) => {
                                                                                 if (selected) {
                                                                                     setValue('businessTypeId', selected.value, { shouldValidate: true });
@@ -926,7 +1044,7 @@ function BusinessAddListingContent() {
                                                                         maxLength={1500}
                                                                         placeholder="Describe your business"
                                                                         {...register('about', {
-                                                                            required: 'Description is required.',
+                                                                            required: !isDraftMode && 'Description is required.',
                                                                             minLength: {
                                                                                 value: 50,
                                                                                 message: 'Description should be at least 50 characters.'
@@ -958,7 +1076,7 @@ function BusinessAddListingContent() {
                                                                         maxLength={200}
                                                                         className={`form-control rounded ${errors.businessAddressReq?.address ? 'is-invalid' : ''}`}
                                                                         placeholder="202 Near houset market"
-                                                                        {...register('businessAddressReq.address', { required: 'Address is required.' })}
+                                                                        {...register('businessAddressReq.address', { required: !isDraftMode && 'Address is required.' })}
                                                                     />
                                                                     {renderError(errors.businessAddressReq?.address)}
                                                                 </div>
@@ -972,7 +1090,7 @@ function BusinessAddListingContent() {
                                                                             options={cityOptions}
                                                                             placeholder="Select City"
                                                                             className={`location form-control ${errors.businessAddressReq?.city ? 'is-invalid' : ''}`}
-                                                                            {...register('businessAddressReq.city', { required: 'City is required.' })}
+                                                                            {...register('businessAddressReq.city', { required: !isDraftMode && 'City is required.' })}
                                                                             onChange={(selected) => {
                                                                                 if (selected) {
                                                                                     setValue('businessAddressReq.city', selected.label, { shouldValidate: true });
@@ -993,7 +1111,7 @@ function BusinessAddListingContent() {
                                                                             options={stateOptions}
                                                                             placeholder="Select State"
                                                                             className={`location form-control ${errors.businessAddressReq?.stateId ? 'is-invalid' : ''}`}
-                                                                            {...register('businessAddressReq.stateId', { required: 'State is required.' })}
+                                                                            {...register('businessAddressReq.stateId', { required: !isDraftMode && 'State is required.' })}
                                                                             onChange={(selected) => {
                                                                                 if (selected) {
                                                                                     setValue('businessAddressReq.stateId', selected.value, { shouldValidate: true });
@@ -1014,7 +1132,7 @@ function BusinessAddListingContent() {
                                                                             options={countryOptions}
                                                                             placeholder="Select Country"
                                                                             className={`location form-control ${errors.businessAddressReq?.countryId ? 'is-invalid' : ''}`}
-                                                                            {...register('businessAddressReq.countryId', { required: 'Country is required.' })}
+                                                                            {...register('businessAddressReq.countryId', { required: !isDraftMode && 'Country is required.' })}
                                                                             onChange={(selected) => {
                                                                                 if (selected) {
                                                                                     setValue('businessAddressReq.countryId', selected.value, { shouldValidate: true });
@@ -1036,7 +1154,7 @@ function BusinessAddListingContent() {
                                                                         className={`form-control rounded ${errors.businessAddressReq?.zipcode ? 'is-invalid' : ''}`}
                                                                         placeholder="Zip Code"
                                                                         {...register('businessAddressReq.zipcode', {
-                                                                            required: 'Zip code is required.',
+                                                                            required: !isDraftMode && 'Zip code is required.',
                                                                             pattern: {
                                                                                 value: /^[0-9]+$/,
                                                                                 message: 'Zip code should contain only numbers.',
@@ -1065,7 +1183,7 @@ function BusinessAddListingContent() {
                                                                         className={`form-control rounded ${errors.businessAddressReq?.longitude ? 'is-invalid' : ''}`}
                                                                         placeholder="Longitude"
                                                                         {...register('businessAddressReq.longitude', {
-                                                                            required: 'Longitude is required.',
+                                                                            required: !isDraftMode && 'Longitude is required.',
                                                                             valueAsNumber: true
                                                                         })}
                                                                     />
@@ -1082,7 +1200,7 @@ function BusinessAddListingContent() {
                                                                         className={`form-control rounded ${errors.businessAddressReq?.latitude ? 'is-invalid' : ''}`}
                                                                         placeholder="Latitude"
                                                                         {...register('businessAddressReq.latitude', {
-                                                                            required: 'Latitude is required.',
+                                                                            required: !isDraftMode && 'Latitude is required.',
                                                                             valueAsNumber: true
                                                                         })}
                                                                     />
@@ -1373,7 +1491,7 @@ function BusinessAddListingContent() {
                                                                                         </td>
                                                                                         <td>{item.itemName}</td>
                                                                                         <td>{menuCategoryOptions.find(m => m.value === item.categoryId)?.label}</td>
-                                                                                        <td>${item.itemPrice.toFixed(2)}</td>
+                                                                                        <td>₹{item.itemPrice.toFixed(2)}</td>
                                                                                         <td>
                                                                                             <button
                                                                                                 type="button"
@@ -1665,17 +1783,28 @@ function BusinessAddListingContent() {
                                         </div>
 
                                         <div className="row align-items-start g-4 mb-lg-5 mb-4">
-                                            <div className="col-xl-12 col-lg-12 col-md-12">
+                                            <div className="col-xl-12 col-lg-12 col-md-12 d-flex gap-3">
                                                 <button
-                                                    type="submit"
+                                                    type="button"
+                                                    onClick={onDraftClick}
+                                                    className="btn btn-outline-primary rounded-pill fw-medium"
+                                                    disabled={submitting}
+                                                >
+                                                    {submitting ? 'Saving...' : 'Save as Draft'}
+                                                </button>
+
+                                                <button
+                                                    type="button"
+                                                    onClick={onApprovalClick}
                                                     className="btn btn-primary rounded-pill fw-medium"
                                                     disabled={submitting}
                                                 >
-                                                    {submitting ? 'Submitting...' : 'Publish & Preview'}
+                                                    {submitting ? 'Submitting...' : 'Submit For Approval'}
                                                     {!submitting && <BsArrowRightCircle className="ms-2" />}
                                                 </button>
                                             </div>
                                         </div>
+
                                     </form>
 
                                     <div className="row align-items-start g-4">
