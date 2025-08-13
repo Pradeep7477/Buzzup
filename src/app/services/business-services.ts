@@ -1,28 +1,22 @@
-import axios from "axios";
+import axiosInstance from "./axios-Instance";
 
 
-const businessApi = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_BASE_API_URL,
-  headers: {
-    'Content-Type': 'application/json',
-    Accept: 'application/json',
-  },
-});
+
 
 const getBusinessById = async (businessId: string) => {
-  const response = await businessApi.get(`/Business/GetBussinessById`, {
+  const response = await axiosInstance.get(`/Business/GetBussinessById`, {
     params: { businessId },
   });
   return response.data.data;
 };
 
 const getBusinessList = async () => {
-  const response = await businessApi.get(`/Business/GetBusinessList`);
+  const response = await axiosInstance.get(`/Business/GetBusinessList`);
   return response.data.data;
 };
 
 const GetMatchingBusinessList = async (id: number) => {
-  const response = await businessApi.get(`/Business/GetMatchingBusinessList?businessTypeId=${id}`);
+  const response = await axiosInstance.get(`/Business/GetMatchingBusinessList?businessTypeId=${id}`);
     return response.data.data;
 }
 

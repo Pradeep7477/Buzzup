@@ -80,7 +80,7 @@ export default function AdminSidebar() {
                                 <li className={`${current === '/query' ? 'active' : ''}`}>
                                     <Link href="/query" className="d-flex">
                                         <BsYelp className="me-1 align-self-center" />
-                                        query List
+                                        Query List
                                     </Link>
                                 </li>
 
