@@ -98,6 +98,17 @@ export const getAllQueryList = async () => {
     return response.data.data;
 };
 
+// Get All Business and Admin Status List
+export const GetBusinessStatusList = async () => {
+    const response = await axiosInstance.get('/Master/GetBusinessStatusList');
+    return response.data.data;
+};
+
+//Post Change status  Business and admin listing 
+export const UpdateBusinessStatus = async (businessId: string, statusId:string) => {
+    const response = await axiosInstance.post(`/Business/UpdateBusinessStatus?businessId=${businessId}&statusId=${statusId}`);
+    return response.data;
+};
 
 
 // Export services

@@ -8,11 +8,33 @@ import AdminNavbar from '../components/navbar/admin-navbar';
 import AdminSidebar from '../components/admin/admin-sidebar';
 import BackToTop from '../components/back-to-top';
 
-import { BsCheck2Circle, BsPatchPlus, BsStarFill, BsStarHalf, BsX } from 'react-icons/bs';
-import { FaHeart } from 'react-icons/fa6';
+import { BsCheck2, BsCheck2Circle, BsFileText, BsGearFill, BsPatchCheck, BsPatchPlus, BsSend, BsStarFill, BsStarHalf, BsX } from 'react-icons/bs';
+import { FaArrowLeft, FaArrowRight, FaHeart } from 'react-icons/fa6';
 
 import { getBusinessList } from '../services/business-services';
+import { GetBusinessStatusList } from '../services/admin-services';
+import { UpdateBusinessStatus } from '../services/admin-services';
+import SweetAlertService from '../services/SweetAlertService';
+import { AxiosError } from "axios";
 const falbackImage = '/img/black-bacardi.jpeg'
+
+
+const getStatusIcon = (label: string) => {
+  switch (label?.toLowerCase()) {
+    case "live":
+      return <BsPatchCheck className="me-1" />;
+    case "draft":
+      return <BsFileText className="me-1" />;
+    case "rejected":
+      return <BsX className="me-1" />;
+    case "approved":
+      return <BsCheck2 className="me-1" />;
+    case "submit for approval":
+      return <BsSend className="me-1" />;
+    default:
+      return null;
+  }
+};
 
 interface Business {
   id: string;
@@ -22,24 +44,144 @@ interface Business {
     city: string;
   };
   featuresId: string[];
+  businessStatusName: string
 }
 
 export default function MyListings() {
-  const [current, setCurrent] = useState('');
+  const [current, setCurrent] = useState("");
   const [businesses, setBusinesses] = useState<Business[]>([]);
+  const [statusList, setStatusList] = useState<any[]>([]);
 
+  const [searchTerm, setSearchTerm] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 5;
+  const [searchQuery, setSearchQuery] = useState("");
+  const [locationQuery, setLocationQuery] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const [userDetails, setUserDetails] = useState<any>(null);
+  useEffect(() => {
+    const storedDetails = localStorage.getItem('UserDetails');
+    if (storedDetails) {
+      setUserDetails(JSON.parse(storedDetails));
+    }
+  }, []);
+
+  const userRole = userDetails?.roleId || "6890735b300a1e50ba68cb5b";
+  // Fetch status list
+  useEffect(() => {
+    const fetchStatusList = async () => {
+      try {
+        const res = await GetBusinessStatusList();
+        setStatusList(res || []);
+      } catch (error) {
+        console.error("Failed to fetch status list:", error);
+      }
+    };
+    fetchStatusList();
+  }, []);
+
+  // Fetch business list
   useEffect(() => {
     const fetchBusinesses = async () => {
       try {
+        setLoading(true);
         const data = await getBusinessList();
         setBusinesses(data || []);
       } catch (error) {
-        console.error('Failed to fetch businesses:', error);
+        console.error("Failed to fetch businesses:", error);
+      } finally {
+        setLoading(false);
       }
     };
-
     fetchBusinesses();
   }, []);
+
+  const filteredEvents = businesses.filter((item) => {
+    const queryMatch =
+      searchQuery.trim() === "" ||
+      item.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      String(item.name).toLowerCase().includes(searchQuery.toLowerCase());
+
+    const locationMatch =
+      locationQuery.trim() === "" ||
+      item.businessAddress?.city.toLowerCase().includes(locationQuery.toLowerCase());
+
+    return queryMatch && locationMatch;
+  });
+
+  const totalPages = Math.ceil(filteredEvents.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const currentEvents = filteredEvents.slice(startIndex, endIndex);
+
+  const handlePageChange = (page: number) => {
+    if (page >= 1 && page <= totalPages) {
+      setCurrentPage(page);
+    }
+  };
+  const handleSearch = () => {
+    setLoading(true);
+    setTimeout(() => setLoading(false), 300); // simulate short delay
+  };
+
+
+  const handleStatusChange = async (businessId: string, statusValue: string) => {
+    try {
+      const response = await UpdateBusinessStatus(businessId, statusValue);
+
+      if (response?.isSuccessful) {
+        SweetAlertService.success({
+          message: response?.messageDetail?.message || "Status updated successfully",
+        });
+      } else {
+        SweetAlertService.failed({
+          data: { message: response?.messageDetail?.message || "" },
+          message: response?.messageDetail?.message || "Failed to update business status",
+        });
+      }
+
+      // Refresh list
+      const data = await getBusinessList();
+      setBusinesses(data || []);
+
+    } catch (err) {
+      const error = err as AxiosError<any>;
+      SweetAlertService.failed({
+        data: { message: error?.response?.data?.messageDetail?.message || "" },
+        message: "Error occurred while updating status",
+      });
+    }
+  };
+
+
+
+  // Filter statuses based on role
+  const filteredStatusList = React.useMemo(() => {
+    if (!userDetails || !statusList.length) return [];
+
+    const normalizedRole = userDetails?.roleId;
+    return statusList.filter((status: any) => {
+      const label = (status?.label || status?.name || "").trim().toLowerCase();
+
+      if (normalizedRole === "6890735b300a1e50ba68cb5b") {
+        // Business Owner → only allow submit for approval
+        return label.includes("submit for approval");
+      }
+
+      if (normalizedRole === "68907343300a1e50ba68cb59") {
+        // Admin → allow multiple
+        return (
+          label.includes("submit for approval") ||
+          label.includes("approved") ||
+          label.includes("rejected")
+        );
+      }
+
+      return false;
+    });
+  }, [userDetails, statusList]);
+
 
   return (
     <>
@@ -52,10 +194,9 @@ export default function MyListings() {
 
             <div className="col-xl-10 col-lg-9 col-md-12 pt-lg-0 pt-5">
               <div className="user-dashboard-box bg-light">
-                <div className="dashHeader p-xl-5 p-4 pb-xl-0 pb-0 py-lg-0 py-5 d-flex justify-content-between align-items-center flex-wrap">
-                 {/* Right Side - Title */}
+                {/* <div className="dashHeader p-xl-5 p-4 pb-xl-0 pb-0 py-lg-0 py-5 d-flex justify-content-between align-items-center flex-wrap">
+              
                   <h2 className="fw-medium mb-0">Business List</h2>
-                  {/* Left Side - Button */}
                   <div>
                     <li className={`${current === '/business-add-listing' ? 'active' : ''}`} style={{ listStyle: 'none' }}>
                       <Link href="/business-add-listing" className="d-flex align-items-center btn btn-primary">
@@ -64,7 +205,51 @@ export default function MyListings() {
                     </li>
                   </div>
 
-                  
+
+                </div> */}
+
+
+
+
+
+                <div className="dashHeader p-xl-5 p-4 pb-xl-0 pb-0 py-lg-0 py-5 d-flex justify-content-between align-items-center flex-wrap gap-3">
+                  {/* Left Side - Title */}
+                  <h3 className="fw-medium mb-0">Business List</h3>
+
+                  {/* Right Side - Search + Button */}
+                  <div className="d-flex align-items-center gap-2 flex-wrap">
+                    {/* Search Input */}
+                    <input
+                      type="text"
+                      style={{
+                        border: 'none',
+                        boxShadow: '0 2px 6px rgba(0,0,0,0.05)',
+                        borderRadius: '50px',
+                        padding: '0.5rem 1.2rem',
+                        fontSize: '0.95rem',
+                        minWidth: '220px',
+                      }}
+                      placeholder="Search Event's..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
+                    />
+
+                    {/* Add Event Button */}
+                    <Link
+                      href="/business-add-listing"
+                      className="d-flex align-items-center  btn-primary"
+                      style={{
+                        borderRadius: '50px',
+                        padding: '0.5rem 1.2rem',
+                        fontSize: '0.95rem',
+                        lineHeight: '1.5',
+                      }}
+                    >
+                      <BsPatchPlus className="me-2" /> Add Business
+                    </Link>
+
+                  </div>
                 </div>
 
 
@@ -77,7 +262,7 @@ export default function MyListings() {
                         </div>
                         <div className="card-body p-0">
                           <ul className="dashboardListgroup">
-                            {businesses.map((item, index) => (
+                            {currentEvents.map((item, index) => (
                               <li key={item.id}>
                                 <div className="mngListings">
                                   <div className="d-flex align-items-center justify-content-start gap-3 flex-wrap">
@@ -100,7 +285,51 @@ export default function MyListings() {
                                         <div className="mngListings-caps">
                                           <h5 className="mnglstTitle">{item?.name}</h5>
                                           <span>{item?.businessAddress?.city}</span>
+
+                                          {/* Status Badge */}
                                           <div className="d-flex align-items-center justify-content-start gap-2 mt-3">
+                                            {item?.businessStatusName && (
+                                              <span
+                                                style={{
+                                                  display: 'inline-block',
+                                                  padding: '0.2rem 0.6rem',
+                                                  borderRadius: '20px',
+                                                  fontSize: '0.8rem',
+                                                  fontWeight: 600,
+                                                  marginTop: '0.25rem',
+                                                  backgroundColor:
+                                                    item.businessStatusName === 'Live'
+                                                      ? '#d4edda'
+                                                      : item.businessStatusName === 'Draft'
+                                                        ? '#e2e3e5'
+                                                        : item.businessStatusName === 'Rejected'
+                                                          ? '#f8d7da'
+                                                          : item.businessStatusName === 'Approved'
+                                                            ? '#d1ecf1'
+                                                            : item.businessStatusName === 'Submit For Approval'
+                                                              ? '#fff3cd'
+                                                              : '#f0f0f0',
+                                                  color:
+                                                    item.businessStatusName === 'Live'
+                                                      ? '#155724'
+                                                      : item.businessStatusName === 'Draft'
+                                                        ? '#383d41'
+                                                        : item.businessStatusName === 'Rejected'
+                                                          ? '#721c24'
+                                                          : item.businessStatusName === 'Approved'
+                                                            ? '#0c5460'
+                                                            : item.businessStatusName === 'Submit For Approval'
+                                                              ? '#856404'
+                                                              : '#333',
+                                                }}
+                                              >
+                                                {item.businessStatusName}
+                                              </span>
+                                            )}
+                                          </div>
+
+                                          {/* Ratings */}
+                                          {/* <div className="d-flex align-items-center justify-content-start gap-2 mt-3">
                                             <div className="ratingView" data-rating="5.0">
                                               <BsStarFill className="text-warning me-1" />
                                               <BsStarFill className="text-warning me-1" />
@@ -109,15 +338,117 @@ export default function MyListings() {
                                               <BsStarHalf className="text-warning me-1" />
                                             </div>
                                             <div className="text-md">5.0 Reviews</div>
-                                          </div>
+                                          </div> */}
                                         </div>
+
                                       </div>
                                     </div>
                                     <div className="mngListinlast">
                                       <div className="d-flex align-items-center justify-content-start gap-3">
-                                        <Link href={`/business-add-listing?id=${item.id}`} className="btn btn-sm btn-light-success fw-medium rounded-pill">
+                                        {/* <Link href={`/business-add-listing?id=${item.id}`} className="btn btn-sm btn-light-success fw-medium rounded-pill">
                                           <BsCheck2Circle className="me-1" />Edit
-                                        </Link>
+                                        </Link> */}
+
+                                        <div className="d-flex align-items-center justify-content-start gap-3">
+                                          {/* Action Dropdown */}
+                                          <div className="dropdown">
+                                            <button
+                                              className="btn btn-sm btn-primary fw-medium rounded-pill dropdown-toggle"
+                                              type="button"
+                                              id={`actionDropdown-${item.id}`}
+                                              data-bs-toggle="dropdown"
+                                              aria-expanded="false"
+                                            >
+                                              <BsGearFill className="me-1" /> Action
+                                            </button>
+
+                                            {/* <ul className="dropdown-menu" aria-labelledby={`actionDropdown-${item.id}`}>
+                      
+                                              <li>
+                                                <Link
+                                                  className="dropdown-item"
+                                                  href={`/business-add-listing?id=${item.id}`}
+                                                >
+                                                  <BsCheck2Circle className="me-1" /> Edit
+                                                </Link>
+                                              </li>                                          
+                                              {filteredStatusList.map((status: any) => (
+                                                <li key={status.id}>
+                                                  <button
+                                                    className={`dropdown-item ${status?.label?.toLowerCase() === "rejected" ? "text-danger" : ""
+                                                      }`}
+                                                    onClick={() => handleStatusChange(item.id, status.id)}
+                                                  >
+                                                    {getStatusIcon(status.name)}
+                                                    {status.name}
+                                                  </button>
+                                                </li>
+                                              ))}
+                                            </ul> */}
+
+                                            <ul className="dropdown-menu" aria-labelledby={`actionDropdown-${item.id}`}>
+                                              {/* Edit option */}
+                                              <li>
+                                                <Link
+                                                  className="dropdown-item"
+                                                  href={`/business-add-listing?id=${item.id}`}
+                                                >
+                                                  <BsCheck2Circle className="me-1" /> Edit
+                                                </Link>
+                                              </li>
+
+                                              {/* Dynamic status list based on role + current business status */}
+                                              {statusList
+                                                .filter((status: any) => {
+                                                  const label = (status?.label || status?.name || "").trim().toLowerCase();
+                                                  const role = userDetails?.roleId;
+                                                  const currentStatus = (item.businessStatusName || "").trim().toLowerCase();
+
+                                                  if (role === "6890735b300a1e50ba68cb5b") {
+                                                    // Business Owner
+                                                    if (currentStatus === "draft") {
+                                                      return label.includes("submit for approval");
+                                                    }
+                                                    if (currentStatus === "approved") {
+                                                      return label.includes("publish") || label.includes("deactivate");
+                                                    }
+                                                  }
+
+                                                  if (role === "68907343300a1e50ba68cb59") {
+                                                    // Admin
+                                                    if (currentStatus === "submit for approval") {
+                                                      return label.includes("approved") || label.includes("rejected");
+                                                    }
+                                                    if (currentStatus === "draft") {
+                                                      return label.includes("submit for approval");
+                                                    }
+                                                    if (currentStatus === "approved") {
+                                                      return label.includes("publish") || label.includes("deactivate");
+                                                    }
+                                                  }
+
+                                                  return false;
+                                                })
+                                                .map((status: any) => (
+                                                  <li key={status.id}>
+                                                    <button
+                                                      className={`dropdown-item ${status?.label?.toLowerCase() === "rejected" ? "text-danger" : ""
+                                                        }`}
+                                                      onClick={() => handleStatusChange(item.id, status.id)}
+                                                    >
+                                                      {getStatusIcon(status.name)}
+                                                      {status.name}
+                                                    </button>
+                                                  </li>
+                                                ))}
+                                            </ul>
+
+
+
+                                          </div>
+                                        </div>
+
+
                                         {/* <Link href="#" className="btn btn-sm btn-light-danger fw-medium rounded-pill">
                                           <BsX className="me-1" />Delete
                                         </Link> */}
@@ -128,6 +459,37 @@ export default function MyListings() {
                               </li>
                             ))}
                           </ul>
+
+                          <div className="row align-items-center justify-content-center mt-5 mb-3">
+                            <div className="col-xl-12 col-lg-12 col-md-12">
+                              <nav aria-label="Page navigation">
+                                <ul className="pagination justify-content-center">
+                                  <li className={`page-item ${currentPage === 1 ? 'disabled' : ''}`}>
+                                    <button className="page-link" onClick={() => handlePageChange(currentPage - 1)}>
+                                      <FaArrowLeft />
+                                    </button>
+                                  </li>
+
+                                  {Array.from({ length: totalPages }, (_, index) => (
+                                    <li
+                                      key={index}
+                                      className={`page-item ${currentPage === index + 1 ? 'active' : ''}`}
+                                    >
+                                      <button className="page-link" onClick={() => handlePageChange(index + 1)}>
+                                        {index + 1}
+                                      </button>
+                                    </li>
+                                  ))}
+
+                                  <li className={`page-item ${currentPage === totalPages ? 'disabled' : ''}`}>
+                                    <button className="page-link" onClick={() => handlePageChange(currentPage + 1)}>
+                                      <FaArrowRight />
+                                    </button>
+                                  </li>
+                                </ul>
+                              </nav>
+                            </div>
+                          </div>
                         </div>
                       </div>
                     </div>

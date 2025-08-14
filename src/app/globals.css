@@ -178,3 +178,22 @@
 
 
 /* ....................................... Sweet Alert CSS END ........................................ */
+
+
+
+
+/* ....................................... Sweet Alert CSS END ........................................ */
+
+
+/* ....................................... Business Status Dropdown CSS start ........................................ */
+.dashboardListgroup li {
+    border-bottom: 1px solid var(--bs-border-color);
+    align-items: center;
+    column-gap: 10px;
+    padding: 0rem 1rem;
+    font-size: 16px;
+    transition: all .3s;
+    display: flex;
+    position: relative;
+}
+/* ....................................... Business Status Dropdown CSS End ........................................ */

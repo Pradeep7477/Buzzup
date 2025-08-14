@@ -89,9 +89,9 @@ export default function Reviews({ businessId }: { businessId: string }) {
             <div id="review" className="panel-collapse collapse show">
                 <div className="card-body p-4 pt-2">
                     <div className="allreviewsWrapper">
-                        <div className="reviewsTitle d-flex flex-column mb-3">
+                        {/* <div className="reviewsTitle d-flex flex-column mb-3">
                             <h5>{reviews.length.toString().padStart(2, '0')} Reviews</h5>
-                        </div>
+                        </div> */}
 
                         <div className="allreviewsLists mb-4">
                             {reviews.length > 0 ? (
