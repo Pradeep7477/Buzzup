@@ -33,7 +33,7 @@ export default function ReviewListbyBusinessId() {
 function BusinessReviewList() {
     const router = useRouter();
     const searchParams = useSearchParams();
-    const businessId = '68820614b83b9a5dc1c4ee67';
+    const businessId = searchParams.get('id');
     const [reviewList, setReviewList] = useState<Review[]>([]);
     const [loading, setLoading] = useState(true);
 

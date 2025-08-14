@@ -59,12 +59,12 @@ export default function AdminSidebar() {
                                         My Dashboard
                                     </Link>
                                 </li>
-                                <li>
+                                {/* <li>
                                     <Link href="/dashboard-my-bookings" className={`${current === '/dashboard-my-bookings' ? 'active' : ''}`}>
                                         <BsJournalCheck className="me-2" />
                                         My Bookings
                                     </Link>
-                                </li>
+                                </li> */}
                                 <li>
                                     <Link href="/bussiness-list" className={`${current === '/bussiness-list' ? 'active' : ''}`}>
                                         <BsUiRadiosGrid className="me-2" />
@@ -83,24 +83,24 @@ export default function AdminSidebar() {
                                         Query List
                                     </Link>
                                 </li>
-                                <li className={`${current === '/review' ? 'active' : ''}`}>
+                                {/* <li className={`${current === '/review' ? 'active' : ''}`}>
                                     <Link href="/review" className="d-flex">
                                         <BsYelp className="me-1 align-self-center" />
                                         Review List
                                     </Link>
-                                </li>
+                                </li> */}
 
                             </>
                         )}
 
                         {userDetails?.roleName === 'BusinessOwner' && (
                             <>
-                                <li>
+                                {/* <li>
                                     <Link href="/dashboard-my-bookings" className={`${current === '/dashboard-my-bookings' ? 'active' : ''}`}>
                                         <BsJournalCheck className="me-2" />
                                         My Bookings
                                     </Link>
-                                </li>
+                                </li> */}
                                 <li>
                                     <Link href="/bussiness-list" className={`${current === '/bussiness-list' ? 'active' : ''}`}>
                                         <BsUiRadiosGrid className="me-2" />

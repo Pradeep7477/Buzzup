@@ -229,7 +229,7 @@ export default function MyListings() {
                         fontSize: '0.95rem',
                         minWidth: '220px',
                       }}
-                      placeholder="Search Event's..."
+                      placeholder="Search Business's ..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
@@ -394,6 +394,15 @@ export default function MyListings() {
                                                   href={`/business-add-listing?id=${item.id}`}
                                                 >
                                                   <BsCheck2Circle className="me-1" /> Edit
+                                                </Link>
+                                              </li>
+
+                                              <li>
+                                                <Link
+                                                  className="dropdown-item"
+                                                  href={`/review?id=${item.id}`}
+                                                >
+                                                  <BsCheck2Circle className="me-1" /> View Reviews
                                                 </Link>
                                               </li>
 
