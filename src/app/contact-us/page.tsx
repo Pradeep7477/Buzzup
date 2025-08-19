@@ -65,26 +65,23 @@ export default function ContactUs() {
     const phoneRegex = /^[0-9]{10,15}$/;
 
     if (!formData.name.trim()) {
-      newErrors.name = "Name is required";
+      newErrors.name = "Name is required.";
     } else if (!nameRegex.test(formData.name.trim())) {
-      newErrors.name = "Please enter a valid name (letters only, spaces allowed)";
+      newErrors.name = "Please enter a valid name (letters only, spaces allowed).";
     }
     if (!formData.email.trim() && !formData.phoneNumber.trim()) {
-      newErrors.email = "Email  is required";
-      newErrors.phoneNumber = "Phone number is required";
+      newErrors.email = "Email  is required.";
+      newErrors.phoneNumber = "Phone number is required.";
     } else {
       if (formData.email.trim() && !emailRegex.test(formData.email.trim())) {
-        newErrors.email = "Please enter a valid email address";
+        newErrors.email = "Please enter a valid email address.";
       }
       if (formData.phoneNumber.trim() && !phoneRegex.test(formData.phoneNumber.trim())) {
-        newErrors.phoneNumber = "Please enter a valid phone number (10-15 digits)";
+        newErrors.phoneNumber = "Please enter a valid phone number (10-15 digits).";
       }
     }
-    if (!formData.subject.trim()) {
-      newErrors.subject = "Subject is required";
-    }
     if (!formData.query.trim()) {
-      newErrors.query = "Query is required";
+      newErrors.query = "Query is required.";
     }
 
     setErrors(newErrors);
@@ -182,10 +179,10 @@ export default function ContactUs() {
                   <>
                     <p>Let's connect via social media</p>
                     <div className="d-flex justify-content-center gap-2">
-                      <Link className="btn btn-outline-dark btn-sm rounded-circle" href="#"><FaFacebookF /></Link>
-                      <Link className="btn btn-outline-dark btn-sm rounded-circle" href="#"><FaInstagram /></Link>
-                      <Link className="btn btn-outline-dark btn-sm rounded-circle" href="#"><FaTwitter /></Link>
-                      <Link className="btn btn-outline-dark btn-sm rounded-circle" href="#"><FaDribbble /></Link>
+                      <Link className="btn btn-outline-dark btn-sm rounded-circle" href="https://www.facebook.com/soluzioneinc/"><FaFacebookF /></Link>
+                      <Link className="btn btn-outline-dark btn-sm rounded-circle" href="https://www.instagram.com/__soluzione__/"><FaInstagram /></Link>
+                      <Link className="btn btn-outline-dark btn-sm rounded-circle" href="https://x.com/soluzioneit"><FaTwitter /></Link>
+                      <Link className="btn btn-outline-dark btn-sm rounded-circle" href="https://www.linkedin.com/company/soluzione/"><FaDribbble /></Link>
                     </div>
                   </>
                 )
@@ -216,7 +213,7 @@ export default function ContactUs() {
                 <div className="row g-3">
                   <div className="col-md-6">
                     <div className="form-group">
-                      <label className="form-label">Your Name</label>
+                      <label className="form-label">Your Name<span style={{ color: 'red' }}>*</span></label>
                       <input
                         type="text"
                         name="name"
@@ -230,7 +227,7 @@ export default function ContactUs() {
 
                   <div className="col-md-6">
                     <div className="form-group">
-                      <label className="form-label">Email ID</label>
+                      <label className="form-label">Email ID<span style={{ color: 'red' }}>*</span></label>
                       <input
                         type="email"
                         name="email"
@@ -244,7 +241,7 @@ export default function ContactUs() {
 
                   <div className="col-md-6">
                     <div className="form-group">
-                      <label className="form-label">Phone No.</label>
+                      <label className="form-label">Phone Number<span style={{ color: 'red' }}>*</span></label>
                       <input
                         type="text"
                         name="phoneNumber"
@@ -262,16 +259,15 @@ export default function ContactUs() {
                       <input
                         type="text"
                         name="subject"
-                        className={`form-control rounded-3 shadow-sm bg-light ${errors.subject ? 'border-danger' : 'border-0'}`}
+                        className={`form-control rounded-3 shadow-sm bg-light 'border-0'}`}
                         value={formData.subject}
                         onChange={handleChange}
                       />
-                      {errors.subject && <div className="text-danger small mt-1">{errors.subject}</div>}
                     </div>
                   </div>
 
                   <div className="col-12">
-                    <label className="form-label">Your Query</label>
+                    <label className="form-label">Your Query<span style={{ color: 'red' }}>*</span></label>
                     <textarea
                       name="query"
                       className={`form-control rounded-3 shadow-sm bg-light ${errors.query ? 'border-danger' : 'border-0'}`}
