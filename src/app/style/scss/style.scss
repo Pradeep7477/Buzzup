@@ -1453,6 +1453,9 @@ blockquote:not(:last-child) {
 textarea.form-control {
   height: 150px !important;
 }
+.select2-container {
+  z-index: 9999 !important; /* container above others */
+}
 
 .select2-container--default .select2-results__option--selected {
   background-color: var(--bs-primary-bg-subtle) !important;
@@ -1474,6 +1477,8 @@ textarea.form-control {
   border-color: var(--bs-gray-300);
   background-color: var(--bs-body-bg);
   border: 1px solid var(--bs-border-color);
+   z-index: 99999 !important; /* dropdown on top */
+  position: absolute !important;
 }
 
 .select2-container .select2-selection--multiple,

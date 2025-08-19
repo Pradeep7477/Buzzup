@@ -550,104 +550,104 @@ function BusinessAddListingContent() {
         }
     }, [isCouponChecked, setValue]);
 
-   useEffect(() => {
-    const fetchInitialData = async () => {
-        try {
-            // Fetch dropdown options in parallel
-            const [features, businessTypes, menuCategories] = await Promise.all([
-                getBusinessFeatureList(),
-                getBusinessCategoryList(),
-                getBusinessMenuCategoryList()
-            ]);
+    useEffect(() => {
+        const fetchInitialData = async () => {
+            try {
+                // Fetch dropdown options in parallel
+                const [features, businessTypes, menuCategories] = await Promise.all([
+                    getBusinessFeatureList(),
+                    getBusinessCategoryList(),
+                    getBusinessMenuCategoryList()
+                ]);
 
-            // Set options
-            setFeatureOptions(features.map((f: any) => ({
-                value: f.id,
-                label: f.name
-            })));
+                // Set options
+                setFeatureOptions(features.map((f: any) => ({
+                    value: f.id,
+                    label: f.name
+                })));
 
-            setBusinessTypeOptions(businessTypes.map((b: any) => ({
-                value: b.id,
-                label: b.name
-            })));
+                setBusinessTypeOptions(businessTypes.map((b: any) => ({
+                    value: b.id,
+                    label: b.name
+                })));
 
-            setmenuCategoryOptions(menuCategories.map((m: any) => ({
-                value: m.id,
-                label: m.name
-            })));
+                setmenuCategoryOptions(menuCategories.map((m: any) => ({
+                    value: m.id,
+                    label: m.name
+                })));
 
-            if (id && typeof id === 'string') {
-                setBusinessId(id);
-                setIsEditMode(true);
+                if (id && typeof id === 'string') {
+                    setBusinessId(id);
+                    setIsEditMode(true);
 
-                // Fetch business details
-                const response = await adminServices.getBusinessDetailsById(id);
-                if (response) {
-                    const business = response;
+                    // Fetch business details
+                    const response = await adminServices.getBusinessDetailsById(id);
+                    if (response) {
+                        const business = response;
 
-                    // Map API response to form values
-                    const formValues: Partial<FormData> = {
-                        name: business.name,
-                        businessTypeId: business.businessTypeId,
-                        keywords: business.keywords || '',
-                        about: business.about,
-                        firstName: business.firstName,
-                        lastName: business.lastName,
-                        email: business.email,
-                        mobileNumber: business.mobileNumber,
-                        websiteURL: business.websiteURL,
-                        socialMediaURL: business.socialMediaURL,
-                        secondaryContactNumber: business.secondaryContactNumber,
-                        businessAddressReq: {
-                            ...business.businessAddress
-                        },
-                        featuresId: business.features ? business.features.map((f: any) => f.id) : [], // Added null check
-                        logoImageUrl: business.logoImageUrl,
-                        backgroundImage: business.backgroundImage,
-                        galleryImage: business.galleryImage,
-                        is24x7: business.is24x7,
-                        workingHoursReq: business.workingHours,
-                        menuItemsReq: business.menuItems ? business.menuItems.map((item: any) => ({
-                            categoryId: item.categoryId,
-                            itemName: item.itemName,
-                            itemPrice: item.itemPrice,
-                            menuImage: item.menuImage
-                        })) : [], // Added null check for menuItems
-                        isCoupon: business.isCoupon,
-                        businessStatus: business.businessStatusId,
-                    };
+                        // Map API response to form values
+                        const formValues: Partial<FormData> = {
+                            name: business.name,
+                            businessTypeId: business.businessTypeId,
+                            keywords: business.keywords || '',
+                            about: business.about,
+                            firstName: business.firstName,
+                            lastName: business.lastName,
+                            email: business.email,
+                            mobileNumber: business.mobileNumber,
+                            websiteURL: business.websiteURL,
+                            socialMediaURL: business.socialMediaURL,
+                            secondaryContactNumber: business.secondaryContactNumber,
+                            businessAddressReq: {
+                                ...business.businessAddress
+                            },
+                            featuresId: business.features ? business.features.map((f: any) => f.id) : [], // Added null check
+                            logoImageUrl: business.logoImageUrl,
+                            backgroundImage: business.backgroundImage,
+                            galleryImage: business.galleryImage,
+                            is24x7: business.is24x7,
+                            workingHoursReq: business.workingHours,
+                            menuItemsReq: business.menuItems ? business.menuItems.map((item: any) => ({
+                                categoryId: item.categoryId,
+                                itemName: item.itemName,
+                                itemPrice: item.itemPrice,
+                                menuImage: item.menuImage
+                            })) : [], // Added null check for menuItems
+                            isCoupon: business.isCoupon,
+                            businessStatus: business.businessStatusId,
+                        };
 
-                    // Add coupons if they exist
-                    if (business.businessCoupon && business.businessCoupon.length > 0) {
-                        formValues.businessCouponReqs = business.businessCoupon.map((coupon: any) => ({
-                            id: coupon.id,
-                            code: coupon.code,
-                            discountType: coupon.discountType,
-                            discountValue: coupon.discountValue,
-                            couponImage: coupon.couponImage,
-                            maxDiscountAmount: coupon.maxDiscountAmount,
-                            minOrderAmount: coupon.minOrderAmount,
-                            validFrom: coupon.validFrom.split('T')[0],
-                            validUntil: coupon.validUntil.split('T')[0],
-                            applicableCategories: coupon.applicableCategories,
-                            applicableItems: coupon.applicableItems
-                        }));
+                        // Add coupons if they exist
+                        if (business.businessCoupon && business.businessCoupon.length > 0) {
+                            formValues.businessCouponReqs = business.businessCoupon.map((coupon: any) => ({
+                                id: coupon.id,
+                                code: coupon.code,
+                                discountType: coupon.discountType,
+                                discountValue: coupon.discountValue,
+                                couponImage: coupon.couponImage,
+                                maxDiscountAmount: coupon.maxDiscountAmount,
+                                minOrderAmount: coupon.minOrderAmount,
+                                validFrom: coupon.validFrom.split('T')[0],
+                                validUntil: coupon.validUntil.split('T')[0],
+                                applicableCategories: coupon.applicableCategories,
+                                applicableItems: coupon.applicableItems
+                            }));
+                        }
+
+                        // Reset form with fetched values
+                        reset(formValues as FormData);
                     }
-
-                    // Reset form with fetched values
-                    reset(formValues as FormData);
                 }
+            } catch (error) {
+                console.error('Initial data loading failed:', error);
+                setErrorMessage('Failed to load business data');
+            } finally {
+                setIsLoading(false);
             }
-        } catch (error) {
-            console.error('Initial data loading failed:', error);
-            setErrorMessage('Failed to load business data');
-        } finally {
-            setIsLoading(false);
-        }
-    };
+        };
 
-    fetchInitialData();
-}, [id, reset]);
+        fetchInitialData();
+    }, [id, reset]);
 
     const BUSINESS_STATUS = {
         DRAFT: '688c97065b2b885e6c987251',
@@ -660,7 +660,7 @@ function BusinessAddListingContent() {
             setSuccessMessage('');
             setErrorMessage('');
             const payload = {
-                ...data, 
+                ...data,
                 businessStatus: BUSINESS_STATUS.DRAFT,
                 isDraft: true,
                 workingHoursReq: data.workingHoursReq || [],
@@ -829,11 +829,11 @@ function BusinessAddListingContent() {
             <section className="p-0">
                 <div className="container-fluid p-0">
                     <div className="row user-dashboard g-0">
-                        <AdminSidebar />
-                        <div className="col-xl-10 col-lg-9 col-md-12 pt-lg-0 pt-5">
+                        {/* <AdminSidebar /> */}
+                        <div className="col-xl-12 col-lg-12 col-md-12 pt-lg-0 pt-5">
                             <div className="user-dashboard-box bg-light">
                                 <div className="dashHeader p-xl-5 p-4 pb-xl-0 pb-0 py-lg-0 py-5">
-                                    <h2 className="fw-medium mb-0">Add Business</h2>
+                                    <h2 className="fw-medium mb-0">Register Business</h2>
                                 </div>
 
                                 <div className="dashCaption p-xl-5 p-3 p-md-4">
@@ -1017,6 +1017,7 @@ function BusinessAddListingContent() {
                                                                                 }
                                                                             }}
                                                                             value={businessTypeOptions.find(option => option.value === watch('businessTypeId'))}
+                                                                            menuPortalTarget={document.body}
                                                                         />
                                                                         {renderError(errors.businessTypeId)}
                                                                     </div>
@@ -1097,6 +1098,7 @@ function BusinessAddListingContent() {
                                                                                 }
                                                                             }}
                                                                             value={cityOptions.find(option => option.label === watch('businessAddressReq.city'))}
+                                                                            menuPortalTarget={document.body}
                                                                         />
                                                                         {renderError(errors.businessAddressReq?.city)}
                                                                     </div>
@@ -1118,6 +1120,7 @@ function BusinessAddListingContent() {
                                                                                 }
                                                                             }}
                                                                             value={stateOptions.find(option => option.value === watch('businessAddressReq.stateId'))}
+                                                                            menuPortalTarget={document.body}
                                                                         />
                                                                         {renderError(errors.businessAddressReq?.stateId)}
                                                                     </div>
@@ -1139,6 +1142,7 @@ function BusinessAddListingContent() {
                                                                                 }
                                                                             }}
                                                                             value={countryOptions.find(option => option.value === watch('businessAddressReq.countryId'))}
+                                                                            menuPortalTarget={document.body}
                                                                         />
                                                                         {renderError(errors.businessAddressReq?.countryId)}
                                                                     </div>
@@ -1272,6 +1276,7 @@ function BusinessAddListingContent() {
                                                                                 value={timeOptions.find(option =>
                                                                                     option.value === watch('workingHoursReq')?.find(h => h.day === day)?.openingTime
                                                                                 )}
+                                                                                menuPortalTarget={document.body}
                                                                             />
                                                                         </div>
                                                                         <div className="col-lg-5 col-md-5">
@@ -1296,12 +1301,12 @@ function BusinessAddListingContent() {
                                                                                             closingTime: selected?.value || ''
                                                                                         });
                                                                                     }
-
                                                                                     setValue('workingHoursReq', currentHours);
                                                                                 }}
                                                                                 value={timeOptions.find(option =>
                                                                                     option.value === watch('workingHoursReq')?.find(h => h.day === day)?.closingTime
                                                                                 )}
+                                                                                menuPortalTarget={document.body}
                                                                             />
                                                                         </div>
                                                                     </div>
@@ -1416,6 +1421,7 @@ function BusinessAddListingContent() {
                                                                             className="categories form-control"
                                                                             options={menuCategoryOptions}
                                                                             placeholder="All Categories"
+                                                                            menuPortalTarget={document.body}
                                                                             value={menuCategoryOptions.find(
                                                                                 (option) => option.value === currentMenuItem.categoryId
                                                                             )}
@@ -1566,6 +1572,7 @@ function BusinessAddListingContent() {
                                                                             name="discountType"
                                                                             value={currentCoupon.discountType}
                                                                             onChange={handleCouponChange}
+
                                                                         >
                                                                             <option value="percentage">Percentage</option>
                                                                             <option value="fixed">Fixed Amount</option>
@@ -1655,6 +1662,7 @@ function BusinessAddListingContent() {
                                                                             options={menuCategoryOptions}
                                                                             className="categories form-control"
                                                                             placeholder="Select categories"
+                                                                            menuPortalTarget={document.body}
                                                                             value={menuCategoryOptions.filter(option =>
                                                                                 currentCoupon.applicableCategories?.includes(option.value)
                                                                             )}
@@ -1784,14 +1792,14 @@ function BusinessAddListingContent() {
 
                                         <div className="row align-items-start g-4 mb-lg-5 mb-4">
                                             <div className="col-xl-12 col-lg-12 col-md-12 d-flex gap-3">
-                                                <button
+                                                {/* <button
                                                     type="button"
                                                     onClick={onDraftClick}
                                                     className="btn btn-outline-primary rounded-pill fw-medium"
                                                     disabled={submitting}
                                                 >
                                                     {submitting ? 'Saving...' : 'Save as Draft'}
-                                                </button>
+                                                </button> */}
 
                                                 <button
                                                     type="button"

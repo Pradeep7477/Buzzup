@@ -12,9 +12,48 @@ export default function PartnerWithUs() {
   return (
     <>
       <NavbarLight />
+      <div
+        className="image-cover hero-header full-height position-relative"
+        data-overlay="6"
+      >
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+            zIndex: 0,
+          }}
+        >
+          <source src="/img/Web-video chugcart.mp4" />
+        </video>
+        <div className="container text-center py-5">
+          <h1 className="display-4 fw-bold text-white">Partner with Chugcart</h1>
+          <p className="lead mb-4 text-white">
+            Get trending updates on Liquor, Clubs & Events in your city.
+          </p>
+          <p className="fs-6 text-white">
+            Trending Now: Bars, Booze & Best Store – Explore the pulse of the
+            party with top-rated bars, bold booze, and must-visit stores.
+          </p>
+          <Link
+            href="/add-new-business"
+            className="btn btn-lg btn-primary rounded-pill shadow mt-3"
+          >
+            Register Your Business
+          </Link>
+        </div>
 
-      {/* Hero Section */}
-      <section
+      </div>
+
+
+      {/* <section
         className="bg-cover position-relative text-center text-light"
         style={{ backgroundImage: `url('/img/')` }}
         data-overlay="6"
@@ -29,13 +68,13 @@ export default function PartnerWithUs() {
             party with top-rated bars, bold booze, and must-visit stores.
           </p>
           <Link
-            href="/partner/register"
+            href="/add-new-business"
             className="btn btn-lg btn-primary rounded-pill shadow mt-3"
           >
             Register Your Business
           </Link>
         </div>
-      </section>
+      </section> */}
 
       {/* Get Started Section */}
       <section className="bg-light py-5">
@@ -175,7 +214,6 @@ export default function PartnerWithUs() {
         </div>
       </section>
 
-      <FooterTop />
       <Footer />
       <BackToTop />
     </>
