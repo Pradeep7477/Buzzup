@@ -9,9 +9,9 @@ export default function FeatureNav() {
                 <li className="nav-item">
                     <a className="nav-link d-flex align-items-center" href="#descriptions"><BsTextParagraph className="me-2"/>Overview</a>
                 </li>
-                <li className="nav-item">
-                    <a className="nav-link d-flex align-items-center" href="#pricingss"><BsWallet className="me-2"/>Pricing</a>
-                </li>
+                {/* <li className="nav-item">
+                    <a className="nav-link d-flex align-items-center" href="#pricing"><BsWallet className="me-2"/>Pricing</a>
+                </li> */}
                 <li className="nav-item">
                     <a className="nav-link d-flex align-items-center" href="#productss"><BsBasket2 className="me-2"/>Products</a>
                 </li>
