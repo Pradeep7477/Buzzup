@@ -15,7 +15,7 @@ export default function BlogDetail() {
     return (
 
         <div className='bg-light'>
-                   <NavbarLight />
+            <NavbarLight />
             <section>
                 <div className="container">
                     <div className="row justify-content-start align-items-center">
@@ -116,7 +116,7 @@ export default function BlogDetail() {
                                                                 </div>
                                                             </div>
                                                             <div className="commentsDes">
-                                                                   <p>That’s not too bad—every bar has its off nights. But what if the music doesn’t match the crowd, or the drink menu misses the mark? The vibe has to fit just right, or it throws the whole experience off.</p>
+                                                                <p>That’s not too bad—every bar has its off nights. But what if the music doesn’t match the crowd, or the drink menu misses the mark? The vibe has to fit just right, or it throws the whole experience off.</p>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -140,7 +140,7 @@ export default function BlogDetail() {
                                                                         </div>
                                                                     </div>
                                                                     <div className="commentsDes">
-                                                                            <p>That’s not too bad—every bar has its off nights. But what if the music doesn’t match the crowd, or the drink menu misses the mark? The vibe has to fit just right, or it throws the whole experience off.</p>
+                                                                        <p>That’s not too bad—every bar has its off nights. But what if the music doesn’t match the crowd, or the drink menu misses the mark? The vibe has to fit just right, or it throws the whole experience off.</p>
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -163,7 +163,7 @@ export default function BlogDetail() {
                                                                                 </div>
                                                                             </div>
                                                                             <div className="commentsDes">
-                                                                                    <p>That’s not too bad—every bar has its off nights. But what if the music doesn’t match the crowd, or the drink menu misses the mark? The vibe has to fit just right, or it throws the whole experience off.</p>
+                                                                                <p>That’s not too bad—every bar has its off nights. But what if the music doesn’t match the crowd, or the drink menu misses the mark? The vibe has to fit just right, or it throws the whole experience off.</p>
                                                                             </div>
                                                                         </div>
                                                                     </div>

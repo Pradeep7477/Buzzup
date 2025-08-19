@@ -241,6 +241,8 @@ import { Autoplay, Pagination } from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/pagination';
 import { BiGitCompare } from 'react-icons/bi';
+import { Tooltip } from 'react-tooltip';
+import 'react-tooltip/dist/react-tooltip.css';
 
 interface Business {
     id: string;
@@ -424,21 +426,24 @@ export default function TrendingStoreList({ stores }: { stores: Business[] }) {
                                                     <Link
                                                         href={`/comparison-store?id=${store.id}`}
                                                         className="bookmarkList"
-                                                        data-bs-toggle="tooltip"
-                                                        data-bs-title="Compare Listing"
+                                                        data-tooltip-id="compare-tooltip"
+                                                        data-tooltip-content="Compare Store"
                                                     >
                                                         <BiGitCompare />
                                                     </Link>
+                                                    <Tooltip id="compare-tooltip" place="top" className="!bg-gray-900 !text-white px-3 py-2 rounded-md text-sm shadow-md" />
+
                                                     <Link
                                                         href="/login"
                                                         className="bookmarkList"
-                                                        data-bs-toggle="tooltip"
-                                                        data-bs-title="Save Listing"
+                                                        data-tooltip-id="favorite-tooltip"
+                                                        data-tooltip-content="Add to favorite"
                                                     >
                                                         <BsSuitHeart />
                                                     </Link>
-
+                                                    <Tooltip id="favorite-tooltip" place="top" className="!bg-gray-900 !text-white px-3 py-2 rounded-md text-sm shadow-md" />
                                                 </div>
+
 
                                             </div>
 

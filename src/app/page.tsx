@@ -294,7 +294,11 @@ export default function HomePage() {
                                 <h3 className="sectionHeading">
                                     Latest Updates <span className="text-primary">News</span>
                                 </h3>
-                                <p>Join Chugcart and get latest & trending updates about listing</p>
+                                <p className="text-muted fs-5">
+                                    Join <span className="fw-semibold text-primary">Chugcart</span> and
+                                    get trending updates on <strong>Liquor</strong>, <strong>Clubs</strong>,
+                                    and <strong>Events</strong> in your city.
+                                </p>
                             </div>
                         </div>
                     </div>

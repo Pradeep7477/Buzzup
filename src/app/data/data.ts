@@ -299,54 +299,54 @@ export const reviewData = [
 export const blogData = [
     {
         id: 1,
-        image: '/img/store-highlight-1.jpg',
-        //  image: '/img/blog-2.jpg',
-        title: 'Top 10 Bar Design Trends for 2025',
-        desc: 'Explore the latest interior and exterior bar design ideas that are setting the vibe in top bars around the world.',
-        date: '13th Sept 2025',
-        views: '12k Views'
+        image: "/img/blognews-1.jpg",
+        title: "New Whiskey Launch: Glenfiddich 21 in Bhopal Stores",
+        desc: "Experience the elegance of Glenfiddich 21, now available in select premium liquor outlets across Bhopal.",
+        date: "30th Aug 2025",
+        views: "10k Views",
     },
     {
         id: 2,
-        image: '/img/store-highlight-2.jpg',
-        title: 'How to Launch a Successful Liquor Store: Tips & Tricks',
-        desc: 'From licensing to layout, learn what it takes to open and run a thriving liquor store in today’s competitive market.',
-        date: '29th Nov 2025',
-        views: '33k Views'
+        image: "/img/blognews-5.jpg",
+        title: "Top 5 Summer Cocktails Trending in 2025",
+        desc: "From refreshing Mojitos to innovative gin mixes, these cocktails are the talk of the season.",
+        date: "22nd Sep 2025",
+        views: "14k Views",
     },
     {
         id: 3,
-        image: '/img/store-highlight-3.jpg',
-        title: 'Must-Know Marketing Hacks for Nightclubs & Pubs',
-        desc: 'Boost footfall and build buzz with these smart, budget-friendly marketing strategies for night venues.',
-        date: '13th March 2025',
-        views: '15k Views'
+        image: "/img/blognews-3.jpg",
+        title: "Bhopal’s Hottest Nightclubs to Visit This Weekend",
+        desc: "Discover the top nightlife spots in Bhopal where the party never stops and vibes stay high.",
+        date: "1st Oct 2025",
+        views: "20k Views",
     },
     {
         id: 4,
-        image: '/img/store-highlight-4.jpg',
-        title: 'Best Music & Lighting Setups for an Epic Club Atmosphere',
-        desc: 'Discover how lighting and sound choices can make or break the energy inside your nightclub or pub.',
-        date: '5th May 2025',
-        views: '12k Views'
+        image: "/img/blognews-4.jpg",
+        title: "DJ Night at Club XYZ – Limited Passes Available",
+        desc: "Gear up for an electrifying night with top DJs spinning live at Club XYZ. Hurry, passes selling fast!",
+        date: "26th Aug 2025",
+        views: "18k Views",
     },
     {
         id: 5,
-        image: '/img/store-highlight-5.jpg',
-        title: 'Liquor Trends to Watch: What’s Hot in 2025',
-        desc: 'From craft cocktails to premium whiskey, see what’s flying off the shelves and dominating the drink scene.',
-        date: '19th June 2025',
-        views: '33k Views'
+        image: "/img/store-highlight-5.jpg",
+        title: "Bhopal Beer Fest 2025 – Tickets Out Now!",
+        desc: "A celebration of craft beers, music, and food – Bhopal Beer Fest is back with a bang this year.",
+        date: "1st Sept 2025",
+        views: "25k Views",
     },
     {
         id: 6,
-        image: '/img/store-highlight-6.jpg',
-        title: 'How to Host Unforgettable Events at Your Pub or Club',
-        desc: 'A guide to planning themed nights, live music gigs, and private parties that keep your crowd coming back.',
-        date: '20th June 2025',
-        views: '15k Views'
+        image: "/img/store-highlight-6.jpg",
+        title: "Wine Tasting Event – Experience Premium Flavors",
+        desc: "Indulge in a fine selection of international and Indian wines at the exclusive wine tasting event.",
+        date: "5th Sept 2025",
+        views: "16k Views",
     },
 ];
+
 
 
 export const footerLink1 = [

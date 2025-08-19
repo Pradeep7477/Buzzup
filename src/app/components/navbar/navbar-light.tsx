@@ -196,6 +196,9 @@ export default function NavbarLight() {
                             </ul>
 
                             <ul className="nav-menu nav-menu-social align-to-right">
+                                        <li className="list-buttons light">
+                                    <Link href="/new-business-register" className="d-flex align-items-center"><span className="navCl">Register As a Partner</span></Link>
+                                </li>
                                 <li>
                                     {/* <Link href="#login" className="d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#login"><BsPersonCircle className="fs-6 me-1" /><span className="navCl"> SignIn</span></Link> */}
                                     <Link href="/login" className="d-flex align-items-center"><BsPersonCircle className="fs-6 me-1" /><span className="navCl"> SignIn</span></Link>
