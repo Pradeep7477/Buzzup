@@ -197,3 +197,8 @@
     position: relative;
 }
 /* ....................................... Business Status Dropdown CSS End ........................................ */
+
+
+html {
+  scroll-padding-top: 100px; /* same as sticky nav height */
+}

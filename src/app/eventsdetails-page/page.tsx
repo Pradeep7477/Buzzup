@@ -271,24 +271,32 @@ function EventDetails() {
                     <div className="container">
                         <div className="row align-items-start gx-xl-5 g-4">
                             <div className="col-xl-8 col-lg-8 col-md-12 col-sm-12">
+                                <div id="event-pricing">
+                                    <Pricings ticketList={eventData?.getTicketLists || []} />
+                                </div>
 
-                                <Pricings ticketList={eventData?.getTicketLists || []} />
-                                <Galleries images={eventData?.galleryImages || []} />
-                                <Products />
-                                <Features features={eventData?.features || []} />
-                                <List categoryId={eventData?.category} />
-                                {/* <Maps location={eventData?.location} /> */}
-                                {/* <Reviews eventId={eventData?.id} />
-                                */}
-                                {/*    <SingleSidebarOne
-                                    date={eventData?.date}
-                                    time={eventData?.time}
-                                    location={eventData?.location}
-                                /> */}
-                                {/* <Features /> */}
-                                <map />
-                                {/* <Reviews /> */}
-                                {/* <List /> */}
+                                <div id="gallery">
+                                    <Galleries images={eventData?.galleryImages || []} />
+                                </div>
+
+                                <div id="highlights">
+                                    <Products />
+                                </div>
+
+                                <div id="feature">
+                                    <Features features={eventData?.features || []} />
+                                </div>
+
+                                <div id="map">
+                                    <Maps />
+                                </div>
+
+                                {/* If you add reviews later */}
+                                {/* <div id="review">
+  <Reviews eventId={eventData?.id} />
+</div> */}
+
+
 
 
                             </div>

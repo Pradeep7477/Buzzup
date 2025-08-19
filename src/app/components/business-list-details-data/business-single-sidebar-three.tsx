@@ -281,7 +281,7 @@ export default function SingleSidebarThree({ businessData }: Props) {
             </div>
 
             {/* Bookmark + Share */}
-            <div className="card">
+            {/* <div className="card">
                 <div className="card-body px-3">
                     <div className="form-group mb-1">
                         <button type="button" className="btn btn-whites border rounded-pill fw-medium w-100"><BsSuitHeart className="me-2" />Bookmark This Listing</button>
@@ -297,7 +297,7 @@ export default function SingleSidebarThree({ businessData }: Props) {
                         </div>
                     </div>
                 </div>
-            </div>
+            </div> */}
         </div>
     )
 }

@@ -296,7 +296,7 @@ export default function SingleSidebarEvent() {
                 </div>
             </div>
 
-            <div className="card">
+            {/* <div className="card">
                 <div className="card-body px-3">
                     <div className="form-group mb-1">
                         <button className="btn btn-whites border rounded-pill w-100">
@@ -320,7 +320,7 @@ export default function SingleSidebarEvent() {
                         </div>
                     </div>
                 </div>
-            </div>
+            </div> */}
         </div>
     )
 }

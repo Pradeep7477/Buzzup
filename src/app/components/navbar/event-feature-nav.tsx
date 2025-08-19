@@ -9,8 +9,12 @@ export default function FeatureNav() {
                 {/* <li className="nav-item">
                     <a className="nav-link d-flex align-items-center" href="#descriptions"><BsTextParagraph className="me-2"/>Overview</a>
                 </li> */}
+                
                 <li className="nav-item">
                     <a className="nav-link d-flex align-items-center" href="#event-pricing"><BsWallet className="me-2"/>Pricing</a>
+                </li>
+                 <li className="nav-item">
+                    <a className="nav-link d-flex align-items-center" href="#gallery"><BsImage className="me-2"/>Gallery</a>
                 </li>
                 <li className="nav-item">
                     <a className="nav-link d-flex align-items-center" href="#highlights"><BsBasket2 className="me-2"/>Highlights</a>
@@ -18,18 +22,16 @@ export default function FeatureNav() {
                 <li className="nav-item">
                     <a className="nav-link d-flex align-items-center" href="#feature"><BsCupHot className="me-2"/>Features</a>
                 </li>
-                <li className="nav-item">
-                    <a className="nav-link d-flex align-items-center" href="#gallery"><BsImage className="me-2"/>Gallery</a>
-                </li>
+               
                 <li className="nav-item">
                     <a className="nav-link d-flex align-items-center" href="#map"><BsMap className="me-2"/>Maps</a>
                 </li>
                 {/* <li className="nav-item">
                     <a className="nav-link d-flex align-items-center" href="#Statistics"><BsBarChart className="me-2"/>Book Tickets</a>
                 </li> */}
-                <li className="nav-item">
+                {/* <li className="nav-item">
                     <a className="nav-link d-flex align-items-center" href="#review"><BsStarHalf className="me-2"/>Reviews</a>
-                </li>
+                </li> */}
                 </ul>
             </nav>
         </section>
