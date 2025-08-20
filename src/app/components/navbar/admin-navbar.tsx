@@ -79,7 +79,7 @@ export default function AdminNavbar() {
                         </div>
                         <div className={`nav-menus-wrapper  ${toggle ? 'nav-menus-wrapper-open' : ''}`} style={{ transitionProperty: toggle ? 'none' : 'left' }}>
                             <div className='mobLogos'>
-                               <img src='/img/brandlogo-chugcart (2).png' className="logo" alt="" />
+                                <img src='/img/brandlogo-chugcart (2).png' className="logo" alt="" />
                             </div>
                             <span className='nav-menus-wrapper-close-button' onClick={() => setIsToggle(!toggle)}>✕</span>
                             {/* <ul className="nav-menu">
@@ -199,7 +199,15 @@ export default function AdminNavbar() {
                                 <li>
                                     <div className="btn-group account-drop">
                                         <Link href="#" className="nav-link btn-order-by-filt" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                            <div className="d-inline-flex w-8 h-8 circle overflow-hidden"><img src='/img/team-2.jpg' className="img-fluid" alt="" /></div>
+                                            <div className="d-inline-flex w-8 h-8 circle overflow-hidden">
+                                                <img
+                                                    src={userDetails?.profileImage || '/img/team-2.jpg'}
+                                                    className="logo rounded-circle"
+                                                    alt="Profile"
+                                                    style={{ width: '35px', height: '35px', objectFit: 'cover' }}
+                                                />
+                                                {/* <img src='/img/team-2.jpg' className="img-fluid" alt="" /> */}
+                                                </div>
                                             <span className="fw-medium d-inline-flex ms-2 text-light">{userDetails?.firstName}<FaSortDown className="ms-1" /></span>
                                         </Link>
                                         <div className="dropdown-menu pull-right animated flipInX">
@@ -310,7 +318,7 @@ export default function AdminNavbar() {
                         <li><a href="/dashboard-reviews"><BsYelp className="me-2" />Reviews</a></li>
                         <li><a href="/dashboard-wallet"><BsWallet className="me-2" />Wallet</a></li>
                         <li><a href="/dashboard-add-listing"><BsPatchPlus className="me-2" />Add Listing</a></li> */}
-                         <li><Link href="/#"><BsPatchPlus className="me-2" />Logout</Link></li>
+                        <li><Link href="/#"><BsPatchPlus className="me-2" />Logout</Link></li>
                     </ul>
                 </div>
             </div>
