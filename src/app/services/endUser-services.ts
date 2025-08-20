@@ -97,6 +97,10 @@ export const AddQuery = async (data: any) => {
     return response.data;
 };
 
+export const subscribeEmail = async (email: string) => {
+    const response = await endUserApi.post(`/Business/CreateSubscribe?email=${email}`);
+    return response.data;
+};
 
 const endUserServices = {
     getTrendingHomeDataList,
@@ -107,7 +111,8 @@ const endUserServices = {
     getBusinessCategoryList,
     getBusinessFeatureList,
     getBusinessesListByAdvancedFilter,
-    AddQuery
+    AddQuery,
+    subscribeEmail
 };
 
 export default endUserServices;
