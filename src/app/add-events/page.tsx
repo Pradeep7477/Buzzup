@@ -2,6 +2,7 @@
 import React, { useState, ChangeEvent, useEffect, Suspense } from 'react'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
+import Select, { MultiValue, SingleValue } from 'react-select';
 import { useForm, FieldError, FieldErrorsImpl, Merge, FieldValues, useFieldArray } from 'react-hook-form'
 import AdminNavbar from '../components/navbar/admin-navbar'
 import AdminSidebar from '../components/admin/admin-sidebar'
@@ -13,43 +14,6 @@ import adminServices from '../services/admin-services';
 import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { convertImageToBase64 } from '../utils/fileUtils';
 import SweetAlertService from '../services/SweetAlertService';
-
-const CustomSelect = dynamic(
-    () => import('react-select').then(mod => {
-        const customStyles = {
-            control: (provided: any) => ({
-                ...provided,
-                minHeight: '38px',
-            }),
-            menu: (provided: any) => ({
-                ...provided,
-                zIndex: 9999,
-            }),
-            menuPortal: (base: any) => ({
-                ...base,
-                zIndex: 9999,
-            }),
-        };
-
-        return function Select({ options, ...props }: any) {
-            return (
-                <mod.default
-                    {...props}
-                    options={options}
-                    styles={customStyles}
-                    menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
-                    menuPosition="fixed"
-                    instanceId={Math.random().toString(36).substring(2, 9)}
-                    classNamePrefix="react-select"
-                />
-            );
-        };
-    }),
-    {
-        ssr: false,
-        loading: () => <div className="w-full h-[38px] bg-primary-100 rounded animate-pulse" />
-    }
-);
 
 type FormData = {
     title: string;
@@ -67,7 +31,7 @@ type FormData = {
     isFeatured: boolean;
     status: 'upcoming' | 'ongoing' | 'completed';
     media: string;
-    mediaType: 'image' | 'video';
+    mediaType: string;
     tickets: Ticket[];
     features: string[];
     galleryImages: string[];
@@ -94,6 +58,13 @@ type Category = {
     id: string;
     name: string;
 };
+
+// Event Status IDs constants
+const EVENT_STATUS_IDS = {
+    DRAFT: "68a47931c721fae031e278ea",
+    SUBMITTED_FOR_APPROVAL: "68a47950c721fae031e278eb"
+};
+
 export default function EventAddList() {
     return (
         <Suspense fallback={<div>Loading...</div>}>
@@ -101,13 +72,13 @@ export default function EventAddList() {
         </Suspense>
     );
 }
+
 function EventAddListing() {
 
     const router = useRouter();
     const searchParams = useSearchParams();
     const eventId = searchParams.get('id');
     const isEditMode = Boolean(eventId);
-
 
     const {
         register,
@@ -117,6 +88,9 @@ function EventAddListing() {
         setValue,
         watch,
         reset,
+        trigger,
+        setError,
+        clearErrors,
     } = useForm<FormData>({
         defaultValues: {
             tickets: [],
@@ -124,7 +98,10 @@ function EventAddListing() {
             galleryImages: [],
             status: 'upcoming',
             isFeatured: false,
-            mediaType: 'image'
+            mediaType: '',
+            media: '',
+            longitude: 0,
+            latitude: 0
         }
     });
 
@@ -147,6 +124,14 @@ function EventAddListing() {
     const [eventFeatures, setEventFeatures] = useState<Feature[]>([]);
     const [loading, setLoading] = useState(true);
 
+    // State for tracking which action is being performed
+    const [isSubmittingForApproval, setIsSubmittingForApproval] = useState(false);
+    const [isSavingAsDraft, setIsSavingAsDraft] = useState(false);
+    const [touchedFields, setTouchedFields] = useState<Set<string>>(new Set());
+
+    // State to track if draft validation has been triggered
+    const [draftValidationTriggered, setDraftValidationTriggered] = useState(false);
+
     const EventEventstatusOptions: SelectOption[] = [
         { value: 'upcoming', label: 'Upcoming' },
         { value: 'ongoing', label: 'Ongoing' },
@@ -157,10 +142,17 @@ function EventAddListing() {
         { value: 'image', label: 'Image' },
         { value: 'video', label: 'Video' },
     ];
+    const handleFieldChange = (fieldName: keyof FormData) => {
+        setTouchedFields(prev => new Set(prev).add(fieldName));
+
+        // Clear error when field is touched and has value
+        if (watch(fieldName) && errors[fieldName]) {
+            clearErrors(fieldName);
+        }
+    };
 
     // Fetch categories and features on component mount
     useEffect(() => {
-
         const fetchData = async () => {
             try {
                 setLoading(true);
@@ -259,15 +251,107 @@ function EventAddListing() {
         }
     };
 
-    const onSubmit = async (data: FormData) => {
-        debugger;
+    // Validate only the required fields for draft
+    const validateDraftFields = (data: FormData): boolean => {
+        let isValid = true;
+
+        // Validate title
+        if (!data.title || data.title.trim() === '') {
+            setError('title', {
+                type: 'manual',
+                message: 'Event title is required.'
+            });
+            isValid = false;
+        } else if (errors.title) {
+            clearErrors('title');
+        }
+
+        // Validate organizer
+        if (!data.organizer || data.organizer.trim() === '') {
+            setError('organizer', {
+                type: 'manual',
+                message: 'Organizer is required.'
+            });
+            isValid = false;
+        } else if (errors.organizer) {
+            clearErrors('organizer');
+        }
+
+        // Email validation
+        if (!data.email || data.email.trim() === '') {
+            setError('email', {
+                type: 'manual',
+                message: 'Email is required.'
+            });
+            isValid = false;
+        } else {
+            // Email pattern validation
+            const emailPattern = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i;
+            if (!emailPattern.test(data.email)) {
+                setError('email', {
+                    type: 'manual',
+                    message: 'Invalid email address.'
+                });
+                isValid = false;
+            } else if (errors.email) {
+                clearErrors('email');
+            }
+        }
+
+        // Validate category
+        if (!data.category || data.category.trim() === '') {
+            setError('category', {
+                type: 'manual',
+                message: 'Event\'s Category is required.'
+            });
+            isValid = false;
+        } else if (errors.category) {
+            clearErrors('category');
+        }
+
+        // Date validation
+        if (!data.date || data.date.trim() === '') {
+            setError('date', {
+                type: 'manual',
+                message: 'Event date is required.'
+            });
+            isValid = false;
+        } else if (errors.date) {
+            clearErrors('date');
+        }
+
+        return isValid;
+    };
+
+    // Generic submit function that handles both draft and approval actions
+    const submitEvent = async (data: FormData, eventStatusId: string, shouldValidate: boolean = true) => {
         try {
             setSuccessMessage('');
             setErrorMessage('');
+
+            // If validation is required, check if form is valid
+            if (shouldValidate) {
+                if (eventStatusId === EVENT_STATUS_IDS.DRAFT) {
+                    // For draft, only validate specific fields
+                    const isValid = validateDraftFields(data);
+                    if (!isValid) {
+                        setDraftValidationTriggered(true);
+                        return;
+                    }
+                } else {
+                    // For approval, validate all required fields
+                    const isValid = await trigger();
+                    if (!isValid) {
+                        return;
+                    }
+                }
+            }
+
             console.log('Submitting data =>', data);
 
             const eventData: any = {
                 ...data,
+                eventStatusId,
                 ...(isEditMode && eventId ? { id: eventId } : {}),
             };
 
@@ -280,9 +364,14 @@ function EventAddListing() {
                 response = await adminServices.createEvent(eventData);
             }
 
-            debugger;
             if (response?.isSuccessful) {
-                SweetAlertService.success({ message: response.messageDetail?.message });
+                const actionMessage = eventStatusId === EVENT_STATUS_IDS.DRAFT
+                    ? 'Event saved as draft successfully!'
+                    : 'Event submitted for approval successfully!';
+
+                SweetAlertService.success({
+                    message: response.messageDetail?.message || actionMessage
+                });
                 router.push('/event-list');
             }
         } catch (error: any) {
@@ -292,7 +381,20 @@ function EventAddListing() {
         }
     };
 
+    // Handler for Save as Draft button
+    const handleSaveAsDraft = async () => {
+        setIsSavingAsDraft(true);
+        const formData = watch(); // Get current form data
+        await submitEvent(formData, EVENT_STATUS_IDS.DRAFT, true); // Validate only required fields for draft
+        setIsSavingAsDraft(false);
+    };
 
+    // Handler for Submit for Approval button
+    const handleSubmitForApproval = async (data: FormData) => {
+        setIsSubmittingForApproval(true);
+        await submitEvent(data, EVENT_STATUS_IDS.SUBMITTED_FOR_APPROVAL, true); // Full validation required
+        setIsSubmittingForApproval(false);
+    };
 
     const renderError = (error: FieldError | Merge<FieldError, FieldErrorsImpl<any>> | undefined) => {
         if (!error) return null;
@@ -354,7 +456,7 @@ function EventAddListing() {
                                             <p className="mt-2">Loading event data...</p>
                                         </div>
                                     ) : (
-                                        <form onSubmit={handleSubmit(onSubmit)}>
+                                        <form>
                                             {/* Basic Information Section */}
                                             <div className="row align-items-start g-4 mb-lg-5 mb-4">
                                                 <div className="col-xl-12 col-lg-12 col-md-12">
@@ -373,6 +475,10 @@ function EventAddListing() {
                                                                             className={`form-control rounded ${errors.title ? 'is-invalid' : ''}`}
                                                                             placeholder="Summer Music Festival"
                                                                             {...register('title', { required: 'Event title is required.' })}
+                                                                            onChange={(e) => {
+                                                                                register('title').onChange(e); // preserve react-hook-form's onChange
+                                                                                handleFieldChange('title');
+                                                                            }}
                                                                         />
                                                                         {renderError(errors.title)}
                                                                     </div>
@@ -385,11 +491,14 @@ function EventAddListing() {
                                                                             className={`form-control rounded ${errors.organizer ? 'is-invalid' : ''}`}
                                                                             placeholder="Event Organizer Name"
                                                                             {...register('organizer', { required: 'Organizer is required.' })}
+                                                                            onChange={(e) => {
+                                                                                register('organizer').onChange(e); // preserve react-hook-form's onChange
+                                                                                handleFieldChange('organizer');
+                                                                            }}
                                                                         />
                                                                         {renderError(errors.organizer)}
                                                                     </div>
                                                                 </div>
-
 
                                                                 <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                     <div className="form-group form-border">
@@ -406,6 +515,10 @@ function EventAddListing() {
                                                                                     message: 'Invalid email address'
                                                                                 }
                                                                             })}
+                                                                            onChange={(e) => {
+                                                                                register('email').onChange(e); // preserve react-hook-form's onChange
+                                                                                handleFieldChange('email');
+                                                                            }}
                                                                         />
                                                                         {renderError(errors.email)}
                                                                     </div>
@@ -462,7 +575,7 @@ function EventAddListing() {
                                                                     <div className="form-group form-border">
                                                                         <label className="lableTitle">Event's Category<span style={{ color: 'red' }}>*</span></label>
                                                                         <div className="selects">
-                                                                            <CustomSelect
+                                                                            <Select
                                                                                 placeholder="Select Category"
                                                                                 options={eventCategories}
                                                                                 className={`Eventscategories form-control ${errors.category ? 'is-invalid' : ''}`}
@@ -473,32 +586,14 @@ function EventAddListing() {
                                                                                         setValue('category', selected.value, { shouldValidate: true });
                                                                                     }
                                                                                 }}
+
+                                                                                menuPortalTarget={document.body}
                                                                             />
                                                                             {renderError(errors.category)}
                                                                         </div>
                                                                     </div>
                                                                 </div>
 
-                                                                {/* <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
-                                                                    <div className="form-group form-border">
-                                                                        <label className="lableTitle">Status</label>
-                                                                        <div className="selects">
-                                                                            <CustomSelect
-                                                                                placeholder="Select Status"
-                                                                                options={EventEventstatusOptions}
-                                                                                className={`Eventscategories form-control ${errors.status ? 'is-invalid' : ''}`}
-                                                                                value={EventEventstatusOptions.find(option => option.value === watch('status'))}
-                                                                                onChange={(selected: any) => {
-                                                                                    if (selected) {
-                                                                                        setValue('status', selected.value as 'upcoming' | 'ongoing' | 'completed', {
-                                                                                            shouldValidate: true
-                                                                                        });
-                                                                                    }
-                                                                                }}
-                                                                            />
-                                                                        </div>
-                                                                    </div>
-                                                                </div> */}
                                                                 <div className="col-xl-12 col-lg-12 col-md-12 col-sm-12">
                                                                     <div className="form-group form-border">
                                                                         <label className="lableTitle">Event's Description<span style={{ color: 'red' }}>*</span></label>
@@ -549,6 +644,10 @@ function EventAddListing() {
                                                                             type="date"
                                                                             className={`form-control rounded ${errors.date ? 'is-invalid' : ''}`}
                                                                             {...register('date', { required: 'Event date is required.' })}
+                                                                            onChange={(e) => {
+                                                                                register('date').onChange(e);
+                                                                                handleFieldChange('date');
+                                                                            }}
                                                                         />
                                                                         {renderError(errors.date)}
                                                                     </div>
@@ -611,8 +710,6 @@ function EventAddListing() {
                                                                         {renderError(errors.latitude)}
                                                                     </div>
                                                                 </div>
-
-
                                                             </div>
                                                         </div>
                                                     </div>
@@ -632,10 +729,11 @@ function EventAddListing() {
                                                                     <div className="form-group form-border">
                                                                         <label className="lableTitle">Media Type<span style={{ color: 'red' }}>*</span></label>
                                                                         <div className="selects">
-                                                                            <CustomSelect
+                                                                            <Select
                                                                                 placeholder="Select Media Type"
                                                                                 options={mediaTypeOptions}
                                                                                 className="Eventscategories form-control"
+                                                                                menuPortalTarget={document.body}
                                                                                 value={mediaTypeOptions.find(option => option.value === watch('mediaType'))}
                                                                                 {...register('mediaType', { required: 'Media Type is required.' })}
                                                                                 onChange={(selected: any) => {
@@ -1019,19 +1117,36 @@ function EventAddListing() {
                                                 </div>
                                             </div>
 
-                                            {/* Submit Button */}
+                                            {/* Submit Buttons Section - UPDATED */}
                                             <div className="row align-items-start g-4 mb-lg-5 mb-4">
                                                 <div className="col-xl-12 col-lg-12 col-md-12">
-                                                    <button
-                                                        type="submit"
-                                                        className="btn btn-primary rounded-pill fw-medium"
-                                                        disabled={isSubmitting}
-                                                    >
-                                                        {isSubmitting
-                                                            ? (isEditMode ? 'Updating...' : 'Submitting...')
-                                                            : (isEditMode ? 'Update Event' : 'Publish Event')}
-                                                        {!isSubmitting && <BsArrowRightCircle className="ms-2" />}
-                                                    </button>
+                                                    <div className="d-flex gap-3 flex-wrap">
+                                                        {/* Save as Draft Button */}
+                                                        <button
+                                                            type="button"
+                                                            className="btn btn-outline-primary rounded-pill fw-medium"
+                                                            disabled={isSavingAsDraft || isSubmittingForApproval}
+                                                            onClick={handleSaveAsDraft}
+                                                        >
+                                                            {isSavingAsDraft
+                                                                ? 'Saving as Draft...'
+                                                                : 'Save as Draft'}
+                                                            {!isSavingAsDraft}
+                                                        </button>
+
+                                                        {/* Submit for Approval Button */}
+                                                        <button
+                                                            type="button"
+                                                            className="btn btn-primary rounded-pill fw-medium"
+                                                            disabled={isSavingAsDraft || isSubmittingForApproval}
+                                                            onClick={handleSubmit(handleSubmitForApproval)}
+                                                        >
+                                                            {isSubmittingForApproval
+                                                                ? (isEditMode ? 'Updating...' : 'Submitting for Approval...')
+                                                                : (isEditMode ? 'Update Event' : 'Submit for Approval')}
+                                                            {!isSubmittingForApproval && <BsArrowRightCircle className="ms-2" />}
+                                                        </button>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </form>
