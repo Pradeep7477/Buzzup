@@ -15,43 +15,6 @@ import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { convertImageToBase64 } from '../utils/fileUtils';
 import SweetAlertService from '../services/SweetAlertService';
 
-const CustomSelect = dynamic(
-    () => import('react-select').then(mod => {
-        const customStyles = {
-            control: (provided: any) => ({
-                ...provided,
-                minHeight: '38px',
-            }),
-            menu: (provided: any) => ({
-                ...provided,
-                zIndex: 9999,
-            }),
-            menuPortal: (base: any) => ({
-                ...base,
-                zIndex: 9999,
-            }),
-        };
-
-        return function Select({ options, ...props }: any) {
-            return (
-                <mod.default
-                    {...props}
-                    options={options}
-                    styles={customStyles}
-                    menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
-                    menuPosition="fixed"
-                    instanceId={Math.random().toString(36).substring(2, 9)}
-                    classNamePrefix="react-select"
-                />
-            );
-        };
-    }),
-    {
-        ssr: false,
-        loading: () => <div className="w-full h-[38px] bg-primary-100 rounded animate-pulse" />
-    }
-);
-
 type FormData = {
     title: string;
     organizer: string;
@@ -682,7 +645,7 @@ function EventAddListing() {
                                                                             className={`form-control rounded ${errors.date ? 'is-invalid' : ''}`}
                                                                             {...register('date', { required: 'Event date is required.' })}
                                                                             onChange={(e) => {
-                                                                                register('date').onChange(e); 
+                                                                                register('date').onChange(e);
                                                                                 handleFieldChange('date');
                                                                             }}
                                                                         />
@@ -1161,14 +1124,14 @@ function EventAddListing() {
                                                         {/* Save as Draft Button */}
                                                         <button
                                                             type="button"
-                                                            className="btn btn-secondary rounded-pill fw-medium"
+                                                            className="btn btn-outline-primary rounded-pill fw-medium"
                                                             disabled={isSavingAsDraft || isSubmittingForApproval}
                                                             onClick={handleSaveAsDraft}
                                                         >
                                                             {isSavingAsDraft
                                                                 ? 'Saving as Draft...'
                                                                 : 'Save as Draft'}
-                                                            {!isSavingAsDraft && <BsStopwatch className="ms-2" />}
+                                                            {!isSavingAsDraft}
                                                         </button>
 
                                                         {/* Submit for Approval Button */}

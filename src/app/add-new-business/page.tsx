@@ -832,7 +832,7 @@ function BusinessAddListingContent() {
                         <div className="col-xl-12 col-lg-12 col-md-12 pt-lg-0 pt-5">
                             <div className="user-dashboard-box bg-light">
                                 <div className="dashHeader p-xl-5 p-4 pb-xl-0 pb-0 py-lg-0 py-5">
-                                    <h2 className="fw-medium mb-0">Register Business</h2>
+                                    <h2 className="fw-medium mb-0">Register New Business</h2>
                                 </div>
 
                                 <div className="dashCaption p-xl-5 p-3 p-md-4">

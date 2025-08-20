@@ -42,13 +42,24 @@ export default function PartnerWithUs() {
             Trending Now: Bars, Booze & Best Store – Explore the pulse of the
             party with top-rated bars, bold booze, and must-visit stores.
           </p>
-          <Link
-            href="/add-new-business"
-            className="btn btn-lg btn-primary rounded-pill shadow mt-3"
-          >
-            Register Your Business
-          </Link>
+
+          <div className="d-flex flex-wrap justify-content-center gap-3 mt-4">
+            <Link
+              href="/add-new-business"
+              className="btn btn-lg btn-primary rounded-pill shadow"
+            >
+              Register Your Business
+            </Link>
+
+            <Link
+              href="/register-new-event"
+              className="btn btn-lg btn-primary rounded-pill shadow"
+            >
+              Register Your Event
+            </Link>
+          </div>
         </div>
+
 
       </div>
 

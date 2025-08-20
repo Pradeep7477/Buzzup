@@ -829,11 +829,11 @@ function BusinessAddListingContent() {
             <section className="p-0">
                 <div className="container-fluid p-0">
                     <div className="row user-dashboard g-0">
-                        {/* <AdminSidebar /> */}
-                        <div className="col-xl-12 col-lg-12 col-md-12 pt-lg-0 pt-5">
+                        <AdminSidebar />
+                        <div className="col-xl-10 col-lg-9 col-md-12 pt-lg-0 pt-5">
                             <div className="user-dashboard-box bg-light">
                                 <div className="dashHeader p-xl-5 p-4 pb-xl-0 pb-0 py-lg-0 py-5">
-                                    <h2 className="fw-medium mb-0">Register Business</h2>
+                                    <h2 className="fw-medium mb-0">  {isEditMode ? 'Edit Business' : 'Add Business'}</h2>
                                 </div>
 
                                 <div className="dashCaption p-xl-5 p-3 p-md-4">
@@ -1792,14 +1792,14 @@ function BusinessAddListingContent() {
 
                                         <div className="row align-items-start g-4 mb-lg-5 mb-4">
                                             <div className="col-xl-12 col-lg-12 col-md-12 d-flex gap-3">
-                                                {/* <button
+                                                <button
                                                     type="button"
                                                     onClick={onDraftClick}
                                                     className="btn btn-outline-primary rounded-pill fw-medium"
                                                     disabled={submitting}
                                                 >
                                                     {submitting ? 'Saving...' : 'Save as Draft'}
-                                                </button> */}
+                                                </button>
 
                                                 <button
                                                     type="button"
