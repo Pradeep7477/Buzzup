@@ -308,7 +308,11 @@ export default function MyListings() {
                                                             ? '#d1ecf1'
                                                             : item.businessStatusName === 'Submit For Approval'
                                                               ? '#fff3cd'
-                                                              : '#f0f0f0',
+                                                              : item.businessStatusName === 'Publish'
+                                                                ? '#c1dbffff'
+                                                                : item.businessStatusName === 'Deactivate'
+                                                                  ? '#ffc2c2ff'
+                                                                  : '#f0f0f0',
                                                   color:
                                                     item.businessStatusName === 'Live'
                                                       ? '#155724'
@@ -320,7 +324,11 @@ export default function MyListings() {
                                                             ? '#0c5460'
                                                             : item.businessStatusName === 'Submit For Approval'
                                                               ? '#856404'
-                                                              : '#333',
+                                                              : item.businessStatusName === 'Publish'
+                                                                ? '#0057b4ff'
+                                                                : item.businessStatusName === 'Deactivate'
+                                                                  ? '#be0000ff'
+                                                                  : '#333',
                                                 }}
                                               >
                                                 {item.businessStatusName}
