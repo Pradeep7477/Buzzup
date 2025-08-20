@@ -104,15 +104,25 @@ export const GetBusinessStatusList = async () => {
     return response.data.data;
 };
 
+// Get All Event and Admin Status List
+export const GetEventStatusList = async () => {
+    const response = await axiosInstance.get('/Master/GetEventStatusList');
+    return response.data.data;
+};
+
 //Post Change status  Business and admin listing 
 export const UpdateBusinessStatus = async (businessId: string, statusId: string) => {
     const response = await axiosInstance.post(`/Business/UpdateBusinessStatus?businessId=${businessId}&statusId=${statusId}`);
     return response.data;
 };
-
 // Get All Subscriber List
 export const SubscriberList = async () => {
     const response = await axiosInstance.get('/Business/GetSubscribeList');
+    return response.data;
+};
+//Post Change status  event  and admin listing 
+export const UpdateEventStatus = async (businessId: string, statusId: string) => {
+    const response = await axiosInstance.post(`/Business/UpdateEventStatus?eventStatusId=${businessId}&EventId=${statusId}`);
     return response.data;
 };
 
