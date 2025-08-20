@@ -8,11 +8,31 @@ import AdminNavbar from '../components/navbar/admin-navbar';
 import AdminSidebar from '../components/admin/admin-sidebar';
 import BackToTop from '../components/back-to-top';
 
-import { BsCheck2Circle, BsPatchPlus, BsSearch, BsStarFill, BsStarHalf, BsX } from 'react-icons/bs';
+import { BsCheck2, BsCheck2Circle, BsFileText, BsGearFill, BsPatchCheck, BsPatchPlus, BsSearch, BsSend, BsStarFill, BsStarHalf, BsX } from 'react-icons/bs';
 import { FaArrowLeft, FaArrowRight, FaHeart } from 'react-icons/fa6';
 
-import { getAllEventList } from '../services/admin-services';
+import { getAllEventList, GetEventStatusList, UpdateBusinessStatus, UpdateEventStatus } from '../services/admin-services';
+import SweetAlertService from '../services/SweetAlertService';
+import { AxiosError } from 'axios';
 const falbackImage = '/img/black-bacardi.jpeg'
+
+const getStatusIcon = (label: string) => {
+    switch (label?.toLowerCase()) {
+        case "live":
+            return <BsPatchCheck className="me-1" />;
+        case "draft":
+            return <BsFileText className="me-1" />;
+        case "rejected":
+            return <BsX className="me-1" />;
+        case "approved":
+            return <BsCheck2 className="me-1" />;
+        case "submit for approval":
+            return <BsSend className="me-1" />;
+        default:
+            return null;
+    }
+};
+
 
 interface Business {
     id: string;
@@ -21,11 +41,18 @@ interface Business {
     mediaType: string;
     location: string;
     category: string[];
+    businessAddress: {
+        city: string;
+    };
+    featuresId: string[];
+    eventStatusName: string
 }
+
 
 export default function EventListings() {
     const [current, setCurrent] = useState('');
     const [eventsList, setEvents] = useState<Business[]>([]);
+    const [statusList, setStatusList] = useState<any[]>([]);
     const [searchTerm, setSearchTerm] = useState("");
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 3; // Change as per your requirement
@@ -33,7 +60,25 @@ export default function EventListings() {
     const [locationQuery, setLocationQuery] = useState("");
     const [loading, setLoading] = useState(false);
 
-
+    const [userDetails, setUserDetails] = useState<any>(null);
+    useEffect(() => {
+        const storedDetails = localStorage.getItem('UserDetails');
+        if (storedDetails) {
+            setUserDetails(JSON.parse(storedDetails));
+        }
+    }, []);
+    // Fetch status list
+    useEffect(() => {
+        const fetchStatusList = async () => {
+            try {
+                const res = await GetEventStatusList();
+                setStatusList(res || []);
+            } catch (error) {
+                console.error("Failed to fetch status list:", error);
+            }
+        };
+        fetchStatusList();
+    }, []);
 
     useEffect(() => {
         const fetchEvents = async () => {
@@ -80,6 +125,61 @@ export default function EventListings() {
 
 
 
+    const handleStatusChange = async (businessId: string, statusValue: string) => {
+        try {
+            const response = await UpdateEventStatus(statusValue, businessId);
+
+            if (response?.isSuccessful) {
+                SweetAlertService.success({
+                    message: response?.messageDetail?.message || "Status updated successfully",
+                });
+            } else {
+                SweetAlertService.failed({
+                    data: { message: response?.messageDetail?.message || "" },
+                    message: response?.messageDetail?.message || "Failed to update business status",
+                });
+            }
+
+            // Refresh list
+            const data = await getAllEventList();
+            setEvents(data || []);
+
+        } catch (err) {
+            const error = err as AxiosError<any>;
+            SweetAlertService.failed({
+                data: { message: error?.response?.data?.messageDetail?.message || "" },
+                message: "Error occurred while updating status",
+            });
+        }
+    };
+
+
+
+    // Filter statuses based on role
+    const filteredStatusList = React.useMemo(() => {
+        if (!userDetails || !statusList.length) return [];
+
+        const normalizedRole = userDetails?.roleId;
+        return statusList.filter((status: any) => {
+            const label = (status?.label || status?.name || "").trim().toLowerCase();
+
+            if (normalizedRole === "6890735b300a1e50ba68cb5b") {
+                // Business Owner → only allow submit for approval
+                return label.includes("submit for approval");
+            }
+
+            if (normalizedRole === "68907343300a1e50ba68cb59") {
+                // Admin → allow multiple
+                return (
+                    label.includes("submit for approval") ||
+                    label.includes("approved") ||
+                    label.includes("rejected")
+                );
+            }
+
+            return false;
+        });
+    }, [userDetails, statusList]);
 
     return (
         <>
@@ -189,7 +289,58 @@ export default function EventListings() {
                                                                                     <div className="mngListings-caps">
                                                                                         <h5 className="mnglstTitle">{item.title}</h5>
                                                                                         <span>{item.location}</span>
+
+                                                                                        {/* Status Badge */}
                                                                                         <div className="d-flex align-items-center justify-content-start gap-2 mt-3">
+                                                                                            {item?.eventStatusName && (
+                                                                                                <span
+                                                                                                    style={{
+                                                                                                        display: 'inline-block',
+                                                                                                        padding: '0.2rem 0.6rem',
+                                                                                                        borderRadius: '20px',
+                                                                                                        fontSize: '0.8rem',
+                                                                                                        fontWeight: 600,
+                                                                                                        marginTop: '0.25rem',
+                                                                                                        backgroundColor:
+                                                                                                            item.eventStatusName === 'Live'
+                                                                                                                ? '#d4edda'
+                                                                                                                : item.eventStatusName === 'Draft'
+                                                                                                                    ? '#e2e3e5'
+                                                                                                                    : item.eventStatusName === 'Rejected'
+                                                                                                                        ? '#f8d7da'
+                                                                                                                        : item.eventStatusName === 'Approved'
+                                                                                                                            ? '#d1ecf1'
+                                                                                                                            : item.eventStatusName === 'Submit For Approval'
+                                                                                                                                ? '#fff3cd'
+                                                                                                                                : item.eventStatusName === 'Publish'
+                                                                                                                                    ? '#c1dbffff'
+                                                                                                                                    : item.eventStatusName === 'Deactivate'
+                                                                                                                                        ? '#ffc2c2ff'
+                                                                                                                                        : '#f0f0f0',
+                                                                                                        color:
+                                                                                                            item.eventStatusName === 'Live'
+                                                                                                                ? '#155724'
+                                                                                                                : item.eventStatusName === 'Draft'
+                                                                                                                    ? '#383d41'
+                                                                                                                    : item.eventStatusName === 'Rejected'
+                                                                                                                        ? '#721c24'
+                                                                                                                        : item.eventStatusName === 'Approved'
+                                                                                                                            ? '#0c5460'
+                                                                                                                            : item.eventStatusName === 'Submit For Approval'
+                                                                                                                                ? '#856404'
+                                                                                                                                : item.eventStatusName === 'Publish'
+                                                                                                                                    ? '#0057b4ff'
+                                                                                                                                    : item.eventStatusName === 'Deactivate'
+                                                                                                                                        ? '#be0000ff'
+                                                                                                                                        : '#333',
+                                                                                                    }}
+                                                                                                >
+                                                                                                    {item.eventStatusName}
+                                                                                                </span>
+                                                                                            )}
+                                                                                        </div>
+
+                                                                                        {/* <div className="d-flex align-items-center justify-content-start gap-2 mt-3">
                                                                                             <div className="ratingView" data-rating="5.0">
                                                                                                 <BsStarFill className="text-warning me-1" />
                                                                                                 <BsStarFill className="text-warning me-1" />
@@ -198,18 +349,100 @@ export default function EventListings() {
                                                                                                 <BsStarHalf className="text-warning me-1" />
                                                                                             </div>
                                                                                             <div className="text-md">5.0 Reviews</div>
-                                                                                        </div>
+                                                                                        </div> */}
                                                                                     </div>
                                                                                 </div>
                                                                             </div>
                                                                             <div className="mngListinlast">
                                                                                 <div className="d-flex align-items-center justify-content-start gap-3">
-                                                                                    <Link href={`/add-events?id=${item.id}`} className="btn btn-sm btn-light-success fw-medium rounded-pill">
-                                                                                        <BsCheck2Circle className="me-1" />Edit
-                                                                                    </Link>
+
+                                                                                    <div className="d-flex align-items-center justify-content-start gap-3">
+                                                                                        {/* Action Dropdown */}
+                                                                                        <div className="dropdown">
+                                                                                            <button
+                                                                                                className="btn btn-sm btn-primary fw-medium rounded-pill dropdown-toggle"
+                                                                                                type="button"
+                                                                                                id={`actionDropdown-${item.id}`}
+                                                                                                data-bs-toggle="dropdown"
+                                                                                                aria-expanded="false"
+                                                                                            >
+                                                                                                <BsGearFill className="me-1" /> Action
+                                                                                            </button>
+
+                                                                                            <ul className="dropdown-menu" aria-labelledby={`actionDropdown-${item.id}`}>
+                                                                                                {/* Edit option */}
+                                                                                                <li>
+                                                                                                    <Link
+                                                                                                        className="dropdown-item"
+                                                                                                        href={`/add-events?id=${item.id}`}
+                                                                                                    >
+                                                                                                        <BsCheck2Circle className="me-1" /> Edit
+                                                                                                    </Link>
+                                                                                                </li>
+
+                                                                                                <li>
+                                                                                                    <Link
+                                                                                                        className="dropdown-item"
+                                                                                                        href={`/review?id=${item.id}`}
+                                                                                                    >
+                                                                                                        <BsCheck2Circle className="me-1" /> View Reviews
+                                                                                                    </Link>
+                                                                                                </li>
+
+                                                                                                {/* Dynamic status list based on role + current business status */}
+                                                                                                {statusList.filter((status: any) => {
+                                                                                                    const label = (status?.label || status?.name || "").trim().toLowerCase();
+                                                                                                    const role = userDetails?.roleId;
+                                                                                                    const currentStatus = (item.eventStatusName || "").trim().toLowerCase();
+
+                                                                                                    if (role === "6890735b300a1e50ba68cb5b") {
+                                                                                                        // Business Owner
+                                                                                                        if (currentStatus === "draft") {
+                                                                                                            return label.includes("submit for approval");
+                                                                                                        }
+                                                                                                        if (currentStatus === "approved") {
+                                                                                                            return label.includes("publish") || label.includes("deactivate");
+                                                                                                        }
+                                                                                                    }
+
+                                                                                                    if (role === "68907343300a1e50ba68cb59") {
+                                                                                                        // Admin
+                                                                                                        if (currentStatus === "submit for approval") {
+                                                                                                            return label.includes("approved") || label.includes("rejected");
+                                                                                                        }
+                                                                                                        if (currentStatus === "draft") {
+                                                                                                            return label.includes("submit for approval");
+                                                                                                        }
+                                                                                                        if (currentStatus === "approved") {
+                                                                                                            return label.includes("publish") || label.includes("deactivate");
+                                                                                                        }
+                                                                                                    }
+
+                                                                                                    return false;
+                                                                                                })
+                                                                                                    .map((status: any) => (
+                                                                                                        <li key={status.id}>
+                                                                                                            <button
+                                                                                                                className={`dropdown-item ${status?.label?.toLowerCase() === "rejected" ? "text-danger" : ""
+                                                                                                                    }`}
+                                                                                                                onClick={() => handleStatusChange(item.id, status.id)}
+                                                                                                            >
+                                                                                                                {getStatusIcon(status.name)}
+                                                                                                                {status.name}
+                                                                                                            </button>
+                                                                                                        </li>
+                                                                                                    ))}
+                                                                                            </ul>
+
+
+
+                                                                                        </div>
+                                                                                    </div>
+
+
                                                                                     {/* <Link href="#" className="btn btn-sm btn-light-danger fw-medium rounded-pill">
-                                                                                    <BsX className="me-1" />Delete
-                                                                                </Link> */}
+                                          <BsX className="me-1" />Delete
+                                        </Link> */}
                                                                                 </div>
                                                                             </div>
                                                                         </div>
