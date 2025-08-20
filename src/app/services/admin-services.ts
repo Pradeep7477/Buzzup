@@ -105,8 +105,14 @@ export const GetBusinessStatusList = async () => {
 };
 
 //Post Change status  Business and admin listing 
-export const UpdateBusinessStatus = async (businessId: string, statusId:string) => {
+export const UpdateBusinessStatus = async (businessId: string, statusId: string) => {
     const response = await axiosInstance.post(`/Business/UpdateBusinessStatus?businessId=${businessId}&statusId=${statusId}`);
+    return response.data;
+};
+
+// Get All Subscriber List
+export const SubscriberList = async () => {
+    const response = await axiosInstance.get('/Business/GetSubscribeList');
     return response.data;
 };
 
@@ -125,7 +131,8 @@ const adminServices = {
     updateEvent,
     getEventFeatureList,
     getEventCategoryList,
-    getAllQueryList
+    getAllQueryList,
+    SubscriberList
 
 };
 

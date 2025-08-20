@@ -83,6 +83,13 @@ export default function AdminSidebar() {
                                         Query List
                                     </Link>
                                 </li>
+
+                                <li className={`${current === '/subscribers-list' ? 'active' : ''}`}>
+                                    <Link href="/subscribers-list" className="d-flex">
+                                        <BsYelp className="me-1 align-self-center" />
+                                        Subscribers List
+                                    </Link>
+                                </li>
                                 {/* <li className={`${current === '/review' ? 'active' : ''}`}>
                                     <Link href="/review" className="d-flex">
                                         <BsYelp className="me-1 align-self-center" />
