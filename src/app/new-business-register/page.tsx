@@ -63,30 +63,6 @@ export default function PartnerWithUs() {
 
       </div>
 
-
-      {/* <section
-        className="bg-cover position-relative text-center text-light"
-        style={{ backgroundImage: `url('/img/')` }}
-        data-overlay="6"
-      >
-        <div className="container py-5">
-          <h1 className="display-4 fw-bold">Partner with Chugcart</h1>
-          <p className="lead mb-4">
-            Get trending updates on Liquor, Clubs & Events in your city.
-          </p>
-          <p className="fs-6">
-            Trending Now: Bars, Booze & Best Store – Explore the pulse of the
-            party with top-rated bars, bold booze, and must-visit stores.
-          </p>
-          <Link
-            href="/add-new-business"
-            className="btn btn-lg btn-primary rounded-pill shadow mt-3"
-          >
-            Register Your Business
-          </Link>
-        </div>
-      </section> */}
-
       {/* Get Started Section */}
       <section className="bg-light py-5">
         <div className="container text-center">

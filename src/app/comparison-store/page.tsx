@@ -132,7 +132,7 @@ function BusinessComparisonContent() {
   useEffect(() => {
     const fetchBusinessList = async () => {
       try {
-        const response = await endUserServices.getAllBusinessList();
+        const response = await endUserServices.getAllPublishBusinessList();
         setBusinessList(response.data);
       } catch (err) {
         console.error('Error fetching business list:', err);

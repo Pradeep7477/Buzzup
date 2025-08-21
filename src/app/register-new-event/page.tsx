@@ -14,6 +14,7 @@ import adminServices from '../services/admin-services';
 import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { convertImageToBase64 } from '../utils/fileUtils';
 import SweetAlertService from '../services/SweetAlertService';
+import AdminNavbarDark from '../components/navbar/admin-navbar-dark';
 
 
 type FormData = {
@@ -373,7 +374,7 @@ function EventAddListing() {
                 SweetAlertService.success({
                     message: response.messageDetail?.message || actionMessage
                 });
-                // router.push('/event-list');
+                router.push('/business-created-successfully');
             }
         } catch (error: any) {
             console.error('Submission error:', error);
@@ -423,8 +424,7 @@ function EventAddListing() {
 
     return (
         <>
-            <AdminNavbar />
-
+            <AdminNavbarDark />
             <section className="p-0">
                 <div className="container-fluid p-0">
                     <div className="row user-dashboard g-0">

@@ -689,7 +689,7 @@ function BusinessAddListingContent() {
 
             if (response?.isSuccessful) {
                 SweetAlertService.success({ message: response.messageDetail?.message });
-                router.push('/bussiness-list');
+                router.push('/business-created-successfully');
             }
         } catch (error) {
             console.error('Draft submission error:', error);
@@ -745,7 +745,7 @@ function BusinessAddListingContent() {
 
             if (response?.isSuccessful) {
                 SweetAlertService.success({ message: response.messageDetail?.message });
-                router.push('/bussiness-list');
+                router.push('/business-created-successfully');
             }
         } catch (error) {
             console.error('Submission error:', error);

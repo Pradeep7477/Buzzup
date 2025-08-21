@@ -101,6 +101,10 @@ export const subscribeEmail = async (email: string) => {
     const response = await endUserApi.post(`/Business/CreateSubscribe?email=${email}`);
     return response.data;
 };
+export const getAllPublishBusinessList = async (statusId = '689d928e565cdc39febdff0f') => {
+    const response = await endUserApi.get(`/Business/GetBusinessListByStatusId?statusId=${statusId}`);
+    return response.data.data;
+};
 
 const endUserServices = {
     getTrendingHomeDataList,
@@ -112,7 +116,8 @@ const endUserServices = {
     getBusinessFeatureList,
     getBusinessesListByAdvancedFilter,
     AddQuery,
-    subscribeEmail
+    subscribeEmail,
+    getAllPublishBusinessList
 };
 
 export default endUserServices;
