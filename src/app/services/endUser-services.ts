@@ -103,7 +103,7 @@ export const subscribeEmail = async (email: string) => {
 };
 export const getAllPublishBusinessList = async (statusId = '689d928e565cdc39febdff0f') => {
     const response = await endUserApi.get(`/Business/GetBusinessListByStatusId?statusId=${statusId}`);
-    return response.data.data;
+    return response.data;
 };
 
 const endUserServices = {
