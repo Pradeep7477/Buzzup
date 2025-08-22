@@ -8,10 +8,13 @@ import Footer from '../footer/footer';
 import BackToTop from '../back-to-top';
 import { getBusinessesListByAdvancedFilter } from '@/app/services/endUser-services';
 import NavbarLight from '../navbar/navbar-light';
-import { BsGeoAlt, BsPatchCheckFill, BsSearch, BsSuitHeart, BsTelephone } from 'react-icons/bs';
+import { BsGeoAlt, BsPatchCheckFill, BsSearch, BsStar, BsStarFill, BsSuitHeart, BsTelephone } from 'react-icons/bs';
 import { FaArrowLeft, FaArrowRight } from 'react-icons/fa6';
 import { IconType } from 'react-icons';
 import Image from 'next/image';
+import { BiGitCompare } from 'react-icons/bi';
+import { Tooltip } from 'react-tooltip';
+import 'react-tooltip/dist/react-tooltip.css';
 
 interface ListData {
   id: string;
@@ -254,6 +257,27 @@ export default function SortingListing() {
     return pages;
   };
 
+  const renderStars = (rating: number) => {
+    const stars = [];
+    const fullStars = Math.floor(rating);
+    const hasHalfStar = rating % 1 >= 0.5;
+
+    for (let i = 0; i < fullStars; i++) {
+      stars.push(<BsStarFill className="text-warning" key={`full-${i}`} />);
+    }
+
+    if (hasHalfStar) {
+      stars.push(<BsStarFill className="text-warning" key="half" />);
+    }
+
+    const emptyStars = 5 - stars.length;
+    for (let i = 0; i < emptyStars; i++) {
+      stars.push(<BsStar className="text-warning" key={`empty-${i}`} />);
+    }
+
+    return stars;
+  };
+
   return (
     <>
       <NavbarLight />
@@ -407,10 +431,30 @@ export default function SortingListing() {
                                   alt="Listing Image"
                                 />
                               </Link>
-                              <div className="position-absolute end-0 bottom-0 me-3 mb-3 z-2">
-                                <Link href={`/business-listing-details-1`} className="bookmarkList">
-                                  <BsSuitHeart className="m-0" />
-                                </Link>
+                              <div className="position-absolute end-0 bottom-0 me-3 mb-3 z-2 flex gap-2">
+                                <div className="row gap-2">
+                                  <Link
+                                    href={`/comparison-store?id=${item.id}`}
+                                    className="bookmarkList"
+                                    data-tooltip-id="compare-tooltip"
+                                    data-tooltip-content="Compare Store"
+                                  >
+                                    <BiGitCompare />
+                                  </Link>
+                                  <Tooltip id="compare-tooltip" place="top" className="!bg-gray-900 !text-white px-3 py-2 rounded-md text-sm shadow-md" />
+
+                                  <Link
+                                    href="/login"
+                                    className="bookmarkList"
+                                    data-tooltip-id="favorite-tooltip"
+                                    data-tooltip-content="Add to favorite"
+                                  >
+                                    <BsSuitHeart />
+                                  </Link>
+                                  <Tooltip id="favorite-tooltip" place="top" className="!bg-gray-900 !text-white px-3 py-2 rounded-md text-sm shadow-md" />
+                                </div>
+
+
                               </div>
                             </div>
 
@@ -455,35 +499,56 @@ export default function SortingListing() {
                               </div>
                             </div>
 
-                            <div className="listing-footer-item">
-                              <div className="d-flex align-items-center justify-content-between gap-2">
+                            <div
+                              className="listing-footer-item border-0"
+                              style={{
+                                padding: '15px 20px',
+                                backgroundColor: '#f8f9fa',
+                                borderTop: '1px solid #eee',
+                              }}
+                            >
+                              <div className="d-flex align-items-center justify-content-between gap-2 w-100">
                                 <div className="catdWraps">
-                                  <div className="flex-start">
-                                    <Link
-                                      href={`/business-listing-details-1`}
-                                      className="d-flex align-items-center justify-content-start gap-2"
+                                  <Link
+                                    href={`/business-listing-details-1?id=${item.id}`}
+                                    className="d-flex align-items-center justify-content-start gap-2 text-decoration-none text-dark"
+                                  >
+                                    <span
+                                      className="catIcon"
+                                      style={{
+                                        display: 'inline-flex',
+                                        width: '32px',
+                                        height: '32px',
+                                        backgroundColor: '#e9ecef',
+                                        borderRadius: '50%',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        fontSize: '16px',
+                                      }}
                                     >
-                                      <span className="catIcon">
-                                        <img
-                                          src="/img/logo-chug.jpeg"
-                                          alt={item.businessTypeName}
-                                          className="img-fluid"
-                                          style={{ width: 24, height: 24 }}
-                                        />
-                                      </span>
-                                      <span className="catTitle">{item.businessTypeName}</span>
-                                    </Link>
-                                  </div>
+                                    </span>
+                                    <span
+                                      className="catTitle"
+                                      style={{
+                                        fontWeight: 500,
+                                        fontSize: '15px',
+                                      }}
+                                    >
+                                      Liquor Store
+                                    </span>
+                                  </Link>
                                 </div>
-                                <div className="listing-rates">
-                                  <div className="d-flex align-items-center justify-content-start gap-1">
-                                    <span className="ratingAvarage">
-                                      {item.averageRattings?.toFixed(1) || '0.0'}
-                                    </span>
-                                    <span className="overallrates">
-                                      {item.noOfUsers || 0} Reviews
-                                    </span>
-                                  </div>
+
+                                <div className="listing-rates text-end d-flex flex-column align-items-end">
+                                  <span className="d-flex align-items-center gap-1 text-sm" style={{ fontSize: '14px' }}>
+                                    {renderStars(item.averageRattings)}
+                                  </span>
+                                  <span
+                                    className="text-muted mt-2"
+                                    style={{ fontSize: '13px', color: '#6c757d' }}
+                                  >
+                                    ({item.noOfUsers} Reviews)
+                                  </span>
                                 </div>
                               </div>
                             </div>
