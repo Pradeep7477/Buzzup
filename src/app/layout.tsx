@@ -1,8 +1,12 @@
+'use client';
+import React, { useEffect, useState } from 'react';
 import 'bootstrap/dist/css/bootstrap.css'
 import './style/scss/style.scss'
 import 'animate.css/animate.css'
 import './globals.css';
 import { GoogleOAuthProvider } from '@react-oauth/google';
+import { MapProvider } from '@/google-maps/map-provider';
+import { LocationProvider } from './getLocation';
 
 const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID!;
 // import type { Metadata } from 'next';
@@ -11,6 +15,8 @@ const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID!;
 //   title: "Chugcart - Next Ts Business Directory & Listing Template",
 //   description: "Chugcart - Next Ts Business Directory & Listing Template",
 // };
+
+
 
 export default function RootLayout({
   children,
@@ -25,8 +31,11 @@ export default function RootLayout({
       </head>
       <body className={``} style={{ height: '100vh', width: '100vw'}} >
         <GoogleOAuthProvider clientId={clientId}>
-
+        <MapProvider>
+          <LocationProvider>
         {children}
+          </LocationProvider>
+        </MapProvider>
         </GoogleOAuthProvider>
       </body>
     </html>

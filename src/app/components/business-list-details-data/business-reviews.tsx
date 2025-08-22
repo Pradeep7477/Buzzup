@@ -50,7 +50,8 @@ export default function Reviews({ businessId }: { businessId: string }) {
         }
     };
 
-    const handleSubmit = async () => {debugger
+    const handleSubmit = async () => {
+        debugger
         if (!description || !rating?.value) {
             SweetAlertService.info({ message: 'Please fill all required fields.' });
             // alert('Please fill all required fields');
@@ -66,7 +67,6 @@ export default function Reviews({ businessId }: { businessId: string }) {
         };
 
         try {
-            debugger
             await CreateReview(reviewPayload);
             fetchReviews(); // Refresh list
             setEmail('');

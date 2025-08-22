@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import ThemNavbar from '../navbar/them-navbar';
 import ListSidebarOne from '../advance-search-filter-list';
@@ -15,6 +15,7 @@ import Image from 'next/image';
 import { BiGitCompare } from 'react-icons/bi';
 import { Tooltip } from 'react-tooltip';
 import 'react-tooltip/dist/react-tooltip.css';
+import { Autocomplete } from '@react-google-maps/api';
 
 interface ListData {
   id: string;
@@ -53,6 +54,7 @@ interface FilterState {
 }
 
 export default function SortingListing() {
+  const autocompleteRef = useRef<google.maps.places.Autocomplete | null>(null);
   const [businesses, setBusinesses] = useState<ListData[]>([]);
   const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
@@ -276,6 +278,19 @@ export default function SortingListing() {
     }
 
     return stars;
+  }
+  
+  const handlePlaceSelect = () => {
+    const place = autocompleteRef.current?.getPlace();
+    if (place && place.geometry && place.geometry.location) {
+      const location = {
+        lat: place.geometry.location.lat(),
+        lng: place.geometry.location.lng(),
+      };
+      console.log(place)
+    } else {
+      alert("No location data found.");
+    }
   };
 
   return (
@@ -321,6 +336,12 @@ export default function SortingListing() {
                               <div className="flexStart ps-2">
                                 <span className="fw-semibold text-dark">Where</span>
                               </div>
+                              <Autocomplete
+                                onLoad={(autocomplete) => {
+                                  autocompleteRef.current = autocomplete;
+                                }}
+                                onPlaceChanged={handlePlaceSelect}
+                              >
                               <input
                                 type="text"
                                 className="form-control fs-6 fw-medium border-0"
@@ -329,6 +350,7 @@ export default function SortingListing() {
                                 onChange={(e) => setLocationQuery(e.target.value)}
                                 onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
                               />
+                              </Autocomplete>
                             </div>
                           </div>
                         </div>
