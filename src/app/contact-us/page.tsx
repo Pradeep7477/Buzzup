@@ -3,7 +3,7 @@ import React, { useState, ChangeEvent, FormEvent } from 'react'
 import Link from 'next/link'
 import {
   FaBriefcase, FaDribbble, FaFacebookF, FaGlobe, FaHeadset,
-  FaInstagram, FaPaperPlane, FaTwitter
+  FaInstagram, FaLinkedin, FaPaperPlane, FaTwitter
 } from 'react-icons/fa6'
 import { toast } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
@@ -182,7 +182,7 @@ export default function ContactUs() {
                       <Link className="btn btn-outline-dark btn-sm rounded-circle" href="https://www.facebook.com/soluzioneinc/"><FaFacebookF /></Link>
                       <Link className="btn btn-outline-dark btn-sm rounded-circle" href="https://www.instagram.com/__soluzione__/"><FaInstagram /></Link>
                       <Link className="btn btn-outline-dark btn-sm rounded-circle" href="https://x.com/soluzioneit"><FaTwitter /></Link>
-                      <Link className="btn btn-outline-dark btn-sm rounded-circle" href="https://www.linkedin.com/company/soluzione/"><FaDribbble /></Link>
+                      <Link className="btn btn-outline-dark btn-sm rounded-circle" href="https://www.linkedin.com/company/soluzione/"><FaLinkedin /></Link>
                     </div>
                   </>
                 )
