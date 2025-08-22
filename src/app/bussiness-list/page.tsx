@@ -370,41 +370,20 @@ export default function MyListings() {
                                               <BsGearFill className="me-1" /> Action
                                             </button>
 
-                                            {/* <ul className="dropdown-menu" aria-labelledby={`actionDropdown-${item.id}`}>
-                      
-                                              <li>
-                                                <Link
-                                                  className="dropdown-item"
-                                                  href={`/business-add-listing?id=${item.id}`}
-                                                >
-                                                  <BsCheck2Circle className="me-1" /> Edit
-                                                </Link>
-                                              </li>                                          
-                                              {filteredStatusList.map((status: any) => (
-                                                <li key={status.id}>
-                                                  <button
-                                                    className={`dropdown-item ${status?.label?.toLowerCase() === "rejected" ? "text-danger" : ""
-                                                      }`}
-                                                    onClick={() => handleStatusChange(item.id, status.id)}
-                                                  >
-                                                    {getStatusIcon(status.name)}
-                                                    {status.name}
-                                                  </button>
-                                                </li>
-                                              ))}
-                                            </ul> */}
-
                                             <ul className="dropdown-menu" aria-labelledby={`actionDropdown-${item.id}`}>
-                                              {/* Edit option */}
-                                              <li>
-                                                <Link
-                                                  className="dropdown-item"
-                                                  href={`/business-add-listing?id=${item.id}`}
-                                                >
-                                                  <BsCheck2Circle className="me-1" /> Edit
-                                                </Link>
-                                              </li>
+                                              {/* Edit option (hide if status is approved or publish) */}
+                                              {!(["approved", "publish"].includes((item.businessStatusName || "").trim().toLowerCase())) && (
+                                                <li>
+                                                  <Link
+                                                    className="dropdown-item"
+                                                    href={`/business-add-listing?id=${item.id}`}
+                                                  >
+                                                    <BsCheck2Circle className="me-1" /> Edit
+                                                  </Link>
+                                                </li>
+                                              )}
 
+                                              {/* View Reviews */}
                                               <li>
                                                 <Link
                                                   className="dropdown-item"
@@ -462,6 +441,7 @@ export default function MyListings() {
 
 
 
+
                                           </div>
                                         </div>
 
@@ -515,9 +495,9 @@ export default function MyListings() {
                   <div className="row align-items-start g-4">
                     <div className="col-xl-12 col-lg-12 col-md-12">
                       <p className="text-muted m-0">
-                        © {new Date().getFullYear()} Chugcart. Develop with{' '}
+                        © {new Date().getFullYear()} ChugCart. Develop with{' '}
                         <FaHeart className="ms-1 text-danger" /> By{' '}
-                        <Link href="https://shreethemes.in/" target="_blank">Shreethemes</Link>
+                        <Link href="https://www.solzit.com/" target="_blank">Soluzione Services</Link>
                       </p>
                     </div>
                   </div>

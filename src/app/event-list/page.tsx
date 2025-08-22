@@ -371,14 +371,17 @@ export default function EventListings() {
 
                                                                                             <ul className="dropdown-menu" aria-labelledby={`actionDropdown-${item.id}`}>
                                                                                                 {/* Edit option */}
-                                                                                                <li>
-                                                                                                    <Link
-                                                                                                        className="dropdown-item"
-                                                                                                        href={`/add-events?id=${item.id}`}
-                                                                                                    >
-                                                                                                        <BsCheck2Circle className="me-1" /> Edit
-                                                                                                    </Link>
-                                                                                                </li>
+
+                                                                                                {!(["approved", "publish"].includes((item.eventStatusName || "").trim().toLowerCase())) && (
+                                                                                                    <li>
+                                                                                                        <Link
+                                                                                                            className="dropdown-item"
+                                                                                                            href={`/add-events?id=${item.id}`}
+                                                                                                        >
+                                                                                                            <BsCheck2Circle className="me-1" /> Edit
+                                                                                                        </Link>
+                                                                                                    </li>
+                                                                                                )}
 
                                                                                                 <li>
                                                                                                     <Link
