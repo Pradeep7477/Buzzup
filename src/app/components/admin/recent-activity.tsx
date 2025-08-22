@@ -13,6 +13,7 @@ interface Review {
     userName: string;
     description: string;
     rating: number;
+    businessName: string;
 }
 
 export default function RecentActivity() {
@@ -49,9 +50,12 @@ export default function RecentActivity() {
                         <div className="listCaps">
                             {review.userName} left a review
                             <span className={getRatingClass(review.rating)}> {review.rating}</span>
-                            on <Link href={`/business-listing-details-1?id=68820614b83b9a5dc1c4ee67`}>Business Name</Link>
-                            {/* Replace `/single-listing-01` with actual dynamic route if available */}
+                            on{" "}
+                            <Link href={`/business-listing-details-1?id=${review.businessId}`}>
+                                {review.businessName}
+                            </Link>
                         </div>
+
                     </li>
                 ))}
 

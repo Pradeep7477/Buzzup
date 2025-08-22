@@ -26,6 +26,15 @@ export default function Reviews({ businessId }: { businessId: string }) {
         { value: '5', label: '5 Star - Excellent' },
     ];
 
+    const [userDetails, setUserDetails] = useState<any>(null);
+
+    useEffect(() => {
+        const storedDetails = localStorage.getItem('UserDetails');
+        if (storedDetails) {
+            const parsedDetails = JSON.parse(storedDetails);
+            setUserDetails(parsedDetails);
+        }
+    }, []);
     useEffect(() => {
         if (businessId) fetchReviews();
     }, [businessId]);
@@ -41,7 +50,7 @@ export default function Reviews({ businessId }: { businessId: string }) {
         }
     };
 
-    const handleSubmit = async () => {
+    const handleSubmit = async () => {debugger
         if (!description || !rating?.value) {
             SweetAlertService.info({ message: 'Please fill all required fields.' });
             // alert('Please fill all required fields');
@@ -49,13 +58,15 @@ export default function Reviews({ businessId }: { businessId: string }) {
         }
 
         const reviewPayload = {
-            userId: '68667396c56e986fec95aed2', // Replace with logged-in user ID
+            userId: userDetails?.id
+            , // Replace with logged-in user ID
             businessId,
             description,
             ratting: parseInt(rating.value),
         };
 
-        try {debugger
+        try {
+            debugger
             await CreateReview(reviewPayload);
             fetchReviews(); // Refresh list
             setEmail('');
