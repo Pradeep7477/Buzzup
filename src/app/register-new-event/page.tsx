@@ -8,7 +8,7 @@ import AdminNavbar from '../components/navbar/admin-navbar'
 import AdminSidebar from '../components/admin/admin-sidebar'
 import { FaGlassCheers, FaMusic, FaUserFriends, FaCouch, FaBeer, FaUmbrellaBeach, FaBell, FaCocktail, FaStar, FaParking, FaMask, FaWifi, FaPlug } from 'react-icons/fa'
 import { FaFile, FaHeart } from 'react-icons/fa6'
-import { BsArrowRightCircle, BsFeather, BsGeoAlt, BsImages, BsPatchQuestionFill, BsPlayCircleFill, BsPlusCircle, BsStopwatch, BsX } from 'react-icons/bs'
+import { BsArrowLeftCircle, BsArrowRightCircle, BsFeather, BsGeoAlt, BsImages, BsPatchQuestionFill, BsPlayCircleFill, BsPlusCircle, BsStopwatch, BsX } from 'react-icons/bs'
 import BackToTop from '../components/back-to-top'
 import adminServices from '../services/admin-services';
 import { useRouter, useParams, useSearchParams } from 'next/navigation';
@@ -1117,37 +1117,28 @@ function EventAddListing() {
                                                     </div>
                                                 </div>
                                             </div>
-
-                                            {/* Submit Buttons Section - UPDATED */}
                                             <div className="row align-items-start g-4 mb-lg-5 mb-4">
-                                                <div className="col-xl-12 col-lg-12 col-md-12">
-                                                    <div className="d-flex gap-3 flex-wrap">
-                                                        {/* Save as Draft Button */}
-                                                        {/* <button
-                                                            type="button"
-                                                            className="btn btn-outline-primary rounded-pill fw-medium"
-                                                            disabled={isSavingAsDraft || isSubmittingForApproval}
-                                                            onClick={handleSaveAsDraft}
-                                                        >
-                                                            {isSavingAsDraft
-                                                                ? 'Saving as Draft...'
-                                                                : 'Save as Draft'}
-                                                            {!isSavingAsDraft}
-                                                        </button> */}
+                                                <div className="col-xl-12 col-lg-12 col-md-12 d-flex justify-content-between">
 
-                                                        {/* Submit for Approval Button */}
-                                                        <button
-                                                            type="button"
-                                                            className="btn btn-primary rounded-pill fw-medium"
-                                                            disabled={isSavingAsDraft || isSubmittingForApproval}
-                                                            onClick={handleSubmit(handleSubmitForApproval)}
-                                                        >
-                                                            {isSubmittingForApproval
-                                                                ? (isEditMode ? 'Updating...' : 'Submitting for Approval...')
-                                                                : (isEditMode ? 'Update Event' : 'Submit for Approval')}
-                                                            {!isSubmittingForApproval && <BsArrowRightCircle className="ms-2" />}
-                                                        </button>
-                                                    </div>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => router.push('/new-business-register')}
+                                                        className="btn btn-outline-secondary rounded-pill fw-medium"
+                                                    >
+                                                        <BsArrowLeftCircle className="me-2" /> Back
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        className="btn btn-primary rounded-pill fw-medium"
+                                                        disabled={isSavingAsDraft || isSubmittingForApproval}
+                                                        onClick={handleSubmit(handleSubmitForApproval)}
+                                                    >
+                                                        {isSubmittingForApproval
+                                                            ? (isEditMode ? 'Updating...' : 'Submitting for Approval...')
+                                                            : (isEditMode ? 'Update Event' : 'Submit for Approval')}
+                                                        {!isSubmittingForApproval && <BsArrowRightCircle className="ms-2" />}
+                                                    </button>
+
                                                 </div>
                                             </div>
                                         </form>

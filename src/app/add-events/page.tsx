@@ -8,7 +8,7 @@ import AdminNavbar from '../components/navbar/admin-navbar'
 import AdminSidebar from '../components/admin/admin-sidebar'
 import { FaGlassCheers, FaMusic, FaUserFriends, FaCouch, FaBeer, FaUmbrellaBeach, FaBell, FaCocktail, FaStar, FaParking, FaMask, FaWifi, FaPlug } from 'react-icons/fa'
 import { FaFile, FaHeart } from 'react-icons/fa6'
-import { BsArrowRightCircle, BsFeather, BsGeoAlt, BsImages, BsPatchQuestionFill, BsPlayCircleFill, BsPlusCircle, BsStopwatch, BsX } from 'react-icons/bs'
+import { BsArrowLeftCircle, BsArrowRightCircle, BsFeather, BsGeoAlt, BsImages, BsPatchQuestionFill, BsPlayCircleFill, BsPlusCircle, BsStopwatch, BsX } from 'react-icons/bs'
 import BackToTop from '../components/back-to-top'
 import adminServices from '../services/admin-services';
 import { useRouter, useParams, useSearchParams } from 'next/navigation';
@@ -1117,9 +1117,20 @@ function EventAddListing() {
                                                 </div>
                                             </div>
 
-                                            {/* Submit Buttons Section - UPDATED */}
+
                                             <div className="row align-items-start g-4 mb-lg-5 mb-4">
-                                                <div className="col-xl-12 col-lg-12 col-md-12">
+                                                <div className="col-xl-12 col-lg-12 col-md-12 d-flex justify-content-between">
+
+                                                    {/* Back Button */}
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => router.push('/event-list')}
+                                                        className="btn btn-outline-secondary rounded-pill fw-medium"
+                                                    >
+                                                        <BsArrowLeftCircle className="me-2" /> Back
+                                                    </button>
+
+                                                    {/* Save & Submit Buttons */}
                                                     <div className="d-flex gap-3 flex-wrap">
                                                         {/* Save as Draft Button */}
                                                         <button
@@ -1147,8 +1158,10 @@ function EventAddListing() {
                                                             {!isSubmittingForApproval && <BsArrowRightCircle className="ms-2" />}
                                                         </button>
                                                     </div>
+
                                                 </div>
                                             </div>
+
                                         </form>
                                     )}
 

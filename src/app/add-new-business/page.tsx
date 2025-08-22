@@ -8,7 +8,7 @@ import Select, { MultiValue, SingleValue } from 'react-select';
 import ImageUpload from '@/app/components/admin/image-uplod'
 import adminServices, { getBusinessCategoryList, getBusinessMenuCategoryList, getBusinessFeatureList } from '@/app/services/admin-services'
 import { FaFile, FaHeart } from 'react-icons/fa6'
-import { BsArrowRightCircle, BsFeather, BsGeoAlt, BsImages, BsPatchQuestionFill, BsPlusCircle, BsStopwatch, BsX } from 'react-icons/bs'
+import { BsArrowLeftCircle, BsArrowRightCircle, BsFeather, BsGeoAlt, BsImages, BsPatchQuestionFill, BsPlusCircle, BsStopwatch, BsX } from 'react-icons/bs'
 import BackToTop from '@/app/components/back-to-top'
 import { UseFormRegister, UseFormSetValue, UseFormWatch, } from 'react-hook-form';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -1789,17 +1789,16 @@ function BusinessAddListingContent() {
                                             </div>
                                         </div>
 
-                                        <div className="row align-items-start g-4 mb-lg-5 mb-4">
-                                            <div className="col-xl-12 col-lg-12 col-md-12 d-flex gap-3">
-                                                {/* <button
-                                                    type="button"
-                                                    onClick={onDraftClick}
-                                                    className="btn btn-outline-primary rounded-pill fw-medium"
-                                                    disabled={submitting}
-                                                >
-                                                    {submitting ? 'Saving...' : 'Save as Draft'}
-                                                </button> */}
+                                          <div className="row align-items-start g-4 mb-lg-5 mb-4">
+                                            <div className="col-xl-12 col-lg-12 col-md-12 d-flex justify-content-between">
 
+                                                <button
+                                                    type="button"
+                                                    onClick={() => router.push('/new-business-register')}
+                                                    className="btn btn-outline-secondary rounded-pill fw-medium"
+                                                >
+                                                    <BsArrowLeftCircle className="me-2" /> Back
+                                                </button>
                                                 <button
                                                     type="button"
                                                     onClick={onApprovalClick}
@@ -1809,6 +1808,7 @@ function BusinessAddListingContent() {
                                                     {submitting ? 'Submitting...' : 'Submit For Approval'}
                                                     {!submitting && <BsArrowRightCircle className="ms-2" />}
                                                 </button>
+
                                             </div>
                                         </div>
 
