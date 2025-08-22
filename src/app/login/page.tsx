@@ -45,7 +45,6 @@ export default function Login() {
     setLoading(true);
 
     try {
-      //debugger
       const res = await authServices.userAuthenticate({
         email: formData.email,
         password: formData.password

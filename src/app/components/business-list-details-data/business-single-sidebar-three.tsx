@@ -80,7 +80,6 @@ interface Props {
 }
 
 export default function SingleSidebarThree({ businessData }: Props) {
-    //debugger
     const [selectedOptions, setSelectedOptions] = useState<object>([]);
 
     const personal: Personal[] = [

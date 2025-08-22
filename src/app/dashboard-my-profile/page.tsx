@@ -126,7 +126,6 @@ export default function MyProfile() {
             const response = await authServices.ChangePassword(payload);
 
             if (response?.isSuccessful) {
-                debugger
                 SweetAlertService.success({
                     message: response?.messageDetail?.message || "Password changed successfully !",
                 });

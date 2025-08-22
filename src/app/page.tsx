@@ -37,13 +37,11 @@ export default function HomePage() {
                 navigator.geolocation.getCurrentPosition(
                     async (position) => {
                         const { latitude, longitude } = position.coords;
-                        //debugger
                         try {
                             const [storesAndCouponsResponse, eventsResponse] = await Promise.allSettled([
                                 endUserServices.getTrendingHomeDataList(latitude.toString(), longitude.toString()),
                                 endUserServices.getTrendingHomeEventDataList(latitude.toString(), longitude.toString())
                             ]);
-                            //debugger
                             if (storesAndCouponsResponse.status === 'fulfilled') {
                                 const res = storesAndCouponsResponse.value;
                                 setTrendingStores(res?.trandingBusiness || []);

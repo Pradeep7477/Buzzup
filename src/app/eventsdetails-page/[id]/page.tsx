@@ -38,7 +38,6 @@ export default function EventDetailsgpage() {
     console.log(eventData)
 
     useEffect(() => {
-        //debugger
         const fetchEventDetails = async () => {
             if (eventId) {
                 const data = await getEventDetailsById(eventId);
