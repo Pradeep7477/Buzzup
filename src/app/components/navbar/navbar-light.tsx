@@ -7,6 +7,7 @@ import { FiX } from 'react-icons/fi';
 import { BiSolidShoppingBagAlt } from 'react-icons/bi'
 import Link from 'next/link';
 import Image from 'next/image';
+import { useLocation } from '@/app/getLocation';
 
 
 export default function NavbarLight() {
@@ -16,6 +17,7 @@ export default function NavbarLight() {
     const [toggle, setIsToggle] = useState(false);
 
     const location = usePathname();
+    const { lat, lng, city, loading, error } = useLocation();
 
     useEffect(() => {
         if (typeof window === "undefined") return;
@@ -208,7 +210,7 @@ export default function NavbarLight() {
                                     <Link href="#cartSlider" className="cart-content" data-bs-toggle="offcanvas" role="button" aria-controls="cartSlider"><BsBasket2 className="" /><span className="head-cart-counter">3</span></Link>
                                 </li> */}
                                 <li className="list-buttons light">
-                                    <Link href="/register"><BsGeoAlt className="fs-6 me-1" />Bhopal</Link>
+                                    <Link href={''}><BsGeoAlt className="fs-6 me-1" />{city}</Link>
                                 </li>
                             </ul>
                         </div>

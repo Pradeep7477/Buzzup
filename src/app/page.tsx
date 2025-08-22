@@ -15,8 +15,12 @@ import AgeModal from './components/AgeModal';
 import endUserServices from './services/endUser-services';
 
 
-import { BsMouse, BsSearch } from 'react-icons/bs';
+import { BsGeoAlt, BsMouse, BsPatchCheckFill, BsSearch, BsStarFill, BsSuitHeart, BsTelephone } from 'react-icons/bs';
 import BrandImage from './components/brand-image';
+import { MapProvider } from '@/google-maps/map-provider';
+import { MapComponent } from '@/google-maps/component/map';
+import { FaUtensils } from 'react-icons/fa6';
+import Image from 'next/image';
 export default function HomePage() {
 
     const [trendingStores, setTrendingStores] = useState<any[]>([]);
@@ -33,13 +37,13 @@ export default function HomePage() {
                 navigator.geolocation.getCurrentPosition(
                     async (position) => {
                         const { latitude, longitude } = position.coords;
-                        debugger
+                        //debugger
                         try {
                             const [storesAndCouponsResponse, eventsResponse] = await Promise.allSettled([
                                 endUserServices.getTrendingHomeDataList(latitude.toString(), longitude.toString()),
                                 endUserServices.getTrendingHomeEventDataList(latitude.toString(), longitude.toString())
                             ]);
-                            debugger
+                            //debugger
                             if (storesAndCouponsResponse.status === 'fulfilled') {
                                 const res = storesAndCouponsResponse.value;
                                 setTrendingStores(res?.trandingBusiness || []);
@@ -305,6 +309,7 @@ export default function HomePage() {
                     <BlogOne />
                 </div>
             </section>
+            <MapComponent></MapComponent>
 
             <FooterTop />
             <Footer />

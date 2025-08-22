@@ -55,7 +55,7 @@ export default function Reviews({ businessId }: { businessId: string }) {
             ratting: parseInt(rating.value),
         };
 
-        try {debugger
+        try {//debugger
             await CreateReview(reviewPayload);
             fetchReviews(); // Refresh list
             setEmail('');

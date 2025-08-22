@@ -24,32 +24,8 @@ export default function AgeModal() {
 
   const handleEnter = async () => {
     let expirationDate = moment().add( 7 , 'days').toDate();
-    console.log(expirationDate)
     cookie.set('ageVerification', 'true', { expires : expirationDate});
-    console.log(navigator.geolocation, navigator)
-    if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-          (position) => {
-            const { latitude, longitude } = position.coords;
-            localStorage.setItem('userLat', latitude.toString());
-            localStorage.setItem('userLng', longitude.toString());
-            setShow(false);
-          },
-          (error) => {
-            // toast.warn('Location access denied or unavailable.');
-
-            SweetAlertService.info({
-              message: 'Location access denied or unavailable.',
-            });
-            setShow(false);
-          }
-        );
-      } else {
-        SweetAlertService.info({
-          message: 'Geolocation is not supported by your browser.',
-        });
-        setShow(false);
-      }
+     setShow(false);
   };
 
 
