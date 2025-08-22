@@ -125,7 +125,8 @@ export default function MyProfile() {
         try {
             const response = await authServices.ChangePassword(payload);
 
-            if (response?.isSuccessful) {debugger
+            if (response?.isSuccessful) {
+                debugger
                 SweetAlertService.success({
                     message: response?.messageDetail?.message || "Password changed successfully !",
                 });
@@ -479,7 +480,7 @@ export default function MyProfile() {
                                                             <div className="dash-prf-start-thumb w-40 h-40 mb-2">
                                                                 <figure>
                                                                     <Image
-                                                                        src={userDetails?.profileImage || "/img/default-profile.png"}
+                                                                        src={userDetails?.profileImage || "/img/team-12.jpg"}
                                                                         width={0}
                                                                         height={0}
                                                                         sizes="100vw"

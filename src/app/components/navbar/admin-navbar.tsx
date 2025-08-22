@@ -198,7 +198,13 @@ export default function AdminNavbar() {
                                 </li> */}
                                 <li>
                                     <div className="btn-group account-drop">
-                                        <Link href="#" className="nav-link btn-order-by-filt" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                        <Link
+                                            href="#"
+                                            className="nav-link btn-order-by-filt d-flex align-items-center"
+                                            data-bs-toggle="dropdown"
+                                            aria-haspopup="true"
+                                            aria-expanded="false"
+                                        >
                                             <div className="d-inline-flex w-8 h-8 circle overflow-hidden">
                                                 <img
                                                     src={userDetails?.profileImage || '/img/team-2.jpg'}
@@ -206,10 +212,19 @@ export default function AdminNavbar() {
                                                     alt="Profile"
                                                     style={{ width: '35px', height: '35px', objectFit: 'cover' }}
                                                 />
-                                                {/* <img src='/img/team-2.jpg' className="img-fluid" alt="" /> */}
-                                                </div>
-                                            <span className="fw-medium d-inline-flex ms-2 text-light">{userDetails?.firstName}<FaSortDown className="ms-1" /></span>
+                                            </div>
+
+                                            {/* Name + Role stacked vertically */}
+                                            <div className="d-flex flex-column ms-2">
+                                                <span className="fw-medium text-light">
+                                                    {userDetails?.firstName}
+                                                    <FaSortDown className="ms-1" />
+                                                </span>
+                                                <span className="text-light text-xs">{userDetails?.roleName}</span>
+                                            </div>
                                         </Link>
+
+
                                         <div className="dropdown-menu pull-right animated flipInX">
                                             <div className="drp_menu_headr bg-primary">
                                                 <h4>Hi, {userDetails?.firstName}</h4>
