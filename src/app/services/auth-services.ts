@@ -1,6 +1,6 @@
 // services/endUser-services.ts
 import axios from 'axios';
-
+import axiosInstance from "./axios-Instance";
 
 const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_BASE_API_URL,
@@ -31,9 +31,15 @@ export const ageVerification = async (payload: {
   return response.data;
 };
 
-const userAuthenticate = (data:{email:string; password:string})=>{
-    return api.post('/User/UserAuthenticate', data)
+const userAuthenticate = (data: { email: string; password: string }) => {
+  return api.post('/User/UserAuthenticate', data)
 }
+
+export const ChangePassword = async (data: any) => {
+    const response = await axiosInstance.post('/User/ChangePassword', data)
+  return response.data;
+}
+
 
 // Add other APIs similarly:
 // export const loginUser = async (payload: LoginType) => {
@@ -42,6 +48,7 @@ const userAuthenticate = (data:{email:string; password:string})=>{
 const authServices = {
   ageVerification,
   userAuthenticate,
+  ChangePassword
 };
 
 export default authServices;
