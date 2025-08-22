@@ -349,29 +349,33 @@ export const blogData = [
 
 
 
+// Company Info
 export const footerLink1 = [
-    { label: 'About Chugcart', href: '/about-us' },
-    { label: 'Submit Listing', href: '/#' },
-    { label: 'Chugcart Report', href: '/#' },
-    { label: 'Careers', href: '/#' },
+  { label: 'About Chugcart', href: '/about-us' },
+  { label: 'Careers', href: '/#' },
+  { label: 'Chugcart Report', href: '/#' },
+  { label: 'Investor Relations', href: '/#' },
 ];
 
+// Legal & Policies
 export const footerLink2 = [
-    { label: 'Chugcart Blog', href: '/blog' },
-    { label: 'Chugcart Privacy & Policy', href: '/privacy-policy' },
-    { label: 'Trust & Safety', href: '/#' },
-    { label: 'Investor Relations', href: '/#' },
-    { label: 'Terms of Services', href: '/#' },
-    { label: 'Paid Advertising', href: '#' },
+  { label: 'Privacy Policy', href: '/privacy-policy' },
+  { label: 'Terms of Service', href: '/#' },
+  { label: 'Trust & Safety', href: '/#' },
+  { label: 'Paid Advertising', href: '/#' },
 ];
 
+// Resources & Support
 export const footerLink3 = [
-    { label: 'Help Center', href: '/help-center' },
-    { label: 'Contact Us', href: '/contact-us' },
-    { label: 'Chugcart Business Center', href: '/#' },
-    { label: 'Advertise With Us', href: '/#' },
-    { label: 'Affiliates', href: '/#' },
+  { label: 'Help Center', href: '/help-center' },
+  { label: 'Contact Us', href: '/contact-us' },
+  { label: 'Blog', href: '/blog' },
+  { label: 'Business Center', href: '/#' },
+  { label: 'Advertise With Us', href: '/#' },
+  { label: 'Affiliates', href: '/#' },
+  { label: 'Submit Listing', href: '/#' },
 ];
+
 
 
 export const cityData = [
