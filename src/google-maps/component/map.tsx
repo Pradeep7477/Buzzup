@@ -50,58 +50,58 @@ const MapComponent = () => {
       mapRef.current.setCenter({ lat, lng });
       mapRef.current.setZoom(defaultMapZoom);
     } else {
-      mapRef.current.setCenter({lat: defaultLat, lng: defaultLng});
+      mapRef.current.setCenter({ lat: defaultLat, lng: defaultLng });
       mapRef.current.setZoom(defaultMapZoom);
     }
   }, [lat, lng]);
 
   return (
     <div className="w-full">
-    <div className="container">
-              <div className="row justify-content-start align-items-start">
-                <div className="col-xl-8 col-lg-10 col-md-12 col-sm-12">
-                  <div className="position-relative text-start py-4 mt-lg-0 mt-5">
-                    <h2 className="text-white">Get Your Dream Places</h2>
-                    <div className="heroSearch rounded-search style-01 mt-4">
-                      <div className="row gx-lg-2 gx-md-2 gx-3 gy-sm-2 gy-2">
-                        <div className="col-xl-10 col-lg-9 col-md-12">
-                          <div className="row gx-lg-2 gx-md-2 gx-3 gy-sm-2 gy-2">
-                            <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
-                              <div className="form-group">
-                                <div className="mobSearch d-flex align-items-center justify-content-start">
-                                  <div className="flexStart ps-2">
-                                    <span className="fw-semibold text-dark">Find</span>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                            <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12 single-border">
-                              <div className="form-group">
-                                <div className="mobSearch d-flex align-items-center justify-content-start">
-                                  <div className="flexStart ps-2">
-                                    <span className="fw-semibold text-dark">Where</span>
-                                  </div>
-                                  <input
-                                    type="text"
-                                    className="form-control fs-6 fw-medium border-0"
-                                    placeholder="Location"
-                                    onChange={(e) => console.log(e.target.value)}
-                                  />
-                                </div>
-                              </div>
+      {/* <div className="container">
+        <div className="row justify-content-start align-items-start">
+          <div className="col-xl-8 col-lg-10 col-md-12 col-sm-12">
+            <div className="position-relative text-start py-4 mt-lg-0 mt-5">
+              <h2 className="text-white">Get Your Dream Places</h2>
+              <div className="heroSearch rounded-search style-01 mt-4">
+                <div className="row gx-lg-2 gx-md-2 gx-3 gy-sm-2 gy-2">
+                  <div className="col-xl-10 col-lg-9 col-md-12">
+                    <div className="row gx-lg-2 gx-md-2 gx-3 gy-sm-2 gy-2">
+                      <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
+                        <div className="form-group">
+                          <div className="mobSearch d-flex align-items-center justify-content-start">
+                            <div className="flexStart ps-2">
+                              <span className="fw-semibold text-dark">Find</span>
                             </div>
                           </div>
                         </div>
-                        <div className="col-xl-2 col-lg-3 col-md-12 col-sm-12">
-                          <div className="form-group">
+                      </div>
+                      <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12 single-border">
+                        <div className="form-group">
+                          <div className="mobSearch d-flex align-items-center justify-content-start">
+                            <div className="flexStart ps-2">
+                              <span className="fw-semibold text-dark">Where</span>
+                            </div>
+                            <input
+                              type="text"
+                              className="form-control fs-6 fw-medium border-0"
+                              placeholder="Location"
+                              onChange={(e) => console.log(e.target.value)}
+                            />
                           </div>
                         </div>
                       </div>
                     </div>
                   </div>
+                  <div className="col-xl-2 col-lg-3 col-md-12 col-sm-12">
+                    <div className="form-group">
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      </div> */}
       <GoogleMap
         mapContainerStyle={defaultMapContainerStyle} // temp center; will be updated onLoad
         zoom={defaultMapZoom}
