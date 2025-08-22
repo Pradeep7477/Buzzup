@@ -213,7 +213,7 @@ export default function AdminNavbar() {
                                         <div className="dropdown-menu pull-right animated flipInX">
                                             <div className="drp_menu_headr bg-primary">
                                                 <h4>Hi, {userDetails?.firstName}</h4>
-                                                <div className="drp_menu_headr-right"><button type="button" className="btn btn-whites text-dark">My Profile</button></div>
+                                                <div className="drp_menu_headr-right"><button type="button" className="btn btn-whites text-dark"><Link href="/dashboard-my-profile"><BsPersonLinesFill className="me-2" />My Profile</Link></button></div>
                                             </div>
                                             <ul>
                                                 {/* <li><Link href="/dashboard-user"><BsSpeedometer className="me-2" />Dashboard Area</Link></li>
