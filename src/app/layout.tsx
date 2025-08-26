@@ -1,5 +1,5 @@
-'use client';
-import React, { useEffect, useState } from 'react';
+
+
 import 'bootstrap/dist/css/bootstrap.css'
 import './style/scss/style.scss'
 import 'animate.css/animate.css'
@@ -7,6 +7,8 @@ import './globals.css';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import { MapProvider } from '@/google-maps/map-provider';
 import { LocationProvider } from './getLocation';
+import { generatePageMetadata } from './data/metadata';
+import { MetaDataDetails } from './data/seo-mata-data-details';
 
 const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID!;
 // import type { Metadata } from 'next';
@@ -17,7 +19,7 @@ const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID!;
 // };
 
 
-
+export const generateMetadata = () => generatePageMetadata(MetaDataDetails?.homePage);
 export default function RootLayout({
   children,
 }: Readonly<{
