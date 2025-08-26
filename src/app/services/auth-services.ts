@@ -40,7 +40,15 @@ export const ChangePassword = async (data: any) => {
   return response.data;
 }
 
+export const ForgotPassword = async (emailId: any) => {
+    const response = await axiosInstance.post('/User/ForgotPassword', emailId)
+  return response.data;
+}
 
+export const VerifyResetPassword = async (userDetails:any) => {
+  const response = await axiosInstance.post('/User/VerifyResetPassword', userDetails)
+  return response.data;
+}
 // Add other APIs similarly:
 // export const loginUser = async (payload: LoginType) => {
 //   return await api.post('/auth/login', payload);
@@ -48,7 +56,9 @@ export const ChangePassword = async (data: any) => {
 const authServices = {
   ageVerification,
   userAuthenticate,
-  ChangePassword
+  ChangePassword,
+  ForgotPassword,
+  VerifyResetPassword
 };
 
 export default authServices;
