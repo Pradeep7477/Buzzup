@@ -1,4 +1,4 @@
-'use client'
+'use client';
 
 import { GoogleMap, Marker, OverlayView } from "@react-google-maps/api";
 import { useEffect, useRef, useState } from "react";
@@ -8,17 +8,36 @@ import Link from "next/link";
 import Image from "next/image";
 
 // ✅ Import location context
-import { useLocation } from "@/app/getLocation"; // change to correct path
+import { useLocation } from "@/app/getLocation";
 
-const defaultMapContainerStyle = {
-  width: '100%',
-  height: '50vh',
-};
+// === Props Types ===
+interface MarkerType {
+  id: string;
+  position: {
+    lat: number;
+    lng: number;
+  };
+  title: string;
+  address: string;
+  phone: string;
+  image: string;
+  category: string;
+  reviewsCount: number;
+}
+
+interface MapComponentProps {
+  markers: MarkerType[];
+  overlayWidth?: string;
+  overlayHeight?: string;
+  defaultLat?: number;
+  defaultLng?: number;
+  mapWidth?: string;
+  mapHeight?: string;
+}
+
+
 
 const defaultMapZoom = 15;
-
-const defaultLat = parseFloat(process.env.NEXT_PUBLIC_DEFAULT_LATITUDE!) || 28.558679;
-const defaultLng = parseFloat(process.env.NEXT_PUBLIC_DEFAULT_LONGITUDE!) || 77.206877;
 
 const defaultMapOptions = {
   zoomControl: true,
@@ -27,15 +46,22 @@ const defaultMapOptions = {
   mapTypeId: 'roadmap',
 };
 
-// Dummy markers array — empty for now, can be dynamic
-const markers: any[] = []; // You can populate this dynamically
-
-const MapComponent = () => {
+const MapComponent = ({
+  markers = [],
+  mapWidth = '100%',
+  mapHeight = '50vh',
+  overlayWidth = "230px",
+  overlayHeight = "120px",
+  defaultLat = parseFloat(process.env.NEXT_PUBLIC_DEFAULT_LATITUDE!) || 28.558679,
+  defaultLng = parseFloat(process.env.NEXT_PUBLIC_DEFAULT_LONGITUDE!) || 77.206877,
+}: MapComponentProps) => {
   const mapRef = useRef<google.maps.Map | null>(null);
   const hasFitBoundsRef = useRef(false);
-  const [hoveredMarkerId, setHoveredMarkerId] = useState<number | null>(null);
-
-  // ✅ Get user location from context
+  const [hoveredMarkerId, setHoveredMarkerId] = useState<string | null>(null);
+  const defaultMapContainerStyle = {
+    width: mapWidth,
+    height: mapHeight,
+  };
   const { lat, lng } = useLocation();
 
   useEffect(() => {
@@ -53,64 +79,19 @@ const MapComponent = () => {
       mapRef.current.setCenter({ lat: defaultLat, lng: defaultLng });
       mapRef.current.setZoom(defaultMapZoom);
     }
-  }, [lat, lng]);
+  }, [lat, lng, markers]);
 
   return (
     <div className="w-full">
-      {/* <div className="container">
-        <div className="row justify-content-start align-items-start">
-          <div className="col-xl-8 col-lg-10 col-md-12 col-sm-12">
-            <div className="position-relative text-start py-4 mt-lg-0 mt-5">
-              <h2 className="text-white">Get Your Dream Places</h2>
-              <div className="heroSearch rounded-search style-01 mt-4">
-                <div className="row gx-lg-2 gx-md-2 gx-3 gy-sm-2 gy-2">
-                  <div className="col-xl-10 col-lg-9 col-md-12">
-                    <div className="row gx-lg-2 gx-md-2 gx-3 gy-sm-2 gy-2">
-                      <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
-                        <div className="form-group">
-                          <div className="mobSearch d-flex align-items-center justify-content-start">
-                            <div className="flexStart ps-2">
-                              <span className="fw-semibold text-dark">Find</span>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12 single-border">
-                        <div className="form-group">
-                          <div className="mobSearch d-flex align-items-center justify-content-start">
-                            <div className="flexStart ps-2">
-                              <span className="fw-semibold text-dark">Where</span>
-                            </div>
-                            <input
-                              type="text"
-                              className="form-control fs-6 fw-medium border-0"
-                              placeholder="Location"
-                              onChange={(e) => console.log(e.target.value)}
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="col-xl-2 col-lg-3 col-md-12 col-sm-12">
-                    <div className="form-group">
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div> */}
       <GoogleMap
-        mapContainerStyle={defaultMapContainerStyle} // temp center; will be updated onLoad
+        mapContainerStyle={defaultMapContainerStyle}
         zoom={defaultMapZoom}
         options={defaultMapOptions}
         onLoad={(map: google.maps.Map) => { mapRef.current = map }}
       >
-        {markers.map((marker: any, index: any) => (
+        {markers.map((marker) => (
           <Marker
-            key={index}
+            key={marker.id}
             position={marker.position}
             onMouseOver={() => setHoveredMarkerId(marker.id)}
             onMouseOut={() => setHoveredMarkerId(null)}
@@ -120,20 +101,19 @@ const MapComponent = () => {
                 position={marker.position}
                 mapPaneName={OverlayView.OVERLAY_MOUSE_TARGET}
               >
-                {/* Your popup content here */}
                 <div className="col-md-6 col-lg-4">
                   <div className="listingitem-container">
-                    <div className="singlelisting-item bg-light border-0" style={{ width: "230px" }}>
-                      <div className="listing-top-item" style={{ height: "120px" }}>
+                    <div className="singlelisting-item bg-light border-0" style={{ width: overlayWidth }}>
+                      <div className="listing-top-item" style={{ height: overlayHeight }}>
                         <Link href="#" className="topLink">
                           <Image
-                            src="/img/events-gallery-3.jpg"
+                            src={marker.image}
                             width={0}
                             height={0}
                             sizes="100vw"
                             style={{ width: '100%', height: '100%' }}
                             className="img-fluid"
-                            alt="Listing Image"
+                            alt={marker.title}
                           />
                         </Link>
                         <div className="opssListing position-absolute start-0 bottom-0 ms-3 mb-4 z-2">
@@ -141,7 +121,7 @@ const MapComponent = () => {
                             <div className="listing-details">
                               <h4 className="listingTitle">
                                 <Link href="#" className="titleLink">
-                                  The Big Bumble Gym
+                                  {marker.title}
                                   <span className="verified">
                                     <BsPatchCheckFill className="m-0" />
                                   </span>
@@ -151,10 +131,10 @@ const MapComponent = () => {
                                 <div className="gap-3 mt-1">
                                   <div className="list-distance text-light d-flex align-items-center">
                                     <BsGeoAlt className="mb-0 me-2" />
-                                    Jakarta, USA
+                                    {marker.address}
                                   </div>
                                   <div className="list-calls text-light hide-mob mt-1 d-flex align-items-center">
-                                    <BsTelephone className="mb-0 me-2" /> +1 234 567 890
+                                    <BsTelephone className="mb-0 me-2" /> {marker.phone}
                                   </div>
                                 </div>
                               </div>
@@ -170,7 +150,7 @@ const MapComponent = () => {
                                 <span className="text-primary">
                                   <FaUtensils />
                                 </span>
-                                <span className="catTitle">Restaurant</span>
+                                <span className="catTitle">{marker.category}</span>
                               </Link>
                             </div>
                           </div>
@@ -180,7 +160,9 @@ const MapComponent = () => {
                                 <BsStarFill key={i} className="text-warning" />
                               ))}
                             </span>
-                            <span className="text-md text-muted-2 hide-mob mt-2">(42 Reviews)</span>
+                            <span className="text-md text-muted-2 hide-mob mt-2">
+                              ({marker.reviewsCount} Reviews)
+                            </span>
                           </div>
                         </div>
                       </div>

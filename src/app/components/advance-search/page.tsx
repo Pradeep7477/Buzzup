@@ -61,10 +61,59 @@ export default function SortingListing() {
   const [totalPages, setTotalPages] = useState(1);
   const [searchQuery, setSearchQuery] = useState('');
   const [locationQuery, setLocationQuery] = useState('');
+  const [showPredictions, setShowPredictions] = useState(false);
+  const [inputValue, setInputValue] = useState('');
+  const autocompleteServiceRef = useRef<google.maps.places.AutocompleteService | null>(null);
+  const placesServiceRef = useRef<google.maps.places.PlacesService | null>(null);
+  const [predictions, setPredictions] = useState<google.maps.places.AutocompletePrediction[]>([]);
+  const [debouncedValue, setDebouncedValue] = useState('');
 
   const [filters, setFilters] = useState<FilterState>({
     pageNumber: 1
   });
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedValue(inputValue);
+    }, 300); // 300ms debounce
+
+    return () => clearTimeout(timer); // clear timer on unmount or change
+  }, [inputValue]);
+
+  useEffect(() => {
+    if (!window.google) return;
+
+    // Initialize services
+    if (!autocompleteServiceRef.current) {
+      autocompleteServiceRef.current = new window.google.maps.places.AutocompleteService();
+    }
+
+    if (!placesServiceRef.current) {
+      // Use a dummy div to attach PlacesService (it requires an HTML node)
+      const dummyDiv = document.createElement('div');
+      placesServiceRef.current = new window.google.maps.places.PlacesService(dummyDiv);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!debouncedValue || !autocompleteServiceRef.current) {
+      setPredictions([]);
+      return;
+    }
+
+    const fetchPredictions = async () => {
+      autocompleteServiceRef.current!.getPlacePredictions({ input: inputValue }, (preds, status) => {
+        if (status === window.google.maps.places.PlacesServiceStatus.OK && preds) {
+          setPredictions(preds);
+          console.log(preds)
+        } else {
+          setPredictions([]);
+        }
+      });
+    };
+
+    fetchPredictions();
+  }, [debouncedValue]);
 
   // Debounce function to prevent too many API calls
   const debounce = <F extends (...args: any[]) => any>(func: F, delay: number) => {
@@ -280,17 +329,23 @@ export default function SortingListing() {
     return stars;
   }
   
-  const handlePlaceSelect = () => {
-    const place = autocompleteRef.current?.getPlace();
-    if (place && place.geometry && place.geometry.location) {
-      const location = {
-        lat: place.geometry.location.lat(),
-        lng: place.geometry.location.lng(),
-      };
-      console.log(place)
-    } else {
-      alert("No location data found.");
-    }
+  const handleSelect = (placeId: string) => {
+    console.log(placeId)
+    const place = placesServiceRef.current?.getDetails({
+        placeId,
+        fields: ["geometry"]
+      },
+      (place, status) => {
+        if (status === google.maps.places.PlacesServiceStatus.OK && place?.geometry?.location) {
+          const lat = place.geometry.location.lat();
+          const lng = place.geometry.location.lng();
+          console.log("Latitude:", lat);
+          console.log("Longitude:", lng);
+        } else {
+          console.error("Failed to get place details", status);
+        }
+      }
+    );
   };
 
   return (
@@ -298,7 +353,7 @@ export default function SortingListing() {
       <NavbarLight />
 
       <div
-        className="image-cover hero-banner overflow-hidden py-5"
+        className="image-cover hero-banner overflow py-5"
         style={{
           backgroundImage: `url('/img/drink-bottle-2.jpg')`,
           backgroundColor: '#ffe8ee',
@@ -332,25 +387,46 @@ export default function SortingListing() {
                         </div>
                         <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12 single-border">
                           <div className="form-group">
-                            <div className="mobSearch d-flex align-items-center justify-content-start">
+                            <div className="mobSearch d-flex align-items-center position-relative justify-content-start">
                               <div className="flexStart ps-2">
                                 <span className="fw-semibold text-dark">Where</span>
                               </div>
-                              <Autocomplete
-                                onLoad={(autocomplete) => {
-                                  autocompleteRef.current = autocomplete;
-                                }}
-                                onPlaceChanged={handlePlaceSelect}
-                              >
                               <input
                                 type="text"
                                 className="form-control fs-6 fw-medium border-0"
                                 placeholder="Location"
-                                value={locationQuery}
-                                onChange={(e) => setLocationQuery(e.target.value)}
+                                value={inputValue}
+                                onChange={(e) => setInputValue(e.target.value)}
+                                onFocus={(e) => setShowPredictions(true)}
+                                onBlur={(e) => setTimeout(() => {
+                                  setShowPredictions(false);
+                                }, 300)}
                                 onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
                               />
-                              </Autocomplete>
+                              {predictions.length > 0 && showPredictions && (
+                                <div
+                                  className="list-group position-absolute w-100 shadow"
+                                  style={{
+                                    top: '100%',              // Push dropdown below the input
+                                    left: 0,
+                                    maxHeight: '200px',
+                                    overflowY: 'auto',
+                                    zIndex: 9999
+                                  }}
+                                >
+                                  {predictions.map((prediction) => (
+                                    <button
+                                      type="button"
+                                      key={prediction.place_id}
+                                      className="list-group-item list-group-item-action"
+                                      onClick={() => handleSelect(prediction.place_id)}
+                                    >
+                                      <span className='h6 d-block'>{prediction.structured_formatting.main_text} </span>
+                                      <span className=''><small>{prediction.structured_formatting.secondary_text}</small></span>
+                                    </button>
+                                  ))}
+                                </div>
+                              )}
                             </div>
                           </div>
                         </div>
