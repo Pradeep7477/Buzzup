@@ -9,9 +9,12 @@ import BackToTop from '../components/back-to-top'
 
 
 import { FaHeart } from 'react-icons/fa6'
-import authServices from '../services/auth-services'
+import authServices, { UpdateUserRegistration } from '../services/auth-services'
 import SweetAlertService from '../services/SweetAlertService'
+import { message } from '../data/data'
 export default function MyProfile() {
+    const [loading, setLoading] = useState(false);
+
     const [formData, setFormData] = useState({
         firstName: "",
         lastName: "",
@@ -21,6 +24,13 @@ export default function MyProfile() {
     });
 
     const [userDetails, setUserDetails] = useState<any>(null);
+    // Update preview when userDetails loads
+    useEffect(() => {
+        if (userDetails?.profileImage) {
+            setPreview(userDetails.profileImage);
+        }
+    }, [userDetails]);
+
 
     useEffect(() => {
         const storedDetails = localStorage.getItem('UserDetails');
@@ -147,6 +157,114 @@ export default function MyProfile() {
     };
 
 
+    const [selectedFile, setSelectedFile] = useState<File | null>(null);
+    const [preview, setPreview] = useState<string>(userDetails?.profileImage || "/img/team-12.jpg");
+
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        if (e.target.files && e.target.files[0]) {
+            const file = e.target.files[0];
+            setSelectedFile(file);
+            setPreview(URL.createObjectURL(file)); // preview immediately
+        }
+    };
+    const fileToBase64 = (file: File): Promise<string> =>
+        new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = () => resolve(reader.result as string);
+            reader.onerror = (error) => reject(error);
+        });
+
+    const handleSaveProfile = async () => {
+        debugger
+        if (!userDetails) return;
+        setLoading(true);
+        try {
+            let imageUrl = userDetails?.profileImage;
+
+            // if a new file is selected, convert to base64
+            if (selectedFile) {
+                imageUrl = await fileToBase64(selectedFile);
+            }
+
+            // ✅ only send required fields
+            const payload = {
+                firstName: formData.firstName,
+                lastName: formData.lastName,
+                email: formData.email,
+                phone: formData.phone,
+                profileImage: imageUrl,
+            };
+
+            const response = await UpdateUserRegistration(payload);
+
+            if (response?.isSuccessful) {
+                // update local storage with only the fields you want to keep
+                const updatedUser = { ...userDetails, ...payload };
+                localStorage.setItem("UserDetails", JSON.stringify(updatedUser));
+                setUserDetails(updatedUser);
+
+                SweetAlertService.success({ message: "Profile updated successfully" });
+            } else {
+                SweetAlertService.failed({
+                    message: 'Failed to update profile',
+                    data: { message: response?.data?.message || '' }
+                });
+            }
+        } catch (error: any) {
+            SweetAlertService.failed({
+                message: "Failed to update profile",
+                data: { message: error?.response?.message || "Something went wrong!" },
+            });
+        }
+        finally {
+            setLoading(false); // stop loading
+        }
+    };
+
+
+
+    const handleProfileImageSave = async () => {
+        if (!userDetails) return;
+
+        try {
+            let imageUrl = userDetails?.profileImageUrl;
+
+            if (selectedFile) {
+                imageUrl = await fileToBase64(selectedFile); // convert to base64
+            }
+
+            const payload = {
+                firstName: userDetails.firstName,
+                lastName: userDetails.lastName,
+                email: userDetails.email,
+                phone: userDetails.phone,
+                profileImage: imageUrl,
+            };
+
+            const response = await UpdateUserRegistration(payload);
+
+            if (response?.isSuccessful) {
+                const updatedUser = { ...userDetails, profileImageUrl: imageUrl };
+                localStorage.setItem("UserDetails", JSON.stringify(updatedUser));
+                setUserDetails(updatedUser);
+
+                SweetAlertService.success({ message: "Profile updated successfully" });
+            } else {
+                SweetAlertService.failed({
+                    message: response?.messageDetail?.message || "Failed to update profile",
+                    data: { message: response?.messageDetails?.message || '' }
+                });
+            }
+        } catch (error: any) {
+            SweetAlertService.failed({
+                message: error?.response?.message || "Something went wrong",
+                data: { message: error?.response?.messageDetails?.message || '' }
+            });
+        }
+    };
+
+
     return (
         <>
             <AdminNavbar />
@@ -184,7 +302,7 @@ export default function MyProfile() {
                                                                     className="form-control"
                                                                     value={formData.firstName || ""}
                                                                     onChange={handleChange}
-                                                                    readOnly
+
                                                                 />
                                                             </div>
                                                         </div>
@@ -198,7 +316,7 @@ export default function MyProfile() {
                                                                     className="form-control"
                                                                     value={formData.lastName || ""}
                                                                     onChange={handleChange}
-                                                                    readOnly
+
                                                                 />
                                                             </div>
                                                         </div>
@@ -212,7 +330,7 @@ export default function MyProfile() {
                                                                     className="form-control"
                                                                     value={formData.phone || ""}
                                                                     onChange={handleChange}
-                                                                    readOnly
+
                                                                 />
                                                             </div>
                                                         </div>
@@ -226,7 +344,7 @@ export default function MyProfile() {
                                                                     className="form-control"
                                                                     value={formData.email || ""}
                                                                     onChange={handleChange}
-                                                                    readOnly
+
                                                                 />
                                                             </div>
                                                         </div>
@@ -245,151 +363,32 @@ export default function MyProfile() {
                                                             </div>
                                                         </div>
                                                     </div>
-                                                </div>
-                                            </div>
+                                                    <div className="col-12">
+                                                        <div className="d-flex align-items-center justify-content-start flex-wrap gap-3 mt-3">
+                                                            <button
+                                                                className="btn btn-primary fw-small flex-fill d-flex align-items-center justify-content-center"
+                                                                type="button"
+                                                                onClick={handleSaveProfile}
+                                                                disabled={loading} // disable while loading
+                                                            >
+                                                                {loading ? (
+                                                                    <>
+                                                                        <span
+                                                                            className="spinner-border spinner-border-sm me-2"
+                                                                            role="status"
+                                                                            aria-hidden="true"
+                                                                        ></span>
+                                                                        Updating...
+                                                                    </>
+                                                                ) : (
+                                                                    "Update Profile"
+                                                                )}
+                                                            </button>
+                                                        </div>
 
-                                            {/* <div className="card rounded-3 shadow-sm mb-lg-5 mb-4">
-                                        <div className="card-body p-4">
-                                            
-                                            <div className="row align-items-start">
-                                                <div className="col-xl-12 col-lg-12 col-md-12 col-12">
-                                                    <div className="cardTitle d-flex align-items-center justify-content-start mb-3">
-                                                        <h6 className="fw-semibold">Contact Information</h6>
                                                     </div>
                                                 </div>
                                             </div>
-                                            
-                                            <div className="row align-items-start mb-4">
-                                            
-                                                <div className="col-xl-12 col-lg-12 col-md-12">
-                                                    <div className="form-group form-border">
-                                                        <label>Address 1</label>
-                                                        <input type="text" className="form-control" placeholder="123 Moobek Marg, Sirathu"/>
-                                                    </div>
-                                                </div>
-                                                
-                                                <div className="col-xl-6 col-lg-6 col-md-6">
-                                                    <div className="form-group form-border">
-                                                        <label>City</label>
-                                                        <input type="text" className="form-control" placeholder="Denver"/>
-                                                    </div>
-                                                </div>
-                                                
-                                                <div className="col-xl-6 col-lg-6 col-md-6">
-                                                    <div className="form-group form-border">
-                                                        <label>State</label>
-                                                        <input type="tel" className="form-control" placeholder="New York"/>
-                                                    </div>
-                                                </div>
-                                                
-                                                <div className="col-xl-6 col-lg-6 col-md-6">
-                                                    <div className="form-group form-border">
-                                                        <label>Country</label>
-                                                        <input type="text" className="form-control" placeholder="United State"/>
-                                                    </div>
-                                                </div>
-                                                
-                                                <div className="col-xl-6 col-lg-6 col-md-6">
-                                                    <div className="form-group form-border">
-                                                        <label>Zip Code</label>
-                                                        <input type="text" className="form-control" placeholder="HQ4560R"/>
-                                                    </div>
-                                                </div>
-                                                
-                                                <div className="col-xl-6 col-lg-6 col-md-6">
-                                                    <div className="form-group form-border">
-                                                        <label>Latitude</label>
-                                                        <input type="text" className="form-control" placeholder="+568452568"/>
-                                                    </div>
-                                                </div>
-                                                
-                                                <div className="col-xl-6 col-lg-6 col-md-6">
-                                                    <div className="form-group form-border">
-                                                        <label>Longitude</label>
-                                                        <input type="text" className="form-control" placeholder="-45695824"/>
-                                                    </div>
-                                                </div>
-                                                
-                                            </div>
-                                            
-                                            <div className="row align-items-start">
-                                                <div className="col-xl-12 col-lg-12 col-md-12 col-12">
-                                                    <div className="cardTitle d-flex align-items-center justify-content-start mb-3">
-                                                        <h6 className="fw-semibold">Social Accounts</h6>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            
-                                            <div className="row align-items-start">
-                                            
-                                                <div className="col-xl-6 col-lg-6 col-md-6">
-                                                    <div className="form-group form-border">
-                                                        <label>Facebook</label>
-                                                        <input type="text" className="form-control" placeholder=""/>
-                                                    </div>
-                                                </div>
-                                                
-                                                <div className="col-xl-6 col-lg-6 col-md-6">
-                                                    <div className="form-group form-border">
-                                                        <label>Twitter</label>
-                                                        <input type="text" className="form-control"/>
-                                                    </div>
-                                                </div>
-                                                
-                                                <div className="col-xl-6 col-lg-6 col-md-6">
-                                                    <div className="form-group form-border">
-                                                        <label>LinkedIn</label>
-                                                        <input type="tel" className="form-control"/>
-                                                    </div>
-                                                </div>
-                                                
-                                                <div className="col-xl-6 col-lg-6 col-md-6">
-                                                    <div className="form-group form-border">
-                                                        <label>Dribbble</label>
-                                                        <input type="text" className="form-control"/>
-                                                    </div>
-                                                </div>
-                                                
-                                                <div className="col-xl-6 col-lg-6 col-md-6">
-                                                    <div className="form-group form-border">
-                                                        <label>Pinterest</label>
-                                                        <input type="text" className="form-control"/>
-                                                    </div>
-                                                </div>
-                                                
-                                                <div className="col-xl-6 col-lg-6 col-md-6">
-                                                    <div className="form-group form-border">
-                                                        <label>Vimeo URL</label>
-                                                        <input type="text" className="form-control"/>
-                                                    </div>
-                                                </div>
-                                                
-                                                <div className="col-xl-6 col-lg-6 col-md-6">
-                                                    <div className="form-group form-border">
-                                                        <label>Youtube URL</label>
-                                                        <input type="text" className="form-control"/>
-                                                    </div>
-                                                </div>
-                                                
-                                                <div className="col-xl-6 col-lg-6 col-md-6">
-                                                    <div className="form-group form-border">
-                                                        <label>Website URL</label>
-                                                        <input type="text" className="form-control"/>
-                                                    </div>
-                                                </div>
-                                                
-                                                <div className="col-xl-12 col-lg-12 col-md-12">
-                                                    <div className="d-flex align-items-center justify-content-start flex-wrap gap-3 mt-3">
-                                                        <button className="btn btn-primary fw-medium flex-fill" type="button">Update Profile</button>
-                                                        <button className="btn btn-light-primary fw-medium flex-fill" type="button">Reset Profile</button>
-                                                    </div>
-                                                </div>
-                                                
-                                            </div>
-                                            
-                                        </div>
-                                    </div> */}
-
                                             <div className="card rounded-3 shadow-sm">
                                                 <div className="card-body p-4">
                                                     <div className="row align-items-start">
@@ -478,7 +477,7 @@ export default function MyProfile() {
                                                         <div className="dash-prf-start-upper mx-auto">
                                                             <div className="dash-prf-start-thumb w-40 h-40 mb-2">
                                                                 <figure>
-                                                                    <Image
+                                                                    {/* <Image
                                                                         src={userDetails?.profileImage || "/img/team-12.jpg"}
                                                                         width={0}
                                                                         height={0}
@@ -486,15 +485,30 @@ export default function MyProfile() {
                                                                         style={{ width: "100%", height: "100%" }}
                                                                         className="img-fluid circle"
                                                                         alt="User Image"
-                                                                    />
+                                                                    /> */}
+                                                                    <div className="profile-img-wrapper" style={{ width: "120px", height: "120px", borderRadius: "50%", overflow: "hidden" }}>
+                                                                        <Image
+                                                                            src={preview || "/img/team-12.jpg"}
+                                                                            alt="User Image"
+                                                                            width={120}
+                                                                            height={120}
+                                                                            className="object-cover"
+                                                                        />
+                                                                    </div>
                                                                 </figure>
 
                                                             </div>
                                                         </div>
                                                         <div className="dash-prf-start-bottom mx-auto mt-3">
                                                             <div className="upload-btn-wrapper small">
-                                                                <button className="btn btn-md btn-light-primary fw-medium">Change Profile Image</button>
-                                                                <input type="file" name="myfile" />
+                                                                <button
+                                                                    className="btn btn-md btn-light-primary fw-medium"
+                                                                    onClick={handleProfileImageSave}
+                                                                >
+                                                                    Change Profile Image
+                                                                </button>
+                                                                {/* <button className="btn btn-md btn-light-primary fw-medium" >Change Profile Image</button> */}
+                                                                <input type="file" name="myfile" onChange={handleFileChange} />
                                                             </div>
                                                         </div>
                                                     </div>
@@ -503,11 +517,11 @@ export default function MyProfile() {
                                         </div>
                                     </div>
 
-                                    <div className="row align-items-start g-4">
+                                    {/* <div className="row align-items-start g-4">
                                         <div className="col-xl-12 col-lg-12 col-md-12">
                                             © {new Date().getFullYear()} ListingHub. Develop with <FaHeart className="ms-1 text-danger"></FaHeart>  By <Link href="https://shreethemes.in/" target="_blank">Shreethemes</Link>
                                         </div>
-                                    </div>
+                                    </div> */}
                                 </div>
                             </div>
                         </div>
