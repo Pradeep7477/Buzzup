@@ -68,6 +68,12 @@ export const getBusinessCategoryList = async () => {
     return response.data;
 };
 
+export const CreateUserActivityLog = async (activity: any) => {
+    const response = await endUserApi.post('/ActivityLog/CreateUserActivityLog', activity);
+    return response.data;
+};
+
+
 
 export const getBusinessesListByAdvancedFilter = async (filters: Record<string, any>) => {
     try {

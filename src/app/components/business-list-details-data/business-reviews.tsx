@@ -7,16 +7,20 @@ import dynamic from 'next/dynamic'
 import { FaStar } from 'react-icons/fa6'
 import { CreateReview, getReview } from '@/app/services/admin-services'
 import SweetAlertService from '@/app/services/SweetAlertService'
+import { generateSessionId, logActivity } from '@/utils/activityLogger'
+import { CreateUserActivityLog } from '@/app/services/endUser-services'
 
 
 const Select = dynamic(() => import('react-select'), { ssr: false })
 
 export default function Reviews({ businessId }: { businessId: string }) {
+
     const [reviews, setReviews] = useState<any[]>([]);
     const [email, setEmail] = useState('');
     const [title, setTitle] = useState('');
     const [description, setDescription] = useState('');
     const [rating, setRating] = useState<any>(null);
+
 
     const options = [
         { value: '1', label: '1 Star - Very Poor' },
@@ -168,7 +172,26 @@ export default function Reviews({ businessId }: { businessId: string }) {
                                         <button
                                             type="button"
                                             className="btn btn-primary fw-medium px-5"
-                                            onClick={handleSubmit}
+
+
+                                            onClick={async () => {
+                                                const activity = {
+                                                    sessionId: generateSessionId(),
+                                                    userId: userDetails?.id || "guest",
+                                                    route: window.location.pathname,
+                                                    activityType: "button_click",
+                                                    activityDetails: { button: "Submit Review" },
+                                                };
+
+                                                try {
+                                                    await CreateUserActivityLog(activity);
+                                                    console.log("Activity logged successfully");
+                                                } catch (err) {
+                                                    console.error("Failed to log activity", err);
+                                                }
+
+                                                handleSubmit(); // still submit your review
+                                            }}
                                         >
                                             Submit Review
                                         </button>
