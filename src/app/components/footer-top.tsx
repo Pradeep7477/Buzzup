@@ -1,13 +1,22 @@
 "use client";
 
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { BiPaperPlane } from "react-icons/bi";
-import endUserServices from '../services/endUser-services';
+import endUserServices, { CreateUserActivityLog } from '../services/endUser-services';
+import { generateSessionId } from '@/utils/activityLogger';
 
 export default function FooterTop() {
+    const [userDetails, setUserDetails] = useState<any>(null);
     const [email, setEmail] = useState("");
     const [message, setMessage] = useState<{ type: "success" | "error" | "", text: string }>({ type: "", text: "" });
     const [loading, setLoading] = useState(false);
+
+    useEffect(() => {
+        const storedDetails = localStorage.getItem('UserDetails');
+        if (storedDetails) {
+            setUserDetails(JSON.parse(storedDetails));
+        }
+    }, []);
 
     const handleSubscribe = async () => {
         if (!email) {
@@ -64,13 +73,32 @@ export default function FooterTop() {
                                     placeholder="Your Email Here..."
                                 />
                                 <div>
-                                    <button
-                                        className="btn btn-whites"
-                                        onClick={handleSubscribe}
-                                        disabled={loading}
-                                    >
-                                        {loading ? "Loading..." : <><BiPaperPlane className="me-2" style={{ width: '20px', height: '20px' }} /> Subscribe</>}
-                                    </button>
+                                        <button
+                                            className="btn btn-whites"
+                                            onClick={async () => {
+                                                const activity = {
+                                                    sessionId: generateSessionId(),
+                                                    userId: userDetails?.id || "guest",
+                                                    route: window.location.pathname,
+                                                    activityType: "button_click",
+                                                    activityDetails: { button: "Subscribe" },
+                                                };
+
+                                                try {
+                                                    await CreateUserActivityLog(activity);
+                                                    console.log("Activity logged successfully");
+                                                } catch (err) {
+                                                    console.error("Failed to log activity", err);
+                                                }
+
+                                                handleSubscribe(); // still submit your review
+                                            }}
+
+
+                                            disabled={loading}
+                                        >
+                                            {loading ? "Loading..." : <><BiPaperPlane className="me-2" style={{ width: '20px', height: '20px' }} /> Subscribe</>}
+                                        </button>
                                 </div>
                             </div>
                             {message.text && (

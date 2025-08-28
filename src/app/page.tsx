@@ -29,6 +29,12 @@ export default function HomePage() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
+    // if (!localStorage.getItem("sessionId")) {debugger
+    //     const UUID = localStorage.setItem("sessionId", crypto.randomUUID());
+    //     console.log('UUID', UUID)
+    // }
+
+
     useEffect(() => {
         const fetchData = async () => {
             try {
@@ -307,7 +313,7 @@ export default function HomePage() {
                     <BlogOne />
                 </div>
             </section>
-            <MapComponent></MapComponent>
+            {/* <MapComponent></MapComponent> */}
 
             <FooterTop />
             <Footer />
