@@ -30,7 +30,7 @@ export async function generateMetadata({ params: paramsPromise }: { params: Prom
   });
 }
 
-export default async function EventPage({ params }: { params: { slug: string } }) {
+export default async function EventPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const slugType = await getSlugType(slug, "event");
 
