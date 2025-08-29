@@ -59,9 +59,10 @@ export default function AdminSidebar() {
                     <ul>
 
                         {userDetails?.roleName === 'User' && (
-                            <li>
-                                <li className={`${current === '/comparison-store' ? 'active' : ''}`}><Link href="/comparison-store" className='d-flex'><BsUiRadiosGrid className="me-1 align-self-center" />Comparison Business </Link></li>
-                            </li>
+                          
+                                // <li className={`${current === '/comparison-store' ? 'active' : ''}`}><Link href="/comparison-store" className='d-flex'><BsUiRadiosGrid className="me-1 align-self-center" />Comparison Business </Link></li>
+                                <li></li>
+                        
                         )}
                         {userDetails?.roleName === 'Admin' && (
                             <>

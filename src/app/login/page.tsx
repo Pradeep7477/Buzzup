@@ -68,7 +68,7 @@ export default function Login() {
       }
 
       if (usersDetails?.roleId == '6890734c300a1e50ba68cb5a') { //User
-        router.push('/comparison-store');
+        router.push('/dashboard-my-profile');
       }
       if (usersDetails?.roleId == '6890735b300a1e50ba68cb5b') { //BusinessOwner
         router.push('/bussiness-list');
