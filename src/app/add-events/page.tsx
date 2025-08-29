@@ -35,6 +35,9 @@ type FormData = {
     tickets: Ticket[];
     features: string[];
     galleryImages: string[];
+    metaTitle: string;
+    metaDescription: string;
+    metaKeyword: string;
 };
 
 type Ticket = {
@@ -591,6 +594,45 @@ function EventAddListing() {
                                                                             />
                                                                             {renderError(errors.category)}
                                                                         </div>
+                                                                    </div>
+                                                                </div>
+
+                                                                <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
+                                                                    <div className="form-group form-border">
+                                                                        <label className="lableTitle">Meta Title<BsPatchQuestionFill className="lableTip" data-bs-toggle="tooltip" data-bs-title="Maximum 10 keywords related with business" /></label>
+                                                                        <input
+                                                                            type="text"
+                                                                            maxLength={200}
+                                                                            className="form-control rounded"
+                                                                            placeholder="Type Meta Title"
+                                                                            {...register('metaTitle')}
+                                                                        />
+                                                                    </div>
+                                                                </div>
+
+                                                                <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
+                                                                    <div className="form-group form-border">
+                                                                        <label className="lableTitle">Meta Description<BsPatchQuestionFill className="lableTip" data-bs-toggle="tooltip" data-bs-title="Maximum 10 keywords related with business" /></label>
+                                                                        <input
+                                                                            type="text"
+                                                                            maxLength={200}
+                                                                            className="form-control rounded"
+                                                                            placeholder="Type Meta Description"
+                                                                            {...register('metaDescription')}
+                                                                        />
+                                                                    </div>
+                                                                </div>
+
+                                                                <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
+                                                                    <div className="form-group form-border">
+                                                                        <label className="lableTitle">Meta Keyword<BsPatchQuestionFill className="lableTip" data-bs-toggle="tooltip" data-bs-title="Maximum 10 keywords related with business" /></label>
+                                                                        <input
+                                                                            type="text"
+                                                                            maxLength={200}
+                                                                            className="form-control rounded"
+                                                                            placeholder="Type Meta Keyword"
+                                                                            {...register('metaKeyword')}
+                                                                        />
                                                                     </div>
                                                                 </div>
 

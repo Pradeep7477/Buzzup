@@ -103,6 +103,9 @@ type FormData = {
         applicableItems?: string[];
     }[];
     businessStatus: string;
+    metaTitle: string;
+    metaDescription: string;
+    metaKeyword: string;
 };
 
 type MenuItem = {
@@ -270,6 +273,9 @@ function BusinessAddListingContent() {
             isCoupon: false,
             businessCouponReqs: [],
             businessStatus: '',
+            metaTitle: '',
+            metaDescription: '',
+            metaKeyword: '',
         }
     });
 
@@ -614,6 +620,9 @@ function BusinessAddListingContent() {
                             })) : [], // Added null check for menuItems
                             isCoupon: business.isCoupon,
                             businessStatus: business.businessStatusId,
+                            metaTitle: business.metaTitle,
+                            metaDescription: business.metaDescription,
+                            metaKeyword: business.metaKeyword,
                         };
 
                         // Add coupons if they exist
@@ -1032,6 +1041,45 @@ function BusinessAddListingContent() {
                                                                         className="form-control rounded"
                                                                         placeholder="Type keywords by comma's"
                                                                         {...register('keywords')}
+                                                                    />
+                                                                </div>
+                                                            </div>
+
+                                                            <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
+                                                                <div className="form-group form-border">
+                                                                    <label className="lableTitle">Meta Title<BsPatchQuestionFill className="lableTip" data-bs-toggle="tooltip" data-bs-title="Maximum 10 keywords related with business" /></label>
+                                                                    <input
+                                                                        type="text"
+                                                                        maxLength={200}
+                                                                        className="form-control rounded"
+                                                                        placeholder="Type Meta Title"
+                                                                        {...register('metaTitle')}
+                                                                    />
+                                                                </div>
+                                                            </div>
+
+                                                            <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
+                                                                <div className="form-group form-border">
+                                                                    <label className="lableTitle">Meta Description<BsPatchQuestionFill className="lableTip" data-bs-toggle="tooltip" data-bs-title="Maximum 10 keywords related with business" /></label>
+                                                                    <input
+                                                                        type="text"
+                                                                        maxLength={200}
+                                                                        className="form-control rounded"
+                                                                        placeholder="Type Meta Description"
+                                                                        {...register('metaDescription')}
+                                                                    />
+                                                                </div>
+                                                            </div>
+
+                                                            <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
+                                                                <div className="form-group form-border">
+                                                                    <label className="lableTitle">Meta Keyword<BsPatchQuestionFill className="lableTip" data-bs-toggle="tooltip" data-bs-title="Maximum 10 keywords related with business" /></label>
+                                                                    <input
+                                                                        type="text"
+                                                                        maxLength={200}
+                                                                        className="form-control rounded"
+                                                                        placeholder="Type Meta Keyword"
+                                                                        {...register('metaKeyword')}
                                                                     />
                                                                 </div>
                                                             </div>
@@ -1789,7 +1837,7 @@ function BusinessAddListingContent() {
                                             </div>
                                         </div>
 
-                                          <div className="row align-items-start g-4 mb-lg-5 mb-4">
+                                        <div className="row align-items-start g-4 mb-lg-5 mb-4">
                                             <div className="col-xl-12 col-lg-12 col-md-12 d-flex justify-content-between">
 
                                                 <button
