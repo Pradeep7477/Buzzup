@@ -85,7 +85,8 @@ export default function MyListings() {
 
   // Fetch business list
   useEffect(() => {
-    const fetchBusinesses = async () => {debugger
+    const fetchBusinesses = async () => {
+      debugger
       try {
         setLoading(true);
         const response = await getBusinessList(currentPage, itemsPerPage);
@@ -105,15 +106,15 @@ export default function MyListings() {
   const filteredEvents = businesses.filter((item) => {
     const queryMatch =
       searchQuery.trim() === "" ||
-      item.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      String(item.name).toLowerCase().includes(searchQuery.toLowerCase());
+      item?.name?.toLowerCase().includes(searchQuery.toLowerCase());
 
     const locationMatch =
       locationQuery.trim() === "" ||
-      item.businessAddress?.city.toLowerCase().includes(locationQuery.toLowerCase());
+      item?.businessAddress?.city?.toLowerCase().includes(locationQuery.toLowerCase());
 
     return queryMatch && locationMatch;
   });
+
 
 
   const handleSearch = () => {
@@ -139,7 +140,8 @@ export default function MyListings() {
 
       // Refresh list
       const data = await getBusinessList(currentPage, itemsPerPage);
-      setBusinesses(data || []);
+      setBusinesses(data.data.getBusinessListDtos || []); // API records
+      setTotalPages(Math.ceil(data?.data?.businessListCount / itemsPerPage)); // API count
 
     } catch (err) {
       const error = err as AxiosError<any>;

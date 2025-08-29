@@ -90,7 +90,7 @@ export default function EventListings() {
                 setLoading(true);
                 const responce = await getAllEventList(currentPage, itemsPerPage);
                 setEvents(responce?.data?.getEventListDtos || []);
-                   setTotalPages(Math.ceil(responce?.data?.eventCount / itemsPerPage)); // API count
+                setTotalPages(Math.ceil(responce?.data?.eventCount / itemsPerPage)); // API count
             } catch (error) {
                 console.error('Failed to fetch eventsList:', error);
             } finally {
@@ -137,10 +137,11 @@ export default function EventListings() {
                 });
             }
 
+        
             // Refresh list
             const data = await getAllEventList(currentPage, itemsPerPage);
-            setEvents(data || []);
-            // setBusinessListCount(data?.businessListCount || 0);
+            setEvents(data.data.getEventListDtos || []); // API records
+            setTotalPages(Math.ceil(data?.data?.eventCount / itemsPerPage)); // API count
 
         } catch (err) {
             const error = err as AxiosError<any>;

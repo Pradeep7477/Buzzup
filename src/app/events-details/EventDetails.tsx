@@ -1,59 +1,106 @@
-'use client'
+'use client';
 
 import React, { Suspense, useEffect, useState } from 'react';
-import NavbarLight from '@/app/components/navbar/navbar-light';
-import FooterTop from '@/app/components/footer-top';
-import Footer from '@/app/components/footer/footer';
-import BackToTop from '@/app/components/back-to-top';
-import FeatureNav from '@/app/components/navbar/feature-nav';
-import Pricings from '@/app/components/event-list-details/events-ticket-pricing';
-import Products from '@/app/components/event-list-details/events-highlights';
-import Features from '@/app/components/event-list-details/events-features';
-import Galleries from '@/app/components/event-list-details/events-gallery';
-import Maps from '@/app/components/event-list-details/events-locations';
-import Reviews from '@/app/components/event-list-details/events-review';
-import List from '@/app/components/event-list-details/similar-events-list';
-import SingleSidebarOne from '@/app/components/event-list-details/events-side-view1';
-import { BsMouse, BsX } from 'react-icons/bs';
-import Link from 'next/link';
-import { getEventDetailsById } from '@/app/services/endUser-services'; // ✅ your API function
-
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import TextwithVideo from '@/app/components/video-in-textbackground';
+import Link from 'next/link';
+import { BsMouse } from 'react-icons/bs';
+import Image from 'next/image';
+import { FaLocationDot } from 'react-icons/fa6';
+import { BiBriefcase } from 'react-icons/bi';
+import { BsSendCheck, BsX } from 'react-icons/bs';
 import { FiArrowRight } from 'react-icons/fi';
+import Pricings from '../components/event-list-details/events-ticket-pricing';
+import FeatureNav from '../components/navbar/event-feature-nav';
+import Products from '../components/event-list-details/events-highlights';
+import Descriptions from '../components/event-list-details/events-description';
+import Features from '../components/event-list-details/events-features';
+import Galleries from '../components/event-list-details/events-gallery';
+import Maps from '../components/event-list-details/events-locations';
+import Reviews from '../components/event-list-details/events-review';
+import List from '../components/event-list-details/similar-events-list';
+import SingleSidebarOne from '../components/event-list-details/events-side-view1';
+import FooterTop from '../components/footer-top';
+import Footer from '../components/footer/footer';
+import TextwithVideo from '../components/video-in-textbackground';
+import BackToTop from '../components/back-to-top';
+import NavbarLight from '../components/navbar/navbar-light';
+import { getEventDetailsById } from '../services/endUser-services';
 
-
-export default function EventDetailsgpage() {
-  return (
-    <Suspense fallback={<div>Loading...</div>}>
-      <EventDetails />
-    </Suspense>
-  );
+export default function EventDetailspage({ eventId }: { eventId: string }) {
+    return (
+        <Suspense fallback={<div>Loading...</div>}>
+            <EventDetails id={eventId} />
+        </Suspense>
+    );
 }
- function EventDetails() {
+
+function EventDetails({ id }: { id: string }) {
     const router = useRouter();
     const searchParams = useSearchParams();
-    const eventId = searchParams.get('id');
+    // const eventId = searchParams.get('id');
+    const eventId = id;
     const [eventData, setEventData] = useState<any>(null);
-    console.log(eventData)
 
     useEffect(() => {
+        if (!eventId) return;
+
         const fetchEventDetails = async () => {
-            if (eventId) {
+            try {
                 const data = await getEventDetailsById(eventId);
                 setEventData(data);
-                console.log(data)
+            } catch (error) {
+                console.error('Error fetching event details:', error);
             }
         };
+
         fetchEventDetails();
     }, [eventId]);
-
 
     if (!eventData) {
         return <div style={{ color: 'white', padding: '2rem' }}>Loading event details...</div>;
     }
-    return (
 
+    // Unified media component
+    const MediaDisplay = () => {
+        if (eventData.mediaType === 'video') {
+            return (
+                <video
+                    style={{
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover',
+                    }}
+                    src={eventData.media}
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    disablePictureInPicture
+                    controlsList="nodownload nofullscreen noremoteplayback"
+                />
+            );
+        } else {
+            return (
+                <div
+                    style={{
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        width: '100%',
+                        height: '100%',
+                        backgroundImage: `url(${eventData.media})`,
+                        backgroundSize: 'cover',
+                        backgroundPosition: 'center',
+                    }}
+                />
+            );
+        }
+    };
+
+    return (
         <>
             <NavbarLight />
             <div style={{
@@ -61,25 +108,9 @@ export default function EventDetailsgpage() {
                 background: '#000',
                 overflow: 'hidden'
             }}>
+                {/* Hero Section with Dynamic Media */}
                 <section style={{ position: 'relative', height: '95vh', minHeight: '800px', padding: 0, }}>
-                    <video
-                        style={{
-                            position: 'absolute',
-                            top: 0,
-                            left: 0,
-                            width: '100%',
-                            height: '100%',
-                            objectFit: 'cover',
-                        }}
-                        src="/img/events_video_1.mp4"
-                        autoPlay
-                        muted
-                        loop
-                        playsInline
-                        controls
-                        disablePictureInPicture
-                        controlsList="nodownload nofullscreen noremoteplayback"
-                    />
+                    <MediaDisplay />
                     <div
                         style={{
                             position: 'absolute',
@@ -109,6 +140,7 @@ export default function EventDetailsgpage() {
                     </div>
                 </section>
 
+                {/* Content Section */}
                 <section style={{
                     position: 'relative',
                     padding: '6rem 0 3rem',
@@ -215,14 +247,15 @@ export default function EventDetailsgpage() {
                                     <button style={{
                                         padding: '12px 30px',
                                         background: 'linear-gradient(90deg, #C71F37, #a3152b)',
-                                        color: '#000',
+                                        color: '#ffff',
                                         border: 'none',
                                         borderRadius: '30px',
-                                        fontWeight: 600,
+                                        fontWeight: 400,
                                         fontSize: '1rem',
                                         cursor: 'pointer',
                                         transition: 'all 0.3s ease',
                                         marginTop: '1rem',
+
 
                                     }}>
                                         Book Now
@@ -239,24 +272,32 @@ export default function EventDetailsgpage() {
                     <div className="container">
                         <div className="row align-items-start gx-xl-5 g-4">
                             <div className="col-xl-8 col-lg-8 col-md-12 col-sm-12">
+                                <div id="event-pricing">
+                                    <Pricings ticketList={eventData?.getTicketLists || []} />
+                                </div>
 
-                                <Pricings ticketList={eventData?.getTicketLists || []} />
-                                <Galleries images={eventData?.galleryImages || []} />
-                                <Products />
-                                <Features features={eventData?.features || []} />
-                                <List categoryId={eventData?.category} />
-                                {/* <Maps location={eventData?.location} /> */}
-                                {/* <Reviews eventId={eventData?.id} />
-                                */}
-                                {/*    <SingleSidebarOne
-                                    date={eventData?.date}
-                                    time={eventData?.time}
-                                    location={eventData?.location}
-                                /> */}
-                                {/* <Features /> */}
-                                <map />
-                                {/* <Reviews /> */}
-                                {/* <List /> */}
+                                <div id="gallery">
+                                    <Galleries images={eventData?.galleryImages || []} />
+                                </div>
+
+                                <div id="highlights">
+                                    <Products />
+                                </div>
+
+                                <div id="feature">
+                                    <Features features={eventData?.features || []} />
+                                </div>
+
+                                <div id="map">
+                                    <Maps />
+                                </div>
+
+                                {/* If you add reviews later */}
+                                {/* <div id="review">
+  <Reviews eventId={eventData?.id} />
+</div> */}
+
+
 
 
                             </div>
@@ -270,9 +311,6 @@ export default function EventDetailsgpage() {
                     </div>
                 </div>
             </section>
-
-
-
             <FooterTop />
             <Footer />
             <BackToTop />

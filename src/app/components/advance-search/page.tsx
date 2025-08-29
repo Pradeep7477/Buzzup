@@ -513,7 +513,7 @@ export default function SortingListing() {
                         <div className="listingitem-container">
                           <div className="singlelisting-item">
                             <div className="listing-top-item">
-                              <Link href={`/business-listing-details-1`} className="topLink">
+                              <Link href={`/business-listing-details`} className="topLink">
                                 <div className="position-absolute start-0 top-0 ms-3 mt-3 z-2">
                                   <div className="d-flex align-items-center justify-content-start gap-2">
                                     <span className="badge badge-xs text-uppercase listOpen">Open</span>
@@ -558,7 +558,7 @@ export default function SortingListing() {
 
                             <div className="listing-middle-item">
                               <div className="listing-avatar">
-                                <Link href={`/business-listing-details-1`} className="avatarImg">
+                                <Link href={`/business-listing-details`} className="avatarImg">
                                   <Image
                                     src={item.logoImageUrl || '/img/black-bacardi.jpeg'}
                                     width={0}
@@ -572,7 +572,7 @@ export default function SortingListing() {
                               </div>
                               <div className="listing-details">
                                 <h4 className="listingTitle">
-                                  <Link href={`/business-listing-details-1`} className="titleLink">
+                                  <Link href={`/business-listing-details`} className="titleLink">
                                     {item.name}
                                     <span className="verified">
                                       <BsPatchCheckFill className="bi bi-patch-check-fill m-0" />
@@ -608,7 +608,7 @@ export default function SortingListing() {
                               <div className="d-flex align-items-center justify-content-between gap-2 w-100">
                                 <div className="catdWraps">
                                   <Link
-                                    href={`/business-listing-details-1?id=${item.id}`}
+                                    href={`/business-listing-details?id=${item.id}`}
                                     className="d-flex align-items-center justify-content-start gap-2 text-decoration-none text-dark"
                                   >
                                     <span

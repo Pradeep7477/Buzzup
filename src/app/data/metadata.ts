@@ -9,7 +9,6 @@ type PageMeta = {
     metaDescription: string;
     metaKeywords?: string | string[];
     url?: string;
-    canonical?: string;
     ogImage?: string;
 };
 
@@ -33,7 +32,7 @@ export function generatePageMetadata(pageMeta: PageMeta): Metadata {
 
         // Canonical URL
         alternates: {
-            canonical: pageMeta.canonical,
+            canonical: pageMeta.url,
         },
 
         // Open Graph (for Facebook, LinkedIn, etc.)
