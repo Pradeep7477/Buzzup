@@ -44,6 +44,17 @@ export const getSimilarEventByCategoryId = async (eventCategoryId: string) => {
     return response.data.data;
 };
 
+export const GetEventMetaList = async () => {
+    const response = await endUserApi.get(`/Business/GetEventMetaList`);
+    return response.data.data;
+};
+
+
+export const GetBusinessMetaList = async () => {
+    const response = await endUserApi.get(`/Business/GetBusinessMetaList`);
+    return response.data.data;
+};
+
 // Get All Business
 export const getAllBusinessList = async () => {
     const response = await endUserApi.get('/Business/GetBusinessList');
@@ -123,7 +134,9 @@ const endUserServices = {
     getBusinessesListByAdvancedFilter,
     AddQuery,
     subscribeEmail,
-    getAllPublishBusinessList
+    getAllPublishBusinessList,
+    GetEventMetaList,
+    GetBusinessMetaList
 };
 
 export default endUserServices;

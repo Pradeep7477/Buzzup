@@ -1,4 +1,4 @@
-// app/business-listing-details-1/[id]/page.tsx
+// app/business-listing-details/[id]/page.tsx
 
 'use client';
 
@@ -33,18 +33,19 @@ interface Props {
   params: { id: any };
 }
 
-export default function BusinessListingDetails() {
+export default function BusinessListingDetails({ storeId }: { storeId: string }) {
   return (
     <Suspense fallback={<div>Loading...</div>}>
-      <BusinessListingDetail />
+      <BusinessListingDetail storeId={storeId}/>
     </Suspense>
   );
 }
-function BusinessListingDetail() {
+function BusinessListingDetail({ storeId }: { storeId: string }) {
   // const { id } = useParams();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const id = searchParams.get('id');
+  // const id = searchParams.get('id');
+  const id = storeId;
   const [business, setBusiness] = useState<any>(null);
 
   useEffect(() => {
