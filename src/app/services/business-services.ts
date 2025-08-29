@@ -10,10 +10,14 @@ const getBusinessById = async (businessId: string) => {
   return response.data.data;
 };
 
-const getBusinessList = async () => {
-  const response = await axiosInstance.get(`/Business/GetBusinessList`);
-  return response.data.data;
+// Get Business List with pagination
+export const getBusinessList = async (pageNumber: number = 1, pageSize: number = 10) => {
+  const response = await axiosInstance.get(
+    `/Business/GetBusinessList?pageNumber=${pageNumber}&pageSize=${pageSize}`
+  );
+  return response.data; // keep full data, not just .data.data
 };
+
 
 const GetMatchingBusinessList = async (id: number) => {
   const response = await axiosInstance.get(`/Business/GetMatchingBusinessList?businessTypeId=${id}`);
@@ -23,6 +27,6 @@ const GetMatchingBusinessList = async (id: number) => {
 // Export all functions in one line
 export {
   getBusinessById,
-  getBusinessList,
+  
   GetMatchingBusinessList
 };

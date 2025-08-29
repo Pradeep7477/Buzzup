@@ -27,10 +27,13 @@ export const getBusinessMenuCategoryList = async () => {
 };
 
 // Get All Business
-export const getAllBusinessList = async () => {
-    const response = await axiosInstance.get('/Business/GetBusinessList');
+export const getAllBusinessList = async (pageNumber = 1, pageSize = 10) => {
+    const response = await axiosInstance.get(
+        `/Business/GetBusinessList?pageNumber=${pageNumber}&pageSize=${pageSize}`
+    );
     return response.data.data;
 };
+
 
 // Get Business Details By Id
 export const getBusinessDetailsById = async (id: string) => {
@@ -46,9 +49,11 @@ export const updateBusiness = async (data: any) => {
 };
 
 // Get All Events
-export const getAllEventList = async () => {
-    const response = await axiosInstance.get('/Business/GetEventList');
-    return response.data.data;
+// Get Business List with pagination
+export const getAllEventList = async (pageNumber: number = 1, pageSize: number = 10) => {
+    const response = await axiosInstance.get(`/Business/GetEventList?pageNumber=${pageNumber}&pageSize=${pageSize}`
+    );
+    return response.data; // keep full data, not just .data.data
 };
 
 // Add Event

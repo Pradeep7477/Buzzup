@@ -53,8 +53,11 @@ export default function MyListings() {
   const [statusList, setStatusList] = useState<any[]>([]);
 
   const [searchTerm, setSearchTerm] = useState("");
+  // const [currentPage, setCurrentPage] = useState(1);
+  // const itemsPerPage = 5;
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 5;
+  const [totalPages, setTotalPages] = useState(1);
+  const itemsPerPage = 5; // or any pageSize you want
   const [searchQuery, setSearchQuery] = useState("");
   const [locationQuery, setLocationQuery] = useState("");
   const [loading, setLoading] = useState(false);
@@ -67,7 +70,6 @@ export default function MyListings() {
     }
   }, []);
 
-  const userRole = userDetails?.roleId || "6890735b300a1e50ba68cb5b";
   // Fetch status list
   useEffect(() => {
     const fetchStatusList = async () => {
@@ -83,19 +85,22 @@ export default function MyListings() {
 
   // Fetch business list
   useEffect(() => {
-    const fetchBusinesses = async () => {
+    const fetchBusinesses = async () => {debugger
       try {
         setLoading(true);
-        const data = await getBusinessList();
-        setBusinesses(data || []);
+        const response = await getBusinessList(currentPage, itemsPerPage);
+
+        setBusinesses(response.data.getBusinessListDtos || []); // API records
+        setTotalPages(Math.ceil(response?.data?.businessListCount / itemsPerPage)); // API count
       } catch (error) {
         console.error("Failed to fetch businesses:", error);
       } finally {
         setLoading(false);
       }
     };
+
     fetchBusinesses();
-  }, []);
+  }, [currentPage]);
 
   const filteredEvents = businesses.filter((item) => {
     const queryMatch =
@@ -110,16 +115,7 @@ export default function MyListings() {
     return queryMatch && locationMatch;
   });
 
-  const totalPages = Math.ceil(filteredEvents.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const currentEvents = filteredEvents.slice(startIndex, endIndex);
 
-  const handlePageChange = (page: number) => {
-    if (page >= 1 && page <= totalPages) {
-      setCurrentPage(page);
-    }
-  };
   const handleSearch = () => {
     setLoading(true);
     setTimeout(() => setLoading(false), 300); // simulate short delay
@@ -142,7 +138,7 @@ export default function MyListings() {
       }
 
       // Refresh list
-      const data = await getBusinessList();
+      const data = await getBusinessList(currentPage, itemsPerPage);
       setBusinesses(data || []);
 
     } catch (err) {
@@ -155,32 +151,6 @@ export default function MyListings() {
   };
 
 
-
-  // Filter statuses based on role
-  const filteredStatusList = React.useMemo(() => {
-    if (!userDetails || !statusList.length) return [];
-
-    const normalizedRole = userDetails?.roleId;
-    return statusList.filter((status: any) => {
-      const label = (status?.label || status?.name || "").trim().toLowerCase();
-
-      if (normalizedRole === "6890735b300a1e50ba68cb5b") {
-        // Business Owner → only allow submit for approval
-        return label.includes("submit for approval");
-      }
-
-      if (normalizedRole === "68907343300a1e50ba68cb59") {
-        // Admin → allow multiple
-        return (
-          label.includes("submit for approval") ||
-          label.includes("approved") ||
-          label.includes("rejected")
-        );
-      }
-
-      return false;
-    });
-  }, [userDetails, statusList]);
 
 
   return (
@@ -262,7 +232,7 @@ export default function MyListings() {
                         </div>
                         <div className="card-body p-0">
                           <ul className="dashboardListgroup">
-                            {currentEvents.map((item, index) => (
+                            {filteredEvents.map((item, index) => (
                               <li key={item.id}>
                                 <div className="mngListings">
                                   <div className="d-flex align-items-center justify-content-start gap-3 flex-wrap">
@@ -456,13 +426,12 @@ export default function MyListings() {
                               </li>
                             ))}
                           </ul>
-
                           <div className="row align-items-center justify-content-center mt-5 mb-3">
                             <div className="col-xl-12 col-lg-12 col-md-12">
                               <nav aria-label="Page navigation">
                                 <ul className="pagination justify-content-center">
-                                  <li className={`page-item ${currentPage === 1 ? 'disabled' : ''}`}>
-                                    <button className="page-link" onClick={() => handlePageChange(currentPage - 1)}>
+                                  <li className={`page-item ${currentPage === 1 ? "disabled" : ""}`}>
+                                    <button className="page-link" onClick={() => setCurrentPage(currentPage - 1)}>
                                       <FaArrowLeft />
                                     </button>
                                   </li>
@@ -470,16 +439,16 @@ export default function MyListings() {
                                   {Array.from({ length: totalPages }, (_, index) => (
                                     <li
                                       key={index}
-                                      className={`page-item ${currentPage === index + 1 ? 'active' : ''}`}
+                                      className={`page-item ${currentPage === index + 1 ? "active" : ""}`}
                                     >
-                                      <button className="page-link" onClick={() => handlePageChange(index + 1)}>
+                                      <button className="page-link" onClick={() => setCurrentPage(index + 1)}>
                                         {index + 1}
                                       </button>
                                     </li>
                                   ))}
 
-                                  <li className={`page-item ${currentPage === totalPages ? 'disabled' : ''}`}>
-                                    <button className="page-link" onClick={() => handlePageChange(currentPage + 1)}>
+                                  <li className={`page-item ${currentPage === totalPages ? "disabled" : ""}`}>
+                                    <button className="page-link" onClick={() => setCurrentPage(currentPage + 1)}>
                                       <FaArrowRight />
                                     </button>
                                   </li>
@@ -487,6 +456,7 @@ export default function MyListings() {
                               </nav>
                             </div>
                           </div>
+
                         </div>
                       </div>
                     </div>

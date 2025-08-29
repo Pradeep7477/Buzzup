@@ -53,20 +53,23 @@ export default function EventListings() {
     const [current, setCurrent] = useState('');
     const [eventsList, setEvents] = useState<Business[]>([]);
     const [statusList, setStatusList] = useState<any[]>([]);
-    const [searchTerm, setSearchTerm] = useState("");
     const [currentPage, setCurrentPage] = useState(1);
-    const itemsPerPage = 3; // Change as per your requirement
+    const [totalPages, setTotalPages] = useState(1);
+    const itemsPerPage = 5; // or any pageSize you want
     const [searchQuery, setSearchQuery] = useState("");
     const [locationQuery, setLocationQuery] = useState("");
     const [loading, setLoading] = useState(false);
 
     const [userDetails, setUserDetails] = useState<any>(null);
+    // const [businessListCount, setBusinessListCount] = useState(0); // ✅ new state
+
     useEffect(() => {
         const storedDetails = localStorage.getItem('UserDetails');
         if (storedDetails) {
             setUserDetails(JSON.parse(storedDetails));
         }
     }, []);
+
     // Fetch status list
     useEffect(() => {
         const fetchStatusList = async () => {
@@ -80,50 +83,44 @@ export default function EventListings() {
         fetchStatusList();
     }, []);
 
+    // Fetch events with pagination
     useEffect(() => {
         const fetchEvents = async () => {
             try {
-                const data = await getAllEventList();
-                setEvents(data || []);
+                setLoading(true);
+                const responce = await getAllEventList(currentPage, itemsPerPage);
+                setEvents(responce?.data?.getEventListDtos || []);
+                   setTotalPages(Math.ceil(responce?.data?.eventCount / itemsPerPage)); // API count
             } catch (error) {
                 console.error('Failed to fetch eventsList:', error);
+            } finally {
+                setLoading(false);
             }
         };
 
         fetchEvents();
-    }, []);
-
+    }, [currentPage]);
 
     const filteredEvents = eventsList.filter((item) => {
         const queryMatch =
             searchQuery.trim() === "" ||
             item.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            String(item.category).toLowerCase().includes(searchQuery.toLowerCase());
+            String(item.title).toLowerCase().includes(searchQuery.toLowerCase());
 
         const locationMatch =
             locationQuery.trim() === "" ||
-            item.location?.toLowerCase().includes(locationQuery.toLowerCase());
+            item.businessAddress?.city.toLowerCase().includes(locationQuery.toLowerCase());
 
         return queryMatch && locationMatch;
     });
 
-    const totalPages = Math.ceil(filteredEvents.length / itemsPerPage);
-    const startIndex = (currentPage - 1) * itemsPerPage;
-    const endIndex = startIndex + itemsPerPage;
-    const currentEvents = filteredEvents.slice(startIndex, endIndex);
 
-    const handlePageChange = (page: number) => {
-        if (page >= 1 && page <= totalPages) {
-            setCurrentPage(page);
-        }
-    };
+
     const handleSearch = () => {
+        // setCurrentPage(1); // reset page when searching
         setLoading(true);
-        setTimeout(() => setLoading(false), 300); // simulate short delay
+        setTimeout(() => setLoading(false), 300);
     };
-
-
-
 
     const handleStatusChange = async (businessId: string, statusValue: string) => {
         try {
@@ -141,8 +138,9 @@ export default function EventListings() {
             }
 
             // Refresh list
-            const data = await getAllEventList();
+            const data = await getAllEventList(currentPage, itemsPerPage);
             setEvents(data || []);
+            // setBusinessListCount(data?.businessListCount || 0);
 
         } catch (err) {
             const error = err as AxiosError<any>;
@@ -155,31 +153,6 @@ export default function EventListings() {
 
 
 
-    // Filter statuses based on role
-    const filteredStatusList = React.useMemo(() => {
-        if (!userDetails || !statusList.length) return [];
-
-        const normalizedRole = userDetails?.roleId;
-        return statusList.filter((status: any) => {
-            const label = (status?.label || status?.name || "").trim().toLowerCase();
-
-            if (normalizedRole === "6890735b300a1e50ba68cb5b") {
-                // Business Owner → only allow submit for approval
-                return label.includes("submit for approval");
-            }
-
-            if (normalizedRole === "68907343300a1e50ba68cb59") {
-                // Admin → allow multiple
-                return (
-                    label.includes("submit for approval") ||
-                    label.includes("approved") ||
-                    label.includes("rejected")
-                );
-            }
-
-            return false;
-        });
-    }, [userDetails, statusList]);
 
     return (
         <>
@@ -249,8 +222,8 @@ export default function EventListings() {
 
                                                 <div className="card-body p-0">
                                                     <ul className="dashboardListgroup">
-                                                        {currentEvents.length > 0 ? (
-                                                            currentEvents.map((item) => (
+                                                        {filteredEvents.length > 0 ? (
+                                                            filteredEvents.map((item) => (
 
                                                                 <li key={item.id}>
 
@@ -461,8 +434,8 @@ export default function EventListings() {
                                                         <div className="col-xl-12 col-lg-12 col-md-12">
                                                             <nav aria-label="Page navigation">
                                                                 <ul className="pagination justify-content-center">
-                                                                    <li className={`page-item ${currentPage === 1 ? 'disabled' : ''}`}>
-                                                                        <button className="page-link" onClick={() => handlePageChange(currentPage - 1)}>
+                                                                    <li className={`page-item ${currentPage === 1 ? "disabled" : ""}`}>
+                                                                        <button className="page-link" onClick={() => setCurrentPage(currentPage - 1)}>
                                                                             <FaArrowLeft />
                                                                         </button>
                                                                     </li>
@@ -470,16 +443,16 @@ export default function EventListings() {
                                                                     {Array.from({ length: totalPages }, (_, index) => (
                                                                         <li
                                                                             key={index}
-                                                                            className={`page-item ${currentPage === index + 1 ? 'active' : ''}`}
+                                                                            className={`page-item ${currentPage === index + 1 ? "active" : ""}`}
                                                                         >
-                                                                            <button className="page-link" onClick={() => handlePageChange(index + 1)}>
+                                                                            <button className="page-link" onClick={() => setCurrentPage(index + 1)}>
                                                                                 {index + 1}
                                                                             </button>
                                                                         </li>
                                                                     ))}
 
-                                                                    <li className={`page-item ${currentPage === totalPages ? 'disabled' : ''}`}>
-                                                                        <button className="page-link" onClick={() => handlePageChange(currentPage + 1)}>
+                                                                    <li className={`page-item ${currentPage === totalPages ? "disabled" : ""}`}>
+                                                                        <button className="page-link" onClick={() => setCurrentPage(currentPage + 1)}>
                                                                             <FaArrowRight />
                                                                         </button>
                                                                     </li>
