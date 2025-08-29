@@ -4,6 +4,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { BsCalendar2, BsCashStack, BsClock, BsEyeFill, BsGeoAlt, BsTag } from 'react-icons/bs'
 import { IconType } from 'react-icons'
+import formatSlug from '@/lib/format-slug'
 
 interface Event {
   id: string;
@@ -90,6 +91,11 @@ export default function EventOne({ events }: EventOneProps) {
 
   const eventCards = transformEvents();
 
+  const getUrl = (name: string) => {
+          // console.log("slug", formatSlug(name))
+          return '/events-details/' + formatSlug(name);
+      };
+
   return (
     <div className="row align-items-center justify-content-center g-4">
       {eventCards.map((item: EventCard) => {
@@ -97,7 +103,7 @@ export default function EventOne({ events }: EventOneProps) {
         return (
           <div className="col-xl-4 col-lg-4 col-md-6" key={item.id}>
             <div className="eventCard">
-              <Link href={`/eventsdetails-page?id=${item.id}`} className="d-block ht-auto">
+              <Link href={getUrl(item.title)} className="d-block ht-auto">
                 <div className="eventThumbs position-relative">
                   <div className="eventcats position-absolute top-0 end-0 mt-3 me-3">
                     <div className="rounded bg-dark text-center py-2 px-4">

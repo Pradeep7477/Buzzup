@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { BsCheckCircle, BsHeart, BsStar } from 'react-icons/bs'
 
 import { getReview } from '@/app/services/admin-services'
+import formatSlug from '@/lib/format-slug'
 
 interface Review {
     id: string;
@@ -39,6 +40,11 @@ export default function RecentActivity() {
         return 'ratting low'
     }
 
+     const getUrl = (name: string) => {
+            // console.log("slug", formatSlug(name))
+            return '/business-listing-details/' + formatSlug(name);
+        };
+
     return (
         <div className="card-body p-0">
             <ul className="dashboardListgroup">
@@ -51,7 +57,7 @@ export default function RecentActivity() {
                             {review.userName} left a review
                             <span className={getRatingClass(review.rating)}> {review.rating}</span>
                             on{" "}
-                            <Link href={`/business-listing-details-1?id=${review.businessId}`}>
+                            <Link href={getUrl(review.businessName)}>
                                 {review.businessName}
                             </Link>
                         </div>

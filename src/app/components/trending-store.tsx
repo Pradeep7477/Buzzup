@@ -71,7 +71,7 @@
 //                                 <div className="singlelisting-item bg-light-primary border-0">
 //                                     <div className="listing-top-item">
 //                                         <div style={{ position: 'relative', width: '100%', height: '250px' }}>
-//                                             <Link href={`/business-listing-details-1?id=${store.id}`} className="topLink">
+//                                             <Link href={getUrl(store.businessName)} className="topLink">
 
 //                                                 <div className="position-absolute start-0 top-0 ms-3 mt-3 z-2">
 //                                                     <div className="d-flex align-items-center justify-content-start gap-2">
@@ -119,7 +119,7 @@
 //                                         <div className="listing-middle-item px-3 py-4 !h-auto flex" style={{ flexGrow: 1 }}>
 //                                             <div className="d-flex align-items-start gap-3">
 //                                                 <div className="listing-avatar flex-shrink-0">
-//                                                     <Link href={`/business-listing-details-1?id=${store.id}`} className="avatarImg">
+//                                                     <Link href={getUrl(store.businessName)} className="avatarImg">
 //                                                         <div className="w-[60px] h-[60px] rounded-full overflow-hidden bg-white">
 //                                                             {store.businessLogoUrl ? (
 //                                                                 <Image
@@ -140,7 +140,7 @@
 //                                                 <div className="listing-details w-100 mt-2">
 //                                                     <h4 className="listingTitle mb-1 d-flex align-items-center gap-2">
 //                                                         <Link
-//                                                             href={`/business-listing-details-1?id=${store.id}`}
+//                                                             href={getUrl(store.businessName)}
 //                                                             className="titleLink text-dark text-decoration-none"
 //                                                         >
 //                                                             {store.businessName}
@@ -177,7 +177,7 @@
 //                                             <div className="d-flex align-items-center justify-content-between gap-2 w-100">
 //                                                 <div className="catdWraps">
 //                                                     <Link
-//                                                         href={`/business-listing-details-1?id=${store.id}`}
+//                                                         href={getUrl(store.businessName)}
 //                                                         className="d-flex align-items-center justify-content-start gap-2 text-decoration-none text-dark"
 //                                                     >
 //                                                         <span
@@ -243,6 +243,7 @@ import 'swiper/css/pagination';
 import { BiGitCompare } from 'react-icons/bi';
 import { Tooltip } from 'react-tooltip';
 import 'react-tooltip/dist/react-tooltip.css';
+import formatSlug from '@/lib/format-slug';
 
 interface Business {
     id: string;
@@ -355,6 +356,11 @@ export default function TrendingStoreList({ stores }: { stores: Business[] }) {
         return stars;
     };
 
+    const getUrl = (name: string) => {
+        // console.log("slug", formatSlug(name))
+        return '/business-listing-details/' + formatSlug(name);
+    };
+
     return (
         <>
             <div className="owl-carousel owl-theme itemslider">
@@ -388,7 +394,7 @@ export default function TrendingStoreList({ stores }: { stores: Business[] }) {
                                 <div className="singlelisting-item bg-light-primary border-0">
                                     <div className="listing-top-item">
                                         <div style={{ position: 'relative', width: '100%', height: '250px' }}>
-                                            <Link href={`/business-listing-details-1?id=${store.id}`} className="topLink">
+                                            <Link href={getUrl(store.businessName)} className="topLink">
 
                                                 <div className="position-absolute start-0 top-0 ms-3 mt-3 z-2">
                                                     <div className="d-flex align-items-center justify-content-start gap-2">
@@ -452,7 +458,7 @@ export default function TrendingStoreList({ stores }: { stores: Business[] }) {
                                         <div className="listing-middle-item px-3 py-4 !h-auto flex" style={{ flexGrow: 1 }}>
                                             <div className="d-flex align-items-start gap-3">
                                                 <div className="listing-avatar flex-shrink-0">
-                                                    <Link href={`/business-listing-details-1?id=${store.id}`} className="avatarImg">
+                                                    <Link href={getUrl(store.businessName)} className="avatarImg">
                                                         <div className="w-[60px] h-[60px] rounded-full overflow-hidden bg-white">
                                                             {store.businessLogoUrl ? (
                                                                 <Image
@@ -473,7 +479,7 @@ export default function TrendingStoreList({ stores }: { stores: Business[] }) {
                                                 <div className="listing-details w-100 mt-2">
                                                     <h4 className="listingTitle mb-1 d-flex align-items-center gap-2">
                                                         <Link
-                                                            href={`/business-listing-details-1?id=${store.id}`}
+                                                            href={getUrl(store.businessName)}
                                                             className="titleLink text-dark text-decoration-none"
                                                         >
                                                             {store.businessName}
@@ -510,7 +516,8 @@ export default function TrendingStoreList({ stores }: { stores: Business[] }) {
                                             <div className="d-flex align-items-center justify-content-between gap-2 w-100">
                                                 <div className="catdWraps">
                                                     <Link
-                                                        href={`/business-listing-details-1?id=${store.id}`}
+                                                        href={getUrl(store.businessName)}
+
                                                         className="d-flex align-items-center justify-content-start gap-2 text-decoration-none text-dark"
                                                     >
                                                         <span
