@@ -1,7 +1,7 @@
 'use client'
 import React, { useState, useEffect } from 'react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 
 import { BsPersonCircle, BsBasket2, BsSearch, BsGeoAlt, BsSpeedometer, BsPersonLinesFill, BsJournalCheck, BsUiRadiosGrid, BsBookmarkStar, BsChatDots, BsYelp, BsWallet, BsPatchPlus, BsBoxArrowInRight, BsPersonPlus, BsQuestionCircle, BsShieldCheck, BsPersonVcard, BsCalendar2Check, BsPersonCheck, BsBlockquoteLeft, BsEnvelopeCheck, BsCoin, BsPatchQuestion, BsHourglassTop, BsInfoCircle, BsXOctagon, BsGear, BsGeoAltFill, BsX } from "react-icons/bs";
 import { FiX } from 'react-icons/fi';
@@ -26,6 +26,19 @@ export default function AdminNavbar() {
             setUserDetails(JSON.parse(storedDetails));
         }
     }, []);
+
+    const router = useRouter();
+
+    const handleLogout = () => {
+        // Clear all localStorage (or specific keys if needed)
+        localStorage.clear();
+
+        // Optionally clear sessionStorage as well
+        sessionStorage.clear();
+
+        // Redirect to login or home page
+        router.push("/login");
+    };
 
     useEffect(() => {
         if (typeof window === "undefined") return;
@@ -251,7 +264,14 @@ export default function AdminNavbar() {
                                             <li><Link href="/dashboard-reviews"><BsYelp className="me-2"/>Reviews</Link></li>
                                             <li><Link href="/dashboard-wallet"><BsWallet className="me-2"/>Wallet</Link></li>
                                             <li><Link href="/dashboard-add-listing"><BsPatchPlus className="me-2"/>Add Listing</Link></li> */}
-                                                <li><Link href="/#"><BsPatchPlus className="me-2" />Logout</Link></li>
+                                                <li>
+                                                    <button
+                                                        onClick={handleLogout}
+                                                        className="bg-transparent border-0 d-flex align-items-center"
+                                                    >
+                                                        <BsPatchPlus className="me-2" /> Logout
+                                                    </button>
+                                                </li>
 
                                             </ul>
                                         </div>
