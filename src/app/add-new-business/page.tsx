@@ -17,6 +17,8 @@ import { Suspense } from 'react';
 import SweetAlertService from '@/app/services/SweetAlertService'
 import ImageUplod from '@/app/components/admin/image-uplod'
 import AdminNavbarDark from '../components/navbar/admin-navbar-dark'
+import { MapProvider } from '@/google-maps/map-provider';
+import { MapComponent } from '@/google-maps/component/map';
 
 interface Props {
     params: { id: string };
@@ -231,6 +233,12 @@ function BusinessAddListingContent() {
     const [isEditMode, setIsEditMode] = useState(false);
     const [businessId, setBusinessId] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(true);
+    const [showMap, setShowMap] = useState(true);
+    const [selectedMapLocation, setSelectedMapLocation] = useState<{
+        lat: number;
+        lng: number;
+        address: string;
+    } | null>(null);
 
     const {
         register,
@@ -284,6 +292,99 @@ function BusinessAddListingContent() {
     const backgroundImage = watch('backgroundImage');
     const galleryImage = watch('galleryImage');
 
+
+
+    const handleMapLocationSelect = (geocodingResults: any[]) => {
+        if (geocodingResults && geocodingResults[0]) {
+            const result = geocodingResults[0];
+            const location = result.geometry.location;
+
+            // Extract address components
+            const addressComponents = result.address_components;
+            let city = '';
+            let state = '';
+            let country = '';
+            let zipcode = '';
+
+            addressComponents.forEach((component: any) => {
+                const types = component.types;
+                if (types.includes('locality')) {
+                    city = component.long_name;
+                } else if (types.includes('administrative_area_level_1')) {
+                    state = component.long_name;
+                } else if (types.includes('country')) {
+                    country = component.long_name;
+                } else if (types.includes('postal_code')) {
+                    zipcode = component.long_name;
+                }
+            });
+
+            // Update form fields with selected location
+            setValue('businessAddressReq.address', result.formatted_address);
+            setValue('businessAddressReq.latitude', location.lat());
+            setValue('businessAddressReq.longitude', location.lng());
+
+            // ---- Dynamic City ----
+            if (city) {
+                let cityOption = cityOptions.find(
+                    opt => opt.label.toLowerCase() === city.toLowerCase()
+                );
+
+                if (!cityOption) {
+                    cityOption = { value: city, label: city };
+                    setCityOptions(prev => [...prev, cityOption!]); // safe because we just created it
+                }
+
+                setValue('businessAddressReq.city', cityOption.label);
+            }
+
+            // ---- Dynamic State ----
+            if (state) {
+                let stateOption = stateOptions.find(
+                    opt =>
+                        opt.value.toLowerCase() === state.toLowerCase() ||
+                        opt.label.toLowerCase() === state.toLowerCase()
+                );
+
+                if (!stateOption) {
+                    stateOption = { value: state, label: state };
+                    setStateOptions(prev => [...prev, stateOption!]);
+                }
+
+                setValue('businessAddressReq.stateId', stateOption.value);
+            }
+
+            // ---- Dynamic Country ----
+            if (country) {
+                let countryOption = countryOptions.find(
+                    opt => opt.label.toLowerCase() === country.toLowerCase()
+                );
+
+                if (!countryOption) {
+                    countryOption = { value: country, label: country };
+                    setCountryOptions(prev => [...prev, countryOption!]);
+                }
+
+                setValue('businessAddressReq.countryId', countryOption.value);
+            }
+
+            // ---- Zipcode ----
+            if (zipcode) {
+                setValue('businessAddressReq.zipcode', zipcode);
+            }
+
+            // Save selected map location
+            setSelectedMapLocation({
+                lat: location.lat(),
+                lng: location.lng(),
+                address: result.formatted_address,
+            });
+
+            // Hide map after selection
+            setShowMap(false);
+        }
+    };
+
     const { fields: menuFields, append: appendMenu, remove: removeMenu } = useFieldArray({
         control,
         name: "menuItemsReq"
@@ -317,7 +418,9 @@ function BusinessAddListingContent() {
         couponImage: '',
     });
 
-    const cityOptions: SelectOption[] = [
+
+    // City Options
+    const [cityOptions, setCityOptions] = useState<SelectOption[]>([
         { value: '1', label: 'Mumbai' },
         { value: '2', label: 'Delhi' },
         { value: '3', label: 'Bengaluru' },
@@ -343,18 +446,19 @@ function BusinessAddListingContent() {
         { value: '23', label: 'Nagpur' },
         { value: '24', label: 'Kanpur' },
         { value: '25', label: 'Surat' },
-    ];
+    ]);
 
-
-    const countryOptions: SelectOption[] = [
+    // Country Options
+    const [countryOptions, setCountryOptions] = useState<SelectOption[]>([
         { value: '1', label: 'India' },
         { value: '2', label: 'Canada' },
         { value: '3', label: 'United Kingdom' },
         { value: '4', label: 'Australia' },
         { value: '5', label: 'United States' },
-    ];
+    ]);
 
-    const stateOptions: SelectOption[] = [
+    // State Options
+    const [stateOptions, setStateOptions] = useState<SelectOption[]>([
         { value: 'AN', label: 'Andaman and Nicobar Islands' },
         { value: 'AP', label: 'Andhra Pradesh' },
         { value: 'AR', label: 'Arunachal Pradesh' },
@@ -390,8 +494,8 @@ function BusinessAddListingContent() {
         { value: 'TR', label: 'Tripura' },
         { value: 'UP', label: 'Uttar Pradesh' },
         { value: 'UT', label: 'Uttarakhand' },
-        { value: 'WB', label: 'West Bengal' }
-    ];
+        { value: 'WB', label: 'West Bengal' },
+    ]);
 
 
     const timeOptions: TimeOption[] = [
@@ -662,11 +766,58 @@ function BusinessAddListingContent() {
         PENDING_APPROVAL: '688c971d5b2b885e6c987252'
     };
 
+    // Utility: fetch lat/lng using Google Geocoder
+    const getLatLngFromAddress = async (address: string) => {
+        try {
+            const geocoder = new google.maps.Geocoder();
+
+            return new Promise<{ lat: number; lng: number } | null>((resolve, reject) => {
+                geocoder.geocode({ address }, (results, status) => {
+                    if (status === google.maps.GeocoderStatus.OK && results && results[0]) {
+                        const location = results[0].geometry.location;
+                        resolve({
+                            lat: location.lat(),
+                            lng: location.lng(),
+                        });
+                    } else {
+                        console.error("Geocoding failed:", status);
+                        resolve(null);
+                    }
+                });
+            });
+        } catch (err) {
+            console.error("Geocoding error:", err);
+            return null;
+        }
+    };
+
+
     const submitDraft = async (data: FormData) => {
         try {
             setSubmitting(true);
             setSuccessMessage('');
             setErrorMessage('');
+
+            let addressReq = {
+                address: data.businessAddressReq?.address || '',
+                city: data.businessAddressReq?.city || '',
+                stateId: data.businessAddressReq?.stateId || '',
+                countryId: data.businessAddressReq?.countryId || '',
+                zipcode: data.businessAddressReq?.zipcode || '',
+                longitude: data.businessAddressReq?.longitude || 0,
+                latitude: data.businessAddressReq?.latitude || 0,
+            };
+
+            // 🟢 If lat/lng missing → fetch from manual address
+            if (!addressReq.latitude || !addressReq.longitude) {
+                const fullAddress = `${addressReq.address}, ${addressReq.city}, ${addressReq.stateId}, ${addressReq.countryId}, ${addressReq.zipcode}`;
+                const coords = await getLatLngFromAddress(fullAddress);
+                if (coords) {
+                    addressReq.latitude = coords.lat;
+                    addressReq.longitude = coords.lng;
+                }
+            }
+
             const payload = {
                 ...data,
                 businessStatus: BUSINESS_STATUS.DRAFT,
@@ -676,18 +827,8 @@ function BusinessAddListingContent() {
                 businessCouponReqs: data.businessCouponReqs || [],
                 featuresId: data.featuresId || [],
                 galleryImage: data.galleryImage || [],
-                businessAddressReq: {
-                    address: data.businessAddressReq?.address || '',
-                    city: data.businessAddressReq?.city || '',
-                    stateId: data.businessAddressReq?.stateId || '',
-                    countryId: data.businessAddressReq?.countryId || '',
-                    zipcode: data.businessAddressReq?.zipcode || '',
-                    longitude: data.businessAddressReq?.longitude || 0,
-                    latitude: data.businessAddressReq?.latitude || 0
-                }
+                businessAddressReq: addressReq,
             };
-
-            // console.log('Draft payload:', payload);
 
             let response;
             if (isEditMode && businessId) {
@@ -698,7 +839,7 @@ function BusinessAddListingContent() {
 
             if (response?.isSuccessful) {
                 SweetAlertService.success({ message: response.messageDetail?.message });
-                router.push('/business-created-successfully');
+                router.push('/bussiness-list');
             }
         } catch (error) {
             console.error('Draft submission error:', error);
@@ -708,12 +849,24 @@ function BusinessAddListingContent() {
         }
     };
 
-    // Update your submitForm function
+    // 🟢 Updated Final Submit
     const onSubmit = async (data: FormData) => {
         try {
             setSubmitting(true);
             setSuccessMessage('');
             setErrorMessage('');
+
+            let addressReq = data.businessAddressReq;
+
+            // If lat/lng missing → fetch via geocode
+            if (!addressReq.latitude || !addressReq.longitude) {
+                const fullAddress = `${addressReq.address}, ${addressReq.city}, ${addressReq.stateId}, ${addressReq.countryId}, ${addressReq.zipcode}`;
+                const coords = await getLatLngFromAddress(fullAddress);
+                if (coords) {
+                    addressReq.latitude = coords.lat;
+                    addressReq.longitude = coords.lng;
+                }
+            }
 
             let payload;
             if (isEditMode && businessId) {
@@ -730,20 +883,19 @@ function BusinessAddListingContent() {
                     ...rest,
                     id: businessId,
                     phoneNumber: mobileNumber,
-                    updateBusinessAddressReq: businessAddressReq,
+                    updateBusinessAddressReq: addressReq,
                     updaetWorkingHoursReq: workingHoursReq,
                     updatemenuItemsReq: menuItemsReq,
                     updatebusinessCouponReqs: businessCouponReqs,
-                    businessStatus: BUSINESS_STATUS.PENDING_APPROVAL
+                    businessStatus: BUSINESS_STATUS.PENDING_APPROVAL,
                 };
             } else {
                 payload = {
                     ...data,
-                    businessStatus: BUSINESS_STATUS.PENDING_APPROVAL
+                    businessAddressReq: addressReq,
+                    businessStatus: BUSINESS_STATUS.PENDING_APPROVAL,
                 };
             }
-
-            // console.log(`${isEditMode ? 'Update' : 'Create'} payload:`, payload);
 
             let response;
             if (isEditMode && businessId) {
@@ -754,7 +906,7 @@ function BusinessAddListingContent() {
 
             if (response?.isSuccessful) {
                 SweetAlertService.success({ message: response.messageDetail?.message });
-                router.push('/business-created-successfully');
+                router.push('/bussiness-list');
             }
         } catch (error) {
             console.error('Submission error:', error);
@@ -1108,7 +1260,7 @@ function BusinessAddListingContent() {
                                             </div>
                                         </div>
 
-                                        <div className="row align-items-start g-4 mb-lg-5 mb-4">
+                                        {/* <div className="row align-items-start g-4 mb-lg-5 mb-4">
                                             <div className="col-xl-12 col-lg-12 col-md-12">
                                                 <div className="card rounded-3 shadow-sm">
                                                     <div className="card-header py-4 px-4">
@@ -1258,6 +1410,198 @@ function BusinessAddListingContent() {
                                                                     {renderError(errors.businessAddressReq?.latitude)}
                                                                 </div>
                                                             </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div> */}
+
+                                        <div className="row align-items-start g-4 mb-lg-5 mb-4">
+                                            <div className="col-xl-12 col-lg-12 col-md-12">
+                                                <div className="card rounded-3 shadow-sm">
+                                                    <div className="card-header py-4 px-4 d-flex justify-content-between align-items-center">
+                                                        <h4 className="fs-5 fw-medium mb-0">
+                                                            <BsGeoAlt className="text-primary me-2" />Add Location
+                                                        </h4>
+                                                        <button
+                                                            type="button"
+                                                            className="btn btn-outline-primary btn-sm"
+                                                            onClick={() => setShowMap(!showMap)}
+                                                        >
+                                                            {showMap ? 'Hide Map' : 'Select on Map'}
+                                                        </button>
+                                                    </div>
+
+                                                    <div className="card-body">
+                                                        {/* Map Section */}
+                                                        {showMap && (
+                                                            <div className="row mb-4">
+                                                                <div className="col-12">
+                                                                    <div className="border rounded p-2">
+                                                                        <MapProvider>
+                                                                            <MapComponent
+                                                                                markers={[]}
+                                                                                mapHeight="400px"
+                                                                                onLocationSelect={handleMapLocationSelect}
+                                                                            />
+                                                                        </MapProvider>
+                                                                        <small className="text-muted d-block mt-2">
+                                                                            Click on the map to select your location. Address fields will be auto-filled.
+                                                                        </small>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        )}
+
+                                                        {/* Selected Location Display */}
+                                                        {selectedMapLocation && (
+                                                            <div className="row mb-3">
+                                                                <div className="col-12">
+                                                                    <div className="alert alert-info d-flex align-items-center">
+                                                                        <BsGeoAlt className="me-2" />
+                                                                        <div>
+                                                                            <strong>Selected Location:</strong><br />
+                                                                            <small>{selectedMapLocation.address}</small><br />
+                                                                            <small className="text-muted">
+                                                                                Lat: {selectedMapLocation.lat.toFixed(6)}, Lng: {selectedMapLocation.lng.toFixed(6)}
+                                                                            </small>
+                                                                        </div>
+                                                                        <button
+                                                                            type="button"
+                                                                            className="btn btn-sm btn-outline-secondary ms-auto"
+                                                                            onClick={() => {
+                                                                                setSelectedMapLocation(null);
+                                                                                setValue('businessAddressReq.address', '');
+                                                                                setValue('businessAddressReq.latitude', 0);
+                                                                                setValue('businessAddressReq.longitude', 0);
+                                                                            }}
+                                                                        >
+                                                                            Clear
+                                                                        </button>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        )}
+
+                                                        {/* Address Fields */}
+                                                        <div className="row">
+                                                            <div className="col-xl-12">
+                                                                <div className="form-group form-border">
+                                                                    <label className="lableTitle">
+                                                                        Address<span style={{ color: 'red' }}>*</span>
+                                                                        <small className="text-muted ms-2">(Select on Map to auto-fill)</small>
+                                                                    </label>
+                                                                    <input
+                                                                        type="text"
+                                                                        maxLength={200}
+                                                                        className={`form-control rounded ${errors.businessAddressReq?.address ? 'is-invalid' : ''}`}
+                                                                        placeholder="202 Near house market or Select on Map"
+                                                                        {...register('businessAddressReq.address', {
+                                                                            required: !isDraftMode && 'Address is required.'
+                                                                        })}
+                                                                    />
+                                                                    {renderError(errors.businessAddressReq?.address)}
+                                                                </div>
+                                                            </div>
+
+                                                            {/* City */}
+                                                            <div className="col-xl-6">
+                                                                <div className="form-group form-border">
+                                                                    <label className="lableTitle">City<span style={{ color: 'red' }}>*</span></label>
+                                                                    <div className="selects">
+                                                                        <Select
+                                                                            options={cityOptions}
+                                                                            placeholder="Select City"
+                                                                            className={`location form-control ${errors.businessAddressReq?.city ? 'is-invalid' : ''}`}
+                                                                            {...register('businessAddressReq.city', { required: !isDraftMode && 'City is required.' })}
+                                                                            onChange={(selected) => {
+                                                                                if (selected) setValue('businessAddressReq.city', selected.label, { shouldValidate: true });
+                                                                            }}
+                                                                            value={cityOptions.find(option => option.label === watch('businessAddressReq.city'))}
+                                                                            menuPortalTarget={document.body}
+                                                                        />
+                                                                        {renderError(errors.businessAddressReq?.city)}
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+
+                                                            {/* State */}
+                                                            <div className="col-xl-6">
+                                                                <div className="form-group form-border">
+                                                                    <label className="lableTitle">State<span style={{ color: 'red' }}>*</span></label>
+                                                                    <div className="selects">
+                                                                        <Select
+                                                                            options={stateOptions}
+                                                                            placeholder="Select State"
+                                                                            className={`location form-control ${errors.businessAddressReq?.stateId ? 'is-invalid' : ''}`}
+                                                                            {...register('businessAddressReq.stateId', { required: !isDraftMode && 'State is required.' })}
+                                                                            onChange={(selected) => {
+                                                                                if (selected) setValue('businessAddressReq.stateId', selected.value, { shouldValidate: true });
+                                                                            }}
+                                                                            value={stateOptions.find(option => option.value === watch('businessAddressReq.stateId'))}
+                                                                            menuPortalTarget={document.body}
+                                                                        />
+                                                                        {renderError(errors.businessAddressReq?.stateId)}
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+
+                                                            {/* Country */}
+                                                            <div className="col-xl-6">
+                                                                <div className="form-group form-border">
+                                                                    <label className="lableTitle">Country<span style={{ color: 'red' }}>*</span></label>
+                                                                    <div className="selects">
+                                                                        <Select
+                                                                            options={countryOptions}
+                                                                            placeholder="Select Country"
+                                                                            className={`location form-control ${errors.businessAddressReq?.countryId ? 'is-invalid' : ''}`}
+                                                                            {...register('businessAddressReq.countryId', { required: !isDraftMode && 'Country is required.' })}
+                                                                            onChange={(selected) => {
+                                                                                if (selected) setValue('businessAddressReq.countryId', selected.value, { shouldValidate: true });
+                                                                            }}
+                                                                            value={countryOptions.find(option => option.value === watch('businessAddressReq.countryId'))}
+                                                                            menuPortalTarget={document.body}
+                                                                        />
+                                                                        {renderError(errors.businessAddressReq?.countryId)}
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+
+                                                            {/* Zip */}
+                                                            <div className="col-xl-6">
+                                                                <div className="form-group form-border">
+                                                                    <label className="lableTitle">Zip Code<span style={{ color: 'red' }}>*</span></label>
+                                                                    <input
+                                                                        type="text"
+                                                                        maxLength={6}
+                                                                        className={`form-control rounded ${errors.businessAddressReq?.zipcode ? 'is-invalid' : ''}`}
+                                                                        placeholder="Zip Code"
+                                                                        {...register('businessAddressReq.zipcode', {
+                                                                            required: !isDraftMode && 'Zip code is required.',
+                                                                            pattern: { value: /^[0-9]+$/, message: 'Zip code should contain only numbers.' },
+                                                                            min: { value: 100000, message: 'Zip code must be at least 6 digits.' },
+                                                                            max: { value: 999999, message: 'Zip code cannot exceed 6 digits.' },
+                                                                        })}
+                                                                    />
+                                                                    {renderError(errors.businessAddressReq?.zipcode)}
+                                                                </div>
+                                                            </div>
+
+                                                            {/* Hidden Lat/Lng (auto-populated) */}
+                                                            <input
+                                                                type="hidden"
+                                                                {...register('businessAddressReq.latitude', {
+                                                                    required: !isDraftMode && 'Latitude is required.',
+                                                                    valueAsNumber: true,
+                                                                })}
+                                                            />
+                                                            <input
+                                                                type="hidden"
+                                                                {...register('businessAddressReq.longitude', {
+                                                                    required: !isDraftMode && 'Longitude is required.',
+                                                                    valueAsNumber: true,
+                                                                })}
+                                                            />
                                                         </div>
                                                     </div>
                                                 </div>
