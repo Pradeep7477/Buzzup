@@ -82,6 +82,17 @@ export default function AdminNavbar() {
                                 <img src='/img/brandlogo-chugcart (2).png' className="logo" alt="" />
                             </div>
                             <span className='nav-menus-wrapper-close-button' onClick={() => setIsToggle(!toggle)}>✕</span>
+
+                            <ul className="nav-menu nav-center">
+                                {/* <li className="active"><Link href="#">Home<span className="submenu-indicator"><span className="submenu-indicator-chevron"></span></span></Link> */}
+                                <li className={`${current === '/' ? 'active' : ''}`}><Link href="/">Home</Link>   </li>
+                                <li className={`${current === '/contact-us' ? 'active' : ''}`}><Link href="/contact-us" className='d-flex'>Contact Us</Link></li>
+                                <li className={`${current === '/about-us' ? 'active' : ''}`}><Link href="/about-us" className='d-flex'>About Us</Link></li>
+                                <li className={`${current === '/blog' ? 'active' : ''}`}><Link href="/blog" className='d-flex'>Blogs</Link></li>
+                                <li className={`${current === '/new-business-register' ? 'active' : ''}`}><Link href="/new-business-register" className='d-flex'>Add Business</Link></li>
+
+                                <li><Link href="#" className="mob-addlisting light" ><BsGeoAltFill className="me-1" />Add Listing</Link></li>
+                            </ul>
                             {/* <ul className="nav-menu">
                             <li className={`${['/','/home-2','/home-3','/home-4','/home-5','/home-6','/home-7','/home-8','/home-9','/home-10','/home-splash','/home-map'].includes(current)? 'active' : ''}`}><Link href="#">Home<span className="submenu-indicator"><span className="submenu-indicator-chevron"></span></span></Link>
                                 <ul className="nav-dropdown nav-submenu">
