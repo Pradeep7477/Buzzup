@@ -125,6 +125,10 @@ export default function HomePage() {
         console.log('Search triggered with:', params);
     };
 
+    const onLocationSelect = (event: any) => {
+        console.log(event)
+    }
+
     return (
         <>
             < AgeModal />
@@ -307,7 +311,7 @@ export default function HomePage() {
                     <BlogOne />
                 </div>
             </section>
-            <MapComponent></MapComponent>
+            <MapComponent markers={[]} onLocationSelect={onLocationSelect}></MapComponent>
 
             <FooterTop />
             <Footer />
