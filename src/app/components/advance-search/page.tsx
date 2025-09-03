@@ -339,8 +339,6 @@ export default function SortingListing() {
         if (status === google.maps.places.PlacesServiceStatus.OK && place?.geometry?.location) {
           const lat = place.geometry.location.lat();
           const lng = place.geometry.location.lng();
-          console.log("Latitude:", lat);
-          console.log("Longitude:", lng);
         } else {
           console.error("Failed to get place details", status);
         }

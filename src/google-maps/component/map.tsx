@@ -1,7 +1,7 @@
 'use client';
 
 import { GoogleMap, Marker, OverlayView } from "@react-google-maps/api";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { BsGeoAlt, BsPatchCheckFill, BsStarFill, BsTelephone } from "react-icons/bs";
 import { FaUtensils } from "react-icons/fa6";
 import Link from "next/link";
@@ -33,6 +33,7 @@ interface MapComponentProps {
   defaultLng?: number;
   mapWidth?: string;
   mapHeight?: string;
+  onLocationSelect?: (event: any) => void;
 }
 
 
@@ -54,6 +55,7 @@ const MapComponent = ({
   overlayHeight = "120px",
   defaultLat = parseFloat(process.env.NEXT_PUBLIC_DEFAULT_LATITUDE!) || 28.558679,
   defaultLng = parseFloat(process.env.NEXT_PUBLIC_DEFAULT_LONGITUDE!) || 77.206877,
+  onLocationSelect,
 }: MapComponentProps) => {
   const mapRef = useRef<google.maps.Map | null>(null);
   const hasFitBoundsRef = useRef(false);
@@ -81,6 +83,30 @@ const MapComponent = ({
     }
   }, [lat, lng, markers]);
 
+  const [selectedPosition, setSelectedPosition] = useState<any>(null);
+  const [address, setAddress] = useState("");
+
+  const handleMapClick = useCallback((event: any) => {
+    const lat = event.latLng.lat();
+    const lng = event.latLng.lng();
+    setSelectedPosition({ lat, lng });
+    const geocoder = new window.google.maps.Geocoder();
+    const latlng = {
+      lat,
+      lng,
+    };
+
+    geocoder.geocode({ location: latlng }, (results: any, status) => {
+      if (status === "OK" && results[0]) {
+        onLocationSelect?.(results)
+        setAddress(results[0].formatted_address);
+      } else {
+        console.error("Geocoder failed: ", status);
+        setAddress("Address not found");
+      }
+    });
+  }, []);
+
   return (
     <div className="w-full">
       <GoogleMap
@@ -88,7 +114,9 @@ const MapComponent = ({
         zoom={defaultMapZoom}
         options={defaultMapOptions}
         onLoad={(map: google.maps.Map) => { mapRef.current = map }}
+        onClick={handleMapClick}
       >
+        {selectedPosition && <Marker position={selectedPosition} />}
         {markers.map((marker) => (
           <Marker
             key={marker.id}
