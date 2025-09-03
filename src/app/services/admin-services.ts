@@ -84,6 +84,10 @@ export const CreateReview = async (data: any) => {
     const response = await axiosInstance.post('/Business/CreateReview', data);
     return response.data;
 };
+export const CreateReviewReply = async (data: any) => {
+    const response = await axiosInstance.post('/Business/CreateReviewReply', data);
+    return response.data;
+};
 
 
 // Get Events Details By Id
@@ -131,6 +135,16 @@ export const UpdateEventStatus = async (businessId: string, statusId: string) =>
     return response.data;
 };
 
+export const CreateFavourite = async (data: any) => {
+    const response = await axiosInstance.post('/Business/CreateFavourite', data);
+    return response.data
+}
+
+export const GetfavouriteListByUserId = async () => {
+    const response = await axiosInstance.get('/Business/GetfavouriteListByUserId');
+    return response.data
+}
+
 
 // Export services
 const adminServices = {
@@ -147,7 +161,9 @@ const adminServices = {
     getEventFeatureList,
     getEventCategoryList,
     getAllQueryList,
-    SubscriberList
+    SubscriberList,
+    CreateFavourite,
+    GetfavouriteListByUserId
 
 };
 

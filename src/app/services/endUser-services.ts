@@ -136,7 +136,7 @@ const endUserServices = {
     subscribeEmail,
     getAllPublishBusinessList,
     GetEventMetaList,
-    GetBusinessMetaList
+    GetBusinessMetaList,
 };
 
 export default endUserServices;

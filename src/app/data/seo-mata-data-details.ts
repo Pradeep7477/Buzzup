@@ -1,84 +1,106 @@
 export class MetaDataDetails {
- 
     public static readonly siteName = "Chug Cart";
-    public static readonly BASE_URL = process.env.NEXT_PUBLIC_SITE_URL
-    // Define the default OG image once.
-    // Place this image in your `public` folder.
+    public static readonly BASE_URL = process.env.NEXT_PUBLIC_SITE_URL;
+    
+    // Default OG image
     public static readonly defaultOgImage = `${MetaDataDetails.BASE_URL}img/brandlogo-chugcart.png`;
- 
+
     public static readonly homePage = {
         Page: "Home Page",
-        metaTitle: "Chug Cart",
-        metaDescription: "Find the list of top boarding schools in India for the year 2025-26 with all insights related to amenities, fees structure and admission process.",
-        metaKeywords: "best boarding schools in india, boarding schools in india, best boarding school in india, top boarding school in india",
-        url: MetaDataDetails.BASE_URL ,
+        metaTitle: "Chug Cart | Discover & Shop Local Businesses, Events & More",
+        metaDescription: "Chug Cart is your one-stop platform to explore local businesses, discover exciting events, shop products, and unlock deals. Browse restaurants, shops, and services all in one place.",
+        metaKeywords: "Chug Cart, local business directory, shopping, restaurants, events, online marketplace",
+        url: MetaDataDetails.BASE_URL,
         ogImage: MetaDataDetails.defaultOgImage
     };
+
     public static readonly contactPage = {
         Page: "Contact Us Page",
-        metaTitle: "Contact Us | Find Best Boarding School in India",
-        metaDescription: "Contact us to find the best boarding school in India. Get admission guidance, fee details, school amenities, and more. Phone: +91 62-62-63-1113 Email: info@boardingschoolsofindia.com",
-        metaKeywords: "Contact BSI, Boarding School of India Contact Details",
+        metaTitle: "Contact Us | Chug Cart Support",
+        metaDescription: "Get in touch with Chug Cart for support, partnership inquiries, or general questions. Reach us by email or phone for quick assistance.",
+        metaKeywords: "Contact Chug Cart, Chug Cart support, customer service",
         url: MetaDataDetails.BASE_URL + "contact-us",
         ogImage: MetaDataDetails.defaultOgImage
     };
+
+    public static readonly RegisterPage = {
+        Page: "Register Page",
+        metaTitle: "Register | Join Chug Cart",
+        metaDescription: "Register with Chug Cart to list your business, promote your events, and reach new customers. Start growing with Chug Cart today!",
+        metaKeywords: "Chug Cart register, business registration, vendor registration, join Chug Cart",
+        url: MetaDataDetails.BASE_URL + "new-business-register",
+        ogImage: MetaDataDetails.defaultOgImage
+    };
+
+    public static readonly BlogPage = {
+        Page: "Blog Page",
+        metaTitle: "Chug Cart Blog | Tips, News & Updates",
+        metaDescription: "Read the Chug Cart blog for insights on business growth, shopping trends, event highlights, and marketplace updates.",
+        metaKeywords: "Chug Cart blog, marketplace news, shopping tips, events updates",
+        url: MetaDataDetails.BASE_URL + "blog",
+        ogImage: MetaDataDetails.defaultOgImage
+    };
+
     public static readonly aboutPage = {
         Page: "About Page",
-        metaTitle: "About Boarding Schools of India | BSI",
-        metaDescription: "Discover the mission, vision, and values of Boarding Schools of India (BSI). Learn how we help parents and students find the best boarding schools in India, providing comprehensive information and guidance for a smooth educational journey.",
-        metaKeywords: "Boarding Schools of India, BSI, about BSI, best boarding schools in India, boarding school guide, education, student guidance, school information, boarding school resources",
+        metaTitle: "About Chug Cart | Your Local Shopping & Events Hub",
+        metaDescription: "Learn more about Chug Cart, the platform connecting customers with businesses, events, and shopping opportunities. Our mission is to simplify local discovery and shopping.",
+        metaKeywords: "About Chug Cart, local shopping platform, business listing, events directory",
         url: MetaDataDetails.BASE_URL + "about-us",
         ogImage: MetaDataDetails.defaultOgImage
     };
+
     public static readonly advanceSearchPage = {
         Page: "Explore Page",
-        metaTitle: "List of Best Boarding Schools in India for 2025-2026 | Updated",
-        metaDescription: "List of best boarding schools in India for the 2025-2026 academic year. Explore details on fees, reviews, admission procedures, boards and curriculum, ratings, online application processes, hostel and boarding facilities, meal plans, sports amenities, infrastructure, and contact information.",
-        metaKeywords: "best boarding schools in india, boarding schools in india, best boarding school in india, top boarding school in india",
-        url: MetaDataDetails.BASE_URL  + 'components/advance-search',
+        metaTitle: "Explore Listings & Events | Chug Cart",
+        metaDescription: "Search and filter local businesses, events, and shopping deals with Chug Cart’s advanced search. Find exactly what you’re looking for in your city.",
+        metaKeywords: "Chug Cart search, local businesses, events search, shop listings",
+        url: MetaDataDetails.BASE_URL + "components/advance-search",
         ogImage: MetaDataDetails.defaultOgImage
     };
+
     public static readonly registerPage = {
         Page: "Register",
-        metaTitle: "Partnership for Boarding Schools in India | Register Your School | BSI",
-        metaDescription: "Are you looking to promote your boarding school in India? So get started 'with our school partnership programs'. Register Now!",
-        metaKeywords: "Boarding School Registration, Boarding School Partnership, Register Boarding School",
-        url: MetaDataDetails.BASE_URL  + "register",
+        metaTitle: "List Your Business on Chug Cart | Free Registration",
+        metaDescription: "Promote your business or event by listing it on Chug Cart. Reach new customers and expand your visibility online.",
+        metaKeywords: "list my business, register business Chug Cart, promote events, online visibility",
+        url: MetaDataDetails.BASE_URL + "register",
         ogImage: MetaDataDetails.defaultOgImage
     };
+
     public static readonly newsPage = {
         Page: "News",
-        metaTitle: "Latest Boarding School News and Updates | BSI",
-        metaDescription: "Explore our news and updates section for the most recent and latest information on the best boarding schools in India. Discover the news latest updates on school activities, detailed admission criteria, fee structures, and more.",
-        metaKeywords: "Latest Boarding School news, School news updates",
-        url: MetaDataDetails.BASE_URL  + "latest-news",
+        metaTitle: "Latest News & Marketplace Updates | Chug Cart",
+        metaDescription: "Stay updated with the latest Chug Cart announcements, marketplace updates, and trending business news.",
+        metaKeywords: "Chug Cart news, marketplace updates, business announcements",
+        url: MetaDataDetails.BASE_URL + "latest-news",
         ogImage: MetaDataDetails.defaultOgImage
     };
+
     public static readonly activitiesPage = {
         Page: "Activities",
-        metaTitle: "Latest Boarding School Activities Updates | BSI",
-        metaDescription: "Explore our activities section for the most up-to-date information on the top boarding schools in India. Discover the latest events, achievements, and notable happenings related to these schools.",
-        metaKeywords: "School activities, Boarding school activities",
+        metaTitle: "Discover Local Activities & Events | Chug Cart",
+        metaDescription: "Explore trending activities, events, and local happenings near you with Chug Cart. Find what’s happening in your area today.",
+        metaKeywords: "Chug Cart activities, local events, things to do near me",
         url: MetaDataDetails.BASE_URL + "latest-activities",
         ogImage: MetaDataDetails.defaultOgImage
     };
-    
+
     public static readonly counsellingPage = {
         Page: "Counselling Page",
-        metaTitle: "Free School Counselling for Students and Parents",
-        metaDescription: "Explore expert counseling services at BSI that provide personalized guidance and support for students navigating career choices, education planning, and personal development. Start your journey to success today!'",
-        metaKeywords: "school counselling, career counselling, student counselling, career planning, career assessment, educational guidance",
-        url: MetaDataDetails.BASE_URL + "school-counselling",
+        metaTitle: "Business & Marketing Counselling | Chug Cart",
+        metaDescription: "Get expert guidance on promoting your business online with Chug Cart. Learn strategies for growth, visibility, and customer engagement.",
+        metaKeywords: "business counselling, marketing guidance, Chug Cart support",
+        url: MetaDataDetails.BASE_URL + "business-counselling",
         ogImage: MetaDataDetails.defaultOgImage
     };
- 
+
     public static readonly partnershipPage = {
         Page: "Partnership Page",
-        metaTitle: "Partner With Us: List Your School on Boarding Schools of India",
-        metaDescription: "Showcase your school to thousands of parents and students. Partner with Boarding Schools of India to increase your visibility, boost admissions, and connect with a targeted audience looking for the best education.",
-        metaKeywords: "list your school, school partnership, add school to directory, promote my school, student recruitment platform, school marketing, increase school admissions",
+        metaTitle: "Partner With Chug Cart | Grow Your Business",
+        metaDescription: "Partner with Chug Cart to showcase your business, expand your reach, and connect with customers looking for products, services, and events.",
+        metaKeywords: "Chug Cart partnership, business growth, vendor promotion, online business visibility",
         url: MetaDataDetails.BASE_URL + "partnership",
         ogImage: MetaDataDetails.defaultOgImage
     };
- 
 }

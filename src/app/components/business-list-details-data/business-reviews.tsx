@@ -111,16 +111,22 @@ export default function Reviews({ businessId }: { businessId: string }) {
                             {reviews.length > 0 ? (
                                 reviews.map((review, index) => (
                                     <div key={index} className="singlereviews d-flex align-items-start justify-content-between flex-sm-wrap flex-wrap gap-3 mb-4">
-                                        <div className="reviewerThumb">
+                                        {/* <div className="reviewerThumb">
                                             <div className="square--60 circle overflow-hidden">
                                                 <Image src='/img/team-6.jpg' width={0} height={0} sizes='100vw' style={{ width: '100%', height: '100%' }} className="img-fluid circle" alt="Reviewer Thumb" />
                                             </div>
-                                        </div>
+                                        </div> */}
                                         <div className="reviewerMessage">
                                             <div className="d-flex align-items-start justify-content-between gap-3 mb-3">
                                                 <div className="reviewerInfo">
                                                     <h6 className="mb-0">{review.userName}</h6>
-                                                    <p className="text-md mb-0">Posted recently</p>
+                                                    <p className="text-md mb-0">
+                                                        Posted {new Date(review.createdDate).toLocaleDateString("en-US", {
+                                                            year: "numeric",
+                                                            month: "short",
+                                                            day: "numeric",
+                                                        })}
+                                                    </p>
                                                 </div>
                                                 <div className="reviewsFlexlast">
                                                     <div className="d-flex align-items-center gap-1">
@@ -133,8 +139,38 @@ export default function Reviews({ businessId }: { businessId: string }) {
                                             <div className="messageDescription">
                                                 <p>{review.description}</p>
                                             </div>
+                                            {/* ====== Reply Section (if exists) ====== */}
+                                            {review.getReviewReplyDto && (
+                                                <div className="replyReviews mt-3">
+                                                    <div className="d-flex align-items-start justify-content-between flex-sm-wrap flex-wrap gap-3">
+                                                        {/* <div className="reviewerThumb">
+                                                            <div className="square--60 circle overflow-hidden">
+                                                                <Image src='/img/team-4.jpg' width={0} height={0} sizes='100vw' style={{ width: '100%', height: '100%' }} className="img-fluid circle" alt="Responder Thumb" />
+                                                            </div>
+                                                        </div> */}
+                                                        <div className="reviewerMessage">
+                                                            <div className="d-flex align-items-start justify-content-between gap-3 mb-2">
+                                                                <div className="reviewerInfo">
+                                                                    <h6 className="mb-0">Business Owner</h6>
+                                                                    <p className="text-md mb-0"> 
+                                                                        Replied  {new Date(review?.getReviewReplyDto?.createdDate).toLocaleDateString("en-US", {
+                                                                            year: "numeric",
+                                                                            month: "short",
+                                                                            day: "numeric",
+                                                                        })}
+                                                                        </p>
+                                                                </div>
+                                                            </div>
+                                                            <div className="messageDescription">
+                                                                <p>{review?.getReviewReplyDto?.replyText}</p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            )}
                                         </div>
                                     </div>
+
                                 ))
                             ) : (
                                 <p>No reviews yet.</p>
@@ -202,7 +238,7 @@ export default function Reviews({ businessId }: { businessId: string }) {
 
                     </div>
                 </div>
-            </div>
-        </div>
+            </div >
+        </div >
     );
 }

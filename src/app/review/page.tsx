@@ -12,6 +12,11 @@ import { getReview } from '../services/admin-services'
 import { BsArrowRight, BsReply, BsStarFill, BsStarHalf, BsX } from 'react-icons/bs'
 import { FaHeart } from 'react-icons/fa6'
 import { useRouter, useSearchParams } from 'next/navigation';
+import { CreateReviewReply } from '../services/admin-services'
+import SweetAlertService from '../services/SweetAlertService'
+import { message } from '../data/data'
+// at the top of your file
+declare var bootstrap: any;
 
 interface Review {
     id: string;
@@ -37,6 +42,10 @@ function BusinessReviewList() {
     const [reviewList, setReviewList] = useState<Review[]>([]);
     const [loading, setLoading] = useState(true);
 
+    const [selectedReviewId, setSelectedReviewId] = useState<string | null>(null);
+    const [replyText, setReplyText] = useState("");
+    const [submitting, setSubmitting] = useState(false)
+
     useEffect(() => {
         if (!businessId) return;
         const fetchData = async () => {
@@ -59,22 +68,70 @@ function BusinessReviewList() {
         const stars = [];
         const fullStars = Math.floor(rating);
         const hasHalfStar = rating % 1 !== 0;
-        
+
         for (let i = 0; i < fullStars; i++) {
             stars.push(<BsStarFill key={`full-${i}`} className="me-1" />);
         }
-        
+
         if (hasHalfStar) {
             stars.push(<BsStarHalf key="half" className="me-1" />);
         }
-        
+
         // Fill remaining stars if needed (empty stars)
         const remainingStars = 5 - stars.length;
         for (let i = 0; i < remainingStars; i++) {
             stars.push(<BsStarFill key={`empty-${i}`} className="me-1 text-muted" />);
         }
-        
+
         return stars;
+    };
+
+
+    const handleReplySubmit = async () => {
+        if (!selectedReviewId || !replyText.trim()) return;
+
+        try {
+            setSubmitting(true);
+
+            const payload = {
+                reviewId: selectedReviewId,
+                responderId: "ADMIN_ID_HERE", // you may fetch from logged-in user
+                replyText: replyText.trim(),
+            };
+
+            const response = await CreateReviewReply(payload);
+
+            if (response?.isSuccessful) {
+                // alert("Reply submitted successfully!");
+                SweetAlertService.success({ message: response?.messageDetail?.message || "Reply submitted successfully!" })
+                setReplyText("");
+                setSelectedReviewId(null);
+
+                // close modal manually (Bootstrap 5 way)
+                const modal = document.getElementById("replyModal");
+                if (modal) {
+                    const modalInstance = bootstrap.Modal.getInstance(modal)
+                        || new bootstrap.Modal(modal); // fallback
+                    modalInstance.hide();
+                }
+                // optionally refresh reviews
+                // fetchData();
+            } else {
+                SweetAlertService.failed({
+                    message: response?.messageDetail?.message || "Failed to send reply",
+                    data: { message: response?.messageDetail?.message || "Failed to send reply" }
+                })
+
+            }
+        } catch (err: any) {
+            console.error("Error submitting reply:", err);
+            SweetAlertService.failed({
+                message: err?.error?.messageDetail?.message || "Error submitting reply",
+                data: { message: err?.error?.messageDetail?.message || "Error submitting reply" }
+            })
+        } finally {
+            setSubmitting(false);
+        }
     };
 
     return (
@@ -110,14 +167,14 @@ function BusinessReviewList() {
                                                                 // Create a simple avatar from the user's initials
                                                                 const initials = item.userName.charAt(0).toUpperCase();
                                                                 const avatarColor = `hsl(${Math.floor(Math.random() * 360)}, 70%, 50%)`;
-                                                                
+
                                                                 return (
                                                                     <li key={item.id}>
                                                                         <div className="singleReviewswrap">
                                                                             <div className="singlereviews">
                                                                                 <div className="reviewerAvatar">
                                                                                     <figure className="m-0">
-                                                                                        <div 
+                                                                                        <div
                                                                                             className="img-fluid circle avatar-xl d-flex align-items-center justify-content-center"
                                                                                             style={{
                                                                                                 backgroundColor: avatarColor,
@@ -154,7 +211,7 @@ function BusinessReviewList() {
                                                                                             <p className="m-0">{item.description}</p>
                                                                                         </div>
                                                                                         <div className="reviewreply">
-                                                                                            <button type="button" className="btn btn-sm fw-medium btn-light-primary rounded-pill" data-bs-toggle="modal" data-bs-target="#replyModal">
+                                                                                            <button type="button" className="btn btn-sm fw-medium btn-light-primary rounded-pill" onClick={() => setSelectedReviewId(item.id)} data-bs-toggle="modal" data-bs-target="#replyModal">
                                                                                                 <BsReply className="me-2" />Reply to this review
                                                                                             </button>
                                                                                         </div>
@@ -182,7 +239,7 @@ function BusinessReviewList() {
                         </div>
                     </div>
                 </div>
-            </section>
+            </section >
 
             <div className="modal modal-lg fade" id="replyModal" tabIndex={-1} aria-labelledby="replyModalLabel" aria-hidden="true">
                 <div className="modal-dialog modal-dialog-centered">
@@ -193,12 +250,26 @@ function BusinessReviewList() {
                         </div>
                         <div className="modal-body p-md-5">
                             <div className="messageForm">
-                                <div className="form-group">
-                                    <textarea className="form-control" placeholder="Type your Message"></textarea>
+                                <div className="form-group mb-3">
+                                    <textarea
+                                        className="form-control"
+                                        placeholder="Type your Message"
+                                        value={replyText}
+                                        onChange={(e) => setReplyText(e.target.value)}
+                                    ></textarea>
                                 </div>
-                                <button type="button" className="btn btn-primary fw-medium px-md-5">Reply<BsArrowRight className="ms-2" /></button>
+                                <button
+                                    type="button"
+                                    className="btn btn-primary fw-medium px-md-5"
+                                    onClick={handleReplySubmit}
+                                    disabled={submitting}
+                                >
+                                    {submitting ? "Sending..." : "Reply"}
+                                    <BsArrowRight className="ms-2" />
+                                </button>
                             </div>
                         </div>
+
                     </div>
                 </div>
             </div>

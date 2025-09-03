@@ -37,7 +37,7 @@ export default function AdminSidebar() {
                         />
 
                         {/* <Image src='/img/team-2.jpg' width={0} height={0} sizes='100vw' style={{ width: '100%', height: '100%' }} className="img-fluid circle" alt="User Image" /> */}
-                        </div>
+                    </div>
                     <div className="user-nameTitle text-center">
                         <h4 className="lh-base fw-semibold text-light mb-0">Welcome Back</h4>
                         <h6 className="text-light fw-medium opacity-75 mb-0">{userDetails?.firstName}</h6>
@@ -59,10 +59,11 @@ export default function AdminSidebar() {
                     <ul>
 
                         {userDetails?.roleName === 'User' && (
-                          
-                                // <li className={`${current === '/comparison-store' ? 'active' : ''}`}><Link href="/comparison-store" className='d-flex'><BsUiRadiosGrid className="me-1 align-self-center" />Comparison Business </Link></li>
-                                <li></li>
-                        
+
+                            // <li className={`${current === '/comparison-store' ? 'active' : ''}`}><Link href="/comparison-store" className='d-flex'><BsUiRadiosGrid className="me-1 align-self-center" />Comparison Business </Link></li>
+                            <li className={`${current === '/my-wishlist' ? 'active' : ''}`}><Link href="/my-wishlist" className='d-flex'><BsUiRadiosGrid className="me-1 align-self-center" />My Wishlist </Link></li>
+                            // <li></li>
+
                         )}
                         {userDetails?.roleName === 'Admin' && (
                             <>
@@ -109,6 +110,7 @@ export default function AdminSidebar() {
                                         Review List
                                     </Link>
                                 </li> */}
+                                 <li className={`${current === '/my-wishlist' ? 'active' : ''}`}><Link href="/my-wishlist" className='d-flex'><BsUiRadiosGrid className="me-1 align-self-center" />My Wishlist </Link></li>
 
                             </>
                         )}
@@ -139,6 +141,7 @@ export default function AdminSidebar() {
                                         Claim Business
                                     </Link>
                                 </li>
+                                 <li className={`${current === '/my-wishlist' ? 'active' : ''}`}><Link href="/my-wishlist" className='d-flex'><BsUiRadiosGrid className="me-1 align-self-center" />My Wishlist </Link></li>
 
                             </>
 

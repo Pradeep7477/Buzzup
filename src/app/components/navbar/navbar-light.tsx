@@ -1,8 +1,8 @@
 'use client'
 import React, { useState, useEffect } from 'react'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 
-import { BsPersonCircle, BsBasket2, BsSearch, BsFilter, BsGeoAlt, BsSpeedometer, BsPersonLinesFill, BsJournalCheck, BsUiRadiosGrid, BsBookmarkStar, BsChatDots, BsYelp, BsWallet, BsPatchPlus, BsBoxArrowInRight, BsPersonPlus, BsQuestionCircle, BsShieldCheck, BsPersonVcard, BsCalendar2Check, BsPersonCheck, BsBlockquoteLeft, BsEnvelopeCheck, BsCoin, BsPatchQuestion, BsHourglassTop, BsInfoCircle, BsXOctagon, BsGear, BsGeoAltFill, BsX, } from "react-icons/bs";
+import { BsPersonCircle, BsBasket2, BsSearch, BsFilter, BsGeoAlt, BsSpeedometer, BsPersonLinesFill, BsJournalCheck, BsUiRadiosGrid, BsBookmarkStar, BsChatDots, BsYelp, BsWallet, BsPatchPlus, BsBoxArrowInRight, BsPersonPlus, BsQuestionCircle, BsShieldCheck, BsPersonVcard, BsCalendar2Check, BsPersonCheck, BsBlockquoteLeft, BsEnvelopeCheck, BsCoin, BsPatchQuestion, BsHourglassTop, BsInfoCircle, BsXOctagon, BsGear, BsGeoAltFill, BsX, BsSuitHeart, } from "react-icons/bs";
 import { FiX } from 'react-icons/fi';
 import { BiSolidShoppingBagAlt } from 'react-icons/bi'
 import Link from 'next/link';
@@ -15,6 +15,26 @@ export default function NavbarLight() {
     const [current, setCurrent] = useState('');
     const [windowWidth, setWindowWidth] = useState(0);
     const [toggle, setIsToggle] = useState(false);
+
+    const router = useRouter();
+    const [userDetails, setUserDetails] = useState<any>(null);
+
+    useEffect(() => {
+        const storedDetails = localStorage.getItem("UserDetails");
+        if (storedDetails) {
+            setUserDetails(JSON.parse(storedDetails));
+        }
+    }, []);
+
+    const handleWishlistClick = (e: React.MouseEvent) => {
+        e.preventDefault();
+
+        if (userDetails) {
+            router.push("/my-wishlist");
+        } else {
+            router.push("/login");
+        }
+    };
 
     const location = usePathname();
     const { lat, lng, city, loading, error } = useLocation();
@@ -209,6 +229,13 @@ export default function NavbarLight() {
                                 {/* <li>
                                     <Link href="#cartSlider" className="cart-content" data-bs-toggle="offcanvas" role="button" aria-controls="cartSlider"><BsBasket2 className="" /><span className="head-cart-counter">3</span></Link>
                                 </li> */}
+                                <li>
+                                    <a href="#" className="cart-content" onClick={handleWishlistClick}>
+                                        <BsSuitHeart />
+                                        {/* <span className="head-cart-counter">5</span> */}
+                                    </a>
+                                </li>
+
                                 <li className="list-buttons light">
                                     <Link href={''}><BsGeoAlt className="fs-6 me-1" />{city}</Link>
                                 </li>
