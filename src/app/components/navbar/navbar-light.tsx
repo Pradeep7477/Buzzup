@@ -4,14 +4,14 @@ import { usePathname, useRouter } from 'next/navigation'
 
 import { BsPersonCircle, BsBasket2, BsSearch, BsFilter, BsGeoAlt, BsSpeedometer, BsPersonLinesFill, BsJournalCheck, BsUiRadiosGrid, BsBookmarkStar, BsChatDots, BsYelp, BsWallet, BsPatchPlus, BsBoxArrowInRight, BsPersonPlus, BsQuestionCircle, BsShieldCheck, BsPersonVcard, BsCalendar2Check, BsPersonCheck, BsBlockquoteLeft, BsEnvelopeCheck, BsCoin, BsPatchQuestion, BsHourglassTop, BsInfoCircle, BsXOctagon, BsGear, BsGeoAltFill, BsX, BsSuitHeart, BsBoxArrowRight, } from "react-icons/bs";
 import { FiX } from 'react-icons/fi';
-import { BiSolidShoppingBagAlt } from 'react-icons/bi'
+import { BiGitCompare, BiSolidShoppingBagAlt } from 'react-icons/bi'
 import Link from 'next/link';
 import Image from 'next/image';
 import { useLocation } from '@/app/getLocation';
 import { FaSortDown } from 'react-icons/fa6';
 
 
-export default function NavbarLight() {
+export default function NavbarDark() {
     const [scroll, setScroll] = useState(false);
     const [current, setCurrent] = useState('');
     const [windowWidth, setWindowWidth] = useState(0);
@@ -19,22 +19,38 @@ export default function NavbarLight() {
 
     const router = useRouter();
     const [userDetails, setUserDetails] = useState<any>(null);
+    const [compareStores, setCompareStores] = useState<string[]>([]); // 🔹 NEW
 
     useEffect(() => {
         const storedDetails = localStorage.getItem("UserDetails");
         if (storedDetails) {
             setUserDetails(JSON.parse(storedDetails));
         }
+
+        // 🔹 Load compare list from localStorage
+        const storedCompare = localStorage.getItem("CompareStores");
+        if (storedCompare) {
+            setCompareStores(JSON.parse(storedCompare));
+        }
     }, []);
 
     const handleWishlistClick = (e: React.MouseEvent) => {
         e.preventDefault();
-
         if (userDetails) {
             router.push("/my-wishlist");
         } else {
             router.push("/login");
         }
+    };
+
+    // 🔹 Compare handler
+    const handleCompareClick = (e: React.MouseEvent) => {
+        e.preventDefault();
+        if (compareStores.length === 0) {
+            alert("Please add stores to compare first.");
+            return;
+        }
+        router.push("/comparison-store");
     };
 
     const handleLogout = () => {
@@ -48,14 +64,12 @@ export default function NavbarLight() {
 
     useEffect(() => {
         if (typeof window === "undefined") return;
-        window.scrollTo(0, 0)
-        setCurrent(location)
+        window.scrollTo(0, 0);
+        setCurrent(location);
 
         const handlerScroll = () => {
-            if (window.scrollY > 50) {
-                setScroll(true)
-            } else { setScroll(false) }
-        }
+            setScroll(window.scrollY > 50);
+        };
 
         if (typeof window !== "undefined") {
             setWindowWidth(window.innerWidth);
@@ -65,14 +79,14 @@ export default function NavbarLight() {
             setWindowWidth(window.innerWidth);
         };
 
-        window.addEventListener('scroll', handlerScroll)
-        window.addEventListener('resize', handleResize);
+        window.addEventListener("scroll", handlerScroll);
+        window.addEventListener("resize", handleResize);
 
         return () => {
-            window.removeEventListener('scroll', handlerScroll)
-            window.removeEventListener('resize', handleResize);
+            window.removeEventListener("scroll", handlerScroll);
+            window.removeEventListener("resize", handleResize);
         };
-    }, [windowWidth])
+    }, [windowWidth]);
 
     return (
         <>
@@ -226,9 +240,6 @@ export default function NavbarLight() {
                             </ul>
 
                             <ul className="nav-menu nav-menu-social align-to-right">
-                                {/* <li className="list-buttons light">
-                                    <Link href="/new-business-register" className="d-flex align-items-center"><span className="navCl">Register As a Partner</span></Link>
-                                </li> */}
                                 {userDetails ? (
                                     <>
                                         {/* Profile dropdown */}
@@ -241,9 +252,23 @@ export default function NavbarLight() {
                                                     aria-haspopup="true"
                                                     aria-expanded="false"
                                                 >
-                                                    <div className="d-inline-flex w-8 h-8 circle overflow-hidden"></div>
-
-                                                    {/* Name + Icon */}
+                                                    <div
+                                                        className="d-inline-flex align-items-center justify-content-center bg-white text-dark border rounded-circle"
+                                                        style={{ width: "35px", height: "35px" }}
+                                                    >
+                                                        {userDetails?.profileImage && userDetails.profileImage.trim() !== "" ? (
+                                                            <img
+                                                                src={userDetails.profileImage}
+                                                                className="logo rounded-circle"
+                                                                alt="Profile"
+                                                                style={{ width: "35px", height: "35px", objectFit: "cover" }}
+                                                            />
+                                                        ) : (
+                                                            <span className="fw-bold" style={{ fontSize: "14px" }}>
+                                                                {`${userDetails?.firstName?.charAt(0) || ""}${userDetails?.lastName?.charAt(0) || ""}`.toUpperCase() || "U"}
+                                                            </span>
+                                                        )}
+                                                    </div>
                                                     <div className="d-flex flex-column ms-2">
                                                         <span className="fw-medium text-light flex items-center">
                                                             {userDetails?.firstName}
@@ -269,30 +294,38 @@ export default function NavbarLight() {
                                                 </div>
                                             </div>
                                         </li>
-
-                                        {/* <li>
-                                            <a href="#" className="cart-content" onClick={handleWishlistClick}>
-                                                <BsSuitHeart />
-                                            </a>
-                                        </li> */}
                                     </>
                                 ) : (
                                     <li>
-                                        <Link href="/login" className="d-flex align-items-center"><BsPersonCircle className="fs-6 me-1" /><span className="navCl"> SignIn</span></Link>
+                                        <Link href="/login" className="d-flex align-items-center">
+                                            <BsPersonCircle className="fs-6 me-1" />
+                                            <span className="navCl"> SignIn</span>
+                                        </Link>
                                     </li>
                                 )}
 
-                                {/* <li>
-                                    <Link href="#cartSlider" className="cart-content" data-bs-toggle="offcanvas" role="button" aria-controls="cartSlider"><BsBasket2 className="" /><span className="head-cart-counter">3</span></Link>
-                                </li> */}
+                                {/* Wishlist */}
                                 <li>
                                     <a href="#" className="cart-content" onClick={handleWishlistClick}>
                                         <BsSuitHeart />
                                     </a>
                                 </li>
 
+                                {/* 🔹 Compare Stores */}
+                                <li>
+                                    <a href="#" className="cart-content" onClick={handleCompareClick}>
+                                        <BiGitCompare />
+                                        {compareStores.length > 0 && (
+                                            <span className="head-cart-counter">{compareStores.length}</span>
+                                        )}
+                                    </a>
+                                </li>
+
                                 <li className="list-buttons light">
-                                    <Link href={''}><BsGeoAlt className="fs-6 me-1" />{city}</Link>
+                                    <Link href={""}>
+                                        <BsGeoAlt className="fs-6 me-1" />
+                                        {city}
+                                    </Link>
                                 </li>
                             </ul>
 

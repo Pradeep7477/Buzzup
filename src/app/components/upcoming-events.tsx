@@ -99,7 +99,7 @@ export default function EventOne({ events }: EventOneProps) {
   const transformEvents = (): EventCard[] => {
     return events.map(event => {
       const { day, month, weekday } = formatDate(event.date);
-      
+
       return {
         id: event.id,
         type: event.mediaType || 'image',

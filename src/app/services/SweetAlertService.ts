@@ -28,6 +28,15 @@ const SweetAlertService = {
     });
   },
 
+  // ⚠️ Warning (NEW)
+  warning(res: { message: string }) {
+    Toast.fire({
+      icon: 'warning',
+      iconColor: '#f0ad4e', // orange-ish warning
+      title: res?.message || 'Warning!',
+    });
+  },
+
   // UNCHANGED: failed function
   failed(res: { data: { message: string }, message: string }) {
     Toast.fire({

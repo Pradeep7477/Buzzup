@@ -101,6 +101,7 @@ export default function TrendingStoreList({ stores }: { stores: Business[] }) {
     const [loading, setLoading] = useState(true);
     const [userDetails, setUserDetails] = useState<any>(null);
     const [favourites, setFavourites] = useState<string[]>([]);
+    const [compareStores, setCompareStores] = useState<string[]>([]); // 🔹 NEW
     const router = useRouter();
 
     const getUrl = (name: string) => `/business-listing-details/${formatSlug(name)}`;
@@ -123,7 +124,7 @@ export default function TrendingStoreList({ stores }: { stores: Business[] }) {
         return stars;
     };
 
-    // ✅ Load favourites on mount
+    // ✅ Load favourites & compare on mount
     useEffect(() => {
         const storedDetails = localStorage.getItem('UserDetails');
         if (storedDetails) {
@@ -131,7 +132,6 @@ export default function TrendingStoreList({ stores }: { stores: Business[] }) {
             setUserDetails(parsed);
 
             GetfavouriteListByUserId().then((res) => {
-                // extract businessIds
                 const favIds = (res?.data || []).map((fav: any) => fav.businessId);
                 setFavourites(favIds);
                 setLoading(false);
@@ -139,8 +139,15 @@ export default function TrendingStoreList({ stores }: { stores: Business[] }) {
         } else {
             setLoading(false);
         }
+
+        // 🔹 Load compare list from localStorage
+        const storedCompare = localStorage.getItem("CompareStores");
+        if (storedCompare) {
+            setCompareStores(JSON.parse(storedCompare));
+        }
     }, []);
 
+    // ----- FAVOURITE -----
     const isFavourite = (id: string) => favourites.includes(id);
 
     const handleFavourite = async (storeId: string) => {
@@ -153,20 +160,32 @@ export default function TrendingStoreList({ stores }: { stores: Business[] }) {
 
         try {
             const payload = {
-                // userId: userDetails.id,
                 businessId: storeId,
                 isFav: !currentlyFav,
             };
 
             await CreateFavourite(payload);
 
-            // Optimistic update
             setFavourites((prev) =>
                 currentlyFav ? prev.filter((id) => id !== storeId) : [...prev, storeId]
             );
         } catch (error) {
             console.error('Error updating favourite:', error);
         }
+    };
+
+    // ----- COMPARE -----
+    const isCompared = (id: string) => compareStores.includes(id);
+
+    const handleCompare = (storeId: string) => {
+        let updatedList;
+        if (isCompared(storeId)) {
+            updatedList = compareStores.filter((id) => id !== storeId);
+        } else {
+            updatedList = [...compareStores, storeId];
+        }
+        setCompareStores(updatedList);
+        localStorage.setItem("CompareStores", JSON.stringify(updatedList));
     };
 
     return (
@@ -237,22 +256,29 @@ export default function TrendingStoreList({ stores }: { stores: Business[] }) {
                                             </Link>
                                             <div className="position-absolute end-0 bottom-0 me-3 mb-3 z-2 flex gap-2">
                                                 <div className="row gap-2">
-                                                    {/* Compare Store Button */}
-                                                    <Link
-                                                        href={`/comparison-store?id=${store.id}`}
-                                                        className="bookmarkList"
+
+                                                    {/* 🔹 Compare Store Button */}
+                                                    <button
+                                                        onClick={() => handleCompare(store.id)}
+                                                        className="bookmarkList bg-transparent border-0"
                                                         data-tooltip-id="compare-tooltip"
-                                                        data-tooltip-content="Compare Store"
+                                                        data-tooltip-content={
+                                                            isCompared(store.id) ? "Remove from compare" : "Add to compare"
+                                                        }
                                                     >
-                                                        <BiGitCompare />
-                                                    </Link>
+                                                        {isCompared(store.id) ? (
+                                                            <BiGitCompare className="text-primary" />
+                                                        ) : (
+                                                            <BiGitCompare />
+                                                        )}
+                                                    </button>
                                                     <Tooltip
                                                         id="compare-tooltip"
                                                         place="top"
                                                         className="!bg-gray-900 !text-white px-3 py-2 rounded-md text-sm shadow-md"
                                                     />
 
-                                                    {/* Favourite Button */}
+                                                    {/* 🔹 Favourite Button */}
                                                     <button
                                                         onClick={() => handleFavourite(store.id)}
                                                         className="bookmarkList bg-transparent border-0"
