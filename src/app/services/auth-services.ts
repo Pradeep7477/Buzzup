@@ -49,10 +49,24 @@ export const VerifyResetPassword = async (userDetails: any) => {
   const response = await axiosInstance.post('/User/VerifyResetPassword', userDetails)
   return response.data;
 }
-export const UpdateUserRegistration = async (userDetails: any) => {debugger
+export const UpdateUserRegistration = async (userDetails: any) => {
+  debugger
   const response = await axiosInstance.post('/User/UpdateUserRegistration', userDetails)
   return response.data;
 }
+
+export const googleAuthenticate = async (accessToken: string) => {
+  const response = await axiosInstance.post(
+    '/User/GoogleAuthenticate/google-authenticate',
+    {
+      accessToken: accessToken
+
+    }
+  );
+  return response.data;
+};
+
+
 // Add other APIs similarly:
 // export const loginUser = async (payload: LoginType) => {
 //   return await api.post('/auth/login', payload);
@@ -63,7 +77,8 @@ const authServices = {
   ChangePassword,
   ForgotPassword,
   VerifyResetPassword,
-  UpdateUserRegistration
+  UpdateUserRegistration,
+  googleAuthenticate
 };
 
 export default authServices;

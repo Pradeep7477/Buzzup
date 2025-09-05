@@ -2,12 +2,13 @@
 import React, { useState, useEffect } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 
-import { BsPersonCircle, BsBasket2, BsSearch, BsFilter, BsGeoAlt, BsSpeedometer, BsPersonLinesFill, BsJournalCheck, BsUiRadiosGrid, BsBookmarkStar, BsChatDots, BsYelp, BsWallet, BsPatchPlus, BsBoxArrowInRight, BsPersonPlus, BsQuestionCircle, BsShieldCheck, BsPersonVcard, BsCalendar2Check, BsPersonCheck, BsBlockquoteLeft, BsEnvelopeCheck, BsCoin, BsPatchQuestion, BsHourglassTop, BsInfoCircle, BsXOctagon, BsGear, BsGeoAltFill, BsX, BsSuitHeart, } from "react-icons/bs";
+import { BsPersonCircle, BsBasket2, BsSearch, BsFilter, BsGeoAlt, BsSpeedometer, BsPersonLinesFill, BsJournalCheck, BsUiRadiosGrid, BsBookmarkStar, BsChatDots, BsYelp, BsWallet, BsPatchPlus, BsBoxArrowInRight, BsPersonPlus, BsQuestionCircle, BsShieldCheck, BsPersonVcard, BsCalendar2Check, BsPersonCheck, BsBlockquoteLeft, BsEnvelopeCheck, BsCoin, BsPatchQuestion, BsHourglassTop, BsInfoCircle, BsXOctagon, BsGear, BsGeoAltFill, BsX, BsSuitHeart, BsBoxArrowRight, } from "react-icons/bs";
 import { FiX } from 'react-icons/fi';
 import { BiSolidShoppingBagAlt } from 'react-icons/bi'
 import Link from 'next/link';
 import Image from 'next/image';
 import { useLocation } from '@/app/getLocation';
+import { FaSortDown } from 'react-icons/fa6';
 
 
 export default function NavbarLight() {
@@ -34,6 +35,12 @@ export default function NavbarLight() {
         } else {
             router.push("/login");
         }
+    };
+
+    const handleLogout = () => {
+        localStorage.clear();
+        setUserDetails(null);
+        router.push("/");
     };
 
     const location = usePathname();
@@ -222,17 +229,65 @@ export default function NavbarLight() {
                                 {/* <li className="list-buttons light">
                                     <Link href="/new-business-register" className="d-flex align-items-center"><span className="navCl">Register As a Partner</span></Link>
                                 </li> */}
-                                <li>
-                                    {/* <Link href="#login" className="d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#login"><BsPersonCircle className="fs-6 me-1" /><span className="navCl"> SignIn</span></Link> */}
-                                    <Link href="/login" className="d-flex align-items-center"><BsPersonCircle className="fs-6 me-1" /><span className="navCl"> SignIn</span></Link>
-                                </li>
+                                {userDetails ? (
+                                    <>
+                                        {/* Profile dropdown */}
+                                        <li>
+                                            <div className="btn-group account-drop">
+                                                <Link
+                                                    href="#"
+                                                    className="nav-link d-flex align-items-center"
+                                                    data-bs-toggle="dropdown"
+                                                    aria-haspopup="true"
+                                                    aria-expanded="false"
+                                                >
+                                                    <div className="d-inline-flex w-8 h-8 circle overflow-hidden"></div>
+
+                                                    {/* Name + Icon */}
+                                                    <div className="d-flex flex-column ms-2">
+                                                        <span className="fw-medium text-light flex items-center">
+                                                            {userDetails?.firstName}
+                                                            <FaSortDown className="ml-1 align-baseline" />
+                                                        </span>
+                                                    </div>
+                                                </Link>
+
+                                                <div className="dropdown-menu pull-right animated flipInX">
+                                                    <div className="drp_menu_headr bg-primary">
+                                                        <h4>Hi, {userDetails?.firstName}</h4>
+                                                    </div>
+                                                    <ul>
+                                                        <li>
+                                                            <button
+                                                                onClick={handleLogout}
+                                                                className="bg-transparent border-0 d-flex align-items-center px-3 py-3"
+                                                            >
+                                                                <BsBoxArrowRight className="me-2 fs-5" /> Logout
+                                                            </button>
+                                                        </li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        </li>
+
+                                        {/* <li>
+                                            <a href="#" className="cart-content" onClick={handleWishlistClick}>
+                                                <BsSuitHeart />
+                                            </a>
+                                        </li> */}
+                                    </>
+                                ) : (
+                                    <li>
+                                        <Link href="/login" className="d-flex align-items-center"><BsPersonCircle className="fs-6 me-1" /><span className="navCl"> SignIn</span></Link>
+                                    </li>
+                                )}
+
                                 {/* <li>
                                     <Link href="#cartSlider" className="cart-content" data-bs-toggle="offcanvas" role="button" aria-controls="cartSlider"><BsBasket2 className="" /><span className="head-cart-counter">3</span></Link>
                                 </li> */}
                                 <li>
                                     <a href="#" className="cart-content" onClick={handleWishlistClick}>
                                         <BsSuitHeart />
-                                        {/* <span className="head-cart-counter">5</span> */}
                                     </a>
                                 </li>
 
@@ -240,6 +295,7 @@ export default function NavbarLight() {
                                     <Link href={''}><BsGeoAlt className="fs-6 me-1" />{city}</Link>
                                 </li>
                             </ul>
+
                         </div>
                     </nav>
                 </div >

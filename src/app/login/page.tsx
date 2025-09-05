@@ -16,7 +16,7 @@ import { useGoogleLogin } from '@react-oauth/google';
 import { endUserApi } from '../services/endUser-services';
 
 export default function Login() {
-  const router = useRouter(); // ✅ move here at the top level
+  const router = useRouter();
   const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -91,29 +91,36 @@ export default function Login() {
   };
 
   const onLoginGoogleAuthentication = useGoogleLogin({
-        onSuccess: async (tokenResponse) => {
-            try {
-                // 1. Fetch profile using the access_token
-                const res = await endUserApi.get(
-                    'https://www.googleapis.com/oauth2/v3/userinfo',
-                    {
-                        headers: {
-                            Authorization: `Bearer ${tokenResponse.access_token}`,
-                        },
-                    }
-                );
+    onSuccess: async (tokenResponse) => {
+      try {
+        const apiRes = await authServices.googleAuthenticate(tokenResponse.access_token);
+        const { authenticationToken, usersDetails } = apiRes?.data || {};
+        if (authenticationToken?.accessToken) {
+          localStorage.setItem('authToken', authenticationToken.accessToken);
+        }
+        if (usersDetails) {
+          localStorage.setItem('UserDetails', JSON.stringify(usersDetails));
+        }
+        SweetAlertService.success({ message: 'Google Login successful!' });
+        router.push('/#');
 
-                const userInfo = res.data
-                console.log(tokenResponse, res)
-              }
-             catch (err) {
-                console.error(err)
-            }
-        },
-            onError: () => {
-            alert('Google Login Failed')
-        },
-          })
+        // if (usersDetails?.roleId == '6890734c300a1e50ba68cb5a') router.push('/dashboard-my-profile');
+        // if (usersDetails?.roleId == '6890735b300a1e50ba68cb5b') router.push('/bussiness-list');
+        // if (usersDetails?.roleId == '68907343300a1e50ba68cb59') router.push('/dashboard-user');
+
+      } catch (err: any) {
+        SweetAlertService.failed({
+          message: 'Google login failed',
+          data: { message: err?.response?.data?.message || '' }
+        });
+      }
+    },
+    onError: () => {
+      alert('Google Login Failed');
+    },
+  });
+
+
 
   return (
     <>
@@ -192,7 +199,7 @@ export default function Login() {
                             </button>
                           </div>
 
-                          
+
                           {/* <div className="authfooter text-center">
                             <p className="text-dark mb-0 ">
                               <Link href="/login" className="fw-medium text-primary"> Login As Business User</Link>
@@ -209,7 +216,11 @@ export default function Login() {
                       <div className="social-login">
                         <div className="d-flex align-items-center justify-content-center flex-wrap gap-3 p-0">
                           <div className="flex-first flex-fill mob-100">
-                            <Link href="#" className="btn bg-white border  text-dark full-width" onClick={() => onLoginGoogleAuthentication()}>
+                            <Link
+                              href="#"
+                              className="btn bg-white border text-dark full-width"
+                              onClick={() => onLoginGoogleAuthentication()}
+                            >
                               <FaGooglePlusG className="color--googleplus me-2" />
                               <span className="fw-medium text-md">Signin with Google</span>
                             </Link>
