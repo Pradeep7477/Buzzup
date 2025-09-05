@@ -8,7 +8,7 @@ import Footer from '../footer/footer';
 import BackToTop from '../back-to-top';
 import { getBusinessesListByAdvancedFilter } from '@/app/services/endUser-services';
 import NavbarLight from '../navbar/navbar-light';
-import { BsGeoAlt, BsPatchCheckFill, BsSearch, BsStar, BsStarFill, BsSuitHeart, BsTelephone } from 'react-icons/bs';
+import { BsGeoAlt, BsPatchCheckFill, BsSearch, BsStar, BsStarFill, BsSuitHeart, BsSuitHeartFill, BsTelephone } from 'react-icons/bs';
 import { FaArrowLeft, FaArrowRight } from 'react-icons/fa6';
 import { IconType } from 'react-icons';
 import Image from 'next/image';
@@ -17,6 +17,9 @@ import { Tooltip } from 'react-tooltip';
 import 'react-tooltip/dist/react-tooltip.css';
 import { Autocomplete } from '@react-google-maps/api';
 import formatSlug from '@/lib/format-slug';
+import { MapComponent } from '@/google-maps/component/map';
+import { CreateFavourite, GetfavouriteListByUserId } from '@/app/services/admin-services';
+import { useRouter } from 'next/navigation';
 interface ListData {
   id: string;
   name: string;
@@ -37,7 +40,21 @@ interface ListData {
     longitude: number;
     latitude: number;
   };
-  businessName:string
+  businessName: string
+}
+
+interface MarkerType {
+  id: string;
+  position: {
+    lat: number;
+    lng: number;
+  };
+  title: string;
+  address: string;
+  phone: string;
+  image: string | null;
+  category: string;
+  reviewsCount: number;
 }
 
 interface FilterState {
@@ -56,6 +73,7 @@ interface FilterState {
 
 export default function SortingListing() {
   const getUrl = (name: string) => `/business-listing-details/${formatSlug(name)}`;
+  const [markers, setMarkers] = useState<MarkerType[]>([]);
   const autocompleteRef = useRef<google.maps.places.Autocomplete | null>(null);
   const [businesses, setBusinesses] = useState<ListData[]>([]);
   const [loading, setLoading] = useState(false);
@@ -69,6 +87,9 @@ export default function SortingListing() {
   const placesServiceRef = useRef<google.maps.places.PlacesService | null>(null);
   const [predictions, setPredictions] = useState<google.maps.places.AutocompletePrediction[]>([]);
   const [debouncedValue, setDebouncedValue] = useState('');
+  const [userDetails, setUserDetails] = useState<any>(null);
+  const [favourites, setFavourites] = useState<string[]>([]);
+  const router = useRouter();
 
   const [filters, setFilters] = useState<FilterState>({
     pageNumber: 1
@@ -172,6 +193,23 @@ export default function SortingListing() {
 
       if (response?.isSuccessful && response.data) {
         setBusinesses(response.data);
+
+        // Convert stores -> MarkerType[]
+        const mappedMarkers: MarkerType[] = response.data.map((store: any) => ({
+          id: store.id?.toString() || "",
+          position: {
+            lat: parseFloat(store.address.latitude),
+            lng: parseFloat(store.address.longitude),
+          },
+          title: store.name || "Unknown",
+          address: store.address.city || "",
+          phone: store.phoneNumber || "",
+          image: store.backgroundImage || null,
+          category: store.businessTypeName || "",
+          reviewsCount: store.averageRattings || 0,
+        }));
+        setMarkers(mappedMarkers); // ✅ maintain separate state for map markers
+
         // If pagination info is available in response
         if (response.pagination) {
           setTotalPages(Math.ceil(response.pagination.total / response.pagination.pageSize));
@@ -348,6 +386,56 @@ export default function SortingListing() {
     );
   };
 
+  const onLocationSelect = (event: any) => {
+    console.log(event)
+  }
+
+  // ✅ Load favourites on mount
+  useEffect(() => {
+    const storedDetails = localStorage.getItem('UserDetails');
+    if (storedDetails) {
+      const parsed = JSON.parse(storedDetails);
+      setUserDetails(parsed);
+
+      GetfavouriteListByUserId().then((res) => {
+        // extract businessIds
+        const favIds = (res?.data || []).map((fav: any) => fav.businessId);
+        setFavourites(favIds);
+        setLoading(false);
+      });
+    } else {
+      setLoading(false);
+    }
+  }, []);
+
+  const isFavourite = (id: string) => favourites.includes(id);
+
+  const handleFavourite = async (storeId: string) => {
+    if (!userDetails) {
+      router.push('/login');
+      return;
+    }
+
+    const currentlyFav = isFavourite(storeId);
+
+    try {
+      const payload = {
+        // userId: userDetails.id,
+        businessId: storeId,
+        isFav: !currentlyFav,
+      };
+
+      await CreateFavourite(payload);
+
+      // Optimistic update
+      setFavourites((prev) =>
+        currentlyFav ? prev.filter((id) => id !== storeId) : [...prev, storeId]
+      );
+    } catch (error) {
+      console.error('Error updating favourite:', error);
+    }
+  };
+
   return (
     <>
       <NavbarLight />
@@ -513,7 +601,7 @@ export default function SortingListing() {
                         <div className="listingitem-container">
                           <div className="singlelisting-item">
                             <div className="listing-top-item">
-                               <Link href={getUrl(item.name)} className="topLink">
+                              <Link href={getUrl(item.name)} className="topLink">
                                 <div className="position-absolute start-0 top-0 ms-3 mt-3 z-2">
                                   <div className="d-flex align-items-center justify-content-start gap-2">
                                     <span className="badge badge-xs text-uppercase listOpen">Open</span>
@@ -541,15 +629,26 @@ export default function SortingListing() {
                                   </Link>
                                   <Tooltip id="compare-tooltip" place="top" className="!bg-gray-900 !text-white px-3 py-2 rounded-md text-sm shadow-md" />
 
-                                  <Link
-                                    href="/login"
-                                    className="bookmarkList"
+                                  {/* Favourite Button */}
+                                  <button
+                                    onClick={() => handleFavourite(item.id)}
+                                    className="bookmarkList bg-transparent border-0"
                                     data-tooltip-id="favorite-tooltip"
-                                    data-tooltip-content="Add to favorite"
+                                    data-tooltip-content={
+                                      isFavourite(item.id) ? "Remove from favorite" : "Add to favorite"
+                                    }
                                   >
-                                    <BsSuitHeart />
-                                  </Link>
-                                  <Tooltip id="favorite-tooltip" place="top" className="!bg-gray-900 !text-white px-3 py-2 rounded-md text-sm shadow-md" />
+                                    {isFavourite(item.id) ? (
+                                      <BsSuitHeartFill className="text-danger" />
+                                    ) : (
+                                      <BsSuitHeart />
+                                    )}
+                                  </button>
+                                  <Tooltip
+                                    id="favorite-tooltip"
+                                    place="top"
+                                    className="!bg-gray-900 !text-white px-3 py-2 rounded-md text-sm shadow-md"
+                                  />
                                 </div>
 
 
@@ -558,7 +657,7 @@ export default function SortingListing() {
 
                             <div className="listing-middle-item">
                               <div className="listing-avatar">
-                                <Link href={getUrl(item.name)}  className="avatarImg">
+                                <Link href={getUrl(item.name)} className="avatarImg">
                                   <Image
                                     src={item.logoImageUrl || '/img/black-bacardi.jpeg'}
                                     width={0}
@@ -572,7 +671,7 @@ export default function SortingListing() {
                               </div>
                               <div className="listing-details">
                                 <h4 className="listingTitle">
-                                  <Link href={getUrl(item.name)}  className="titleLink">
+                                  <Link href={getUrl(item.name)} className="titleLink">
                                     {item.name}
                                     <span className="verified">
                                       <BsPatchCheckFill className="bi bi-patch-check-fill m-0" />
@@ -607,7 +706,7 @@ export default function SortingListing() {
                             >
                               <div className="d-flex align-items-center justify-content-between gap-2 w-100">
                                 <div className="catdWraps">
-                                  <Link href={getUrl(item.name)} 
+                                  <Link href={getUrl(item.name)}
                                     className="d-flex align-items-center justify-content-start gap-2 text-decoration-none text-dark"
                                   >
                                     <span
@@ -705,11 +804,13 @@ export default function SortingListing() {
                 </div>
               )}
 
-
             </div>
           </div>
         </div>
       </section>
+      {/* {markers.length > 0 && ( */}
+      <MapComponent markers={markers} onLocationSelect={onLocationSelect} />
+      {/* )} */}
 
       <FooterTop />
       <Footer />
