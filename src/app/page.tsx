@@ -21,6 +21,20 @@ import { MapProvider } from '@/google-maps/map-provider';
 import { MapComponent } from '@/google-maps/component/map';
 import { FaUtensils } from 'react-icons/fa6';
 import Image from 'next/image';
+
+interface MarkerType {
+    id: string;
+    position: {
+        lat: number;
+        lng: number;
+    };
+    title: string;
+    address: string;
+    phone: string;
+    image: string | null;
+    category: string;
+    reviewsCount: number;
+}
 export default function HomePage() {
 
     const [trendingStores, setTrendingStores] = useState<any[]>([]);
@@ -28,6 +42,8 @@ export default function HomePage() {
     const [trendingEvents, setTrendingEvents] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [markers, setMarkers] = useState<MarkerType[]>([]);
+
 
     // if (!localStorage.getItem("sessionId")) {debugger
     //     const UUID = localStorage.setItem("sessionId", crypto.randomUUID());
@@ -36,6 +52,7 @@ export default function HomePage() {
 
 
     useEffect(() => {
+        debugger
         const fetchData = async () => {
             try {
                 if (!navigator.geolocation) throw new Error("Geolocation not supported");
@@ -52,6 +69,24 @@ export default function HomePage() {
                                 const res = storesAndCouponsResponse.value;
                                 setTrendingStores(res?.trandingBusiness || []);
                                 setTrendingCoupons(res?.coupons || []);
+                                const stores = res?.trandingBusiness || [];
+
+                                // Convert stores -> MarkerType[]
+                                const mappedMarkers: MarkerType[] = stores.map((store: any) => ({
+                                    id: store.id?.toString() || "",
+                                    position: {
+                                        lat: parseFloat(store.businessAddress.latitude),
+                                        lng: parseFloat(store.businessAddress.longitude),
+                                    },
+                                    title: store.businessName || "Unknown",
+                                    address: store.businessAddress.city || "",
+                                    phone: store.primaryContactNumber || "",
+                                    image: store.backgroundImage || null,
+                                    category: store.category || "",
+                                    reviewsCount: store.totalNoOfRatting || 0,
+                                }));
+                                setMarkers(mappedMarkers); // ✅ maintain separate state for map markers
+
                             } else {
                                 console.error("Stores/Coupons API Error:", storesAndCouponsResponse.reason);
                             }
@@ -317,7 +352,10 @@ export default function HomePage() {
                     <BlogOne />
                 </div>
             </section>
-            <MapComponent markers={[]} onLocationSelect={onLocationSelect}></MapComponent>
+            {markers.length > 0 && (
+                <MapComponent markers={markers} onLocationSelect={onLocationSelect} />
+            )}
+
 
             <FooterTop />
             <Footer />
