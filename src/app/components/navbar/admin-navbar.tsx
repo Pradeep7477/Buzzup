@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation';
 
-import { BsPersonCircle, BsBasket2, BsSearch, BsGeoAlt, BsSpeedometer, BsPersonLinesFill, BsJournalCheck, BsUiRadiosGrid, BsBookmarkStar, BsChatDots, BsYelp, BsWallet, BsPatchPlus, BsBoxArrowInRight, BsPersonPlus, BsQuestionCircle, BsShieldCheck, BsPersonVcard, BsCalendar2Check, BsPersonCheck, BsBlockquoteLeft, BsEnvelopeCheck, BsCoin, BsPatchQuestion, BsHourglassTop, BsInfoCircle, BsXOctagon, BsGear, BsGeoAltFill, BsX } from "react-icons/bs";
+import { BsPersonCircle, BsBasket2, BsSearch, BsGeoAlt, BsSpeedometer, BsPersonLinesFill, BsJournalCheck, BsUiRadiosGrid, BsBookmarkStar, BsChatDots, BsYelp, BsWallet, BsPatchPlus, BsBoxArrowInRight, BsPersonPlus, BsQuestionCircle, BsShieldCheck, BsPersonVcard, BsCalendar2Check, BsPersonCheck, BsBlockquoteLeft, BsEnvelopeCheck, BsCoin, BsPatchQuestion, BsHourglassTop, BsInfoCircle, BsXOctagon, BsGear, BsGeoAltFill, BsX, BsBoxArrowRight } from "react-icons/bs";
 import { FiX } from 'react-icons/fi';
 import { FaSortDown, FaXmark } from 'react-icons/fa6'
 import { BiSolidShoppingBagAlt } from 'react-icons/bi'
@@ -265,9 +265,8 @@ export default function AdminNavbar() {
                                                 <li>
                                                     <button
                                                         onClick={handleLogout}
-                                                        className="bg-transparent border-0 d-flex align-items-center"
-                                                    >
-                                                        <BsPatchPlus className="me-2" /> Logout
+                                                        className="bg-transparent border-0 d-flex align-items-center px-3 py-3" >
+                                                        <BsBoxArrowRight className="me-2 fs-5" /> Logout
                                                     </button>
                                                 </li>
 

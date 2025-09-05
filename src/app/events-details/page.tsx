@@ -272,30 +272,30 @@ function EventDetails({ id }: { id: string }) {
                     <div className="container">
                         <div className="row align-items-start gx-xl-5 g-4">
                             <div className="col-xl-8 col-lg-8 col-md-12 col-sm-12">
-                                <div id="event-pricing">
+                                {/* <div id="pricing"> */}
                                     <Pricings ticketList={eventData?.getTicketLists || []} />
-                                </div>
+                                {/* </div> */}
 
-                                <div id="gallery">
+                                {/* <div id="gallery"> */}
                                     <Galleries images={eventData?.galleryImages || []} />
-                                </div>
+                                {/* </div> */}
 
-                                <div id="highlights">
+                                {/* <div id="highlights"> */}
                                     <Products />
-                                </div>
+                                {/* </div> */}
 
-                                <div id="feature">
+                                {/* <div id="feature"> */}
                                     <Features features={eventData?.features || []} />
-                                </div>
+                                {/* </div> */}
 
-                                <div id="map">
+                                {/* <div id="map"> */}
                                     <Maps />
-                                </div>
+                                {/* </div> */}
 
                                 {/* If you add reviews later */}
                                 {/* <div id="review">
-  <Reviews eventId={eventData?.id} />
-</div> */}
+                                 <Reviews eventId={eventData?.id} />
+                                </div> */}
 
 
 

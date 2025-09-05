@@ -16,7 +16,7 @@ import { BiGitCompare } from 'react-icons/bi';
 import { Tooltip } from 'react-tooltip';
 import 'react-tooltip/dist/react-tooltip.css';
 import { Autocomplete } from '@react-google-maps/api';
-
+import formatSlug from '@/lib/format-slug';
 interface ListData {
   id: string;
   name: string;
@@ -37,6 +37,7 @@ interface ListData {
     longitude: number;
     latitude: number;
   };
+  businessName:string
 }
 
 interface FilterState {
@@ -54,6 +55,7 @@ interface FilterState {
 }
 
 export default function SortingListing() {
+  const getUrl = (name: string) => `/business-listing-details/${formatSlug(name)}`;
   const autocompleteRef = useRef<google.maps.places.Autocomplete | null>(null);
   const [businesses, setBusinesses] = useState<ListData[]>([]);
   const [loading, setLoading] = useState(false);
@@ -328,13 +330,13 @@ export default function SortingListing() {
 
     return stars;
   }
-  
+
   const handleSelect = (placeId: string) => {
     console.log(placeId)
     const place = placesServiceRef.current?.getDetails({
-        placeId,
-        fields: ["geometry"]
-      },
+      placeId,
+      fields: ["geometry"]
+    },
       (place, status) => {
         if (status === google.maps.places.PlacesServiceStatus.OK && place?.geometry?.location) {
           const lat = place.geometry.location.lat();
@@ -511,7 +513,7 @@ export default function SortingListing() {
                         <div className="listingitem-container">
                           <div className="singlelisting-item">
                             <div className="listing-top-item">
-                              <Link href={`/business-listing-details`} className="topLink">
+                               <Link href={getUrl(item.name)} className="topLink">
                                 <div className="position-absolute start-0 top-0 ms-3 mt-3 z-2">
                                   <div className="d-flex align-items-center justify-content-start gap-2">
                                     <span className="badge badge-xs text-uppercase listOpen">Open</span>
@@ -556,7 +558,7 @@ export default function SortingListing() {
 
                             <div className="listing-middle-item">
                               <div className="listing-avatar">
-                                <Link href={`/business-listing-details`} className="avatarImg">
+                                <Link href={getUrl(item.name)}  className="avatarImg">
                                   <Image
                                     src={item.logoImageUrl || '/img/black-bacardi.jpeg'}
                                     width={0}
@@ -570,7 +572,7 @@ export default function SortingListing() {
                               </div>
                               <div className="listing-details">
                                 <h4 className="listingTitle">
-                                  <Link href={`/business-listing-details`} className="titleLink">
+                                  <Link href={getUrl(item.name)}  className="titleLink">
                                     {item.name}
                                     <span className="verified">
                                       <BsPatchCheckFill className="bi bi-patch-check-fill m-0" />
@@ -605,8 +607,7 @@ export default function SortingListing() {
                             >
                               <div className="d-flex align-items-center justify-content-between gap-2 w-100">
                                 <div className="catdWraps">
-                                  <Link
-                                    href={`/business-listing-details?id=${item.id}`}
+                                  <Link href={getUrl(item.name)} 
                                     className="d-flex align-items-center justify-content-start gap-2 text-decoration-none text-dark"
                                   >
                                     <span

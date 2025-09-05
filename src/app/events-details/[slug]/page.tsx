@@ -1,6 +1,7 @@
 import { getSlugType } from "@/lib/getSlugType";
 import { notFound } from "next/navigation";
-import EventDetailspage from "../EventDetails";
+// import EventDetailspage from "../page";
+import EventDetailspage from "../page";
 import { Metadata } from "next";
 import { createMetadata } from "@/lib/metadataUtils";
 
