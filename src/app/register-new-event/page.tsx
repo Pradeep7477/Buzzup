@@ -8,12 +8,14 @@ import AdminNavbar from '../components/navbar/admin-navbar'
 import AdminSidebar from '../components/admin/admin-sidebar'
 import { FaGlassCheers, FaMusic, FaUserFriends, FaCouch, FaBeer, FaUmbrellaBeach, FaBell, FaCocktail, FaStar, FaParking, FaMask, FaWifi, FaPlug } from 'react-icons/fa'
 import { FaFile, FaHeart } from 'react-icons/fa6'
-import { BsArrowLeftCircle, BsArrowRightCircle, BsFeather, BsGeoAlt, BsImages, BsPatchQuestionFill, BsPlayCircleFill, BsPlusCircle, BsStopwatch, BsX } from 'react-icons/bs'
+import { BsArrowLeftCircle, BsArrowRightCircle, BsCalendar, BsFeather, BsGeoAlt, BsImages, BsPatchQuestionFill, BsPlayCircleFill, BsPlusCircle, BsStopwatch, BsX } from 'react-icons/bs'
 import BackToTop from '../components/back-to-top'
 import adminServices from '../services/admin-services';
 import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { convertImageToBase64 } from '../utils/fileUtils';
 import SweetAlertService from '../services/SweetAlertService';
+import { MapProvider } from '@/google-maps/map-provider';
+import { MapComponent } from '@/google-maps/component/map';
 import AdminNavbarDark from '../components/navbar/admin-navbar-dark';
 
 
@@ -34,7 +36,7 @@ type FormData = {
     status: 'upcoming' | 'ongoing' | 'completed';
     media: string;
     mediaType: string;
-    tickets: Ticket[];
+    ticketsReq: Ticket[];
     features: string[];
     galleryImages: string[];
     metaTitle: string,
@@ -99,7 +101,7 @@ function EventAddListing() {
         clearErrors,
     } = useForm<FormData>({
         defaultValues: {
-            tickets: [],
+            ticketsReq: [],
             features: [],
             galleryImages: [],
             status: 'upcoming',
@@ -113,7 +115,7 @@ function EventAddListing() {
 
     const { fields: ticketFields, append: appendTicket, remove: removeTicket } = useFieldArray({
         control,
-        name: "tickets"
+        name: "ticketsReq"
     });
 
     const [successMessage, setSuccessMessage] = useState('');
@@ -134,6 +136,13 @@ function EventAddListing() {
     const [isSubmittingForApproval, setIsSubmittingForApproval] = useState(false);
     const [isSavingAsDraft, setIsSavingAsDraft] = useState(false);
     const [touchedFields, setTouchedFields] = useState<Set<string>>(new Set());
+
+    const [showMap, setShowMap] = useState(true);
+    const [selectedMapLocation, setSelectedMapLocation] = useState<{
+        lat: number;
+        lng: number;
+        address: string;
+    } | null>(null);
 
     // State to track if draft validation has been triggered
     const [draftValidationTriggered, setDraftValidationTriggered] = useState(false);
@@ -211,7 +220,7 @@ function EventAddListing() {
                         reset({
                             ...eventData,
                             date: formattedDate,
-                            tickets: eventData.getTicketLists || [],
+                            ticketsReq: eventData.getTicketLists || [],
                             status: eventData.status as 'upcoming' | 'ongoing' | 'completed',
                             features: normalizedFeatures,
                             // Category is automatically included from ...eventData
@@ -329,11 +338,55 @@ function EventAddListing() {
         return isValid;
     };
 
-    // Generic submit function that handles both draft and approval actions
-    const submitEvent = async (data: FormData, eventStatusId: string, shouldValidate: boolean = true) => {
+    const handleEventMapLocationSelect = (geocodingResults: any[]) => {
+        if (geocodingResults && geocodingResults[0]) {
+            const result = geocodingResults[0];
+            const location = result.geometry.location;
+
+            setValue("location", result.formatted_address, { shouldValidate: true });
+            setValue("latitude", location.lat(), { shouldValidate: true });
+            setValue("longitude", location.lng(), { shouldValidate: true });
+
+            setSelectedMapLocation({
+                lat: location.lat(),
+                lng: location.lng(),
+                address: result.formatted_address,
+            });
+
+            setShowMap(true);
+        }
+    };
+
+    const getLatLngFromAddress = async (address: string) => {
         try {
-            setSuccessMessage('');
-            setErrorMessage('');
+            const geocoder = new google.maps.Geocoder();
+
+            return new Promise<{ lat: number; lng: number } | null>((resolve) => {
+                geocoder.geocode({ address }, (results, status) => {
+                    if (status === google.maps.GeocoderStatus.OK && results && results[0]) {
+                        const location = results[0].geometry.location;
+                        resolve({ lat: location.lat(), lng: location.lng() });
+                    } else {
+                        console.error("Geocoding failed:", status);
+                        resolve(null);
+                    }
+                });
+            });
+        } catch (err) {
+            console.error("Geocoding error:", err);
+            return null;
+        }
+    };
+
+    // Generic submit function that handles both draft and approval actions
+    const submitEvent = async (
+        data: FormData,
+        eventStatusId: string,
+        shouldValidate: boolean = true
+    ) => {
+        try {
+            setSuccessMessage("");
+            setErrorMessage("");
 
             // If validation is required, check if form is valid
             if (shouldValidate) {
@@ -353,15 +406,40 @@ function EventAddListing() {
                 }
             }
 
-            console.log('Submitting data =>', data);
+            console.log("Submitting data =>", data);
+
+            let latitude = data.latitude;
+            let longitude = data.longitude;
+
+            // 🟢 If no lat/lng but user entered an address → try geocoding
+            if ((!latitude || !longitude) && data.location) {
+                const coords = await getLatLngFromAddress(data.location);
+                if (coords) {
+                    latitude = coords.lat;
+                    longitude = coords.lng;
+                    setValue("latitude", latitude, { shouldValidate: true });
+                    setValue("longitude", longitude, { shouldValidate: true });
+                } else {
+                    setErrorMessage("Could not fetch coordinates for the entered address. Please select a valid location on map.");
+                    return; // stop submission
+                }
+            }
+
+            // 🛑 If still no coordinates → block submission
+            if (!latitude || !longitude) {
+                setErrorMessage("Event location is required. Please enter a valid address or select on map.");
+                return;
+            }
 
             const eventData: any = {
                 ...data,
+                latitude,
+                longitude,
                 eventStatusId,
                 ...(isEditMode && eventId ? { id: eventId } : {}),
             };
 
-            console.log('Submitting eventData', eventData);
+            console.log("Submitting eventData", eventData);
 
             let response;
             if (isEditMode && eventId) {
@@ -371,18 +449,21 @@ function EventAddListing() {
             }
 
             if (response?.isSuccessful) {
-                const actionMessage = eventStatusId === EVENT_STATUS_IDS.DRAFT
-                    ? 'Event saved as draft successfully!'
-                    : 'Event submitted for approval successfully!';
+                const actionMessage =
+                    eventStatusId === EVENT_STATUS_IDS.DRAFT
+                        ? "Event saved as draft successfully!"
+                        : "Event submitted for approval successfully!";
 
                 SweetAlertService.success({
-                    message: response.messageDetail?.message || actionMessage
+                    message: response.messageDetail?.message || actionMessage,
                 });
-                router.push('/business-created-successfully');
+                router.push("/event-list");
             }
         } catch (error: any) {
-            console.error('Submission error:', error);
-            const message = error.response?.data?.message || 'Failed to submit event. Please try again.';
+            console.error("Submission error:", error);
+            const message =
+                error.response?.data?.message ||
+                "Failed to submit event. Please try again.";
             setErrorMessage(message);
         }
     };
@@ -672,12 +753,12 @@ function EventAddListing() {
                                                 </div>
                                             </div>
 
-                                            {/* Date & Location Section */}
+                                            {/* Date Section */}
                                             <div className="row align-items-start g-4 mb-lg-5 mb-4">
                                                 <div className="col-xl-12 col-lg-12 col-md-12">
                                                     <div className="card rounded-3 shadow-sm">
                                                         <div className="card-header py-4 px-4">
-                                                            <h4 className="fs-5 fw-medium"><BsGeoAlt className="text-primary me-2" />Event Date & Location</h4>
+                                                            <h4 className="fs-5 fw-medium"><BsCalendar className="text-primary me-2" />Event Date & Time</h4>
                                                         </div>
                                                         <div className="card-body">
                                                             <div className="row">
@@ -708,55 +789,144 @@ function EventAddListing() {
                                                                         {renderError(errors.time)}
                                                                     </div>
                                                                 </div>
-                                                                <div className="col-xl-12 col-lg-12 col-md-12 col-sm-12">
-                                                                    <div className="form-group form-border">
-                                                                        <label className="lableTitle">Location<span style={{ color: 'red' }}>*</span></label>
-                                                                        <input
-                                                                            type="text"
-                                                                            className={`form-control rounded ${errors.location ? 'is-invalid' : ''}`}
-                                                                            placeholder="Event venue address"
-                                                                            {...register('location', { required: 'Location is required.' })}
-                                                                        />
-                                                                        {renderError(errors.location)}
-                                                                    </div>
-                                                                </div>
+                                                                {/* <div className="col-xl-12 col-lg-12 col-md-12 col-sm-12">
+                                                                                                             <div className="form-group form-border">
+                                                                                                                 <label className="lableTitle">Location<span style={{ color: 'red' }}>*</span></label>
+                                                                                                                 <input
+                                                                                                                     type="text"
+                                                                                                                     className={`form-control rounded ${errors.location ? 'is-invalid' : ''}`}
+                                                                                                                     placeholder="Event venue address"
+                                                                                                                     {...register('location', { required: 'Location is required.' })}
+                                                                                                                 />
+                                                                                                                 {renderError(errors.location)}
+                                                                                                             </div>
+                                                                                                         </div>
+                                         
+                                                                                                         <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
+                                                                                                             <div className="form-group form-border">
+                                                                                                                 <label className="lableTitle">Longitude<span style={{ color: 'red' }}>*</span></label>
+                                                                                                                 <input
+                                                                                                                     type="number"
+                                                                                                                     step="any"
+                                                                                                                     className={`form-control rounded ${errors.longitude ? 'is-invalid' : ''}`}
+                                                                                                                     placeholder="Longitude"
+                                                                                                                     {...register('longitude', {
+                                                                                                                         required: 'Longitude is required.',
+                                                                                                                         valueAsNumber: true
+                                                                                                                     })}
+                                                                                                                 />
+                                                                                                                 {renderError(errors.longitude)}
+                                                                                                             </div>
+                                                                                                         </div>
+                                         
+                                                                                                         <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
+                                                                                                             <div className="form-group form-border">
+                                                                                                                 <label className="lableTitle">Latitude<span style={{ color: 'red' }}>*</span></label>
+                                                                                                                 <input
+                                                                                                                     type="number"
+                                                                                                                     step="any"
+                                                                                                                     className={`form-control rounded ${errors.latitude ? 'is-invalid' : ''}`}
+                                                                                                                     placeholder="Latitude"
+                                                                                                                     {...register('latitude', {
+                                                                                                                         required: 'Latitude is required.',
+                                                                                                                         valueAsNumber: true
+                                                                                                                     })}
+                                                                                                                 />
+                                                                                                                 {renderError(errors.latitude)}
+                                                                                                             </div>
+                                                                                                         </div> */}
 
-                                                                <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
-                                                                    <div className="form-group form-border">
-                                                                        <label className="lableTitle">Longitude<span style={{ color: 'red' }}>*</span></label>
-                                                                        <input
-                                                                            type="number"
-                                                                            step="any"
-                                                                            className={`form-control rounded ${errors.longitude ? 'is-invalid' : ''}`}
-                                                                            placeholder="Longitude"
-                                                                            {...register('longitude', {
-                                                                                required: 'Longitude is required.',
-                                                                                valueAsNumber: true
-                                                                            })}
-                                                                        />
-                                                                        {renderError(errors.longitude)}
-                                                                    </div>
-                                                                </div>
-
-                                                                <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
-                                                                    <div className="form-group form-border">
-                                                                        <label className="lableTitle">Latitude<span style={{ color: 'red' }}>*</span></label>
-                                                                        <input
-                                                                            type="number"
-                                                                            step="any"
-                                                                            className={`form-control rounded ${errors.latitude ? 'is-invalid' : ''}`}
-                                                                            placeholder="Latitude"
-                                                                            {...register('latitude', {
-                                                                                required: 'Latitude is required.',
-                                                                                valueAsNumber: true
-                                                                            })}
-                                                                        />
-                                                                        {renderError(errors.latitude)}
-                                                                    </div>
-                                                                </div>
                                                             </div>
                                                         </div>
                                                     </div>
+                                                </div>
+                                            </div>
+                                            {/* Location Section */}
+                                            <div className="row align-items-start g-4 mb-lg-5 mb-4">
+                                                <div className="col-xl-12 col-lg-12 col-md-12">
+                                                    <div className="card rounded-3 shadow-sm">
+                                                        <div className="card-header py-4 px-4 d-flex justify-content-between align-items-center">
+                                                            <h4 className="fs-5 fw-medium mb-0">
+                                                                <BsGeoAlt className="text-primary me-2" /> Event Location
+                                                            </h4>
+                                                            <button
+                                                                type="button"
+                                                                className="btn btn-outline-primary btn-sm"
+                                                                onClick={() => setShowMap(!showMap)}
+                                                            >
+                                                                {showMap ? "Hide Map" : "Select on Map"}
+                                                            </button>
+                                                        </div>
+
+                                                        <div className="card-body">
+                                                            {/* Map Section */}
+                                                            {showMap && (
+                                                                <div className="row mb-4">
+                                                                    <div className="col-12">
+                                                                        <div className="border rounded p-2">
+                                                                            <MapProvider>
+                                                                                <MapComponent
+                                                                                    markers={[]}
+                                                                                    mapHeight="350px"
+                                                                                    onLocationSelect={handleEventMapLocationSelect}
+                                                                                />
+                                                                            </MapProvider>
+                                                                            <small className="text-muted d-block mt-2">
+                                                                                Click on the map to select event location. Address will be auto-filled.
+                                                                            </small>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            )}
+
+                                                            {/* Selected Location Display */}
+                                                            {selectedMapLocation && (
+                                                                <div className="row mb-3">
+                                                                    <div className="col-12">
+                                                                        <div className="alert alert-info d-flex align-items-center">
+                                                                            <BsGeoAlt className="me-2" />
+                                                                            <div>
+                                                                                <strong>Selected Location:</strong><br />
+                                                                                <small>{selectedMapLocation.address}</small><br />
+                                                                            </div>
+                                                                            <button
+                                                                                type="button"
+                                                                                className="btn btn-sm btn-outline-secondary ms-auto"
+                                                                                onClick={() => {
+                                                                                    setSelectedMapLocation(null);
+                                                                                    setValue("location", "");
+                                                                                    setValue("latitude", 0);
+                                                                                    setValue("longitude", 0);
+                                                                                }}
+                                                                            >
+                                                                                Clear
+                                                                            </button>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            )}
+
+                                                            {/* Manual Entry Address Field */}
+                                                            <div className="form-group form-border">
+                                                                <label className="lableTitle">
+                                                                    Location<span style={{ color: "red" }}>*</span>
+                                                                    <small className="text-muted ms-2">(or select on map)</small>
+                                                                </label>
+                                                                <input
+                                                                    type="text"
+                                                                    className={`form-control rounded ${errors.location ? "is-invalid" : ""}`}
+                                                                    placeholder="Event venue address"
+                                                                    {...register("location", { required: "Location is required." })}
+                                                                />
+                                                                {renderError(errors.location)}
+                                                            </div>
+
+                                                            {/* Hidden Lat/Lng Fields */}
+                                                            <input type="hidden" {...register("latitude", { valueAsNumber: true })} />
+                                                            <input type="hidden" {...register("longitude", { valueAsNumber: true })} />
+                                                        </div>
+                                                    </div>
+
                                                 </div>
                                             </div>
 
@@ -1189,7 +1359,11 @@ function EventAddListing() {
 
                                     <div className="row align-items-start g-4">
                                         <div className="col-xl-12 col-lg-12 col-md-12">
-                                            <p className="text-muted m-0">© {new Date().getFullYear()} Chugcart. Develop with <FaHeart className="ms-1 text-danger"></FaHeart> By <Link href="https://shreethemes.in/" target="_blank">Shreethemes</Link></p>
+                                            <p className="text-muted m-0">
+                                                © {new Date().getFullYear()} ChugCart. Develop with{' '}
+                                                <FaHeart className="ms-1 text-danger" /> By{' '}
+                                                <Link href="https://www.solzit.com/" target="_blank">Soluzione Services</Link>
+                                            </p>
                                         </div>
                                     </div>
                                 </div>

@@ -57,7 +57,6 @@ export interface MenuType {
 type FormData = {
     name: string;
     businessTypeId: string;
-    keywords?: string;
     about: string;
     firstName: string;
     lastName: string;
@@ -255,7 +254,6 @@ function BusinessAddListingContent() {
         defaultValues: {
             name: '',
             businessTypeId: '',
-            keywords: '',
             about: '',
             firstName: '',
             lastName: '',
@@ -294,96 +292,7 @@ function BusinessAddListingContent() {
     const backgroundImage = watch('backgroundImage');
     const galleryImage = watch('galleryImage');
 
-    const handleMapLocationSelect = (geocodingResults: any[]) => {
-        if (geocodingResults && geocodingResults[0]) {
-            const result = geocodingResults[0];
-            const location = result.geometry.location;
 
-            // Extract address components
-            const addressComponents = result.address_components;
-            let city = '';
-            let state = '';
-            let country = '';
-            let zipcode = '';
-
-            addressComponents.forEach((component: any) => {
-                const types = component.types;
-                if (types.includes('locality')) {
-                    city = component.long_name;
-                } else if (types.includes('administrative_area_level_1')) {
-                    state = component.long_name;
-                } else if (types.includes('country')) {
-                    country = component.long_name;
-                } else if (types.includes('postal_code')) {
-                    zipcode = component.long_name;
-                }
-            });
-
-            // Update form fields with selected location
-            setValue('businessAddressReq.address', result.formatted_address);
-            setValue('businessAddressReq.latitude', location.lat());
-            setValue('businessAddressReq.longitude', location.lng());
-
-            // ---- Dynamic City ----
-            if (city) {
-                let cityOption = cityOptions.find(
-                    opt => opt.label.toLowerCase() === city.toLowerCase()
-                );
-
-                if (!cityOption) {
-                    cityOption = { value: city, label: city };
-                    setCityOptions(prev => [...prev, cityOption!]); // safe because we just created it
-                }
-
-                setValue('businessAddressReq.city', cityOption.label);
-            }
-
-            // ---- Dynamic State ----
-            if (state) {
-                let stateOption = stateOptions.find(
-                    opt =>
-                        opt.value.toLowerCase() === state.toLowerCase() ||
-                        opt.label.toLowerCase() === state.toLowerCase()
-                );
-
-                if (!stateOption) {
-                    stateOption = { value: state, label: state };
-                    setStateOptions(prev => [...prev, stateOption!]);
-                }
-
-                setValue('businessAddressReq.stateId', stateOption.value);
-            }
-
-            // ---- Dynamic Country ----
-            if (country) {
-                let countryOption = countryOptions.find(
-                    opt => opt.label.toLowerCase() === country.toLowerCase()
-                );
-
-                if (!countryOption) {
-                    countryOption = { value: country, label: country };
-                    setCountryOptions(prev => [...prev, countryOption!]);
-                }
-
-                setValue('businessAddressReq.countryId', countryOption.value);
-            }
-
-            // ---- Zipcode ----
-            if (zipcode) {
-                setValue('businessAddressReq.zipcode', zipcode);
-            }
-
-            // Save selected map location
-            setSelectedMapLocation({
-                lat: location.lat(),
-                lng: location.lng(),
-                address: result.formatted_address,
-            });
-
-            // Hide map after selection
-            setShowMap(false);
-        }
-    };
 
 
 
@@ -699,7 +608,6 @@ function BusinessAddListingContent() {
                         const formValues: Partial<FormData> = {
                             name: business.name,
                             businessTypeId: business.businessTypeId,
-                            keywords: business.keywords || '',
                             about: business.about,
                             firstName: business.firstName,
                             lastName: business.lastName,
@@ -767,6 +675,97 @@ function BusinessAddListingContent() {
         PENDING_APPROVAL: '688c971d5b2b885e6c987252'
     };
 
+    const handleMapLocationSelect = (geocodingResults: any[]) => {
+        if (geocodingResults && geocodingResults[0]) {
+            const result = geocodingResults[0];
+            const location = result.geometry.location;
+
+            // Extract address components
+            const addressComponents = result.address_components;
+            let city = '';
+            let state = '';
+            let country = '';
+            let zipcode = '';
+
+            addressComponents.forEach((component: any) => {
+                const types = component.types;
+                if (types.includes('locality')) {
+                    city = component.long_name;
+                } else if (types.includes('administrative_area_level_1')) {
+                    state = component.long_name;
+                } else if (types.includes('country')) {
+                    country = component.long_name;
+                } else if (types.includes('postal_code')) {
+                    zipcode = component.long_name;
+                }
+            });
+
+            // Update form fields with selected location
+            setValue('businessAddressReq.address', result.formatted_address, { shouldValidate: true });
+            setValue('businessAddressReq.latitude', location.lat(), { shouldValidate: true });
+            setValue('businessAddressReq.longitude', location.lng(), { shouldValidate: true });
+
+            // ---- Dynamic City ----
+            if (city) {
+                let cityOption = cityOptions.find(
+                    opt => opt.label.toLowerCase() === city.toLowerCase()
+                );
+
+                if (!cityOption) {
+                    cityOption = { value: city, label: city };
+                    setCityOptions(prev => [...prev, cityOption!]); // safe because we just created it
+                }
+
+                setValue('businessAddressReq.city', cityOption.value, { shouldValidate: true });
+            }
+
+            // ---- Dynamic State ----
+            if (state) {
+                let stateOption = stateOptions.find(
+                    opt =>
+                        opt.value.toLowerCase() === state.toLowerCase() ||
+                        opt.label.toLowerCase() === state.toLowerCase()
+                );
+
+                if (!stateOption) {
+                    stateOption = { value: state, label: state };
+                    setStateOptions(prev => [...prev, stateOption!]);
+                }
+
+                setValue('businessAddressReq.stateId', stateOption.value, { shouldValidate: true });
+            }
+
+            // ---- Dynamic Country ----
+            if (country) {
+                let countryOption = countryOptions.find(
+                    opt => opt.label.toLowerCase() === country.toLowerCase()
+                );
+
+                if (!countryOption) {
+                    countryOption = { value: country, label: country };
+                    setCountryOptions(prev => [...prev, countryOption!]);
+                }
+
+                setValue('businessAddressReq.countryId', countryOption.value, { shouldValidate: true });
+            }
+
+            // ---- Zipcode ----
+            if (zipcode) {
+                setValue('businessAddressReq.zipcode', zipcode, { shouldValidate: true });
+            }
+
+            // Save selected map location
+            setSelectedMapLocation({
+                lat: location.lat(),
+                lng: location.lng(),
+                address: result.formatted_address,
+            });
+
+            // Hide map after selection
+            setShowMap(false);
+        }
+    };
+
     // Utility: fetch lat/lng using Google Geocoder
     const getLatLngFromAddress = async (address: string) => {
         try {
@@ -819,7 +818,7 @@ function BusinessAddListingContent() {
                 }
             }
 
-            const payload = {
+            const basePayload = {
                 ...data,
                 businessStatus: BUSINESS_STATUS.DRAFT,
                 isDraft: true,
@@ -827,14 +826,24 @@ function BusinessAddListingContent() {
                 menuItemsReq: data.menuItemsReq || [],
                 businessCouponReqs: data.businessCouponReqs || [],
                 featuresId: data.featuresId || [],
-                galleryImage: data.galleryImage || [],
-                businessAddressReq: addressReq,
+                galleryImage: data.galleryImage || []
             };
 
+            let payload;
             let response;
+
             if (isEditMode && businessId) {
-                response = await adminServices.updateBusiness({ ...payload, id: businessId });
+                payload = {
+                    ...basePayload,
+                    updateBusinessReq: addressReq,
+                    id: businessId
+                };
+                response = await adminServices.updateBusiness(payload);
             } else {
+                payload = {
+                    ...basePayload,
+                    businessAddressReq: addressReq
+                };
                 response = await adminServices.createBusiness(payload);
             }
 
@@ -859,7 +868,6 @@ function BusinessAddListingContent() {
 
             let addressReq = data.businessAddressReq;
 
-            // If lat/lng missing → fetch via geocode
             if (!addressReq.latitude || !addressReq.longitude) {
                 const fullAddress = `${addressReq.address}, ${addressReq.city}, ${addressReq.stateId}, ${addressReq.countryId}, ${addressReq.zipcode}`;
                 const coords = await getLatLngFromAddress(fullAddress);
@@ -1186,18 +1194,7 @@ function BusinessAddListingContent() {
                                                                 </div>
                                                             </div>
 
-                                                            <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
-                                                                <div className="form-group form-border">
-                                                                    <label className="lableTitle">Keywords<BsPatchQuestionFill className="lableTip" data-bs-toggle="tooltip" data-bs-title="Maximum 10 keywords related with business" /></label>
-                                                                    <input
-                                                                        type="text"
-                                                                        maxLength={200}
-                                                                        className="form-control rounded"
-                                                                        placeholder="Type keywords by comma's"
-                                                                        {...register('keywords')}
-                                                                    />
-                                                                </div>
-                                                            </div>
+
 
                                                             <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                 <div className="form-group form-border">
@@ -1212,18 +1209,7 @@ function BusinessAddListingContent() {
                                                                 </div>
                                                             </div>
 
-                                                            <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
-                                                                <div className="form-group form-border">
-                                                                    <label className="lableTitle">Meta Description<BsPatchQuestionFill className="lableTip" data-bs-toggle="tooltip" data-bs-title="Maximum 10 keywords related with business" /></label>
-                                                                    <input
-                                                                        type="text"
-                                                                        maxLength={200}
-                                                                        className="form-control rounded"
-                                                                        placeholder="Type Meta Description"
-                                                                        {...register('metaDescription')}
-                                                                    />
-                                                                </div>
-                                                            </div>
+
 
                                                             <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                 <div className="form-group form-border">
@@ -1234,6 +1220,18 @@ function BusinessAddListingContent() {
                                                                         className="form-control rounded"
                                                                         placeholder="Type Meta Keyword"
                                                                         {...register('metaKeyword')}
+                                                                    />
+                                                                </div>
+                                                            </div>
+                                                            <div className="col-xl-12 col-lg-12 col-md-12 col-sm-12">
+                                                                <div className="form-group form-border">
+                                                                    <label className="lableTitle">Meta Description<BsPatchQuestionFill className="lableTip" data-bs-toggle="tooltip" data-bs-title="Maximum 10 keywords related with business" /></label>
+                                                                    <input
+                                                                        type="text"
+                                                                        maxLength={200}
+                                                                        className="form-control rounded"
+                                                                        placeholder="Type Meta Description"
+                                                                        {...register('metaDescription')}
                                                                     />
                                                                 </div>
                                                             </div>
@@ -1464,9 +1462,7 @@ function BusinessAddListingContent() {
                                                                         <div>
                                                                             <strong>Selected Location:</strong><br />
                                                                             <small>{selectedMapLocation.address}</small><br />
-                                                                            <small className="text-muted">
-                                                                                Lat: {selectedMapLocation.lat.toFixed(6)}, Lng: {selectedMapLocation.lng.toFixed(6)}
-                                                                            </small>
+
                                                                         </div>
                                                                         <button
                                                                             type="button"
@@ -2226,7 +2222,11 @@ function BusinessAddListingContent() {
 
                                     <div className="row align-items-start g-4">
                                         <div className="col-xl-12 col-lg-12 col-md-12">
-                                            <p className="text-muted m-0">© {new Date().getFullYear()} Chugcart. Develop with <FaHeart className="ms-1 text-danger"></FaHeart> By <Link href="https://shreethemes.in/" target="_blank">Shreethemes</Link></p>
+                                            <p className="text-muted m-0">
+                                                © {new Date().getFullYear()} ChugCart. Develop with{' '}
+                                                <FaHeart className="ms-1 text-danger" /> By{' '}
+                                                <Link href="https://www.solzit.com/" target="_blank">Soluzione Services</Link>
+                                            </p>
                                         </div>
                                     </div>
                                 </div>

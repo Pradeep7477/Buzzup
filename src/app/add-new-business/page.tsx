@@ -56,7 +56,6 @@ export interface MenuType {
 type FormData = {
     name: string;
     businessTypeId: string;
-    keywords?: string;
     about: string;
     firstName: string;
     lastName: string;
@@ -253,7 +252,6 @@ function BusinessAddListingContent() {
         defaultValues: {
             name: '',
             businessTypeId: '',
-            keywords: '',
             about: '',
             firstName: '',
             lastName: '',
@@ -320,9 +318,9 @@ function BusinessAddListingContent() {
             });
 
             // Update form fields with selected location
-            setValue('businessAddressReq.address', result.formatted_address);
-            setValue('businessAddressReq.latitude', location.lat());
-            setValue('businessAddressReq.longitude', location.lng());
+            setValue('businessAddressReq.address', result.formatted_address, { shouldValidate: true });
+            setValue('businessAddressReq.latitude', location.lat(), { shouldValidate: true });
+            setValue('businessAddressReq.longitude', location.lng(), { shouldValidate: true });
 
             // ---- Dynamic City ----
             if (city) {
@@ -335,7 +333,7 @@ function BusinessAddListingContent() {
                     setCityOptions(prev => [...prev, cityOption!]); // safe because we just created it
                 }
 
-                setValue('businessAddressReq.city', cityOption.label);
+                setValue('businessAddressReq.city', cityOption.value, { shouldValidate: true });
             }
 
             // ---- Dynamic State ----
@@ -351,7 +349,7 @@ function BusinessAddListingContent() {
                     setStateOptions(prev => [...prev, stateOption!]);
                 }
 
-                setValue('businessAddressReq.stateId', stateOption.value);
+                setValue('businessAddressReq.stateId', stateOption.value, { shouldValidate: true });
             }
 
             // ---- Dynamic Country ----
@@ -365,12 +363,12 @@ function BusinessAddListingContent() {
                     setCountryOptions(prev => [...prev, countryOption!]);
                 }
 
-                setValue('businessAddressReq.countryId', countryOption.value);
+                setValue('businessAddressReq.countryId', countryOption.value, { shouldValidate: true });
             }
 
             // ---- Zipcode ----
             if (zipcode) {
-                setValue('businessAddressReq.zipcode', zipcode);
+                setValue('businessAddressReq.zipcode', zipcode, { shouldValidate: true });
             }
 
             // Save selected map location
@@ -698,7 +696,6 @@ function BusinessAddListingContent() {
                         const formValues: Partial<FormData> = {
                             name: business.name,
                             businessTypeId: business.businessTypeId,
-                            keywords: business.keywords || '',
                             about: business.about,
                             firstName: business.firstName,
                             lastName: business.lastName,
@@ -1186,19 +1183,6 @@ function BusinessAddListingContent() {
 
                                                             <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                 <div className="form-group form-border">
-                                                                    <label className="lableTitle">Keywords<BsPatchQuestionFill className="lableTip" data-bs-toggle="tooltip" data-bs-title="Maximum 10 keywords related with business" /></label>
-                                                                    <input
-                                                                        type="text"
-                                                                        maxLength={200}
-                                                                        className="form-control rounded"
-                                                                        placeholder="Type keywords by comma's"
-                                                                        {...register('keywords')}
-                                                                    />
-                                                                </div>
-                                                            </div>
-
-                                                            <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
-                                                                <div className="form-group form-border">
                                                                     <label className="lableTitle">Meta Title<BsPatchQuestionFill className="lableTip" data-bs-toggle="tooltip" data-bs-title="Maximum 10 keywords related with business" /></label>
                                                                     <input
                                                                         type="text"
@@ -1210,18 +1194,7 @@ function BusinessAddListingContent() {
                                                                 </div>
                                                             </div>
 
-                                                            <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
-                                                                <div className="form-group form-border">
-                                                                    <label className="lableTitle">Meta Description<BsPatchQuestionFill className="lableTip" data-bs-toggle="tooltip" data-bs-title="Maximum 10 keywords related with business" /></label>
-                                                                    <input
-                                                                        type="text"
-                                                                        maxLength={200}
-                                                                        className="form-control rounded"
-                                                                        placeholder="Type Meta Description"
-                                                                        {...register('metaDescription')}
-                                                                    />
-                                                                </div>
-                                                            </div>
+
 
                                                             <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                 <div className="form-group form-border">
@@ -1232,6 +1205,19 @@ function BusinessAddListingContent() {
                                                                         className="form-control rounded"
                                                                         placeholder="Type Meta Keyword"
                                                                         {...register('metaKeyword')}
+                                                                    />
+                                                                </div>
+                                                            </div>
+
+                                                            <div className="col-xl-12 col-lg-12 col-md-12 col-sm-12">
+                                                                <div className="form-group form-border">
+                                                                    <label className="lableTitle">Meta Description<BsPatchQuestionFill className="lableTip" data-bs-toggle="tooltip" data-bs-title="Maximum 10 keywords related with business" /></label>
+                                                                    <input
+                                                                        type="text"
+                                                                        maxLength={200}
+                                                                        className="form-control rounded"
+                                                                        placeholder="Type Meta Description"
+                                                                        {...register('metaDescription')}
                                                                     />
                                                                 </div>
                                                             </div>
@@ -1462,9 +1448,7 @@ function BusinessAddListingContent() {
                                                                         <div>
                                                                             <strong>Selected Location:</strong><br />
                                                                             <small>{selectedMapLocation.address}</small><br />
-                                                                            <small className="text-muted">
-                                                                                Lat: {selectedMapLocation.lat.toFixed(6)}, Lng: {selectedMapLocation.lng.toFixed(6)}
-                                                                            </small>
+
                                                                         </div>
                                                                         <button
                                                                             type="button"
@@ -2208,7 +2192,11 @@ function BusinessAddListingContent() {
 
                                     <div className="row align-items-start g-4">
                                         <div className="col-xl-12 col-lg-12 col-md-12">
-                                            <p className="text-muted m-0">© {new Date().getFullYear()} Chugcart. Develop with <FaHeart className="ms-1 text-danger"></FaHeart> By <Link href="https://shreethemes.in/" target="_blank">Shreethemes</Link></p>
+                                            <p className="text-muted m-0">
+                                                © {new Date().getFullYear()} ChugCart. Develop with{' '}
+                                                <FaHeart className="ms-1 text-danger" /> By{' '}
+                                                <Link href="https://www.solzit.com/" target="_blank">Soluzione Services</Link>
+                                            </p>
                                         </div>
                                     </div>
                                 </div>
