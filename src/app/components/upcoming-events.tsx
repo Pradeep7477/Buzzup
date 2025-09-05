@@ -1,8 +1,8 @@
 'use client'
-import React from 'react'
+import React, { useEffect } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { BsCalendar2, BsCashStack, BsClock, BsEyeFill, BsGeoAlt, BsTag } from 'react-icons/bs'
+import { BsCalendar2, BsCashStack, BsClock, BsGeoAlt, BsTag } from 'react-icons/bs'
 import { IconType } from 'react-icons'
 import formatSlug from '@/lib/format-slug'
 
@@ -44,7 +44,39 @@ interface EventOneProps {
 }
 
 export default function EventOne({ events }: EventOneProps) {
-  // Function to format date information
+  // Equalize card heights
+  useEffect(() => {
+    const setEqualHeights = () => {
+      const cards = document.querySelectorAll<HTMLElement>('.eventCard');
+      let maxHeight = 0;
+
+      // reset
+      cards.forEach(card => {
+        card.style.height = 'auto';
+      });
+
+      // find tallest
+      cards.forEach(card => {
+        if (card.offsetHeight > maxHeight) {
+          maxHeight = card.offsetHeight;
+        }
+      });
+
+      // apply to all
+      cards.forEach(card => {
+        card.style.height = maxHeight + 'px';
+      });
+    };
+
+    setEqualHeights();
+    window.addEventListener('resize', setEqualHeights);
+
+    return () => {
+      window.removeEventListener('resize', setEqualHeights);
+    };
+  }, []);
+
+  // Format date information
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
     return {
@@ -54,7 +86,7 @@ export default function EventOne({ events }: EventOneProps) {
     };
   };
 
-  // Calculate minimum ticket price
+  // Minimum ticket price
   const getMinPrice = (tickets: { price: string }[]) => {
     if (!tickets || tickets.length === 0) return 'Free';
     const prices = tickets.map(t => parseInt(t.price)).filter(p => !isNaN(p));
@@ -63,7 +95,7 @@ export default function EventOne({ events }: EventOneProps) {
     return `₹${minPrice} onwards`;
   };
 
-  // Transform API data to component format
+  // Transform API data
   const transformEvents = (): EventCard[] => {
     return events.map(event => {
       const { day, month, weekday } = formatDate(event.date);
@@ -92,9 +124,8 @@ export default function EventOne({ events }: EventOneProps) {
   const eventCards = transformEvents();
 
   const getUrl = (name: string) => {
-          // console.log("slug", formatSlug(name))
-          return '/events-details/' + formatSlug(name);
-      };
+    return '/events-details/' + formatSlug(name);
+  };
 
   return (
     <div className="row align-items-center justify-content-center g-4">
@@ -146,10 +177,6 @@ export default function EventOne({ events }: EventOneProps) {
 
                 <div className="eventCaptions p-3 bg-light rounded-bottom border-top shadow-sm">
                   <h6 className="fw-bold text-dark mb-1 fs-6">{item.title}</h6>
-
-                  {/* {item.description && (
-                    <p className="text-muted small mb-2">{item.description}</p>
-                  )} */}
 
                   <p className="text-muted d-flex align-items-center mb-1 small">
                     <BsClock className="text-danger me-2" />
