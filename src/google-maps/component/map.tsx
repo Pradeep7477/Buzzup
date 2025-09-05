@@ -20,7 +20,7 @@ interface MarkerType {
   title: string;
   address: string;
   phone: string;
-  image: string;
+  image: string | null;
   category: string;
   reviewsCount: number;
 }
@@ -36,7 +36,7 @@ interface MapComponentProps {
   onLocationSelect?: (event: any) => void;
 }
 
-
+debugger
 
 const defaultMapZoom = 15;
 
@@ -135,14 +135,12 @@ const MapComponent = ({
                       <div className="listing-top-item" style={{ height: overlayHeight }}>
                         <Link href="#" className="topLink">
                           <Image
-                            src={marker.image}
-                            width={0}
-                            height={0}
-                            sizes="100vw"
-                            style={{ width: '100%', height: '100%' }}
-                            className="img-fluid"
-                            alt={marker.title}
+                            src={marker.image && marker.image.trim() !== "" ? marker.image : "/img/black-bacardi.jpeg"}
+                            alt={marker.title || "No image"}
+                            width={50}
+                            height={50}
                           />
+
                         </Link>
                         <div className="opssListing position-absolute start-0 bottom-0 ms-3 mb-4 z-2">
                           <div className="d-flex align-items-center justify-content-between gap-2">
