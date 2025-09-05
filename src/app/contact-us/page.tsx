@@ -70,7 +70,6 @@ export default function ContactUs() {
       newErrors.name = "Please enter a valid name (letters only, spaces allowed).";
     }
     if (!formData.email.trim() && !formData.phoneNumber.trim()) {
-      newErrors.email = "Email  is required.";
       newErrors.phoneNumber = "Phone number is required.";
     } else {
       if (formData.email.trim() && !emailRegex.test(formData.email.trim())) {
@@ -217,7 +216,7 @@ export default function ContactUs() {
                       <input
                         type="text"
                         name="name"
-                        className={`form-control rounded-3 shadow-sm bg-light ${errors.name ? 'border-danger' : 'border-0'}`}
+                        className={`form-control rounded-3 shadow-sm bg-light ${errors.name}`}
                         value={formData.name}
                         onChange={handleChange}
                       />
@@ -227,11 +226,11 @@ export default function ContactUs() {
 
                   <div className="col-md-6">
                     <div className="form-group">
-                      <label className="form-label">Email ID<span style={{ color: 'red' }}>*</span></label>
+                      <label className="form-label">Email ID</label>
                       <input
                         type="email"
                         name="email"
-                        className={`form-control rounded-3 shadow-sm bg-light ${errors.email ? 'border-danger' : 'border-0'}`}
+                        className={`form-control rounded-3 shadow-sm bg-light`}
                         value={formData.email}
                         onChange={handleChange}
                       />
@@ -245,7 +244,7 @@ export default function ContactUs() {
                       <input
                         type="text"
                         name="phoneNumber"
-                        className={`form-control rounded-3 shadow-sm bg-light ${errors.phoneNumber ? 'border-danger' : 'border-0'}`}
+                        className={`form-control rounded-3 shadow-sm bg-light ${errors.phoneNumber}`}
                         value={formData.phoneNumber}
                         onChange={handleChange}
                       />
@@ -270,7 +269,7 @@ export default function ContactUs() {
                     <label className="form-label">Your Query<span style={{ color: 'red' }}>*</span></label>
                     <textarea
                       name="query"
-                      className={`form-control rounded-3 shadow-sm bg-light ${errors.query ? 'border-danger' : 'border-0'}`}
+                      className={`form-control rounded-3 shadow-sm bg-light ${errors.query}`}
                       rows={5}
                       value={formData.query}
                       onChange={handleChange}
