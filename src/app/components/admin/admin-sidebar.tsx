@@ -123,6 +123,13 @@ export default function AdminSidebar() {
                                         My Bookings
                                     </Link>
                                 </li> */}
+                                   <li>
+                                    <Link href="/dashboard-user" className={`${current === '/dashboard-user' ? 'active' : ''}`}>
+                                        <BsJournalCheck className="me-2" />
+                                        My Dashboard
+                                    </Link>
+                                </li>
+                                
                                 <li>
                                     <Link href="/bussiness-list" className={`${current === '/bussiness-list' ? 'active' : ''}`}>
                                         <BsUiRadiosGrid className="me-2" />
