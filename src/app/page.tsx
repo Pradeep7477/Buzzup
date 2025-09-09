@@ -1,7 +1,7 @@
 'use client';
 import React, { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
-
+import { useRouter } from 'next/navigation'; // For app directory
 import NavbarLight from './components/navbar/navbar-light';
 import Couponsoffers from './components/coupons-offers';
 import UpcomingEvents from './components/upcoming-events';
@@ -21,7 +21,6 @@ import { MapProvider } from '@/google-maps/map-provider';
 import { MapComponent } from '@/google-maps/component/map';
 import { FaUtensils } from 'react-icons/fa6';
 import Image from 'next/image';
-
 interface MarkerType {
     id: string;
     position: {
@@ -36,7 +35,7 @@ interface MarkerType {
     reviewsCount: number;
 }
 export default function HomePage() {
-
+    const router = useRouter();
     const [trendingStores, setTrendingStores] = useState<any[]>([]);
     const [trendingCoupons, setTrendingCoupons] = useState<any[]>([]);
     const [trendingEvents, setTrendingEvents] = useState<any[]>([]);
@@ -170,6 +169,39 @@ export default function HomePage() {
         console.log(event)
     }
 
+    debugger
+    const [query, setQuery] = useState("");
+    // Default suggestions when input is empty
+    // const [activeCategory, setActiveCategory] = useState<keyof typeof relatedSuggestions | "">("");
+
+
+    const defaultSuggestions = ["Bar", "Pub", "Liquor Store"] as const;;
+
+    // This defines related suggestions with fixed keys
+    const relatedSuggestions = {
+        Bar: ["Cocktail Bar", "Sports Bar", "Happy Hour", "Barbecue Night"],
+        Pub: ["Pub Crawl", "Live Music Pub", "Craft Beer Pub", "Local Pub"],
+        "Liquor Store": ["Wine Shop", "Spirits", "Whiskey Store", "Craft Distillery"],
+    } as const; // as const to make keys readonly and types literal
+    type Category = keyof typeof relatedSuggestions; // 'Bar' | 'Pub' | 'Liquor Store'
+
+    const [activeCategory, setActiveCategory] = useState<Category | "">("");
+
+    const allSuggestions = ["Bar", "Club", "DJ Night", "Pub", "Lounge", "Brewery", "Liquor Store", "Wine Tasting"];
+
+    // Filter suggestions based on query, but if empty, use default suggestions
+    // Decide what suggestions to show
+    const filteredSuggestions = query
+        ? allSuggestions.filter(item =>
+            item.toLowerCase().includes(query.toLowerCase())
+        )
+        : activeCategory && relatedSuggestions[activeCategory]
+            ? relatedSuggestions[activeCategory]
+            : defaultSuggestions;
+    const handleSuggestionSearch = () => {
+        // if (!mounted) return; // ensure mounted before using router
+        router.push(`/components/advance-search?q=${encodeURIComponent(query)}`);
+    };
     return (
         <>
             < AgeModal />
@@ -216,19 +248,50 @@ export default function HomePage() {
                                                 className="form-control fs-6 fw-medium border-0"
                                                 placeholder={`${baseText}${currentText}`}
                                                 aria-label="Search for venues and drinks"
+                                                value={query}
+                                                onChange={(e) => {
+                                                    setQuery(e.target.value);
+                                                    setActiveCategory(""); // Reset category on typing
+                                                }}
                                             />
-                                            {/* <div className="position-absolute top-50 end-0 translate-middle-y d-md-block d-none">
-                                                <span className="badge badge-xs badge-primary rounded-pill">22k listing found</span>
-                                            </div> */}
+
+                                            <div className="suggestions position-absolute bg-transparent  rounded shadow-sm mt-1 w-100">
+                                                {/* {filteredSuggestions.length > 0 ? ( */}
+                                                <div className="d-flex flex-wrap p-2">
+                                                    {filteredSuggestions.map((item, index) => (
+
+                                                        <div key={index} className="singleItem">
+                                                            <button
+                                                                className="badge badge-transparent rounded-pill  btn-outline-secondary d-flex align-items-center m-2"
+                                                                onClick={() => {
+                                                                    setQuery(item);
+                                                                    setActiveCategory("");
+                                                                }}
+                                                            >
+
+                                                                <span className="me-2">
+
+                                                                    {item}
+                                                                </span>
+                                                            </button>
+                                                        </div>
+                                                    ))}
+
+
+                                                </div>
+
+                                            </div>
+
                                         </div>
                                     </div>
                                     <div className="col-xl-2 col-lg-3 col-md-4 col-sm-12">
                                         <div className="form-group">
-                                            <button type="button" className="btn btn-primary full-width fw-medium rounded-pill">
+                                            <button type="button" className="btn btn-primary full-width fw-medium rounded-pill" onClick={handleSuggestionSearch}>
                                                 <BsSearch className="me-2" />Search
                                             </button>
                                         </div>
                                     </div>
+
                                 </div>
                             </div>
                         </div>
@@ -239,11 +302,7 @@ export default function HomePage() {
                         <BsMouse className="" />
                     </Link>
                 </div>
-                <div className="mousedrop z-1">
-                    <Link href="#mains" className="mousewheel center">
-                        <BsMouse className="" />
-                    </Link>
-                </div>
+
 
 
             </div>

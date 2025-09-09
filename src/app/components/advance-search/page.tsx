@@ -20,6 +20,7 @@ import formatSlug from '@/lib/format-slug';
 import { MapComponent } from '@/google-maps/component/map';
 import { CreateFavourite, GetfavouriteListByUserId } from '@/app/services/admin-services';
 import { useRouter } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 interface ListData {
   id: string;
   name: string;
@@ -90,6 +91,8 @@ export default function SortingListing() {
   const [userDetails, setUserDetails] = useState<any>(null);
   const [favourites, setFavourites] = useState<string[]>([]);
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const query = searchParams.get('q'); // Get the 'q' parameter
 
   const [filters, setFilters] = useState<FilterState>({
     pageNumber: 1
