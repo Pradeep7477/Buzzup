@@ -15,6 +15,7 @@ import formatSlug from '@/lib/format-slug';
 import { useRouter } from 'next/navigation';
 // import { GetfavouriteListByUserId, CreateFavourite } from '../services/endUser-services';
 import { GetfavouriteListByUserId, CreateFavourite } from '../services/admin-services';
+import SweetAlertService from '../services/SweetAlertService';
 
 interface Business {
     id: string;
@@ -166,11 +167,22 @@ export default function TrendingStoreList({ stores }: { stores: Business[] }) {
 
             await CreateFavourite(payload);
 
-            setFavourites((prev) =>
-                currentlyFav ? prev.filter((id) => id !== storeId) : [...prev, storeId]
-            );
+            let updatedList;
+            if (currentlyFav) {
+                updatedList = favourites.filter((id) => id !== storeId);
+            } else {
+                updatedList = [...favourites, storeId];
+            }
+
+            setFavourites(updatedList);
+            localStorage.setItem("Favourites", JSON.stringify(updatedList));
+
+            window.dispatchEvent(new StorageEvent("storage", {
+                key: "Favourites",
+                newValue: JSON.stringify(updatedList),
+            }));
         } catch (error) {
-            console.error('Error updating favourite:', error);
+            console.error("Error updating favourite:", error);
         }
     };
 
@@ -178,14 +190,30 @@ export default function TrendingStoreList({ stores }: { stores: Business[] }) {
     const isCompared = (id: string) => compareStores.includes(id);
 
     const handleCompare = (storeId: string) => {
+        if (!userDetails) {
+            router.push('/login');
+            return;
+        }
+
         let updatedList;
+
         if (isCompared(storeId)) {
             updatedList = compareStores.filter((id) => id !== storeId);
         } else {
+            if (compareStores.length >= 4) {
+                SweetAlertService.warning({ message: "You can only compare up to 4 stores." });
+                return;
+            }
             updatedList = [...compareStores, storeId];
         }
+
         setCompareStores(updatedList);
         localStorage.setItem("CompareStores", JSON.stringify(updatedList));
+
+        window.dispatchEvent(new StorageEvent("storage", {
+            key: "CompareStores",
+            newValue: JSON.stringify(updatedList)
+        }));
     };
 
     return (
@@ -256,8 +284,6 @@ export default function TrendingStoreList({ stores }: { stores: Business[] }) {
                                             </Link>
                                             <div className="position-absolute end-0 bottom-0 me-3 mb-3 z-2 flex gap-2">
                                                 <div className="row gap-2">
-
-                                                    {/* 🔹 Compare Store Button */}
                                                     <button
                                                         onClick={() => handleCompare(store.id)}
                                                         className="bookmarkList bg-transparent border-0"
@@ -275,10 +301,11 @@ export default function TrendingStoreList({ stores }: { stores: Business[] }) {
                                                     <Tooltip
                                                         id="compare-tooltip"
                                                         place="top"
-                                                        className="!bg-gray-900 !text-white px-3 py-2 rounded-md text-sm shadow-md"
+                                                        className="!bg-gray-900 !text-white px-3 py-1 rounded-md text-sm shadow-md"
+                                                        style={{ whiteSpace: "nowrap", maxWidth: "none" }}
                                                     />
 
-                                                    {/* 🔹 Favourite Button */}
+
                                                     <button
                                                         onClick={() => handleFavourite(store.id)}
                                                         className="bookmarkList bg-transparent border-0"
@@ -296,7 +323,8 @@ export default function TrendingStoreList({ stores }: { stores: Business[] }) {
                                                     <Tooltip
                                                         id="favorite-tooltip"
                                                         place="top"
-                                                        className="!bg-gray-900 !text-white px-3 py-2 rounded-md text-sm shadow-md"
+                                                        className="!bg-gray-900 !text-white px-3 py-1 rounded-md text-sm shadow-md"
+                                                        style={{ whiteSpace: "nowrap", maxWidth: "none" }}
                                                     />
                                                 </div>
                                             </div>

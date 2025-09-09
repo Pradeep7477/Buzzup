@@ -78,163 +78,172 @@ export default function BusinessComparison() {
 }
 
 function BusinessComparisonContent() {
-  const [businessList, setBusinessList] = useState<Business[]>([]);
-  const [comparisonData, setComparisonData] = useState<Business[]>([]);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+const [businessList, setBusinessList] = useState<Business[]>([]);
+const [comparisonData, setComparisonData] = useState<Business[]>([]);
+const [compareStores, setCompareStores] = useState<string[]>([]);
+const [isModalOpen, setIsModalOpen] = useState(false);
+const [loading, setLoading] = useState(true);
+const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    const fetchComparisonStores = async () => {
-      try {
-        const storedCompare = localStorage.getItem('CompareStores');
-        if (!storedCompare) {
-          setError('No stores in comparison.');
-          setLoading(false);
-          return;
-        }
-        const storeIds: string[] = JSON.parse(storedCompare);
-        if (storeIds.length === 0) {
-          setError('No stores in comparison.');
-          setLoading(false);
-          return;
-        }
-        setLoading(true);
-        const response = await endUserServices.compareBusiness(storeIds);
-        setComparisonData(response.data || []);
-      } catch (err) {
-        console.error('Error fetching comparison stores:', err);
-        setError('Failed to load comparison data.');
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchComparisonStores();
-  }, []);
+// ----- Central Compare Handler -----
+const updateCompareStores = async (updatedList: string[]) => {
+  if (updatedList.length === 0) {
+    localStorage.removeItem("CompareStores");
+    setCompareStores([]);
+    setComparisonData([]);
+    setError("No stores in comparison.");
+  } else {
+    localStorage.setItem("CompareStores", JSON.stringify(updatedList));
+    setCompareStores(updatedList);
+    setError(null);
 
-  useEffect(() => {
-    const fetchBusinessList = async () => {
-      try {
-        const response = await endUserServices.getAllPublishBusinessList();
-        setBusinessList(response.data || []);
-      } catch (err) {
-        console.error('Error fetching business list:', err);
-      }
-    };
-    fetchBusinessList();
-  }, []);
-
-  const handleRemoveStore = (id: string) => {
-    let storeIds: string[] = JSON.parse(localStorage.getItem('CompareStores') || '[]');
-    storeIds = storeIds.filter((sid) => sid !== id);
-    localStorage.setItem('CompareStores', JSON.stringify(storeIds));
-    setComparisonData((prev) => prev.filter((b) => b.id !== id));
-  };
-
-  const handleSelectStore = async (selectedId: string) => {
-    let storeIds: string[] = JSON.parse(localStorage.getItem('CompareStores') || '[]');
-    if (storeIds.includes(selectedId)) {
-      SweetAlertService.warning({ message: "Store already in comparison" });
-      return;
-    }
-    if (storeIds.length >= 4) {
-      SweetAlertService.warning({ message: "You can only compare 4 stores!" });
-      return;
-    }
-    storeIds.push(selectedId);
-    localStorage.setItem('CompareStores', JSON.stringify(storeIds));
+    // Fetch comparison data for updated list
     try {
       setLoading(true);
-      const response = await endUserServices.compareBusiness(storeIds);
+      const response = await endUserServices.compareBusiness(updatedList);
       setComparisonData(response.data || []);
     } catch (err) {
-      SweetAlertService.error('Failed to add store');
+      console.error("Failed to fetch comparison data:", err);
+      SweetAlertService.error("Failed to load comparison data.");
     } finally {
       setLoading(false);
-      setIsModalOpen(false);
+    }
+  }
+
+  window.dispatchEvent(
+    new StorageEvent("storage", {
+      key: "CompareStores",
+      newValue: updatedList.length > 0 ? JSON.stringify(updatedList) : null,
+    })
+  );
+};
+
+// ----- Initial Fetch of Comparison Stores -----
+useEffect(() => {
+  const fetchComparisonStores = async () => {
+    const storedCompare = localStorage.getItem("CompareStores");
+    if (!storedCompare) {
+      setError("No stores in comparison.");
+      setLoading(false);
+      return;
+    }
+
+    const storeIds: string[] = JSON.parse(storedCompare);
+    if (storeIds.length === 0) {
+      setError("No stores in comparison.");
+      setLoading(false);
+      return;
+    }
+
+    setCompareStores(storeIds);
+    await updateCompareStores(storeIds);
+  };
+
+  fetchComparisonStores();
+}, []);
+
+// ----- Fetch All Businesses -----
+useEffect(() => {
+  const fetchBusinessList = async () => {
+    try {
+      const response = await endUserServices.getAllPublishBusinessList();
+      setBusinessList(response.data || []);
+    } catch (err) {
+      console.error("Error fetching business list:", err);
     }
   };
 
-  // ✅ Render stars for rating
-  const renderStars = (rating: number) => {
-    const stars = [];
-    const fullStars = Math.floor(rating);
-    const hasHalfStar = rating % 1 !== 0;
+  fetchBusinessList();
+}, []);
 
-    for (let i = 0; i < fullStars; i++) {
-      stars.push(<BsStarFill key={i} className="text-warning" />);
-    }
 
-    if (hasHalfStar) {
-      stars.push(<BsStarHalf key="half" className="text-warning" />);
-    }
+// ----- Explicit Remove -----
+const handleRemoveStore = (id: string) => {
+  const updatedList = compareStores.filter((sid) => sid !== id);
+  updateCompareStores(updatedList);
+};
 
-    const emptyStars = 5 - Math.ceil(rating);
-    for (let i = 0; i < emptyStars; i++) {
-      stars.push(<BsStar key={`empty-${i}`} className="text-muted" />);
-    }
+// ----- Explicit Add (with modal) -----
+const handleSelectStore = (selectedId: string) => {
+  if (compareStores.includes(selectedId)) {
+    SweetAlertService.warning({ message: "Store already in comparison" });
+    return;
+  }
 
-    return stars;
-  };
+  if (compareStores.length >= 4) {
+    SweetAlertService.warning({ message: "You can only compare up to 4 stores!" });
+    return;
+  }
 
-  // ✅ Calculate equal column width based on number of stores
-  const getColumnWidth = () => {
-    const storeCount = comparisonData.length;
-    return `${100 / (storeCount + 1)}%`; // +1 for the field name column
-  };
+  const updatedList = [...compareStores, selectedId];
+  updateCompareStores(updatedList);
+  setIsModalOpen(false);
+};
 
-  const comparisonFields = [
-    { label: 'About', key: 'about' },
-    {
-      label: 'Address',
-      getValue: (b: Business) =>
-        b?.businessAddress
-          ? `${b.businessAddress.address}, ${b.businessAddress.city}, ${b.businessAddress.stateId} ${b.businessAddress.zipcode}`
-          : 'N/A',
-    },
-    {
-      label: 'Features',
-      getValue: (b: Business) => (b?.features ? b.features.map((f) => f.featureName).join(', ') : 'N/A'),
-    },
-    { label: 'Email', key: 'email' },
-    { label: 'Phone', key: 'mobileNumber' },
-    { label: 'Website', key: 'websiteURL' },
-    {
-      label: '24/7 Open',
-      getValue: (b: Business) => (
-        b.is24x7
-          ? <BsCheckLg className="text-success fs-5" />
-          : <BsXLg className="text-danger fs-5" />
-      )
-    },
-    { label: 'Email', key: 'email' },
-    { label: 'Phone', key: 'mobileNumber' },
-    { label: 'Website', key: 'websiteURL' },
-    {
-      label: '24/7 Open',
-      getValue: (b: Business) => b.is24x7,
-      isBoolean: true
-    },
-    {
-      label: 'Rating',
-      getValue: (b: Business) => ({ rating: b.averageRattings, users: b.noOfUsers }),
-      isRating: true
-    },
-    {
-      label: 'Coupons',
-      getValue: (b: Business) => (
-        b.isCoupon
-          ? <span className="badge bg-success">{b.businessCoupon.length} available</span>
-          : <span className="badge bg-secondary">No coupons</span>
+// ----- Render Stars -----
+const renderStars = (rating: number) => {
+  const stars = [];
+  const fullStars = Math.floor(rating);
+  const hasHalfStar = rating % 1 !== 0;
+
+  for (let i = 0; i < fullStars; i++) stars.push(<BsStarFill key={i} className="text-warning" />);
+  if (hasHalfStar) stars.push(<BsStarHalf key="half" className="text-warning" />);
+  const emptyStars = 5 - Math.ceil(rating);
+  for (let i = 0; i < emptyStars; i++) stars.push(<BsStar key={`empty-${i}`} className="text-muted" />);
+
+  return stars;
+};
+
+// ----- Column Width -----
+const getColumnWidth = () => {
+  const storeCount = Math.max(1, comparisonData.length);
+  return `${100 / (storeCount + 1)}%`; // +1 for field name column
+};
+
+// ----- Comparison Fields -----
+const comparisonFields = [
+  { label: "About", key: "about" },
+  {
+    label: "Address",
+    getValue: (b: Business) =>
+      b?.businessAddress
+        ? `${b.businessAddress.address}, ${b.businessAddress.city}, ${b.businessAddress.stateId} ${b.businessAddress.zipcode}`
+        : "N/A",
+  },
+  {
+    label: "Features",
+    getValue: (b: Business) => (b?.features ? b.features.map((f) => f.featureName).join(", ") : "N/A"),
+  },
+  { label: "Email", key: "email" },
+  { label: "Phone", key: "mobileNumber" },
+  { label: "Website", key: "websiteURL" },
+  {
+    label: "24/7 Open",
+    getValue: (b: Business) =>
+      b.is24x7 ? <BsCheckLg className="text-success fs-5" /> : <BsXLg className="text-danger fs-5" />,
+  },
+  {
+    label: "Rating",
+    getValue: (b: Business) => ({ rating: b.averageRattings, users: b.noOfUsers }),
+    isRating: true,
+  },
+  {
+    label: "Coupons",
+    getValue: (b: Business) =>
+      b.isCoupon && b.businessCoupon && b.businessCoupon.length > 0 ? (
+        <span className="badge bg-success">{b.businessCoupon.length} available</span>
+      ) : (
+        <span className="badge bg-secondary">No coupons</span>
       ),
-    },
-    {
-      label: 'Menu Available',
-      getValue: (b: Business) => b.menuItems && b.menuItems.length > 0,
-      isBoolean: true,
-      subText: (b: Business) => b.menuItems && b.menuItems.length > 0 ? `${b.menuItems.length} items` : 'No menu'
-    },
-  ];
+  },
+  {
+    label: "Menu Available",
+    getValue: (b: Business) => b.menuItems && b.menuItems.length > 0,
+    isBoolean: true,
+    subText: (b: Business) => (b.menuItems && b.menuItems.length > 0 ? `${b.menuItems.length} items` : "No menu"),
+  },
+];
+
 
   if (loading) {
     return (
@@ -246,11 +255,124 @@ function BusinessComparisonContent() {
     );
   }
 
-  if (error) {
+  if (error && comparisonData.length === 0) {
     return (
-      <div className="d-flex justify-content-center align-items-center vh-100">
-        <div className="alert alert-danger">{error}</div>
-      </div>
+      <>
+        <NavbarLight />
+        <section className="bg-cover position-relative" data-overlay="5">
+          <video
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+            }}
+            src="/img/Web-video chugcart.mp4"
+            autoPlay
+            loop
+            muted
+            playsInline
+          />
+          <div className="container">
+            <div className="row justify-content-center align-items-center">
+              <div className="col-xl-7 col-lg-9 col-md-12 col-sm-12">
+                <div className="position-relative text-center mb-5 pt-5 pt-lg-0">
+                  <h1 className="text-light mt-2 xl-heading">Store Comparison</h1>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section className="p-0">
+          <div className="container-fluid p-0">
+            <div className="user-dashboard-box bg-light">
+              <div className="dashCaption p-3 p-md-4 text-center">
+                <div className="alert alert-info">{error}</div>
+                <button
+                  className="btn btn-primary d-flex align-items-center gap-2 mx-auto"
+                  onClick={() => setIsModalOpen(true)}
+                >
+                  <BsPatchPlus />
+                  Add Stores to Compare
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Store Selection Modal */}
+        {isModalOpen && (
+          <div className="modal" style={{ display: "block", backgroundColor: "rgba(0,0,0,0.5)" }}>
+            <div className="modal-dialog modal-lg">
+              <div className="modal-content">
+                <div className="modal-header">
+                  <h5 className="modal-title">Select Stores to Compare</h5>
+                  <button
+                    type="button"
+                    className="btn-close"
+                    onClick={() => setIsModalOpen(false)}
+                  ></button>
+                </div>
+                <div className="modal-body">
+                  <div className="mb-3">
+                    <small className="text-muted">
+                      Select up to 4 stores to compare
+                    </small>
+                  </div>
+                  {businessList.length > 0 ? (
+                    <ul className="list-group">
+                      {businessList.map((business) => (
+                        <li
+                          key={business.id}
+                          className="list-group-item list-group-item-action d-flex align-items-center"
+                          onClick={() => handleSelectStore(business.id)}
+                          style={{ cursor: "pointer" }}
+                        >
+                          <img
+                            src={business.logoImageUrl || "/img/liquor_store.jpg"}
+                            alt={business.name}
+                            width={50}
+                            height={50}
+                            className="img-fluid rounded me-3"
+                            onError={(e) => {
+                              (e.target as HTMLImageElement).src = "/img/liquor_store.jpg";
+                            }}
+                          />
+                          <div className="flex-grow-1">
+                            <h6 className="mb-0">{business.name}</h6>
+                            {business.businessAddress && (
+                              <small className="text-muted">
+                                {business.businessAddress.address}, {business.businessAddress.city}
+                              </small>
+                            )}
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <div className="text-center py-4">
+                      <p>No stores available</p>
+                    </div>
+                  )}
+                </div>
+                <div className="modal-footer">
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={() => setIsModalOpen(false)}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <BackToTop />
+      </>
     );
   }
 
@@ -287,7 +409,7 @@ function BusinessComparisonContent() {
         <div className="container-fluid p-0">
           <div className="user-dashboard-box bg-light">
             <div className="dashCaption p-3 p-md-4">
-              {/* ✅ Header with Add Store Button */}
+              {/* Header with Add Store Button */}
               <div className="d-flex justify-content-between align-items-center mb-3">
                 <h4 className="mb-0">Store Comparison</h4>
                 {comparisonData.length < 4 && (
@@ -308,7 +430,7 @@ function BusinessComparisonContent() {
                       className="table align-middle"
                       style={{ border: "1px solid #dee2e6", tableLayout: "fixed" }}
                     >
-                      {/* ✅ Store Headers */}
+                      {/* Store Headers */}
                       <thead className="table-light">
                         <tr>
                           <th
@@ -348,7 +470,7 @@ function BusinessComparisonContent() {
                         </tr>
                       </thead>
 
-                      {/* ✅ Comparison Rows */}
+                      {/* Comparison Rows */}
                       <tbody>
                         {comparisonFields.map((field, fieldIndex) => (
                           <tr key={`row-${field.label}-${fieldIndex}`}>
@@ -401,7 +523,7 @@ function BusinessComparisonContent() {
         </div>
       </section>
 
-      {/* ✅ Store Selection Modal */}
+      {/* Store Selection Modal */}
       {isModalOpen && (
         <div className="modal" style={{ display: "block", backgroundColor: "rgba(0,0,0,0.5)" }}>
           <div className="modal-dialog modal-lg">
@@ -420,43 +542,43 @@ function BusinessComparisonContent() {
                     Currently comparing {comparisonData.length} of 4 stores
                   </small>
                 </div>
-                <ul className="list-group">
-                  {businessList
-                    .filter(business => !comparisonData.find(comp => comp.id === business.id))
-                    .map((business) => (
-                      <li
-                        key={business.id}
-                        className="list-group-item list-group-item-action d-flex align-items-center"
-                        onClick={() => handleSelectStore(business.id)}
-                        style={{ cursor: "pointer" }}
-                      >
-                        <img
-                          src={business.logoImageUrl || "/img/liquor_store.jpg"}
-                          alt={business.name}
-                          width={50}
-                          height={50}
-                          className="img-fluid rounded me-3"
-                          onError={(e) => {
-                            (e.target as HTMLImageElement).src = "/img/liquor_store.jpg";
-                          }}
-                        />
-                        <div className="flex-grow-1">
-                          <h6 className="mb-0">{business.name}</h6>
-                          {business.businessAddress && (
-                            <small className="text-muted">
-                              {business.businessAddress.address}, {business.businessAddress.city}
-                            </small>
-                          )}
-                          {/* <div className="d-flex gap-2 mt-1">
-                            <div className="d-flex align-items-center gap-1">
-                              {renderStars(business.averageRattings).slice(0, 5)}
-                              <small className="text-muted">({business.averageRattings})</small>
-                            </div>
-                          </div> */}
-                        </div>
-                      </li>
-                    ))}
-                </ul>
+                {businessList.filter(business => !comparisonData.find(comp => comp.id === business.id)).length > 0 ? (
+                  <ul className="list-group">
+                    {businessList
+                      .filter(business => !comparisonData.find(comp => comp.id === business.id))
+                      .map((business) => (
+                        <li
+                          key={business.id}
+                          className="list-group-item list-group-item-action d-flex align-items-center"
+                          onClick={() => handleSelectStore(business.id)}
+                          style={{ cursor: "pointer" }}
+                        >
+                          <img
+                            src={business.logoImageUrl || "/img/liquor_store.jpg"}
+                            alt={business.name}
+                            width={50}
+                            height={50}
+                            className="img-fluid rounded me-3"
+                            onError={(e) => {
+                              (e.target as HTMLImageElement).src = "/img/liquor_store.jpg";
+                            }}
+                          />
+                          <div className="flex-grow-1">
+                            <h6 className="mb-0">{business.name}</h6>
+                            {business.businessAddress && (
+                              <small className="text-muted">
+                                {business.businessAddress.address}, {business.businessAddress.city}
+                              </small>
+                            )}
+                          </div>
+                        </li>
+                      ))}
+                  </ul>
+                ) : (
+                  <div className="text-center py-4">
+                    <p>No more stores available to add</p>
+                  </div>
+                )}
               </div>
               <div className="modal-footer">
                 <button

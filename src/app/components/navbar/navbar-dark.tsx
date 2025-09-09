@@ -2,13 +2,14 @@
 import React, { useState, useEffect } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 
-import { BsPersonCircle, BsBasket2, BsSearch, BsGeoAlt, BsSpeedometer, BsPersonLinesFill, BsJournalCheck, BsUiRadiosGrid, BsBookmarkStar, BsChatDots, BsYelp, BsWallet, BsPatchPlus, BsBoxArrowInRight, BsPersonPlus, BsQuestionCircle, BsShieldCheck, BsPersonVcard, BsCalendar2Check, BsPersonCheck, BsBlockquoteLeft, BsEnvelopeCheck, BsCoin, BsPatchQuestion, BsHourglassTop, BsInfoCircle, BsXOctagon, BsGear, BsGeoAltFill, BsX, BsBoxArrowRight, BsSuitHeart, } from "react-icons/bs";
+import { BsPersonCircle, BsBasket2, BsSearch, BsGeoAlt, BsSpeedometer, BsPersonLinesFill, BsJournalCheck, BsUiRadiosGrid, BsBookmarkStar, BsChatDots, BsYelp, BsWallet, BsPatchPlus, BsBoxArrowInRight, BsPersonPlus, BsQuestionCircle, BsShieldCheck, BsPersonVcard, BsCalendar2Check, BsPersonCheck, BsBlockquoteLeft, BsEnvelopeCheck, BsCoin, BsPatchQuestion, BsHourglassTop, BsInfoCircle, BsXOctagon, BsGear, BsGeoAltFill, BsX, BsBoxArrowRight, BsSuitHeart, BsSuitHeartFill, } from "react-icons/bs";
 import { FiX } from 'react-icons/fi';
 import { BiGitCompare, BiSolidShoppingBagAlt } from 'react-icons/bi'
 import Link from 'next/link';
 import Image from 'next/image';
 import { useLocation } from '@/app/getLocation';
 import { FaSortDown } from 'react-icons/fa6';
+import SweetAlertService from '@/app/services/SweetAlertService';
 
 export default function NavbarDark() {
     const [scroll, setScroll] = useState(false);
@@ -17,22 +18,40 @@ export default function NavbarDark() {
     const [toggle, setIsToggle] = useState(false);
 
     const router = useRouter();
+    const [favourites, setFavourites] = useState<string[]>([]);
     const [userDetails, setUserDetails] = useState<any>(null);
-    const [compareStores, setCompareStores] = useState<string[]>([]); // 🔹 NEW
+    const [compareStores, setCompareStores] = useState<string[]>([]);
+
 
     useEffect(() => {
         const storedDetails = localStorage.getItem("UserDetails");
-        if (storedDetails) {
-            setUserDetails(JSON.parse(storedDetails));
-        }
+        if (storedDetails) setUserDetails(JSON.parse(storedDetails));
 
-        // 🔹 Load compare list from localStorage
         const storedCompare = localStorage.getItem("CompareStores");
-        if (storedCompare) {
-            setCompareStores(JSON.parse(storedCompare));
-        }
+        if (storedCompare) setCompareStores(JSON.parse(storedCompare));
+
+        const storedFav = localStorage.getItem("Favourites");
+        if (storedFav) setFavourites(JSON.parse(storedFav));
+
+        const handleStorageChange = (e: StorageEvent) => {
+            if (e.key === "CompareStores") {
+                setCompareStores(e.newValue ? JSON.parse(e.newValue) : []);
+            }
+            if (e.key === "Favourites") {
+                setFavourites(e.newValue ? JSON.parse(e.newValue) : []);
+            }
+            if (e.key === "UserDetails") {
+                setUserDetails(e.newValue ? JSON.parse(e.newValue) : null);
+            }
+        };
+        window.addEventListener("storage", handleStorageChange);
+
+        return () => {
+            window.removeEventListener("storage", handleStorageChange);
+        };
     }, []);
 
+    // Wishlist
     const handleWishlistClick = (e: React.MouseEvent) => {
         e.preventDefault();
         if (userDetails) {
@@ -42,15 +61,18 @@ export default function NavbarDark() {
         }
     };
 
-    // 🔹 Compare handler
+    // Compare
     const handleCompareClick = (e: React.MouseEvent) => {
         e.preventDefault();
-        if (userDetails) {
-            router.push("/comparison-store");
-        } else {
+        if (!userDetails) {
             router.push("/login");
+            return;
         }
-
+        if (compareStores.length === 0) {
+            SweetAlertService.info({ message: "Please add stores to compare first." });
+            return;
+        }
+        router.push("/comparison-store");
     };
 
     const handleLogout = () => {
@@ -304,17 +326,25 @@ export default function NavbarDark() {
                                     </li>
                                 )}
 
-                                {/* Wishlist */}
                                 <li>
                                     <a href="#" className="cart-content" onClick={handleWishlistClick}>
-                                        <BsSuitHeart />
+                                        {favourites.length > 0 ? (
+                                            <BsSuitHeartFill className="text-danger" />
+                                        ) : (
+                                            <BsSuitHeart />
+                                        )}
+                                        {favourites.length > 0 && (
+                                            <span className="head-cart-counter">{favourites.length}</span>
+                                        )}
                                     </a>
                                 </li>
-
-                                {/* 🔹 Compare Stores */}
                                 <li>
                                     <a href="#" className="cart-content" onClick={handleCompareClick}>
-                                        <BiGitCompare />
+                                        {compareStores.length > 0 ? (
+                                            <BiGitCompare className="text-primary" />
+                                        ) : (
+                                            <BiGitCompare />
+                                        )}
                                         {compareStores.length > 0 && (
                                             <span className="head-cart-counter">{compareStores.length}</span>
                                         )}
