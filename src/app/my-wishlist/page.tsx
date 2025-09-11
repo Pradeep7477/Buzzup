@@ -73,12 +73,14 @@ export default function WishlistPage() {
                 businessId: storeId,
                 isFav: false,
             };
-
             await CreateFavourite(payload);
-
-            setFavouritesData((prev) =>
-                prev.filter((fav) => fav.businessId !== storeId)
-            );
+            const updatedList = favouritesData.filter((fav) => fav.businessId !== storeId);
+            setFavouritesData(updatedList);
+            localStorage.setItem("Favourites", JSON.stringify(updatedList.map(f => f.businessId)));
+            window.dispatchEvent(new StorageEvent("storage", {
+                key: "Favourites",
+                newValue: JSON.stringify(updatedList.map(f => f.businessId)),
+            }));
         } catch (error) {
             console.error("Error removing favourite:", error);
         }
@@ -90,7 +92,6 @@ export default function WishlistPage() {
 
     return (
         <>
-            {/* <NavbarLight /> */}
             <NavbarDark />
 
             <section className="bg-light py-5">
@@ -119,7 +120,8 @@ export default function WishlistPage() {
                                             {/* Left Image */}
                                             <div className="col-md-4">
                                                 <div className="listThumb overflow-hidden position-relative h-100">
-                                                    <Link
+                                                    <Link href={getUrl(item.businessName)} className="d-block"><Image src={item.businessLogoUrl} width={0} height={0} sizes='100vw' style={{ width: '100%', height: '100%' }} className="img-fluid list-thumb object-fit" alt="Listing Img" /></Link>
+                                                    {/* <Link
                                                         href={getUrl(item.businessName)}
                                                         className="d-block h-100"
                                                     >
@@ -136,7 +138,7 @@ export default function WishlistPage() {
                                                             className="img-fluid"
                                                             alt={item.businessName}
                                                         />
-                                                    </Link>
+                                                    </Link> */}
                                                 </div>
                                             </div>
 
