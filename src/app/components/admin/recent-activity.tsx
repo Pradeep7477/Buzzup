@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { BsCheckCircle, BsHeart, BsStar } from 'react-icons/bs'
 
-import { getReview } from '@/app/services/admin-services'
+import { GetReviewListCurntUserBusiness } from '@/app/services/business-services' 
 import formatSlug from '@/lib/format-slug'
 
 interface Review {
@@ -19,12 +19,12 @@ interface Review {
 
 export default function RecentActivity() {
     const [reviews, setReviews] = useState<Review[]>([])
-    const businessId = '68820614b83b9a5dc1c4ee67' // Replace with dynamic ID as needed
+    // const businessId = '68820614b83b9a5dc1c4ee67' // Replace with dynamic ID as needed
 
     useEffect(() => {
         const fetchData = async () => {
             try {
-                const data = await getReview(businessId)
+                const data = await GetReviewListCurntUserBusiness()
                 setReviews(data?.data || [])
             } catch (error) {
                 console.error('Failed to fetch reviews', error)
@@ -32,7 +32,7 @@ export default function RecentActivity() {
         }
 
         fetchData()
-    }, [businessId])
+    }, [])
 
     const getRatingClass = (rating: number) => {
         if (rating >= 4) return 'ratting high'

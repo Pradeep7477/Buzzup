@@ -232,7 +232,7 @@ export default function NavbarLight() {
                                             <ul className="nav-dropdown nav-submenu">
                                                 <li><Link href="/login" className='d-flex'><BsBoxArrowInRight className="me-1 align-self-center" />User Login</Link></li>
                                                 <li><Link href="/register" className='d-flex'><BsPersonPlus className="me-1 align-self-center" />Signup Page</Link></li>
-                                                <li><Link href="/forgot-password" className='d-flex'><BsQuestionCircle className="me-1 align-self-center" />Forget Password</Link></li>
+                                                <li><Link href="/forgot-password" className='d-flex'><BsQuestionCircle className="me-1 align-self-center" />Forgot Password</Link></li>
                                                 <li><Link href="/two-factor-auth" className='d-flex'><BsShieldCheck className="me-1 align-self-center" />Two Step verification</Link></li>
                                             </ul>
                                         </li>

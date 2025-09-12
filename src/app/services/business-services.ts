@@ -46,14 +46,20 @@ const GetDashboardStats = async () => {
   return response.data;
 }
 
+const GetReviewListCurntUserBusiness = async () => {
+  const response = await axiosInstance.get(`DashBoard/GetReviewListCurntUserBusiness`);
+  return response.data;
+}
+
 // Export all functions in one line
 export {
-  getBusinessById,
+  getBusinessById, 
 
   GetMatchingBusinessList,
   GetAllActiveCouponCount,
   GetRecentCreateUserCount,
   GetAllActiveEventCount,
   GetAllActiveBusinessCount,
-  GetDashboardStats
+  GetDashboardStats,
+  GetReviewListCurntUserBusiness
 };

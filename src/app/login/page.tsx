@@ -183,7 +183,7 @@ export default function Login() {
                               </div>
                             </div>
                             <div className="modal-flex-last">
-                              <Link href="/forgot-password" className="text-primary fw-medium">Forget Password?</Link>
+                              <Link href="/forgot-password" className="text-primary fw-medium">Forgot Password?</Link>
                             </div>
                           </div>
                           <div className="form-group mb-4">

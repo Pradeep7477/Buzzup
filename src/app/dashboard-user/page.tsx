@@ -62,14 +62,15 @@ export default function Dashboarduser() {
         fetchStats();
     }, []);
 
-    const counters: Counter[] = [
+    const counters: (Counter & { roleName?: string[] })[] = [
         {
             icon: FaStore,
             iconStyle: 'text-primary',
             number: stats.activeBusinessCount,
             symbol: '',
             title: 'Active Businesses',
-            bg: 'bg-primary-opacity'
+            bg: 'bg-primary-opacity',
+            roleName: ['Admin', 'BusinessOwner']
         },
         {
             icon: FaCalendarCheck,
@@ -77,23 +78,26 @@ export default function Dashboarduser() {
             number: stats.activeEventCount,
             symbol: '',
             title: 'Active Events',
-            bg: 'bg-success-opacity'
+            bg: 'bg-success-opacity',
+            roleName: ['Admin', 'BusinessOwner']
         },
-        // {
-        //     icon: FaUserAlt,
-        //     iconStyle: 'text-warning',
-        //     number: stats.recentUserCount,
-        //     symbol: '',
-        //     title: 'Recent Users',
-        //     bg: 'bg-warning-opacity'
-        // },
+        {
+            icon: FaUserAlt,
+            iconStyle: 'text-warning',
+            number: stats.recentUserCount,
+            symbol: '',
+            title: 'Recent Users',
+            bg: 'bg-warning-opacity',
+            roleName: ['Admin']
+        },
         // {
         //     icon: FaTicketAlt,
         //     iconStyle: 'text-danger',
         //     number: stats.activeCouponCount,
         //     symbol: '',
         //     title: 'Active Coupons',
-        //     bg: 'bg-danger-opacity'
+        //     bg: 'bg-danger-opacity',
+        //     roleName: ['Admin']
         // },
 
         {
@@ -103,6 +107,7 @@ export default function Dashboarduser() {
             symbol: "",
             title: "Total Favorites",
             bg: "bg-danger-opacity",
+            roleName: ['Admin', 'BusinessOwner']
         },
         {
             icon: FaStar,
@@ -111,6 +116,7 @@ export default function Dashboarduser() {
             symbol: "",
             title: "Total Ratings",
             bg: "bg-warning-opacity",
+            roleName: ['BusinessOwner']
         },
     ];
 
@@ -130,40 +136,54 @@ export default function Dashboarduser() {
                                 <div className="dashCaption p-xl-5 p-3 p-md-4">
 
                                     <div className="row align-items-start g-4 mb-lg-5 mb-4">
-                                        {counters.map((item, index) => {
-                                            const Icon = item.icon;
-                                            return (
-                                                <div className="col-xl-3 col-lg-6 col-md-6 col-sm-6" key={index}>
-                                                    <div className="card rounded-3 position-relative p-4">
-                                                        <div className={`position-absolute w-30 h-100 start-0 top-0 rounded-end-pill ${item.bg}`}>
-                                                            <div className="position-absolute top-50 start-50 translate-middle">
-                                                                <Icon className={`fs-1 ${item.iconStyle}`} />
+                                        {counters
+                                            .filter(
+                                                (item) =>
+                                                    !item.roleName || item.roleName.includes(userDetails?.roleName) // ✅ check role
+                                            )
+                                            .map((item, index) => {
+                                                const Icon = item.icon;
+                                                return (
+                                                    <div className="col-xl-3 col-lg-6 col-md-6 col-sm-6" key={index}>
+                                                        <div className="card rounded-3 position-relative p-4">
+                                                            <div
+                                                                className={`position-absolute w-30 h-100 start-0 top-0 rounded-end-pill ${item.bg}`}
+                                                            >
+                                                                <div className="position-absolute top-50 start-50 translate-middle">
+                                                                    <Icon className={`fs-1 ${item.iconStyle}`} />
+                                                                </div>
+                                                            </div>
+                                                            <div className="d-flex flex-column align-items-end justify-content-end ht-80">
+                                                                <h2 className="mb-0">
+                                                                    <CountUp className="ctr" end={item.number} />
+                                                                    {item.symbol}
+                                                                </h2>
+                                                                <p className="text-muted-2 fw-medium mb-0">{item.title}</p>
                                                             </div>
                                                         </div>
-                                                        <div className="d-flex flex-column align-items-end justify-content-end ht-80">
-                                                            <h2 className="mb-0"><CountUp className="ctr" end={item.number} />{item.symbol}</h2>
-                                                            <p className="text-muted-2 fw-medium mb-0">{item.title}</p>
-                                                        </div>
                                                     </div>
-                                                </div>
-                                            );
-                                        })}
+                                                );
+                                            })}
                                     </div>
 
-                                    <div className="row align-items-start g-4 mb-lg-5 mb-4">
-                                        <div className="col-xl-6 col-lg-6 col-md-12">
-                                            <div className="card rounded-3 shadow-sm">
-                                                <div className="card-header py-3 px-4">
-                                                    <h4 className="m-0">Recent Activities</h4>
+
+                                    {userDetails?.roleName === "BusinessOwner" && (
+                                        <div className="row align-items-start g-4 mb-lg-5 mb-4">
+                                            <div className="col-xl-6 col-lg-6 col-md-12">
+                                                <div className="card rounded-3 shadow-sm">
+                                                    <div className="card-header py-3 px-4">
+                                                        <h4 className="m-0">Recent Activities</h4>
+                                                    </div>
+                                                    <RecentActivity />
                                                 </div>
-                                                <RecentActivity />
                                             </div>
                                         </div>
-                                    </div>
+                                    )}
+
 
                                     <div className="row align-items-start g-4">
                                         <div className="col-xl-12 col-lg-12 col-md-12">
-                                            <p className="text-muted m-0">©Chugcart {new Date().getFullYear()} Design By Soluzione IT Services</p>
+                                            <p className="text-muted m-0">@BuzzUpp {new Date().getFullYear()} Design By Soluzione IT Services</p>
                                         </div>
                                     </div>
 
