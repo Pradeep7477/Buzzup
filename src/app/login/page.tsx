@@ -71,7 +71,7 @@ export default function Login() {
         router.push('/dashboard-my-profile');
       }
       if (usersDetails?.roleId == '6890735b300a1e50ba68cb5b') { //BusinessOwner
-        router.push('/bussiness-list');
+        router.push('/dashboard-user');
       }
       if (usersDetails?.roleId == '68907343300a1e50ba68cb59') { //Admin
 
