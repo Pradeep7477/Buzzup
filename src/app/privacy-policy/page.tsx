@@ -45,26 +45,26 @@ export default function PrivacyPolicy() {
                 <p><strong>Last updated on Aug 25, 2025</strong></p>
 
                 <h4 className="fs-4">Applicability and Scope</h4>
-                <p>Chugcart Private Limited and/or its affiliates (“Chugcart,” the “Company,” “we,” “us,” or “our”) respect your privacy and are committed to protecting it. This policy describes:</p>
+                <p>BuzzUpp Private Limited and/or its affiliates (“BuzzUpp,” the “Company,” “we,” “us,” or “our”) respect your privacy and are committed to protecting it. This policy describes:</p>
                 <ul>
-                  <li>The types of information that Chugcart may collect from you when you access or use its websites, applications, and related services (collectively referred to as “Services”); and</li>
+                  <li>The types of information that BuzzUpp may collect from you when you access or use its websites, applications, and related services (collectively referred to as “Services”); and</li>
                   <li>Our practices for collecting, using, maintaining, protecting, and disclosing that information.</li>
                 </ul>
-                <p>This policy applies only to information collected by Chugcart through its Services, including email, text, and other electronic communications sent through or in connection with the Services.</p>
-                <p>This policy does not cover data collected by third parties, such as bars, liquor stores, event organizers, or payment providers you interact with via Chugcart. We encourage you to review their respective privacy policies directly.</p>
-                <p>By accessing or using Chugcart’s Services and/or registering for an account, you agree to this Privacy Policy and consent to the collection, use, disclosure, and protection of your personal information as described here. If you do not agree, you should not use Chugcart’s Services.</p>
+                <p>This policy applies only to information collected by BuzzUpp through its Services, including email, text, and other electronic communications sent through or in connection with the Services.</p>
+                <p>This policy does not cover data collected by third parties, such as bars, liquor stores, event organizers, or payment providers you interact with via BuzzUpp. We encourage you to review their respective privacy policies directly.</p>
+                <p>By accessing or using BuzzUpp’s Services and/or registering for an account, you agree to this Privacy Policy and consent to the collection, use, disclosure, and protection of your personal information as described here. If you do not agree, you should not use BuzzUpp’s Services.</p>
                 <p>This policy may be updated from time to time, and continued use of our Services after such changes shall constitute acceptance of the revised policy.</p>
 
                 <h4 className="fs-4">Permissible Age</h4>
-                <p>By using the Services, you represent and warrant that you are at least 21 years of age (the legal drinking age in most jurisdictions where Chugcart operates). If you are below 21, you may not use Chugcart’s Services, including browsing liquor stores, coupons, or events. We reserve the right to verify age and suspend or delete accounts found in violation.</p>
+                <p>By using the Services, you represent and warrant that you are at least 21 years of age (the legal drinking age in most jurisdictions where BuzzUpp operates). If you are below 21, you may not use BuzzUpp’s Services, including browsing liquor stores, coupons, or events. We reserve the right to verify age and suspend or delete accounts found in violation.</p>
 
                 <h4 className="fs-4">Scope</h4>
-                <p>This Privacy Policy applies to all interactions with Chugcart’s Services, including:</p>
+                <p>This Privacy Policy applies to all interactions with BuzzUpp’s Services, including:</p>
                 <ul>
                   <li>End users browsing liquor, coupons, events, and stores</li>
                   <li>Businesses publishing listings, offers, or events</li>
                   <li>Event organizers hosting or promoting events</li>
-                  <li>Contractors, employees, and service providers engaged by Chugcart</li>
+                  <li>Contractors, employees, and service providers engaged by BuzzUpp</li>
                 </ul>
 
                 <h4 className="fs-4">Information We Collect</h4>
@@ -127,17 +127,17 @@ export default function PrivacyPolicy() {
                 </ul>
 
                 <h4 className="fs-4">Security</h4>
-                <p>We employ encryption, firewalls, and secure payment gateways. While we strive to protect your data, no online transmission is 100% secure. You use Chugcart at your own risk.</p>
+                <p>We employ encryption, firewalls, and secure payment gateways. While we strive to protect your data, no online transmission is 100% secure. You use BuzzUpp at your own risk.</p>
 
                 <h4 className="fs-4">Third-Party Links</h4>
-                <p>Our Services may contain links to third-party websites. Chugcart is not responsible for their practices or content. Please review third-party privacy policies before sharing personal information.</p>
+                <p>Our Services may contain links to third-party websites. BuzzUpp is not responsible for their practices or content. Please review third-party privacy policies before sharing personal information.</p>
 
                 <h4 className="fs-4">Changes to This Policy</h4>
                 <p>We may update this Privacy Policy periodically. Any material changes will be posted here with a revised “Last Updated” date.</p>
 
                 <h4 className="fs-4">Contact Us</h4>
                 <p>If you have questions about this Privacy Policy, you may contact us at:</p>
-                <p><strong>📧 Email:</strong> privacy@chugcart.com<br/>
+                <p><strong>📧 Email:</strong> privacy@BuzzUpp.com<br/>
                    <strong>📍 Address:</strong> Bhopal, India</p>
 
               </article>

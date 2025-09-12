@@ -95,7 +95,7 @@ export default function AboutUs() {
                                         <h2>Discover Our Mission & Passion</h2>
                                     </div>
                                     <p>
-                                        At Chug Cart, we’re more than just your average liquor store or bar — we're a lifestyle destination. Our mission is to bring people together over curated spirits, unforgettable vibes, and premium experiences. Whether you're sipping whiskey, mixing cocktails, or dancing through the night, we’re here to elevate every moment.
+                                        At BuzzUpp, we’re more than just your average liquor store or bar — we're a lifestyle destination. Our mission is to bring people together over curated spirits, unforgettable vibes, and premium experiences. Whether you're sipping whiskey, mixing cocktails, or dancing through the night, we’re here to elevate every moment.
                                     </p>
                                     <p>
                                         From exclusive liquor collections to electric club nights, we focus on quality, community, and creating memories that last. Our team works passionately to deliver top-tier service, a warm atmosphere, and a place where every night feels like a celebration. Raise your glass and join the movement!

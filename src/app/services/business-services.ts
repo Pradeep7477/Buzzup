@@ -21,12 +21,39 @@ export const getBusinessList = async (pageNumber: number = 1, pageSize: number =
 
 const GetMatchingBusinessList = async (id: number) => {
   const response = await axiosInstance.get(`/Business/GetMatchingBusinessList?businessTypeId=${id}`);
-    return response.data.data;
+  return response.data.data;
+}
+
+const GetAllActiveBusinessCount = async () => {
+  const response = await axiosInstance.get(`DashBoard/GetAllActiveBusinessCount`);
+  return response.data;
+}
+const GetAllActiveEventCount = async () => {
+  const response = await axiosInstance.get(`DashBoard/GetAllActiveEventCount`);
+  return response.data;
+}
+const GetRecentCreateUserCount = async () => {
+  const response = await axiosInstance.get(`DashBoard/GetRecentCreateUserCount`);
+  return response.data;
+}
+const GetAllActiveCouponCount = async () => {
+  const response = await axiosInstance.get(`DashBoard/GetAllActiveCouponCount`);
+  return response.data;
+}
+
+const GetDashboardStats = async () => {
+  const response = await axiosInstance.get(`DashBoard/GetDashboardStats`);
+  return response.data;
 }
 
 // Export all functions in one line
 export {
   getBusinessById,
-  
-  GetMatchingBusinessList
+
+  GetMatchingBusinessList,
+  GetAllActiveCouponCount,
+  GetRecentCreateUserCount,
+  GetAllActiveEventCount,
+  GetAllActiveBusinessCount,
+  GetDashboardStats
 };

@@ -34,7 +34,7 @@ export default function PartnerWithUs() {
           <source src="/img/Web-video chugcart.mp4" />
         </video>
         <div className="container text-center py-5">
-          <h1 className="display-4 fw-bold text-white">Partner with Chugcart</h1>
+          <h1 className="display-4 fw-bold text-white">Partner with BuzzUpp</h1>
           <p className="lead mb-4 text-white">
             Get trending updates on Liquor, Clubs & Events in your city.
           </p>
@@ -95,7 +95,7 @@ export default function PartnerWithUs() {
       {/* Why Partner Section */}
       <section className="py-5">
         <div className="container text-center">
-          <h2 className="fw-bold mb-5">Why Partner with Chugcart?</h2>
+          <h2 className="fw-bold mb-5">Why Partner with BuzzUpp?</h2>
           <div className="row g-4">
             <div className="col-md-4">
               <FaGlassCheers size={40} className="text-primary mb-3" />
@@ -131,17 +131,17 @@ export default function PartnerWithUs() {
               {
                 name: "Arjun Mehta",
                 role: "Owner - SkyHigh Bar, Mumbai",
-                text: "Chugcart helped us become the go-to party spot in Mumbai. The exposure boosted our sales and footfall by 70%.",
+                text: "BuzzUpp helped us become the go-to party spot in Mumbai. The exposure boosted our sales and footfall by 70%.",
               },
               {
                 name: "Ritika Sharma",
                 role: "Manager - LiquorLand, Delhi",
-                text: "Our liquor store gained massive visibility. Chugcart’s trending section got us thousands of new customers.",
+                text: "Our liquor store gained massive visibility. BuzzUpp’s trending section got us thousands of new customers.",
               },
               {
                 name: "Vivek Nair",
                 role: "Owner - Club Vibe, Bangalore",
-                text: "Thanks to Chugcart, our events are always house-full. The platform connects us directly to the party crowd.",
+                text: "Thanks to BuzzUpp, our events are always house-full. The platform connects us directly to the party crowd.",
               },
             ].map((story, i) => (
               <div className="col-md-4" key={i}>
@@ -165,7 +165,7 @@ export default function PartnerWithUs() {
           <div className="accordion" id="faqAccordion">
             {[
               {
-                q: "How do I register my business on Chugcart?",
+                q: "How do I register my business on BuzzUpp?",
                 a: "Click on 'Register Your Business', fill out your details, upload documents, and our team will verify you.",
               },
               {
@@ -174,7 +174,7 @@ export default function PartnerWithUs() {
               },
               {
                 q: "What types of businesses can join?",
-                a: "Bars, liquor stores, clubs, and event organizers are welcome on Chugcart.",
+                a: "Bars, liquor stores, clubs, and event organizers are welcome on BuzzUpp.",
               },
             ].map((faq, i) => (
               <div className="accordion-item" key={i}>

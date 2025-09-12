@@ -25,12 +25,12 @@ export default function Footer() {
                                     sizes='100vw' 
                                     style={{ width: '160px', height: 'auto' }} 
                                     className="img-fluid" 
-                                    alt="Chugcart Logo" 
+                                    alt="BuzzUpp Logo" 
                                 />
                             </div>
                             <div className="footerText">
                                 <p className='footerText'>
-                                    © {new Date().getFullYear()} Chugcart. All rights reserved.  
+                                    © {new Date().getFullYear()} BuzzUpp. All rights reserved.  
                                     <br />
                                     Developed with <FaHeart className="ms-1 text-danger"/> by 
                                     <Link href="https://www.solzit.com/" className="text-primary footerText"> Soluzione IT Services</Link>
@@ -74,7 +74,7 @@ export default function Footer() {
                     {/* Business */}
                     <div className="col-6 col-md-4 col-lg-3 col-xl-2">
                         <div className="footer-widget">
-                            <h4 className="widget-title">Chugcart Business</h4>
+                            <h4 className="widget-title">BuzzUpp Business</h4>
                             <ul className="footer-menu">
                                 {footerLink3.map((item, index) => (
                                     <li key={index}><Link href={item.href}>{item.label}</Link></li>
@@ -92,7 +92,7 @@ export default function Footer() {
                                 <div className="singleinfo">
                                     <div className="icons"><BsGeoAltFill /></div>
                                     <div className="caps">
-                                        <h5 className="title">Chugcart Pvt. Ltd.<br />Bhopal, India</h5>
+                                        <h5 className="title">BuzzUpp Pvt. Ltd.<br />Bhopal, India</h5>
                                         <p className="subs">Head Office</p>
                                     </div>
                                 </div>
@@ -108,7 +108,7 @@ export default function Footer() {
                                 <div className="singleinfo">
                                     <div className="icons"><i className="far fa-envelope"></i></div>
                                     <div className="caps">
-                                        <h5 className="title">support@chugcart.com</h5>
+                                        <h5 className="title">support@BuzzUpp.com</h5>
                                         <p className="subs">Customer Support</p>
                                     </div>
                                 </div>
