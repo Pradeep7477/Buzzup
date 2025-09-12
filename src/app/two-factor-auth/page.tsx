@@ -66,7 +66,7 @@ export default function TwoFactorAuth() {
                             </div>
                         </div>
                         <div className="authfooter">
-                            <div className="text-center"><p className="text-dark mb-0">Back to<Link href="/register" className="fw-medium text-primary">  Sign In</Link></p></div>
+                            <div className="text-center"><p className="text-dark mb-0">Back to<Link href="/login" className="fw-medium text-primary">  Sign In</Link></p></div>
                         </div>
                     </div>
                 </div>

@@ -109,7 +109,7 @@ export default function ForgotPassword() {
                                     <p className="text-dark mb-0">
                                         Back to
                                         <Link
-                                            href="/register"
+                                            href="/login"
                                             className="fw-medium text-primary ms-1"
                                         >
                                             Sign In
