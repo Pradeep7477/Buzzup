@@ -7,6 +7,7 @@ import AdminNavbar from '../components/navbar/admin-navbar';
 import AdminSidebar from '../components/admin/admin-sidebar';
 import RecentActivity from '../components/admin/recent-activity';
 import BackToTop from '../components/back-to-top';
+import RecentUser from '../components/admin/recent-User';
 
 interface Counter {
     icon: React.ElementType;
@@ -175,6 +176,19 @@ export default function Dashboarduser() {
                                                         <h4 className="m-0">Recent Activities</h4>
                                                     </div>
                                                     <RecentActivity />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    )}
+
+                                      {userDetails?.roleName === "Admin" && (
+                                        <div className="row align-items-start g-4 mb-lg-5 mb-4">
+                                            <div className="col-xl-6 col-lg-6 col-md-12">
+                                                <div className="card rounded-3 shadow-sm">
+                                                    <div className="card-header py-3 px-4">
+                                                        <h4 className="m-0">Recent Activities</h4>
+                                                    </div>
+                                                    <RecentUser />
                                                 </div>
                                             </div>
                                         </div>
