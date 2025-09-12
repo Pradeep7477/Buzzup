@@ -30,11 +30,11 @@ export default function FooterTop() {
             const res = await endUserServices.subscribeEmail(email);
 
             if (res.isSuccessful) {
-                setMessage({ type: "success", text: "Subscription successful. You will now receive updates from Chugcart." });
+                setMessage({ type: "success", text: "Subscription successful. You will now receive updates from BuzzUpp." });
                 setEmail("");
             } else {
                 if (res.messageDetail?.message_code === "4449") {
-                    setMessage({ type: "error", text: "This email is already subscribed to Chugcart updates." });
+                    setMessage({ type: "error", text: "This email is already subscribed to BuzzUpp updates." });
                 } else {
                     setMessage({ type: "error", text: "Something went wrong. Please try again later." });
                 }
@@ -55,7 +55,7 @@ export default function FooterTop() {
                 <div className="row align-items-center justify-content-between g-4">
                     <div className="col-xl-5 col-lg-5 col-md-5">
                         <div className="callsTitles">
-                            <h4 className="text-white mb-0 lh-base">Stay Updated with Chugcart</h4>
+                            <h4 className="text-white mb-0 lh-base">Stay Updated with BuzzUpp</h4>
                             <p className="text-white opacity-75 m-0">
                                 Subscribe to receive the latest news, offers, and notifications directly in your inbox.
                             </p>

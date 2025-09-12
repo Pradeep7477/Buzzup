@@ -43,7 +43,7 @@ export default function SingleSidebarTwo() {
         {
           icon: BsBrowserChrome,
           title:'Website',
-          desc:'www.Chugcart.co.in'  
+          desc:'www.BuzzUpp.co.in'  
         },
     ]
     const social = [

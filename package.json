@@ -1,7 +1,7 @@
 {
-  "name": "Chugcart",
+  "name": "BuzzUpp",
   "version": "1.0.0",
-  "description": "Chugcart - Next Ts Business Directory & Listing Template",
+  "description": "BuzzUpp - Next Ts Business Directory & Listing Template",
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",

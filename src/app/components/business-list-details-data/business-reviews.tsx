@@ -9,12 +9,13 @@ import { CreateReview, getReview } from '@/app/services/admin-services'
 import SweetAlertService from '@/app/services/SweetAlertService'
 import { generateSessionId, logActivity } from '@/utils/activityLogger'
 import { CreateUserActivityLog } from '@/app/services/endUser-services'
-
+import { useRouter } from 'next/navigation'
+// import { useRouter } from 'next/router';
 
 const Select = dynamic(() => import('react-select'), { ssr: false })
 
 export default function Reviews({ businessId }: { businessId: string }) {
-
+    const router = useRouter();
     const [reviews, setReviews] = useState<any[]>([]);
     const [email, setEmail] = useState('');
     const [title, setTitle] = useState('');
@@ -55,18 +56,22 @@ export default function Reviews({ businessId }: { businessId: string }) {
     };
 
     const handleSubmit = async () => {
+        if (!userDetails) {
+            // Redirect to login if user is not logged in
+            router.push('/login');
+            return;
+        }
+
         if (!description || !rating?.value) {
             SweetAlertService.info({ message: 'Please fill all required fields.' });
-            // alert('Please fill all required fields');
             return;
         }
 
         const reviewPayload = {
-            userId: userDetails?.id
-            , // Replace with logged-in user ID
+            userId: userDetails.id,
             businessId,
             description,
-            ratting: parseInt(rating.value),
+            ratting: parseInt(rating.value), // Note: "ratting" might be a typo for "rating"
         };
 
         try {
@@ -152,13 +157,13 @@ export default function Reviews({ businessId }: { businessId: string }) {
                                                             <div className="d-flex align-items-start justify-content-between gap-3 mb-2">
                                                                 <div className="reviewerInfo">
                                                                     <h6 className="mb-0">Business Owner</h6>
-                                                                    <p className="text-md mb-0"> 
+                                                                    <p className="text-md mb-0">
                                                                         Replied  {new Date(review?.getReviewReplyDto?.createdDate).toLocaleDateString("en-US", {
                                                                             year: "numeric",
                                                                             month: "short",
                                                                             day: "numeric",
                                                                         })}
-                                                                        </p>
+                                                                    </p>
                                                                 </div>
                                                             </div>
                                                             <div className="messageDescription">

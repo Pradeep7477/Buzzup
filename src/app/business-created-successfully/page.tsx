@@ -62,7 +62,7 @@ export default function SuccessPage() {
                                                 <li className="d-flex justify-content-between py-2">
                                                     <span className="headTitle">Platform</span>
                                                     <span className="headCaps fw-semibold text-primary">
-                                                        Chugcart
+                                                        BuzzUpp
                                                     </span>
                                                 </li>
                                             </ul>
@@ -74,7 +74,7 @@ export default function SuccessPage() {
                                         {/* Extra Note */}
                                         <p className="mt-4 small text-muted">
                                             Log in now to <strong>track your progress</strong>, manage your business,
-                                            and get discovered on <span className="fw-semibold">Chugcart</span>.
+                                            and get discovered on <span className="fw-semibold">BuzzUpp</span>.
                                         </p>
                                     </div>
                                 </div>

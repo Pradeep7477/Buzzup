@@ -23,7 +23,7 @@ export function createMetadata({
       title: title || "Default Title",
       description: description || "Default description",
       url,
-      siteName: 'Chug Cart',
+      siteName: 'BuzzUpp',
       images: image ? [{ url: image }] : [],
       type: 'website',
     },

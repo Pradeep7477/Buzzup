@@ -15,8 +15,8 @@ const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID!;
 // import type { Metadata } from 'next';
 
 // export const metadata: Metadata = {
-//   title: "Chugcart - Next Ts Business Directory & Listing Template",
-//   description: "Chugcart - Next Ts Business Directory & Listing Template",
+//   title: "BuzzUpp - Next Ts Business Directory & Listing Template",
+//   description: "BuzzUpp - Next Ts Business Directory & Listing Template",
 // };
 
 
