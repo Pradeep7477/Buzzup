@@ -137,7 +137,7 @@ export default function EventListings() {
                 });
             }
 
-        
+
             // Refresh list
             const data = await getAllEventList(currentPage, itemsPerPage);
             setEvents(data.data.getEventListDtos || []); // API records
@@ -344,18 +344,21 @@ export default function EventListings() {
                                                                                             </button>
 
                                                                                             <ul className="dropdown-menu" aria-labelledby={`actionDropdown-${item.id}`}>
-                                                                                                {/* Edit option */}
 
-                                                                                                {!(["approved", "publish"].includes((item.eventStatusName || "").trim().toLowerCase())) && (
-                                                                                                    <li>
-                                                                                                        <Link
-                                                                                                            className="dropdown-item"
-                                                                                                            href={`/add-events?id=${item.id}`}
-                                                                                                        >
-                                                                                                            <BsCheck2Circle className="me-1" /> Edit
-                                                                                                        </Link>
-                                                                                                    </li>
-                                                                                                )}
+                                                                                                {/* Edit option */}
+                                                                                                {(
+                                                                                                    userDetails?.roleId === "68907343300a1e50ba68cb59" // ✅ Admin roleId
+                                                                                                    || !(["approved", "publish"].includes((item.eventStatusName || "").trim().toLowerCase()))
+                                                                                                ) && (
+                                                                                                        <li>
+                                                                                                            <Link
+                                                                                                                className="dropdown-item"
+                                                                                                                href={`/add-events?id=${item.id}`}
+                                                                                                            >
+                                                                                                                <BsCheck2Circle className="me-1" /> Edit
+                                                                                                            </Link>
+                                                                                                        </li>
+                                                                                                    )}
 
                                                                                                 <li>
                                                                                                     <Link
@@ -400,8 +403,7 @@ export default function EventListings() {
                                                                                                     .map((status: any) => (
                                                                                                         <li key={status.id}>
                                                                                                             <button
-                                                                                                                className={`dropdown-item ${status?.label?.toLowerCase() === "rejected" ? "text-danger" : ""
-                                                                                                                    }`}
+                                                                                                                className={`dropdown-item ${status?.label?.toLowerCase() === "rejected" ? "text-danger" : ""}`}
                                                                                                                 onClick={() => handleStatusChange(item.id, status.id)}
                                                                                                             >
                                                                                                                 {getStatusIcon(status.name)}

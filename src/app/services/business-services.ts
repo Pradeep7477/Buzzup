@@ -56,6 +56,15 @@ const GetRecentCreateUserList = async () => {
   return response.data;
 }
 
+const GetBusinessMetaList = async () => {
+  const response = await axiosInstance.get('Business/GetBusinessMetaList');
+  return response.data;
+}
+
+const CreateBusinessClaim = async (claimDataObj: any) => {
+  const response = await axiosInstance.post('Business/CreateBusinessClaim', claimDataObj);
+  return response.data;
+}
 // Export all functions in one line
 export {
   getBusinessById,
@@ -67,5 +76,7 @@ export {
   GetAllActiveBusinessCount,
   GetDashboardStats,
   GetReviewListCurntUserBusiness,
-  GetRecentCreateUserList
+  GetRecentCreateUserList,
+  GetBusinessMetaList,
+  CreateBusinessClaim
 };

@@ -343,17 +343,21 @@ export default function MyListings() {
                                             </button>
 
                                             <ul className="dropdown-menu" aria-labelledby={`actionDropdown-${item.id}`}>
-                                              {/* Edit option (hide if status is approved or publish) */}
-                                              {!(["approved", "publish"].includes((item.businessStatusName || "").trim().toLowerCase())) && (
-                                                <li>
-                                                  <Link
-                                                    className="dropdown-item"
-                                                    href={`/business-add-listing?id=${item.id}`}
-                                                  >
-                                                    <BsCheck2Circle className="me-1" /> Edit
-                                                  </Link>
-                                                </li>
-                                              )}
+
+                                              {/* Edit option */}
+                                              {(
+                                                userDetails?.roleId === "68907343300a1e50ba68cb59" // ✅ Admin always sees Edit
+                                                || !(["approved", "publish"].includes((item.businessStatusName || "").trim().toLowerCase()))
+                                              ) && (
+                                                  <li>
+                                                    <Link
+                                                      className="dropdown-item"
+                                                      href={`/business-add-listing?id=${item.id}`}
+                                                    >
+                                                      <BsCheck2Circle className="me-1" /> Edit
+                                                    </Link>
+                                                  </li>
+                                                )}
 
                                               {/* View Reviews */}
                                               <li>
@@ -400,8 +404,7 @@ export default function MyListings() {
                                                 .map((status: any) => (
                                                   <li key={status.id}>
                                                     <button
-                                                      className={`dropdown-item ${status?.label?.toLowerCase() === "rejected" ? "text-danger" : ""
-                                                        }`}
+                                                      className={`dropdown-item ${status?.label?.toLowerCase() === "rejected" ? "text-danger" : ""}`}
                                                       onClick={() => handleStatusChange(item.id, status.id)}
                                                     >
                                                       {getStatusIcon(status.name)}
@@ -410,10 +413,6 @@ export default function MyListings() {
                                                   </li>
                                                 ))}
                                             </ul>
-
-
-
-
                                           </div>
                                         </div>
 
