@@ -44,19 +44,50 @@ export default function ContactUs() {
   const [isSuccess, setIsSuccess] = useState(false)
 
   const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target
+    const { name, value } = e.target;
+
     setFormData(prev => ({
       ...prev,
       [name]: value
-    }))
-    // Clear error when user types
-    if (errors[name as keyof FormErrors]) {
-      setErrors(prev => ({
-        ...prev,
-        [name]: ''
-      }))
+    }));
+
+    // Validate the field immediately
+    validateField(name, value);
+  };
+
+
+  const validateField = (name: string, value: string) => {
+    const nameRegex = /^[a-zA-Z]+(?: [a-zA-Z]+)*$/;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const phoneRegex = /^[0-9]{10,15}$/;
+
+    let error = '';
+
+    switch (name) {
+      case 'name':
+        if (!value.trim()) error = 'Name is required.';
+        else if (!nameRegex.test(value.trim())) error = 'Please enter a valid name.';
+        break;
+
+      case 'email':
+        if (value && !emailRegex.test(value)) error = 'Please enter a valid email address.';
+        break;
+
+      case 'phoneNumber':
+        if (value && !/^\d{10}$/.test(value))
+          error = 'Please enter a valid 10-digit phone number.';
+        break;
+
+      case 'query':
+        if (!value.trim()) error = 'Query is required.';
+        break;
     }
-  }
+
+    setErrors(prev => ({
+      ...prev,
+      [name]: error
+    }));
+  };
 
   const validateForm = (): boolean => {
     const newErrors: FormErrors = {};
@@ -64,36 +95,38 @@ export default function ContactUs() {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const phoneRegex = /^[0-9]{10,15}$/;
 
-    if (!formData.name.trim()) {
-      newErrors.name = "Name is required.";
-    } else if (!nameRegex.test(formData.name.trim())) {
-      newErrors.name = "Please enter a valid name (letters only, spaces allowed).";
-    }
+    // Name validation
+    if (!formData.name.trim()) newErrors.name = "Name is required.";
+    else if (!nameRegex.test(formData.name.trim())) newErrors.name = "Please enter a valid name.";
+
+    // Either email or phone required
     if (!formData.email.trim() && !formData.phoneNumber.trim()) {
-      newErrors.phoneNumber = "Phone number is required.";
+      newErrors.email = "Either email or phone number is required.";
+      newErrors.phoneNumber = "Either email or phone number is required.";
     } else {
-      if (formData.email.trim() && !emailRegex.test(formData.email.trim())) {
+      if (formData.email.trim() && !emailRegex.test(formData.email.trim()))
         newErrors.email = "Please enter a valid email address.";
-      }
-      if (formData.phoneNumber.trim() && !phoneRegex.test(formData.phoneNumber.trim())) {
+      if (formData.phoneNumber.trim() && !phoneRegex.test(formData.phoneNumber.trim()))
         newErrors.phoneNumber = "Please enter a valid phone number (10-15 digits).";
-      }
-    }
-    if (!formData.query.trim()) {
-      newErrors.query = "Query is required.";
     }
 
+    // Query required
+    if (!formData.query.trim()) newErrors.query = "Query is required.";
+
     setErrors(newErrors);
+
     return Object.keys(newErrors).length === 0;
   };
 
 
+
+
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
+    // Validate the full form before submitting
+    if (!validateForm()) return; // Stop submission if invalid
 
-    if (!validateForm()) {
-      return
-    }
 
     setIsSubmitting(true)
 
@@ -122,6 +155,12 @@ export default function ContactUs() {
       setIsSubmitting(false)
     }
   }
+  const handleNumberKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    const allowedKeys = ['Backspace', 'ArrowLeft', 'ArrowRight', 'Delete', 'Tab'];
+    if (!/[0-9]/.test(e.key) && !allowedKeys.includes(e.key)) {
+      e.preventDefault();
+    }
+  };
 
   return (
     <>
@@ -244,12 +283,15 @@ export default function ContactUs() {
                       <input
                         type="text"
                         name="phoneNumber"
-                        className={`form-control rounded-3 shadow-sm bg-light ${errors.phoneNumber}`}
+                        className={`form-control rounded-3 shadow-sm bg-light ${errors.phoneNumber ? 'is-invalid' : ''}`}
                         value={formData.phoneNumber}
                         onChange={handleChange}
+                        onKeyDown={handleNumberKeyPress}
+                        maxLength={10} // optional, restricts length to 10 digits
                       />
-                      {errors.phoneNumber && <div className="text-danger small mt-1">{errors.phoneNumber}</div>}
-                    </div>
+                      {errors.phoneNumber && <div className="invalid-feedback">{errors.phoneNumber}</div>}
+
+                       </div>
                   </div>
 
                   <div className="col-md-6">

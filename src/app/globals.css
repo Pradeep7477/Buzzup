@@ -88,17 +88,19 @@
 
 /* ....................................... Sweet Alert CSS Beginning ........................................ */
 .swal-popup-custom {
-    background-color: var(--background) !important;
-    border-radius: var(--radius) !important;
-    color: var(--foreground) !important;
+    background-color: var(--background, #ffffff) !important;
+    /* fallback to white */
+    border-radius: var(--radius, 8px) !important;
+    color: var(--foreground, #333333) !important;
     padding: 1.5rem 1.25rem !important;
     max-width: 420px !important;
 }
 
+
 /* Warning Icon - Using your specified size and primary color */
 .swal-icon-custom {
     color: var(--primary) !important;
-    border-color: hsl(var(--primary) / 0.3) !important;
+    border-color: hsl(var(--primary) / 0.3 , ) !important;
     margin: 1rem auto 0.75rem !important;
     width: 2.5em !important;
     height: 2.5em !important;
@@ -207,5 +209,6 @@
 /* ....................................... Business Status Dropdown CSS End ........................................ */
 
 html {
-  scroll-padding-top: 100px; /* same as sticky nav height */
+    scroll-padding-top: 100px;
+    /* same as sticky nav height */
 }

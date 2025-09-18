@@ -3,8 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import React, { useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { VerifyResetPassword } from "@/app/services/auth-services"; // adjust import path
-import Swal from "sweetalert2"; // for alerts (optional)
+import { VerifyResetPassword } from "@/app/services/auth-services";
 import SweetAlertService from "../services/SweetAlertService";
 
 export default function ResetPassword() {
@@ -12,49 +11,66 @@ export default function ResetPassword() {
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [newPassword, setNewPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
+    const [errors, setErrors] = useState<{ newPassword?: string; confirmPassword?: string }>({});
 
     const searchParams = useSearchParams();
     const router = useRouter();
 
-    // ✅ resetPasswordId from query param (reset link in email usually looks like: /reset-password?resetPasswordId=xxxx)
     const resetPasswordId = searchParams.get("resetPasswordId");
+
+    // ✅ Validate individual field
+    const validateField = (name: string, value: string) => {
+        let error = "";
+
+        if (name === "newPassword") {
+            if (!value.trim()) error = "New password is required.";
+            else if (value.length < 6) error = "Password must be at least 6 characters.";
+        }
+
+        if (name === "confirmPassword") {
+            if (!value.trim()) error = "Please confirm your password.";
+            else if (value !== newPassword) error = "Passwords do not match.";
+        }
+
+        setErrors((prev) => ({ ...prev, [name]: error }));
+        return error;
+    };
+
+    // ✅ Full form validation before submit
+    const validateForm = () => {
+        const newPasswordError = validateField("newPassword", newPassword);
+        const confirmPasswordError = validateField("confirmPassword", confirmPassword);
+
+        return !newPasswordError && !confirmPasswordError;
+    };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
-        if (!newPassword || !confirmPassword) {
-            Swal.fire("Error", "Please fill in both fields", "error");
-            return;
-        }
-
-        if (newPassword !== confirmPassword) {
-            Swal.fire("Error", "Passwords do not match", "error");
-
-            SweetAlertService.error( "Passwords do not match");
-            return;
-        }
+        if (!validateForm()) return; // ❌ stop submit if invalid
 
         try {
-            const payload = {
-                resetPasswordId,
-                resetPassword: newPassword,
-            };
-
+            const payload = { resetPasswordId, resetPassword: newPassword };
             const response = await VerifyResetPassword(payload);
 
-            SweetAlertService.success({ message: response?.messageDetails?.message || "Password reset successful" });
-
-            router.push("/login"); // redirect to login
+            if (response?.isSuccessful) {
+                SweetAlertService.success({
+                    message: response?.messageDetail?.message || "Password reset successful",
+                });
+                router.push("/login");
+            } else {
+                SweetAlertService.failed({
+                    message: response?.messageDetail?.message || "Password reset failed. Please try again.",
+                    data: response,
+                });
+            }
         } catch (error: any) {
             const apiMessage =
                 error?.response?.data?.messageDetail?.message ||
                 error?.response?.data?.message ||
                 "Something went wrong!";
 
-            SweetAlertService.failed({
-                message: apiMessage,
-                data: error?.response?.data
-            });
+            SweetAlertService.failed({ message: apiMessage, data: error?.response?.data });
         }
     };
 
@@ -107,36 +123,45 @@ export default function ResetPassword() {
                                     <label className="form-label fw-semibold">New Password</label>
                                     <input
                                         type={showPassword ? "text" : "password"}
-                                        className="form-control form-control-lg rounded-3 border-black"
+                                        className={`form-control form-control-lg rounded-3 border-${errors.newPassword ? "danger" : "black"}`}
                                         placeholder="Enter new password"
                                         value={newPassword}
-                                        onChange={(e) => setNewPassword(e.target.value)}
+                                        onChange={(e) => {
+                                            setNewPassword(e.target.value);
+                                            validateField("newPassword", e.target.value);
+                                        }}
+                                        onBlur={() => validateField("newPassword", newPassword)}
                                     />
+                                    {errors.newPassword && <div className="text-danger small mt-1">{errors.newPassword}</div>}
+
                                     <span
                                         className="position-absolute"
-                                        style={{
-                                            right: "15px",
-                                            top: "50%",
-                                            transform: "translateY(-20%)",
-                                            cursor: "pointer",
-                                            fontSize: "14px",
-                                        }}
+                                        style={{ right: "15px", top: "50%", transform: "translateY(-20%)", cursor: "pointer" }}
                                         onClick={() => setShowPassword(!showPassword)}
                                     >
                                         {showPassword ? "🙈" : "👁️"}
                                     </span>
+                                    {/* {errors.newPassword && <div className="text-danger small mt-1">{errors.newPassword}</div>} */}
                                 </div>
+
 
                                 {/* Confirm Password */}
                                 <div className="mb-4 position-relative">
                                     <label className="form-label fw-semibold">Confirm Password</label>
                                     <input
                                         type={showConfirmPassword ? "text" : "password"}
-                                        className="form-control form-control-lg rounded-3 border-dark"
+                                        className={`form-control form-control-lg rounded-3 border-${errors.confirmPassword ? "danger" : "dark"}`}
                                         placeholder="Confirm new password"
                                         value={confirmPassword}
-                                        onChange={(e) => setConfirmPassword(e.target.value)}
+                                        onChange={(e) => {
+                                            setConfirmPassword(e.target.value);
+                                            validateField("confirmPassword", e.target.value);
+                                        }}
+                                        onBlur={(e) => validateField("confirmPassword", e.target.value)}
                                     />
+                                    {errors.confirmPassword && (
+                                        <small className="text-danger">{errors.confirmPassword}</small>
+                                    )}
                                     <span
                                         className="position-absolute"
                                         style={{

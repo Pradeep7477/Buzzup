@@ -9,30 +9,38 @@ export default function ForgotPassword() {
     const [email, setEmail] = useState("");
     const [loading, setLoading] = useState(false);
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setLoading(true);
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
 
-        try {
-            const response = await authServices.ForgotPassword({ email: email });
+    try {
+        const response = await authServices.ForgotPassword({ email });
 
-
-            SweetAlertService.success({ message: response?.messageDetail?.message || "Password reset link has been sent to your email." });
-            //   setMessage("Password reset link has been sent to your email.");
-        } catch (error: any) {
-            const apiMessage =
-                error?.response?.data?.messageDetail?.message ||
-                error?.response?.data?.message ||
-                "Something went wrong!";
-
-            SweetAlertService.failed({
-                message: apiMessage,
-                data: error?.response?.data
+        if (response?.isSuccessful) {
+            SweetAlertService.success({
+                message: response?.messageDetail?.message || "Password reset link has been sent to your email."
             });
-        } finally {
-            setLoading(false);
+        } else {
+            SweetAlertService.failed({
+                message: response?.messageDetail?.message || "Password reset failed. Please try again.",
+                data: response
+            });
         }
-    };
+    } catch (error: any) {
+        const apiMessage =
+            error?.response?.data?.messageDetail?.message ||
+            error?.response?.data?.message ||
+            "Something went wrong!";
+
+        SweetAlertService.failed({
+            message: apiMessage,
+            data: error?.response?.data
+        });
+    } finally {
+        setLoading(false);
+    }
+};
+
 
     return (
         <section

@@ -14,6 +14,10 @@ import SweetAlertService from '../services/SweetAlertService'
 import { message } from '../data/data'
 export default function MyProfile() {
     const [loading, setLoading] = useState(false);
+    // At least 8 chars, one uppercase, one lowercase, one number, one special char
+    const strongPasswordRegex =
+        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+
 
     const [formData, setFormData] = useState({
         firstName: "",
@@ -63,6 +67,8 @@ export default function MyProfile() {
         confirmPassword: "",
     });
 
+
+
     // Handles profile form inputs
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
@@ -74,22 +80,46 @@ export default function MyProfile() {
 
     // Handles password form inputs
     // Handles password form inputs
-    const handlePasswordChange = (
-        e: React.ChangeEvent<HTMLInputElement>
-    ) => {
+    // Handles password form inputs with live validation
+    const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
+
         setPasswordData((prev) => ({
             ...prev,
             [name]: value,
         }));
 
-        // clear error on typing
+        let errorMsg = "";
+
+        if (name === "newPassword") {
+            if (value.length < 8) {
+                errorMsg = "Password must be at least 8 characters";
+            } else if (!/[0-9]/.test(value)) {
+                errorMsg = "Password must contain at least one number";
+            } else if (!/[!@#$%^&*]/.test(value)) {
+                errorMsg = "Password must contain at least one special character";
+            }
+        }
+
+        if (name === "confirmPassword") {
+            if (value !== passwordData.newPassword) {
+                errorMsg = "Passwords do not match";
+            }
+        }
+
+        // Clear old password error on typing
+        if (name === "currentPassword" && !value.trim()) {
+            errorMsg = "Old password is required";
+        }
+
         setErrors((prev) => ({
             ...prev,
-            [name]: "",
+            [name]: errorMsg,
         }));
     };
 
+
+    // Validation logic
     // Validation logic
     const validate = () => {
         let isValid = true;
@@ -103,14 +133,9 @@ export default function MyProfile() {
         if (!passwordData.newPassword.trim()) {
             newErrors.newPassword = "New password is required";
             isValid = false;
-        } else if (passwordData.newPassword.length < 8) {
-            newErrors.newPassword = "Password must be at least 8 characters";
-            isValid = false;
-        } else if (!/[0-9]/.test(passwordData.newPassword)) {
-            newErrors.newPassword = "Password must contain at least one number";
-            isValid = false;
-        } else if (!/[!@#$%^&*]/.test(passwordData.newPassword)) {
-            newErrors.newPassword = "Password must contain at least one special character";
+        } else if (!strongPasswordRegex.test(passwordData.newPassword)) {
+            newErrors.newPassword =
+                "Password must be at least 8 characters, include uppercase, lowercase, number, and special character";
             isValid = false;
         }
 
@@ -122,6 +147,7 @@ export default function MyProfile() {
         setErrors(newErrors);
         return isValid;
     };
+
 
     // Password form submit
     const handleSubmit = async () => {
