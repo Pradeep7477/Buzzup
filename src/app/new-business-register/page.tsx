@@ -57,6 +57,16 @@ export default function PartnerWithUs() {
             >
               Register Your Event
             </Link>
+
+
+          </div>
+          <div className="d-flex flex-wrap justify-content-center gap-3 mt-5 ">
+            <Link
+              href="/claim-business"
+              className="btn btn-lg btn-primary rounded-pill shadow"
+            >
+              Claim Business
+            </Link>
           </div>
         </div>
 

@@ -142,12 +142,12 @@ export default function AdminSidebar() {
                                         Event List
                                     </Link>
                                 </li>
-                                <li className={`${current === '/claim-business' ? 'active' : ''}`}>
+                                {/* <li className={`${current === '/claim-business' ? 'active' : ''}`}>
                                     <Link href="/claim-business" className='d-flex'>
                                         <BsUiRadiosGrid className="me-1 align-self-center" />
                                         Claim Business
                                     </Link>
-                                </li>
+                                </li> */}
                                  <li className={`${current === '/my-wishlist' ? 'active' : ''}`}><Link href="/my-wishlist" className='d-flex'><BsUiRadiosGrid className="me-1 align-self-center" />My Wishlist </Link></li>
 
                             </>

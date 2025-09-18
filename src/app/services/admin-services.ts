@@ -160,7 +160,7 @@ export const GetInActiveUsers = async () => {
 // };
 
 export const UpdateUserStatus = async (userId: string, isActive: boolean) => {
-    const response = await axiosInstance.post(`/User/UpdateUserStatus?userId=${userId}&isActive=${isActive}`);
+    const response = await axiosInstance.post(`/User/UpdatUserStatus?isActive=${isActive}&userId=${userId}`);
     return response.data;
 };
 
