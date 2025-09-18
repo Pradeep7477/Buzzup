@@ -144,6 +144,25 @@ export const GetfavouriteListByUserId = async () => {
     const response = await axiosInstance.get('/Business/GetfavouriteListByUserId');
     return response.data
 }
+export const GetActiveUsers = async () => {
+    const response = await axiosInstance.get('User/GetActiveUsers');
+    return response.data
+}
+
+export const GetInActiveUsers = async () => {
+    const response = await axiosInstance.get('User/GetInActiveUsers');
+    return response.data
+}
+
+// export const DeactivateUser = async (userId: string) => {
+//     const response = await axiosInstance.post(`/User/DeactivateUser?userId=${userId}`);
+//     return response.data;
+// };
+
+export const UpdateUserStatus = async (userId: string, isActive: boolean) => {
+    const response = await axiosInstance.post(`/User/UpdateUserStatus?userId=${userId}&isActive=${isActive}`);
+    return response.data;
+};
 
 
 // Export services
@@ -163,7 +182,10 @@ const adminServices = {
     getAllQueryList,
     SubscriberList,
     CreateFavourite,
-    GetfavouriteListByUserId
+    GetfavouriteListByUserId,
+    GetActiveUsers,
+    GetInActiveUsers,
+    UpdateUserStatus
 
 };
 

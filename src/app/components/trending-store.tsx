@@ -311,7 +311,7 @@ export default function TrendingStoreList({ stores }: { stores: Business[] }) {
                                                         className="bookmarkList bg-transparent border-0"
                                                         data-tooltip-id="favorite-tooltip"
                                                         data-tooltip-content={
-                                                            isFavourite(store.id) ? "Remove from favorite" : "Add to favorite"
+                                                            isFavourite(store.id) ? "Remove from favourite" : "Add to favourite"
                                                         }
                                                     >
                                                         {isFavourite(store.id) ? (
