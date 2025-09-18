@@ -9,6 +9,8 @@ import Footer from '../components/footer/footer'
 import AdminNavbar from '../components/navbar/admin-navbar'
 import { GetBusinessMetaList, getBusinessById, CreateBusinessClaim } from '../services/business-services'
 import SweetAlertService from '../services/SweetAlertService';
+import NavbarLight from '../components/navbar/navbar-light';
+import NavbarDark from '../components/navbar/navbar-dark';
 
 
 const Select = dynamic(() => import('react-select'), { ssr: false })
@@ -170,8 +172,8 @@ export default function ClaimBusiness() {
 
     return (
         <>
-            <AdminNavbar />
-            {/* <NavbarLight /> */}
+            {/* <AdminNavbar /> */}
+            <NavbarDark />
             <div className="container-fluid p-0">
                 <div className="row user-dashboard g-0">
                     {/* <AdminSidebar /> */}
