@@ -55,7 +55,7 @@ export default function AboutUs() {
                     <div className="row justify-content-center align-items-center">
                         <div className="col-xl-7 col-lg-9 col-md-12 col-sm-12">
                             <div className="position-relative text-center mb-5 pt-5 pt-lg-0">
-                                <h1 className="text-light mt-2 xl-heading">About ChugCart</h1>
+                                <h1 className="text-light mt-2 xl-heading">About BuzzUpp</h1>
                                 {/* <nav id="breadcrumbs" className="breadcrumbs light">
                                     <ul>
                                         <li><Link href="#">Home</Link></li><MdArrowForwardIos className='ms-2' />

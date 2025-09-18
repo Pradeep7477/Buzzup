@@ -135,7 +135,7 @@ export default function Login() {
                 <div className="authbody mb-4">
                   <div className="card rounded-4 p-sm-5 p-4">
                     <div className="card-body p-0">
-                      <div className="text-center"><h1 className="mb-2 fs-2">Welcome To ChugCart!</h1></div>
+                      <div className="text-center"><h1 className="mb-2 fs-2">Welcome To BuzzUpp!</h1></div>
                       <form onSubmit={handleSubmit} className="mt-5 text-start">
                         <div className="form mb-5">
                           <div className="form-group form-border mb-4">

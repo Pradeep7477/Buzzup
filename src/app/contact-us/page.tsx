@@ -193,7 +193,7 @@ export default function ContactUs() {
                 title: 'Drop a Mail',
                 content: (
                   <>
-                    chugcart@solzit.com
+                    BuzzUpp@solzit.com
                     <br />
                     support@solzit.com
                   </>
