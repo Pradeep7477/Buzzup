@@ -164,6 +164,23 @@ export const UpdateUserStatus = async (userId: string, isActive: boolean) => {
     return response.data;
 };
 
+// Add Coupons On Business
+export const AddCouponOnBusiness = async (data: any) => {
+    const response = await axiosInstance.post('/Business/CreateCoupon', data);
+    return response.data;
+};
+
+// Coupons List
+export const allCouponList = async () => {
+    const response = await axiosInstance.get('/Business/GetCouponList');
+    return response.data;
+};
+
+// Update Coupon Status
+export const updateCouponStatus = async (data: any) => {
+    const response = await axiosInstance.post('/Business/CreateCoupon', data);
+    return response.data;
+};
 
 // Export services
 const adminServices = {
@@ -185,7 +202,9 @@ const adminServices = {
     GetfavouriteListByUserId,
     GetActiveUsers,
     GetInActiveUsers,
-    UpdateUserStatus
+    UpdateUserStatus,
+    AddCouponOnBusiness,
+    allCouponList
 
 };
 

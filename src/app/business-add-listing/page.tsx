@@ -91,23 +91,11 @@ type FormData = {
         itemPrice: number;
         menuImage?: string;
     }[];
-    isCoupon: boolean;
-    businessCouponReqs: {
-        code: string;
-        discountType: string;
-        discountValue: number;
-        couponImage?: string;
-        maxDiscountAmount?: number;
-        minOrderAmount?: number;
-        validFrom: string;
-        validUntil: string;
-        applicableCategories?: string[];
-        applicableItems?: string[];
-    }[];
     businessStatus: string;
     metaTitle: string;
     metaDescription: string;
     metaKeyword: string;
+    isClaimed: boolean;
 };
 
 type MenuItem = {
@@ -234,6 +222,14 @@ function BusinessAddListingContent() {
     const [businessId, setBusinessId] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [showMap, setShowMap] = useState(true);
+    const [userDetails, setUserDetails] = useState<any>(null);
+
+    useEffect(() => {
+        const storedDetails = localStorage.getItem('UserDetails');
+        if (storedDetails) {
+            setUserDetails(JSON.parse(storedDetails));
+        }
+    }, []);
     const [selectedMapLocation, setSelectedMapLocation] = useState<{
         lat: number;
         lng: number;
@@ -278,12 +274,11 @@ function BusinessAddListingContent() {
             galleryImage: [],
             workingHoursReq: [],
             menuItemsReq: [],
-            isCoupon: false,
-            businessCouponReqs: [],
             businessStatus: '',
             metaTitle: '',
             metaDescription: '',
             metaKeyword: '',
+            isClaimed: userDetails?.roleName === 'Admin' ? false : true,
         }
     });
 
@@ -301,10 +296,6 @@ function BusinessAddListingContent() {
         name: "menuItemsReq"
     });
 
-    const { fields: couponFields, append: appendCoupon, remove: removeCoupon } = useFieldArray({
-        control,
-        name: "businessCouponReqs"
-    });
 
     const [submitting, setSubmitting] = useState(false);
     const [successMessage, setSuccessMessage] = useState('');
@@ -316,18 +307,6 @@ function BusinessAddListingContent() {
         menuImage: ''
     });
 
-    const [currentCoupon, setCurrentCoupon] = useState<Coupon>({
-        code: '',
-        discountType: 'percentage',
-        discountValue: 0,
-        validFrom: new Date().toISOString().split('T')[0],
-        validUntil: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-        minOrderAmount: undefined,
-        maxDiscountAmount: undefined,
-        applicableCategories: [],
-        applicableItems: [],
-        couponImage: '',
-    });
 
     // City Options
     const [cityOptions, setCityOptions] = useState<SelectOption[]>([
@@ -475,43 +454,6 @@ function BusinessAddListingContent() {
         }
     };
 
-    const handleCouponChange = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-        const { name, value } = e.target;
-        setCurrentCoupon(prev => ({
-            ...prev,
-            [name]: name === 'discountValue' || name === 'minOrderAmount' || name === 'maxDiscountAmount'
-                ? Number(value)
-                : value
-        }));
-    };
-
-    const handleCouponCategoryChange = (selectedValues: string[]) => {
-        setCurrentCoupon(prev => ({
-            ...prev,
-            applicableCategories: selectedValues
-        }));
-    };
-
-    const addCoupon = () => {
-        if (currentCoupon.code && currentCoupon.discountValue > 0) {
-            appendCoupon({
-                ...currentCoupon,
-                discountType: currentCoupon.discountType
-            });
-            setCurrentCoupon({
-                code: '',
-                discountType: 'percentage',
-                discountValue: 0,
-                validFrom: new Date().toISOString().split('T')[0],
-                validUntil: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-                minOrderAmount: undefined,
-                maxDiscountAmount: undefined,
-                applicableCategories: [],
-                applicableItems: [],
-                couponImage: ''
-            });
-        }
-    };
 
     const [logo, setLogo] = useState<string | null>(null);
     const [backgroundImages, SetBackgroundImage] = useState<string | null>(null);
@@ -549,25 +491,6 @@ function BusinessAddListingContent() {
         setValue('galleryImage', galleryImages);
     }, [logo, backgroundImages, galleryImages, setValue]);
 
-    const isCouponChecked = watch('isCoupon');
-
-    useEffect(() => {
-        if (!isCouponChecked) {
-            setCurrentCoupon({
-                code: '',
-                discountType: 'percentage',
-                discountValue: 0,
-                validFrom: new Date().toISOString().split('T')[0],
-                validUntil: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-                minOrderAmount: undefined,
-                maxDiscountAmount: undefined,
-                applicableCategories: [],
-                applicableItems: [],
-                couponImage: ''
-            });
-            setValue('businessCouponReqs', []);
-        }
-    }, [isCouponChecked, setValue]);
 
     useEffect(() => {
         const fetchInitialData = async () => {
@@ -630,30 +553,13 @@ function BusinessAddListingContent() {
                                 itemName: item.itemName,
                                 itemPrice: item.itemPrice,
                                 menuImage: item.menuImage
-                            })) : [], // Added null check for menuItems
-                            isCoupon: business.isCoupon,
+                            })) : [],
                             businessStatus: business.businessStatusId,
                             metaTitle: business.metaTitle,
                             metaDescription: business.metaDescription,
                             metaKeyword: business.metaKeyword,
+                            isClaimed: business.isClaimed,
                         };
-
-                        // Add coupons if they exist
-                        if (business.businessCoupon && business.businessCoupon.length > 0) {
-                            formValues.businessCouponReqs = business.businessCoupon.map((coupon: any) => ({
-                                id: coupon.id,
-                                code: coupon.code,
-                                discountType: coupon.discountType,
-                                discountValue: coupon.discountValue,
-                                couponImage: coupon.couponImage,
-                                maxDiscountAmount: coupon.maxDiscountAmount,
-                                minOrderAmount: coupon.minOrderAmount,
-                                validFrom: coupon.validFrom.split('T')[0],
-                                validUntil: coupon.validUntil.split('T')[0],
-                                applicableCategories: coupon.applicableCategories,
-                                applicableItems: coupon.applicableItems
-                            }));
-                        }
 
                         // Reset form with fetched values
                         reset(formValues as FormData);
@@ -672,7 +578,8 @@ function BusinessAddListingContent() {
 
     const BUSINESS_STATUS = {
         DRAFT: '688c97065b2b885e6c987251',
-        PENDING_APPROVAL: '688c971d5b2b885e6c987252'
+        PENDING_APPROVAL: '688c971d5b2b885e6c987252',
+        PUBLISH: '689d928e565cdc39febdff0f',
     };
 
     const handleMapLocationSelect = (geocodingResults: any[]) => {
@@ -808,7 +715,6 @@ function BusinessAddListingContent() {
                 latitude: data.businessAddressReq?.latitude || 0,
             };
 
-            // 🟢 If lat/lng missing → fetch from manual address
             if (!addressReq.latitude || !addressReq.longitude) {
                 const fullAddress = `${addressReq.address}, ${addressReq.city}, ${addressReq.stateId}, ${addressReq.countryId}, ${addressReq.zipcode}`;
                 const coords = await getLatLngFromAddress(fullAddress);
@@ -824,7 +730,6 @@ function BusinessAddListingContent() {
                 isDraft: true,
                 workingHoursReq: data.workingHoursReq || [],
                 menuItemsReq: data.menuItemsReq || [],
-                businessCouponReqs: data.businessCouponReqs || [],
                 featuresId: data.featuresId || [],
                 galleryImage: data.galleryImage || []
             };
@@ -859,7 +764,7 @@ function BusinessAddListingContent() {
         }
     };
 
-    // 🟢 Updated Final Submit
+    //  Updated Final Submit
     const onSubmit = async (data: FormData) => {
         try {
             setSubmitting(true);
@@ -884,7 +789,6 @@ function BusinessAddListingContent() {
                     businessAddressReq,
                     workingHoursReq,
                     menuItemsReq,
-                    businessCouponReqs,
                     ...rest
                 } = data;
 
@@ -895,14 +799,13 @@ function BusinessAddListingContent() {
                     updateBusinessAddressReq: addressReq,
                     updaetWorkingHoursReq: workingHoursReq,
                     updatemenuItemsReq: menuItemsReq,
-                    updatebusinessCouponReqs: businessCouponReqs,
-                    businessStatus: BUSINESS_STATUS.PENDING_APPROVAL,
+                    businessStatus: userDetails?.roleName === 'Admin' ? BUSINESS_STATUS.PUBLISH : BUSINESS_STATUS.PENDING_APPROVAL,
                 };
             } else {
                 payload = {
                     ...data,
                     businessAddressReq: addressReq,
-                    businessStatus: BUSINESS_STATUS.PENDING_APPROVAL,
+                    businessStatus: userDetails?.roleName === 'Admin' ? BUSINESS_STATUS.PUBLISH : BUSINESS_STATUS.PENDING_APPROVAL,
                 };
             }
 
@@ -1910,275 +1813,6 @@ function BusinessAddListingContent() {
                                             </div>
                                         </div>
 
-                                        <div className="row align-items-start g-4 mb-lg-5 mb-4">
-                                            <div className="col-xl-12 col-lg-12 col-md-12">
-                                                <div className="card rounded-3 shadow-sm">
-                                                    <div className="card-header py-4 px-4">
-                                                        <h4 className="fs-5 fw-medium"><i className="bi bi-percent text-primary me-2"></i>Add Coupons</h4>
-                                                    </div>
-                                                    <div className="card-body">
-                                                        <div className="row">
-                                                            <div className="form-check mb-4 ps-5">
-                                                                <input
-                                                                    id="t24"
-                                                                    className="form-check-input"
-                                                                    type="checkbox"
-                                                                    {...register('isCoupon')}
-                                                                />
-                                                                <label htmlFor="t24" className="form-check-label text-dark">Add Coupons/Offers</label>
-                                                            </div>
-                                                        </div>
-
-                                                        {watch('isCoupon') && (
-
-                                                            <div className="row">
-                                                                <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
-                                                                    <div className="form-group form-border">
-                                                                        <label className="lableTitle">Coupon Code</label>
-                                                                        <input
-                                                                            type="text"
-                                                                            className="form-control rounded"
-                                                                            placeholder="e.g. SUMMER20"
-                                                                            name="code"
-                                                                            value={currentCoupon.code}
-                                                                            onChange={handleCouponChange}
-                                                                        />
-                                                                    </div>
-                                                                </div>
-                                                                <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
-                                                                    <ImageUploadField
-                                                                        id="couponImage"
-                                                                        label="Coupon Image"
-                                                                        value={currentCoupon.couponImage || ''}
-                                                                        onChange={(image) => setCurrentCoupon(prev => ({ ...prev, couponImage: image }))}
-                                                                    />
-                                                                </div>
-
-                                                                <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
-                                                                    <div className="form-group form-border">
-                                                                        <label className="lableTitle">Discount Type</label>
-                                                                        <select
-                                                                            className="form-control rounded"
-                                                                            name="discountType"
-                                                                            value={currentCoupon.discountType}
-                                                                            onChange={handleCouponChange}
-
-                                                                        >
-                                                                            <option value="percentage">Percentage</option>
-                                                                            <option value="fixed">Fixed Amount</option>
-                                                                        </select>
-                                                                    </div>
-                                                                </div>
-                                                                <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
-                                                                    <div className="form-group form-border">
-                                                                        <label className="lableTitle">
-                                                                            {currentCoupon.discountType === 'percentage' ? 'Discount Percentage' : 'Discount Amount'}
-                                                                        </label>
-                                                                        <input
-                                                                            type="number"
-                                                                            className="form-control rounded"
-                                                                            placeholder={currentCoupon.discountType === 'percentage' ? "e.g. 20" : "e.g. 5"}
-                                                                            name="discountValue"
-                                                                            value={currentCoupon.discountValue}
-                                                                            onChange={handleCouponChange}
-                                                                            min="0"
-                                                                            max={currentCoupon.discountType === 'percentage' ? "100" : undefined}
-                                                                        />
-                                                                    </div>
-                                                                </div>
-                                                                <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
-                                                                    <div className="form-group form-border">
-                                                                        <label className="lableTitle">Minimum Order Amount</label>
-                                                                        <input
-                                                                            type="number"
-                                                                            className="form-control rounded"
-                                                                            placeholder="No minimum"
-                                                                            name="minOrderAmount"
-                                                                            value={currentCoupon.minOrderAmount || ''}
-                                                                            onChange={handleCouponChange}
-                                                                            min="0"
-                                                                        />
-                                                                    </div>
-                                                                </div>
-                                                                <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
-                                                                    <div className="form-group form-border">
-                                                                        <label className="lableTitle">Valid From</label>
-                                                                        <input
-                                                                            type="date"
-                                                                            className="form-control rounded"
-                                                                            name="validFrom"
-                                                                            value={currentCoupon.validFrom}
-                                                                            onChange={handleCouponChange}
-                                                                            min={new Date().toISOString().split('T')[0]}
-                                                                        />
-                                                                    </div>
-                                                                </div>
-                                                                <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
-                                                                    <div className="form-group form-border">
-                                                                        <label className="lableTitle">Valid Until</label>
-                                                                        <input
-                                                                            type="date"
-                                                                            className="form-control rounded"
-                                                                            name="validUntil"
-                                                                            value={currentCoupon.validUntil}
-                                                                            onChange={handleCouponChange}
-                                                                            min={currentCoupon.validFrom}
-                                                                        />
-                                                                    </div>
-                                                                </div>
-                                                                {currentCoupon.discountType === 'percentage' && (
-                                                                    <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
-                                                                        <div className="form-group form-border">
-                                                                            <label className="lableTitle">Maximum Discount Amount</label>
-                                                                            <input
-                                                                                type="number"
-                                                                                className="form-control rounded"
-                                                                                placeholder="No maximum"
-                                                                                name="maxDiscountAmount"
-                                                                                value={currentCoupon.maxDiscountAmount || ''}
-                                                                                onChange={handleCouponChange}
-                                                                                min="0"
-                                                                            />
-                                                                        </div>
-                                                                    </div>
-                                                                )}
-                                                                <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
-                                                                    <div className="form-group form-border">
-                                                                        <label className="lableTitle">
-                                                                            Applicable Categories (Leave empty for all)
-                                                                        </label>
-                                                                        <Select<MenuType, true>
-                                                                            isMulti
-                                                                            options={menuCategoryOptions}
-                                                                            className="categories form-control"
-                                                                            placeholder="Select categories"
-                                                                            menuPortalTarget={document.body}
-                                                                            value={menuCategoryOptions.filter(option =>
-                                                                                currentCoupon.applicableCategories?.includes(option.value)
-                                                                            )}
-                                                                            onChange={(selectedOptions) => {
-                                                                                const selectedValues = (selectedOptions as MenuType[]).map(option => option.value);
-                                                                                handleCouponCategoryChange(selectedValues);
-                                                                            }}
-                                                                        />
-                                                                    </div>
-                                                                </div>
-
-
-                                                                {/* <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
-                                                                <div className="form-group form-border">
-                                                                    <label className="lableTitle">Applicable Items (Leave empty for all in selected categories)</label>
-                                                                    <Select
-                                                                        isMulti
-                                                                        options={menuFields.map(item => ({ value: item.itemName, label: item.itemName }))}
-                                                                        className="items form-control"
-                                                                        placeholder="Select specific items"
-                                                                        value={menuFields
-                                                                            .filter(item => currentCoupon.applicableItems?.includes(item.itemName))
-                                                                            .map(item => ({ value: item.itemName, label: item.itemName }))}
-                                                                        onChange={handleCouponItemChange}
-                                                                    />
-                                                                </div>
-                                                            </div> */}
-
-                                                                <div className="col-xl-12 col-lg-12 col-md-12 col-sm-12">
-                                                                    <div className="d-flex align-items-center justify-content-between gap-3">
-                                                                        <div className="addItem">
-                                                                            <button
-                                                                                type="button"
-                                                                                className="btn btn-sm btn-light-primary fw-medium rounded-pill"
-                                                                                onClick={addCoupon}
-                                                                                disabled={!currentCoupon.code || currentCoupon.discountValue <= 0}
-                                                                            >
-                                                                                <BsPlusCircle className="me-1" />Add Coupon
-                                                                            </button>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-
-                                                                {couponFields.length > 0 && (
-                                                                    <div className="col-xl-12 col-lg-12 col-md-12 col-sm-12 mt-4">
-                                                                        <h6>Added Coupons:</h6>
-                                                                        <div className="table-responsive">
-                                                                            <table className="table table-striped">
-                                                                                <thead>
-                                                                                    <tr>
-                                                                                        <th>Image</th>
-                                                                                        <th>Code</th>
-                                                                                        <th>Discount</th>
-                                                                                        <th>Valid Dates</th>
-                                                                                        <th>Min Order</th>
-                                                                                        {/* <th>Applicability</th> */}
-                                                                                        <th>Action</th>
-                                                                                    </tr>
-                                                                                </thead>
-                                                                                <tbody>
-                                                                                    {couponFields.map((coupon, index) => (
-                                                                                        <tr key={coupon.id}>
-                                                                                            <td>
-                                                                                                {coupon.couponImage && (
-                                                                                                    <img
-                                                                                                        src={coupon.couponImage}
-                                                                                                        alt={coupon.code}
-                                                                                                        className="img-thumbnail"
-                                                                                                        style={{ maxWidth: '50px', maxHeight: '50px' }}
-                                                                                                    />
-                                                                                                )}
-                                                                                            </td>
-                                                                                            <td><strong>{coupon.code}</strong></td>
-                                                                                            <td>
-                                                                                                {coupon.discountType === 'percentage'
-                                                                                                    ? `${coupon.discountValue}%`
-                                                                                                    : `$${coupon.discountValue}`}
-                                                                                                {coupon.maxDiscountAmount && coupon.discountType === 'percentage' && (
-                                                                                                    <span className="text-muted small d-block">(Max ${coupon.maxDiscountAmount})</span>
-                                                                                                )}
-                                                                                            </td>
-                                                                                            <td>
-                                                                                                {new Date(coupon.validFrom).toLocaleDateString()} -<br />
-                                                                                                {new Date(coupon.validUntil).toLocaleDateString()}
-                                                                                            </td>
-                                                                                            <td>
-                                                                                                {coupon.minOrderAmount
-                                                                                                    ? `$${coupon.minOrderAmount}`
-                                                                                                    : 'None'}
-                                                                                            </td>
-                                                                                            {/* <td>
-                                                                                            {(coupon.applicableItems || []).length > 0 ? (
-                                                                                                <span className="text-muted small d-block">
-                                                                                                    {(coupon.applicableItems || []).length} specific items
-                                                                                                </span>
-                                                                                            ) : coupon.applicableCategories?.length ? (
-                                                                                                <span className="text-muted small d-block">
-                                                                                                    {coupon.applicableCategories.length} categories
-                                                                                                </span>
-                                                                                            ) : (
-                                                                                                <span>All items</span>
-                                                                                            )}
-                                                                                        </td> */}
-                                                                                            <td>
-                                                                                                <button
-                                                                                                    type="button"
-                                                                                                    className="btn btn-sm btn-outline-danger"
-                                                                                                    onClick={() => removeCoupon(index)}
-                                                                                                >
-                                                                                                    <BsX /> Remove
-                                                                                                </button>
-                                                                                            </td>
-                                                                                        </tr>
-                                                                                    ))}
-                                                                                </tbody>
-                                                                            </table>
-                                                                        </div>
-                                                                    </div>
-                                                                )}
-                                                            </div>
-
-                                                        )}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
 
                                         <div className="row align-items-start g-4 mb-lg-5 mb-4">
                                             <div className="col-xl-12 col-lg-12 col-md-12 d-flex justify-content-between">
@@ -2203,15 +1837,29 @@ function BusinessAddListingContent() {
                                                         {submitting ? 'Saving...' : 'Save as Draft'}
                                                     </button>
 
-                                                    <button
-                                                        type="button"
-                                                        onClick={onApprovalClick}
-                                                        className="btn btn-primary rounded-pill fw-medium"
-                                                        disabled={submitting}
-                                                    >
-                                                        {submitting ? 'Submitting...' : 'Submit For Approval'}
-                                                        {!submitting && <BsArrowRightCircle className="ms-2" />}
-                                                    </button>
+
+
+                                                    {userDetails?.roleName === 'Admin' ? (
+                                                        <button
+                                                            type="button"
+                                                            onClick={onApprovalClick}
+                                                            className="btn btn-primary rounded-pill fw-medium"
+                                                            disabled={submitting}
+                                                        >
+                                                            {submitting ? 'Publishing...' : 'Publish'}
+                                                            {!submitting && <BsArrowRightCircle className="ms-2" />}
+                                                        </button>
+                                                    ) : (
+                                                        <button
+                                                            type="button"
+                                                            onClick={onApprovalClick}
+                                                            className="btn btn-primary rounded-pill fw-medium"
+                                                            disabled={submitting}
+                                                        >
+                                                            {submitting ? 'Submitting...' : 'Submit For Approval'}
+                                                            {!submitting && <BsArrowRightCircle className="ms-2" />}
+                                                        </button>
+                                                    )}
                                                 </div>
 
                                             </div>
@@ -2223,7 +1871,7 @@ function BusinessAddListingContent() {
                                     <div className="row align-items-start g-4">
                                         <div className="col-xl-12 col-lg-12 col-md-12">
                                             <p className="text-muted m-0">
-                                                © {new Date().getFullYear()} ChugCart. Develop with{' '}
+                                                © {new Date().getFullYear()} BuzzUpp. Develop with{' '}
                                                 <FaHeart className="ms-1 text-danger" /> By{' '}
                                                 <Link href="https://www.solzit.com/" target="_blank">Soluzione Services</Link>
                                             </p>

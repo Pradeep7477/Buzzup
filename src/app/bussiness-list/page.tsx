@@ -358,6 +358,14 @@ export default function MyListings() {
                                                     </Link>
                                                   </li>
                                                 )}
+                                              <li>
+                                                <Link
+                                                  className="dropdown-item"
+                                                  href={`/business-coupons?id=${item.id}`}
+                                                >
+                                                  <BsCheck2Circle className="me-1" /> Add Coupon
+                                                </Link>
+                                              </li>
 
                                               {/* View Reviews */}
                                               <li>
@@ -466,7 +474,7 @@ export default function MyListings() {
                   <div className="row align-items-start g-4">
                     <div className="col-xl-12 col-lg-12 col-md-12">
                       <p className="text-muted m-0">
-                        © {new Date().getFullYear()} ChugCart. Develop with{' '}
+                        © {new Date().getFullYear()} BuzzUpp. Develop with{' '}
                         <FaHeart className="ms-1 text-danger" /> By{' '}
                         <Link href="https://www.solzit.com/" target="_blank">Soluzione Services</Link>
                       </p>
