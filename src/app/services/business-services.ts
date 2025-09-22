@@ -57,7 +57,7 @@ const GetRecentCreateUserList = async () => {
 }
 
 const GetBusinessMetaList = async () => {
-  const response = await axiosInstance.get('Business/GetBusinessMetaList');
+  const response = await axiosInstance.get('Business/GetBusinessIsClaimed');
   return response.data;
 }
 
