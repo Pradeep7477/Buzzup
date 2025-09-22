@@ -4,7 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 
-import { BsBookmarkStar, BsChatDots, BsJournalCheck, BsPatchPlus, BsPersonLinesFill, BsSpeedometer, BsUiRadiosGrid, BsWallet, BsYelp } from 'react-icons/bs'
+import { BsBookmarkStar, BsChatDots, BsJournalCheck, BsPass, BsPatchPlus, BsPersonLinesFill, BsSpeedometer, BsUiRadiosGrid, BsWallet, BsYelp } from 'react-icons/bs'
 
 export default function AdminSidebar() {
     const [current, setCurrent] = useState('');
@@ -91,6 +91,12 @@ export default function AdminSidebar() {
                                         Event List
                                     </Link>
                                 </li>
+                                <li className={`${current === '/coupon-list' ? 'active' : ''}`}>
+                                    <Link href="/coupon-list" className="d-flex">
+                                        <BsPass className="me-1 align-self-center" />
+                                        Coupon List
+                                    </Link>
+                                </li>
                                 <li className={`${current === '/query' ? 'active' : ''}`}>
                                     <Link href="/query" className="d-flex">
                                         <BsYelp className="me-1 align-self-center" />
@@ -110,7 +116,7 @@ export default function AdminSidebar() {
                                         Review List
                                     </Link>
                                 </li> */}
-                                 <li className={`${current === '/my-wishlist' ? 'active' : ''}`}><Link href="/my-wishlist" className='d-flex'><BsUiRadiosGrid className="me-1 align-self-center" />My Wishlist </Link></li>
+                                <li className={`${current === '/my-wishlist' ? 'active' : ''}`}><Link href="/my-wishlist" className='d-flex'><BsUiRadiosGrid className="me-1 align-self-center" />My Wishlist </Link></li>
 
                             </>
                         )}
@@ -123,13 +129,13 @@ export default function AdminSidebar() {
                                         My Bookings
                                     </Link>
                                 </li> */}
-                                   <li>
+                                <li>
                                     <Link href="/dashboard-user" className={`${current === '/dashboard-user' ? 'active' : ''}`}>
                                         <BsJournalCheck className="me-2" />
                                         My Dashboard
                                     </Link>
                                 </li>
-                                
+
                                 <li>
                                     <Link href="/bussiness-list" className={`${current === '/bussiness-list' ? 'active' : ''}`}>
                                         <BsUiRadiosGrid className="me-2" />
@@ -141,6 +147,12 @@ export default function AdminSidebar() {
                                         <BsUiRadiosGrid className="me-1 align-self-center" />
                                         Event List
                                     </Link>
+                                    <li className={`${current === '/coupon-list' ? 'active' : ''}`}>
+                                        <Link href="/coupon-list" className="d-flex">
+                                            <BsPass className="me-1 align-self-center" />
+                                            Coupon List
+                                        </Link>
+                                    </li>
                                 </li>
                                 {/* <li className={`${current === '/claim-business' ? 'active' : ''}`}>
                                     <Link href="/claim-business" className='d-flex'>
@@ -148,14 +160,11 @@ export default function AdminSidebar() {
                                         Claim Business
                                     </Link>
                                 </li> */}
-                                 <li className={`${current === '/my-wishlist' ? 'active' : ''}`}><Link href="/my-wishlist" className='d-flex'><BsUiRadiosGrid className="me-1 align-self-center" />My Wishlist </Link></li>
+                                <li className={`${current === '/my-wishlist' ? 'active' : ''}`}><Link href="/my-wishlist" className='d-flex'><BsUiRadiosGrid className="me-1 align-self-center" />My Wishlist </Link></li>
 
                             </>
 
                         )}
-
-
-
 
                         {/* <li><Link href="/bussiness-list" className={`${current === '/bussiness-list' ? 'active' : ''}`}><BsUiRadiosGrid className="me-2" />Business List</Link></li>
                         <li className={`${current === '/business-add-listing' ? 'active' : ''}`}><Link href="/business-add-listing" className='d-flex'><BsPatchPlus className="me-1 align-self-center" />Add Business</Link></li>

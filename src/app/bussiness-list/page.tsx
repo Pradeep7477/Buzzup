@@ -358,6 +358,14 @@ export default function MyListings() {
                                                     </Link>
                                                   </li>
                                                 )}
+                                              <li>
+                                                <Link
+                                                  className="dropdown-item"
+                                                  href={`/business-coupons?id=${item.id}`}
+                                                >
+                                                  <BsCheck2Circle className="me-1" /> Add Coupon
+                                                </Link>
+                                              </li>
 
                                               {/* View Reviews */}
                                               <li>
