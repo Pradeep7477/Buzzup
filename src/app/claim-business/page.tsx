@@ -33,20 +33,13 @@ type ClaimFormData = {
     state: string;
     postalCode: string;
     zipCode: string;
+    claimBusinessStatusId: '68cd2291354aae3709bdf490';  // 👈 added
 };
 
 type SelectOption = {
     value: string
     label: string
 }
-
-
-const cityOptions: SelectOption[] = [
-    { value: 'bhopal', label: 'Bhopal' },
-    { value: 'indore', label: 'Indore' },
-    { value: 'delhi', label: 'Delhi' },
-    { value: 'mumbai', label: 'Mumbai' },
-]
 
 export default function ClaimBusiness() {
     const [successMessage, setSuccessMessage] = useState('')
@@ -103,7 +96,8 @@ export default function ClaimBusiness() {
     const handleBusinessChange = async (selected: any) => {
         if (selected) {
             // set the selected businessId in form
-            setValue("businessName", selected.value, { shouldValidate: true });
+            setValue("businessId", selected.value, { shouldValidate: true });
+            setValue("claimBusinessStatusId", '68cd2291354aae3709bdf490');
 
             try {
                 const response = await getBusinessById(selected.value); // 👈 call API with ID
