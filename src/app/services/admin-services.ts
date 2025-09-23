@@ -182,6 +182,21 @@ export const updateCouponStatus = async (data: any) => {
     return response.data;
 };
 
+export const GetBusinessClaimStatusList = async () => {
+    const response = await axiosInstance.get('/Master/GetBusinessClaimStatusList');
+    return response.data.data;
+};
+export const GetClaimBusinessList = async () => {
+    const response = await axiosInstance.get('/Business/GetClaimBusinessList');
+    return response.data.data;
+};
+
+//for business list status update like delete , reject, approve 
+export const ProcessBusinessClaims = async (claimId: string, claimStatusId: string) => {
+    const response = await axiosInstance.post(`/Business/ProcessBusinessClaims?businessClaimId=${claimId}&businesClaimStatusId=${claimStatusId}`);
+    return response.data;
+};
+
 // Export services
 const adminServices = {
     createBusiness,
@@ -204,7 +219,8 @@ const adminServices = {
     GetInActiveUsers,
     UpdateUserStatus,
     AddCouponOnBusiness,
-    allCouponList
+    allCouponList,
+    GetBusinessClaimStatusList
 
 };
 
