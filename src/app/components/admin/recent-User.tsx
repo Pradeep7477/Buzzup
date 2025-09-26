@@ -40,13 +40,13 @@ export default function RecentUser() {
             <ul className="dashboardListgroup">
                 {users.map((user) => (
                     <li key={user.id}>
-                        <span className="icons bg-light-success text-success">
+                        <span className="icons bg-light-success text-success m-2">
                             <BsCheckCircle />
                         </span>
                         <div className="listCaps">
                             <strong>{user.firstName} {user.lastName}</strong>
                             ({user.roleName}) just joined on{" "}
-                            {new Date(user.createdOn).toLocaleDateString()} 🎉
+                            {new Date(user.createdOn).toLocaleDateString()}.
                         </div>
                     </li>
                 ))}

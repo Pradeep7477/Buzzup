@@ -29,6 +29,7 @@ type FormData = {
     validUntil: string;
     applicableCategories?: string[];
     applicableItems?: string[];
+    statusId?: string;
 };
 
 type ImageUploadFieldProps = {
@@ -37,10 +38,13 @@ type ImageUploadFieldProps = {
     value: string;
     onChange: (value: string) => void;
     error?: string;
+    disabled?: boolean;
 };
 
-const ImageUploadField: React.FC<ImageUploadFieldProps> = ({ id, label, value, onChange, error }) => {
+const ImageUploadField: React.FC<ImageUploadFieldProps> = ({ id, label, value, onChange, error, disabled = false }) => {
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        if (disabled) return;
+
         const file = e.target.files?.[0];
         if (file) {
             // Validate file type
@@ -64,6 +68,7 @@ const ImageUploadField: React.FC<ImageUploadFieldProps> = ({ id, label, value, o
     };
 
     const handleRemove = () => {
+        if (disabled) return;
         onChange('');
     };
 
@@ -79,10 +84,11 @@ const ImageUploadField: React.FC<ImageUploadFieldProps> = ({ id, label, value, o
                             className={`custom-file-input d-none ${error ? 'is-invalid' : ''}`}
                             accept="image/*"
                             onChange={handleFileChange}
+                            disabled={disabled}
                         />
                         <label
                             htmlFor={id}
-                            className={`btn btn-outline-secondary w-100 text-start ${error ? 'border-danger' : ''}`}
+                            className={`btn btn-outline-secondary w-100 text-start ${error ? 'border-danger' : ''} ${disabled ? 'disabled' : ''}`}
                         >
                             {value ? 'Change Image' : 'Choose Image'}
                         </label>
@@ -97,14 +103,16 @@ const ImageUploadField: React.FC<ImageUploadFieldProps> = ({ id, label, value, o
                             height="50"
                             className="rounded border"
                         />
-                        <button
-                            type="button"
-                            className="btn btn-sm btn-danger position-absolute top-0 end-0 p-0"
-                            style={{ transform: 'translate(50%, -50%)' }}
-                            onClick={handleRemove}
-                        >
-                            <BsX size={16} />
-                        </button>
+                        {!disabled && (
+                            <button
+                                type="button"
+                                className="btn btn-sm btn-danger position-absolute top-0 end-0 p-0"
+                                style={{ transform: 'translate(50%, -50%)' }}
+                                onClick={handleRemove}
+                            >
+                                <BsX size={16} />
+                            </button>
+                        )}
                     </div>
                 )}
             </div>
@@ -128,11 +136,16 @@ function BusinessCouponsManagementContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const id = searchParams.get('id');
+    const couponId = searchParams.get('couponId');
+    const businessId = searchParams.get('businessId');
+    const businessNameParam = searchParams.get('businessName');
 
     const [menuCategoryOptions, setMenuCategoryOptions] = useState<MenuType[]>([]);
     const [businessName, setBusinessName] = useState<string>('');
     const [isLoading, setIsLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
+    const [isEditMode, setIsEditMode] = useState(false);
+    const [couponData, setCouponData] = useState<any>(null);
 
     const {
         register,
@@ -169,7 +182,16 @@ function BusinessCouponsManagementContent() {
     useEffect(() => {
         const fetchInitialData = async () => {
             try {
-                if (!id) {
+                // Determine if we're in edit mode
+                const editMode = !!couponId && !!businessId;
+                setIsEditMode(editMode);
+
+                let targetBusinessId = id;
+                if (editMode) {
+                    targetBusinessId = businessId;
+                }
+
+                if (!targetBusinessId) {
                     SweetAlertService.error('Business ID is required');
                     router.push('/bussiness-list');
                     return;
@@ -178,7 +200,7 @@ function BusinessCouponsManagementContent() {
                 // Fetch menu categories and business details in parallel
                 const [menuCategories, businessDetails] = await Promise.all([
                     getBusinessMenuCategoryList(),
-                    adminServices.getBusinessDetailsById(id)
+                    adminServices.getBusinessDetailsById(targetBusinessId)
                 ]);
 
                 // Set menu category options
@@ -187,66 +209,121 @@ function BusinessCouponsManagementContent() {
                     label: m.name
                 })));
 
-                if (businessDetails) {
+                // Set business name
+                if (businessNameParam) {
+                    setBusinessName(decodeURIComponent(businessNameParam));
+                } else if (businessDetails) {
                     setBusinessName(businessDetails.name || 'Business');
                 }
+
+                // If in edit mode, fetch coupon details
+                if (editMode && couponId) {
+                    const couponDetails = await adminServices.getCouponDetailsById(couponId);
+                    if (couponDetails) {
+                        setCouponData(couponDetails);
+
+                        // Pre-fill form with coupon data
+                        reset({
+                            code: couponDetails.code || '',
+                            discountType: couponDetails.discountType || 'percentage',
+                            discountValue: couponDetails.discountValue || 0,
+                            couponImage: couponDetails.couponImage || '',
+                            maxDiscountAmount: couponDetails.maxDiscountAmount || 0,
+                            minOrderAmount: couponDetails.minOrderAmount || 0,
+                            validFrom: couponDetails.validFrom ? new Date(couponDetails.validFrom).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
+                            validUntil: couponDetails.validUntil ? new Date(couponDetails.validUntil).toISOString().split('T')[0] : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                            applicableCategories: couponDetails.applicableCategories || [],
+                            applicableItems: couponDetails.applicableItems || [],
+                        });
+                    }
+                }
             } catch (error) {
-                console.error('Failed to load business data:', error);
-                SweetAlertService.error('Failed to load business data');
+                console.error('Failed to load data:', error);
+                SweetAlertService.error('Failed to load data');
             } finally {
                 setIsLoading(false);
             }
         };
 
         fetchInitialData();
-    }, [id, router]);
+    }, [id, couponId, businessId, businessNameParam, router, reset]);
 
     const onSubmit = async (data: FormData) => {
         try {
-            if (!id) {
+            const targetBusinessId = isEditMode ? businessId : id;
+
+            if (!targetBusinessId) {
                 SweetAlertService.error('Business ID is required');
                 return;
             }
 
             setSubmitting(true);
 
-            // Transform data into expected payload format
-            const payload = [{
-                businessId: id,
-                code: data.code.trim(),
-                discountType: data.discountType,
-                discountValue: data.discountValue,
-                couponImage: data.couponImage || '',
-                maxDiscountAmount: data.maxDiscountAmount,
-                minOrderAmount: data.minOrderAmount,
-                validFrom: data.validFrom,
-                validUntil: data.validUntil,
-                applicableCategories: data.applicableCategories || [],
-                applicableItems: data.applicableItems || []
-            }];
+            if (isEditMode && couponId) {
+                // Update existing coupon
+                const payload = {
+                    id: couponId,
+                    code: data.code.trim(),
+                    discountType: data.discountType,
+                    discountValue: data.discountValue,
+                    couponImage: data.couponImage || '',
+                    maxDiscountAmount: data.maxDiscountAmount,
+                    minOrderAmount: data.minOrderAmount,
+                    validFrom: data.validFrom,
+                    validUntil: data.validUntil,
+                    applicableCategories: data.applicableCategories || [],
+                    applicableItems: data.applicableItems || [],
+                    statusId: '68d50db3822cbda3c5786d74',
+                };
 
-            const response = await adminServices.AddCouponOnBusiness(payload);
+                const response = await adminServices.updateCouponOnBusiness(payload);
 
-            if (response?.isSuccessful) {
-                SweetAlertService.success({
-                    message: response.messageDetail?.message || 'Coupon added successfully'
-                });
-
-                // Redirect to coupon-list page
-                router.push('/coupon-list');
+                if (response?.isSuccessful) {
+                    SweetAlertService.success({
+                        message: response.messageDetail?.message || 'Coupon updated successfully'
+                    });
+                    router.push('/coupon-list');
+                } else {
+                    SweetAlertService.error(response?.messageDetail?.message || 'Failed to update coupon');
+                }
             } else {
+                // Add new coupon
+                const payload = [{
+                    businessId: targetBusinessId,
+                    code: data.code.trim(),
+                    discountType: data.discountType,
+                    discountValue: data.discountValue,
+                    couponImage: data.couponImage || '',
+                    maxDiscountAmount: data.maxDiscountAmount,
+                    minOrderAmount: data.minOrderAmount,
+                    validFrom: data.validFrom,
+                    validUntil: data.validUntil,
+                    applicableCategories: data.applicableCategories || [],
+                    applicableItems: data.applicableItems || [],
+                    statusId: '68d50db3822cbda3c5786d74',
 
-                SweetAlertService.error(response?.messageDetail?.message || 'Failed to add coupon');
+                }];
+
+                const response = await adminServices.AddCouponOnBusiness(payload);
+
+                if (response?.isSuccessful) {
+                    SweetAlertService.success({
+                        message: response.messageDetail?.message || 'Coupon added successfully'
+                    });
+                    router.push('/coupon-list');
+                } else {
+                    SweetAlertService.error(response?.messageDetail?.message || 'Failed to add coupon');
+                }
             }
         } catch (error) {
             console.error('Submission error:', error);
-
+            SweetAlertService.error('An error occurred while submitting the coupon');
         } finally {
             setSubmitting(false);
         }
     };
 
-    // Validation rules (fixed)
+    // Validation rules
     const validationRules = {
         code: {
             required: 'Coupon code is required',
@@ -260,8 +337,7 @@ function BusinessCouponsManagementContent() {
             },
             pattern: {
                 value: /^[A-Z0-9]+$/,
-                message:
-                    'Coupon code must contain only uppercase letters and numbers',
+                message: 'Coupon code must contain only uppercase letters and numbers',
             },
         },
         discountType: {
@@ -284,10 +360,7 @@ function BusinessCouponsManagementContent() {
         validUntil: {
             required: 'Valid until date is required',
             validate: (value: string) => {
-                return (
-                    value > watchedValues.validFrom ||
-                    'Valid until date must be after valid from date'
-                )
+                return value > watchedValues.validFrom || 'Valid until date must be after valid from date'
             },
         },
         minOrderAmount: {
@@ -303,7 +376,6 @@ function BusinessCouponsManagementContent() {
             },
         },
     }
-
 
     if (isLoading) {
         return (
@@ -325,7 +397,9 @@ function BusinessCouponsManagementContent() {
                         <div className="col-xl-10 col-lg-9 col-md-12 pt-lg-0 pt-5">
                             <div className="user-dashboard-box bg-light">
                                 <div className="dashHeader p-xl-5 p-4 pb-xl-0 pb-0 py-lg-0 py-5">
-                                    <h2 className="fw-medium mb-0">Add Coupon - {businessName}</h2>
+                                    <h2 className="fw-medium mb-0">
+                                        {isEditMode ? 'Edit Coupon' : 'Add Coupon'} - {businessName ? businessName : businessNameParam}
+                                    </h2>
                                 </div>
 
                                 <div className="dashCaption p-xl-5 p-3 p-md-4">
@@ -336,7 +410,7 @@ function BusinessCouponsManagementContent() {
                                                     <div className="card-header py-4 px-4">
                                                         <h4 className="fs-5 fw-medium">
                                                             <i className="bi bi-percent text-primary me-2"></i>
-                                                            Add New Coupon
+                                                            {isEditMode ? 'Edit Coupon' : 'Add New Coupon'}
                                                         </h4>
                                                     </div>
                                                     <div className="card-body">
@@ -348,10 +422,17 @@ function BusinessCouponsManagementContent() {
                                                                     </label>
                                                                     <input
                                                                         type="text"
-                                                                        className={`form-control rounded ${errors.code ? 'is-invalid' : ''}`}
+                                                                        className={`form-control rounded ${errors.code ? 'is-invalid' : ''} ${isEditMode ? 'bg-light' : ''}`}
                                                                         placeholder="e.g. SUMMER20"
                                                                         {...register('code', validationRules.code)}
+                                                                        readOnly={isEditMode}
+                                                                        style={isEditMode ? { cursor: 'not-allowed' } : {}}
                                                                     />
+                                                                    {isEditMode && (
+                                                                        <small className="text-muted d-block mt-1">
+                                                                            Coupon code cannot be changed in edit mode
+                                                                        </small>
+                                                                    )}
                                                                     {errors.code && (
                                                                         <div className="invalid-feedback">{errors.code.message}</div>
                                                                     )}
@@ -364,7 +445,13 @@ function BusinessCouponsManagementContent() {
                                                                     label="Coupon Image"
                                                                     value={watchedValues.couponImage || ''}
                                                                     onChange={handleCouponImageChange}
+                                                                    disabled={isEditMode}
                                                                 />
+                                                                {isEditMode && (
+                                                                    <small className="text-muted d-block mt-1">
+                                                                        Image cannot be changed in edit mode
+                                                                    </small>
+                                                                )}
                                                             </div>
 
                                                             <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
@@ -508,12 +595,12 @@ function BusinessCouponsManagementContent() {
                                                                 <div className="d-flex align-items-center justify-content-between gap-3">
                                                                     <button
                                                                         type="button"
-                                                                        onClick={() => router.push('/bussiness-list')}
+                                                                        onClick={() => router.push(isEditMode ? '/coupon-list' : '/bussiness-list')}
                                                                         className="btn btn-outline-secondary rounded-pill fw-medium"
                                                                         disabled={submitting}
                                                                     >
                                                                         <BsArrowLeftCircle className="me-2" />
-                                                                        Back to Business List
+                                                                        Back to {isEditMode ? 'Coupon List' : 'Business List'}
                                                                     </button>
 
                                                                     <button
@@ -524,11 +611,11 @@ function BusinessCouponsManagementContent() {
                                                                         {submitting ? (
                                                                             <>
                                                                                 <span className="spinner-border spinner-border-sm me-2" role="status"></span>
-                                                                                Submitting Coupon...
+                                                                                {isEditMode ? 'Updating Coupon...' : 'Submitting Coupon...'}
                                                                             </>
                                                                         ) : (
                                                                             <>
-                                                                                Submit Coupon
+                                                                                {isEditMode ? 'Update Coupon' : 'Submit Coupon'}
                                                                                 <BsArrowRightCircle className="ms-2" />
                                                                             </>
                                                                         )}

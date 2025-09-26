@@ -177,10 +177,23 @@ export const allCouponList = async () => {
 };
 
 // Update Coupon Status
-export const updateCouponStatus = async (data: any) => {
-    const response = await axiosInstance.post('/Business/CreateCoupon', data);
+export const updateCouponStatus = async (CouponId: string, StatusId: string) => {
+    const response = await axiosInstance.post(`/Business/UpdateBusinessCouponStatus?CouponId=${CouponId}&StatusId=${StatusId}`);
     return response.data;
 };
+
+// Get Coupon Details By Id
+export const getCouponDetailsById = async (couponid: string) => {
+    const response = await axiosInstance.get(`/Business/GetCouponDetailsById?CouponId=${couponid}`);
+    return response.data.data;
+};
+
+// Update Coupons On Business
+export const updateCouponOnBusiness = async (data: any) => {
+    const response = await axiosInstance.post('/Business/UpdateCouponDetail', data);
+    return response.data;
+};
+
 
 export const GetBusinessClaimStatusList = async () => {
     const response = await axiosInstance.get('/Master/GetBusinessClaimStatusList');
@@ -220,7 +233,9 @@ const adminServices = {
     UpdateUserStatus,
     AddCouponOnBusiness,
     allCouponList,
-    GetBusinessClaimStatusList
+    GetBusinessClaimStatusList,
+    getCouponDetailsById,
+    updateCouponOnBusiness
 
 };
 
