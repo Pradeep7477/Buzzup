@@ -185,7 +185,7 @@ const ListSidebarOne: React.FC<FilterProps> = ({ onFiltersChange }) => {
                                         <input
                                             type="text"
                                             className="form-control"
-                                            placeholder="Search listing.."
+                                            placeholder="Search Stores"
                                             value={searchTerm}
                                             onChange={(e) => setSearchTerm(e.target.value)}
                                         />

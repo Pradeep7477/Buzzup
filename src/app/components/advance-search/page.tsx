@@ -569,7 +569,7 @@ export default function SortingListing() {
                         data-bs-toggle="dropdown"
                         aria-expanded="false"
                       >
-                        Sort Listings
+                        Sort Stores
                       </Link>
                       <div className="dropdown-menu border shadow-sm">
                         <ul className="card rounded-0 p-0">
@@ -590,13 +590,13 @@ export default function SortingListing() {
                   <div className="spinner-border text-primary" role="status">
                     <span className="visually-hidden">Loading...</span>
                   </div>
-                  <p className="mt-3">Loading businesses...</p>
+                  <p className="mt-3">Loading Stores...</p>
                 </div>
               ) : (
                 <div className="row align-items-center justify-content-center g-xl-4 g-3">
                   {businesses.length === 0 ? (
                     <div className="col-12 text-center py-5">
-                      <p className="text-muted">No businesses found matching your criteria.</p>
+                      <p className="text-muted">No stores found matching your criteria.</p>
                     </div>
                   ) : (
                     businesses.map((item: ListData, index: number) => (
