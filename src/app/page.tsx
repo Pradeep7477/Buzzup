@@ -199,7 +199,6 @@ export default function HomePage() {
             ? relatedSuggestions[activeCategory]
             : defaultSuggestions;
     const handleSuggestionSearch = () => {
-        // if (!mounted) return; // ensure mounted before using router
         router.push(`/components/advance-search?q=${encodeURIComponent(query)}`);
     };
     return (
@@ -232,7 +231,7 @@ export default function HomePage() {
                             <div className="position-relative text-center ">
                                 <h1 className="text-white" >Explore Booze, Bars & Beyond.</h1>
                                 <p className="fs-5 fw-light text-white">
-                                BuzzUpp helps you find nearby liquor stores, events, tastings & more – all in one tap.
+                                    BuzzUpp helps you find nearby liquor stores, events, tastings & more – all in one tap.
                                 </p>
                             </div>
                         </div>

@@ -360,7 +360,7 @@ export const footerLink1 = [
 // Legal & Policies
 export const footerLink2 = [
   { label: 'Privacy Policy', href: '/privacy-policy' },
-  { label: 'Terms of Service', href: '/#' },
+  { label: 'Terms & Conditions', href: '/terms-conditions' },
   { label: 'Trust & Safety', href: '/#' },
   { label: 'Paid Advertising', href: '/#' },
 ];

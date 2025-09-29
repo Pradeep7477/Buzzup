@@ -61,7 +61,7 @@ export default function AdminNavbarDark() {
                 <div className="container-fluid">
                     <nav id="navigation" className={windowWidth > 991 ? "navigation navigation-landscape" : "navigation navigation-portrait"}>
                         <div className="nav-header">
-                            <Link className="nav-brand" href="/"><img src='/img/brandlogo-chugcart (2).png' className="logo" alt="" /></Link>
+                            <Link className="nav-brand" href="/"><img src='/img/buzzupp_logo.png' className="logo" alt="" /></Link>
                             <div className="nav-toggle" onClick={() => setIsToggle(!toggle)}></div>
                             <div className="mobile_nav">
                                 <ul>
