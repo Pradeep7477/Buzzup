@@ -21,7 +21,7 @@ interface RecentUser {
 export default function RecentUser() {
     const [users, setUsers] = useState<RecentUser[]>([]);
 
-    useEffect(() => {debugger
+    useEffect(() => {
         const fetchData = async () => {
             try {
                 const data = await GetRecentCreateUserList();

@@ -50,7 +50,7 @@ export const VerifyResetPassword = async (userDetails: any) => {
   return response.data;
 }
 export const UpdateUserRegistration = async (userDetails: any) => {
-  debugger
+  
   const response = await axiosInstance.post('/User/UpdateUserRegistration', userDetails)
   return response.data;
 }

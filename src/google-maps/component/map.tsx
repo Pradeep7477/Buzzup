@@ -36,7 +36,7 @@ interface MapComponentProps {
   onLocationSelect?: (event: any) => void;
 }
 
-debugger
+
 
 const defaultMapZoom = 15;
 

@@ -44,14 +44,14 @@ export default function HomePage() {
     const [markers, setMarkers] = useState<MarkerType[]>([]);
 
 
-    // if (!localStorage.getItem("sessionId")) {debugger
+    // if (!localStorage.getItem("sessionId")) {
     //     const UUID = localStorage.setItem("sessionId", crypto.randomUUID());
     //     console.log('UUID', UUID)
     // }
 
 
     useEffect(() => {
-        debugger
+        
         const fetchData = async () => {
             try {
                 if (!navigator.geolocation) throw new Error("Geolocation not supported");
@@ -169,7 +169,7 @@ export default function HomePage() {
         console.log(event)
     }
 
-    debugger
+    
     const [query, setQuery] = useState("");
     // Default suggestions when input is empty
     // const [activeCategory, setActiveCategory] = useState<keyof typeof relatedSuggestions | "">("");
@@ -254,14 +254,14 @@ export default function HomePage() {
                                                 }}
                                             />
 
-                                            <div className="suggestions position-absolute bg-transparent  rounded shadow-sm mt-1 w-100">
+                                            <div className="suggestions position-absolute mt-1 w-100">
                                                 {/* {filteredSuggestions.length > 0 ? ( */}
                                                 <div className="d-flex flex-wrap p-2">
                                                     {filteredSuggestions.map((item, index) => (
 
                                                         <div key={index} className="singleItem">
                                                             <button
-                                                                className="badge badge-transparent rounded-pill  btn-outline-secondary d-flex align-items-center m-2"
+                                                                className="badge badge-transparent rounded-pill  btn-outline-secondary d-flex text-center m-2"
                                                                 onClick={() => {
                                                                     setQuery(item);
                                                                     setActiveCategory("");
@@ -333,7 +333,7 @@ export default function HomePage() {
                                         type="button"
                                         className="btn btn-light-primary fw-medium rounded-pill px-md-5" >
 
-                                        Explore More listings
+                                        Explore More Stores
                                     </button>
                                 </Link>
                             </div>

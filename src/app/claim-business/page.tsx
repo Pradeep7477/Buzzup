@@ -126,7 +126,7 @@ export default function ClaimBusiness() {
     }, [])
 
     const onSubmit = async (data: ClaimFormData) => {
-        debugger
+        
         try {
 
             const response = await CreateBusinessClaim(data);

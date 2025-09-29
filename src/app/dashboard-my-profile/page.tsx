@@ -202,7 +202,7 @@ export default function MyProfile() {
         });
 
     const handleSaveProfile = async () => {
-        debugger
+        
         if (!userDetails) return;
         setLoading(true);
         try {

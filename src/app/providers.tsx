@@ -11,7 +11,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     const [sessionId, setSessionId] = useState("");
 
     // create or restore sessionId
-    useEffect(() => {debugger
+    useEffect(() => {
         let stored = localStorage.getItem("sessionId");
         if (!stored) {
             stored = generateSessionId();

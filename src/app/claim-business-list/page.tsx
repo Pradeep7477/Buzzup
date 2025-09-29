@@ -100,7 +100,7 @@ export default function MyListings() {
     };
 
 
-    const handleStatusChange = async (claimId: string, statusId: string) => {debugger
+    const handleStatusChange = async (claimId: string, statusId: string) => {
         try {
             const response = await ProcessBusinessClaims(claimId, statusId);
 

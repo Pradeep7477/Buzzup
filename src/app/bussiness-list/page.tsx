@@ -86,7 +86,7 @@ export default function MyListings() {
   // Fetch business list
   useEffect(() => {
     const fetchBusinesses = async () => {
-      debugger
+      
       try {
         setLoading(true);
         const response = await getBusinessList(currentPage, itemsPerPage);
