@@ -8,7 +8,7 @@ import AdminNavbar from '../components/navbar/admin-navbar';
 import AdminSidebar from '../components/admin/admin-sidebar';
 import BackToTop from '../components/back-to-top';
 
-import { BsCheck2, BsCheck2Circle, BsFileText, BsGearFill, BsPatchCheck, BsPatchPlus, BsSend, BsStarFill, BsStarHalf, BsX } from 'react-icons/bs';
+import { BsCheck2, BsCheck2Circle, BsFileText, BsGearFill, BsPatchCheck, BsPatchPlus, BsPencilSquare, BsSend, BsStarFill, BsStarHalf, BsX } from 'react-icons/bs';
 import { FaArrowLeft, FaArrowRight, FaHeart } from 'react-icons/fa6';
 
 import { getBusinessList } from '../services/business-services';
@@ -44,7 +44,8 @@ interface Business {
     city: string;
   };
   featuresId: string[];
-  businessStatusName: string
+  businessStatusName: string;
+  businessStatusId: string;
 }
 
 export default function MyListings() {
@@ -86,7 +87,7 @@ export default function MyListings() {
   // Fetch business list
   useEffect(() => {
     const fetchBusinesses = async () => {
-      
+
       try {
         setLoading(true);
         const response = await getBusinessList(currentPage, itemsPerPage);
@@ -346,7 +347,7 @@ export default function MyListings() {
 
                                               {/* Edit option */}
                                               {(
-                                                userDetails?.roleId === "68907343300a1e50ba68cb59" // ✅ Admin always sees Edit
+                                                userDetails?.roleId === "68907343300a1e50ba68cb59"
                                                 || !(["approved", "publish"].includes((item.businessStatusName || "").trim().toLowerCase()))
                                               ) && (
                                                   <li>
@@ -355,6 +356,20 @@ export default function MyListings() {
                                                       href={`/business-add-listing?id=${item.id}`}
                                                     >
                                                       <BsCheck2Circle className="me-1" /> Edit
+                                                    </Link>
+                                                  </li>
+                                                )}
+                                              {/* Request For Update */}
+                                              {(
+                                                userDetails?.roleId === "6890735b300a1e50ba68cb5b"
+                                                && (item.businessStatusId === '689d928e565cdc39febdff0f') // Update request for published business 
+                                              ) && (
+                                                  <li>
+                                                    <Link
+                                                      className="dropdown-item"
+                                                      href={`/business-add-listing?id=${item.id}&mode=request-update`}
+                                                    >
+                                                      <BsPencilSquare className="me-1" /> Request Update
                                                     </Link>
                                                   </li>
                                                 )}

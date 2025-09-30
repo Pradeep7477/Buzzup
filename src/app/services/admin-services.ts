@@ -210,6 +210,12 @@ export const ProcessBusinessClaims = async (claimId: string, claimStatusId: stri
     return response.data;
 };
 
+//for business Update Changes In Publish Business
+export const UpdateChangesInPublishBusiness = async (data: any) => {
+    const response = await axiosInstance.post(`/ChangeRequest/CreateBusinessChangeRequest`, data);
+    return response.data;
+};
+
 // Export services
 const adminServices = {
     createBusiness,
@@ -235,7 +241,8 @@ const adminServices = {
     allCouponList,
     GetBusinessClaimStatusList,
     getCouponDetailsById,
-    updateCouponOnBusiness
+    updateCouponOnBusiness,
+    UpdateChangesInPublishBusiness
 
 };
 

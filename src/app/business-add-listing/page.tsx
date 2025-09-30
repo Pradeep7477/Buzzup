@@ -212,14 +212,27 @@ export default function BusinessAddListing() {
 function BusinessAddListingContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
-    const id = searchParams.get('id');
+    const [changeRequestMode, setChangeRequestMode] = useState(false);
+    const [businessId, setBusinessId] = useState<string | null>(null);
+
+    useEffect(() => {
+        const id = searchParams.get("id");
+        const mode = searchParams.get("mode");
+
+        if (id) setBusinessId(id);
+
+        if (mode === "request-update") {
+            setChangeRequestMode(true);
+        } else {
+            setChangeRequestMode(false);
+        }
+    }, [searchParams]); // run when searchParams changes
 
 
     const [featureOptions, setFeatureOptions] = useState<Feature[]>([]);
     const [businessTypeOptions, setBusinessTypeOptions] = useState<BusinessType[]>([]);
     const [menuCategoryOptions, setmenuCategoryOptions] = useState<MenuType[]>([]);
     const [isEditMode, setIsEditMode] = useState(false);
-    const [businessId, setBusinessId] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [showMap, setShowMap] = useState(true);
     const [userDetails, setUserDetails] = useState<any>(null);
@@ -518,12 +531,12 @@ function BusinessAddListingContent() {
                     label: m.name
                 })));
 
-                if (id && typeof id === 'string') {
-                    setBusinessId(id);
+                if (businessId && typeof businessId === 'string') {
+                    setBusinessId(businessId);
                     setIsEditMode(true);
 
                     // Fetch business details
-                    const response = await adminServices.getBusinessDetailsById(id);
+                    const response = await adminServices.getBusinessDetailsById(businessId);
                     if (response) {
                         const business = response;
 
@@ -574,7 +587,7 @@ function BusinessAddListingContent() {
         };
 
         fetchInitialData();
-    }, [id, reset]);
+    }, [businessId, reset]);
 
     const BUSINESS_STATUS = {
         DRAFT: '688c97065b2b885e6c987251',
@@ -869,22 +882,96 @@ function BusinessAddListingContent() {
         await submitDraft(data);
     });
 
-    const handleSubmitForApproval = handleSubmit(async (data) => {
-        const error = validateFull(data);
-        if (error) {
-            SweetAlertService.error(error);
-            return;
-        }
-        await onSubmit(data);
-    });
-
     const [isDraftMode, setIsDraftMode] = useState(false);
     const onDraftClick = () => {
         setIsDraftMode(true);
         handleSaveDraft();
     };
 
+    const handleSubmitForApproval = handleSubmit(async (data) => {
+        const error = validateFull(data);
+        if (error) {
+            SweetAlertService.error(error);
+            return;
+        }
+
+        if (changeRequestMode) {
+            await SubmitForUpdateRequest(data);
+        } else {
+            await onSubmit(data);
+        }
+    });
+
+    const SubmitForUpdateRequest = async (data: FormData) => {
+        try {
+            setSubmitting(true);
+            setSuccessMessage('');
+            setErrorMessage('');
+
+            // Prepare business addresses
+            let addressReq = data.businessAddressReq;
+            if (!addressReq.latitude || !addressReq.longitude) {
+                const fullAddress = `${addressReq.address}, ${addressReq.city}, ${addressReq.stateId}, ${addressReq.countryId}, ${addressReq.zipcode}`;
+                const coords = await getLatLngFromAddress(fullAddress);
+                if (coords) {
+                    addressReq.latitude = coords.lat;
+                    addressReq.longitude = coords.lng;
+                }
+            }
+
+            // Build payload
+            const payload = {
+                businessId: businessId,
+                statusId: '68cd2291354aae3709bdf490',
+                businessChangeDto: {
+                    name: data.name,
+                    about: data.about,
+                    businessTypeId: data.businessTypeId,
+                    logoImageUrl: data.logoImageUrl,
+                    backgroundImage: data.backgroundImage,
+                    firstName: data.firstName,
+                    lastName: data.lastName,
+                    websiteURL: data.websiteURL,
+                    socialMediaURL: data.socialMediaURL,
+                    featuresId: data.featuresId || [],
+                    is24x7: data.is24x7,
+                    primaryContactNumber: data.mobileNumber,
+                    secondaryContactNumber: data.secondaryContactNumber,
+                    galleryImage: data.galleryImage || [],
+                    businessAddresses: addressReq,
+                    workingHours: data.workingHoursReq || [],
+                    menuItems: data.menuItemsReq || [],
+                    metaTitle: data.metaTitle,
+                    metaDescription: data.metaDescription,
+                    metaKeyword: data.metaKeyword,
+                },
+            };
+
+            // Call API
+            console.log('payload', payload);
+            const response = await adminServices.UpdateChangesInPublishBusiness(payload);
+
+            if (response?.isSuccessful) {
+                SweetAlertService.success({ message: response.messageDetail?.message });
+                router.push('/bussiness-list');
+            } else {
+                setErrorMessage(response?.messageDetail?.message || 'Failed to submit update request');
+            }
+        } catch (error) {
+            console.error('Update Request error:', error);
+            setErrorMessage('Failed to submit update request. Please try again.');
+        } finally {
+            setSubmitting(false);
+        }
+    };
+
+
     const onApprovalClick = () => {
+        setIsDraftMode(false);
+        handleSubmitForApproval();
+    };
+
+    const onRequestChangeClick = () => {
         setIsDraftMode(false);
         handleSubmitForApproval();
     };
@@ -937,8 +1024,9 @@ function BusinessAddListingContent() {
                                                                     <input
                                                                         type="text"
                                                                         maxLength={200}
-                                                                        className={`form-control rounded ${errors.name ? 'is-invalid' : ''}`}
+                                                                        className={`form-control rounded ${errors.email ? 'is-invalid' : ''} ${changeRequestMode ? 'bg-light' : ''}`}
                                                                         placeholder="Enter Business Name"
+                                                                         readOnly={changeRequestMode}
                                                                         {...register('name', { required: !isDraftMode && 'Business Name is required.' })}
                                                                     />
                                                                     {renderError(errors.name)}
@@ -951,7 +1039,8 @@ function BusinessAddListingContent() {
                                                                     <input
                                                                         type="text"
                                                                         maxLength={100}
-                                                                        className={`form-control rounded ${errors.firstName ? 'is-invalid' : ''}`}
+                                                                        className={`form-control rounded ${errors.email ? 'is-invalid' : ''} ${changeRequestMode ? 'bg-light' : ''}`}
+                                                                         readOnly={changeRequestMode}
                                                                         placeholder="First Name"
                                                                         {...register('firstName', { required: !isDraftMode && 'First name is required.' })}
                                                                     />
@@ -965,8 +1054,9 @@ function BusinessAddListingContent() {
                                                                     <input
                                                                         type="text"
                                                                         maxLength={50}
-                                                                        className={`form-control rounded ${errors.lastName ? 'is-invalid' : ''}`}
+                                                                        className={`form-control rounded ${errors.email ? 'is-invalid' : ''} ${changeRequestMode ? 'bg-light' : ''}`}
                                                                         placeholder="Last Name"
+                                                                         readOnly={changeRequestMode}
                                                                         {...register('lastName', { required: !isDraftMode && 'Last name is required.' })}
                                                                     />
                                                                     {renderError(errors.lastName)}
@@ -975,23 +1065,27 @@ function BusinessAddListingContent() {
 
                                                             <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                 <div className="form-group form-border">
-                                                                    <label className="lableTitle">Email<span style={{ color: 'red' }}>*</span></label>
+                                                                    <label className="lableTitle">
+                                                                        Email<span style={{ color: 'red' }}>*</span>
+                                                                    </label>
                                                                     <input
                                                                         type="email"
                                                                         maxLength={50}
-                                                                        className={`form-control rounded ${errors.email ? 'is-invalid' : ''}`}
+                                                                        className={`form-control rounded ${errors.email ? 'is-invalid' : ''} ${changeRequestMode ? 'bg-light' : ''}`}
                                                                         placeholder="Email Address"
+                                                                        readOnly={changeRequestMode}
                                                                         {...register('email', {
                                                                             required: !isDraftMode && 'Email is required.',
                                                                             pattern: {
                                                                                 value: /^\S+@\S+$/i,
-                                                                                message: 'Invalid email format.'
-                                                                            }
+                                                                                message: 'Invalid email format.',
+                                                                            },
                                                                         })}
                                                                     />
                                                                     {renderError(errors.email)}
                                                                 </div>
                                                             </div>
+
 
                                                             <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                 <div className="form-group form-border">
@@ -1828,39 +1922,57 @@ function BusinessAddListingContent() {
 
                                                 {/* Save & Submit Buttons */}
                                                 <div className="d-flex gap-3">
-                                                    <button
-                                                        type="button"
-                                                        onClick={onDraftClick}
-                                                        className="btn btn-outline-primary rounded-pill fw-medium"
-                                                        disabled={submitting}
-                                                    >
-                                                        {submitting ? 'Saving...' : 'Save as Draft'}
-                                                    </button>
-
-
-
-                                                    {userDetails?.roleName === 'Admin' ? (
+                                                    {/* Only show Request for Change button for BusinessOwner in changeRequestMode */}
+                                                    {userDetails?.roleId === "6890735b300a1e50ba68cb5b" &&
+                                                        userDetails?.roleName === "BusinessOwner" &&
+                                                        changeRequestMode ? (
                                                         <button
                                                             type="button"
-                                                            onClick={onApprovalClick}
+                                                            onClick={onRequestChangeClick}
                                                             className="btn btn-primary rounded-pill fw-medium"
                                                             disabled={submitting}
                                                         >
-                                                            {submitting ? 'Publishing...' : 'Publish'}
+                                                            {submitting ? "Submitting..." : "Request for Change"}
                                                             {!submitting && <BsArrowRightCircle className="ms-2" />}
                                                         </button>
                                                     ) : (
-                                                        <button
-                                                            type="button"
-                                                            onClick={onApprovalClick}
-                                                            className="btn btn-primary rounded-pill fw-medium"
-                                                            disabled={submitting}
-                                                        >
-                                                            {submitting ? 'Submitting...' : 'Submit For Approval'}
-                                                            {!submitting && <BsArrowRightCircle className="ms-2" />}
-                                                        </button>
+                                                        <>
+                                                            {/* Save as Draft button */}
+                                                            <button
+                                                                type="button"
+                                                                onClick={onDraftClick}
+                                                                className="btn btn-outline-primary rounded-pill fw-medium"
+                                                                disabled={submitting}
+                                                            >
+                                                                {submitting ? "Saving..." : "Save as Draft"}
+                                                            </button>
+
+                                                            {/* Submit / Publish button */}
+                                                            {userDetails?.roleName === "Admin" ? (
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={onApprovalClick}
+                                                                    className="btn btn-primary rounded-pill fw-medium"
+                                                                    disabled={submitting}
+                                                                >
+                                                                    {submitting ? "Publishing..." : "Publish"}
+                                                                    {!submitting && <BsArrowRightCircle className="ms-2" />}
+                                                                </button>
+                                                            ) : (
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={onApprovalClick}
+                                                                    className="btn btn-primary rounded-pill fw-medium"
+                                                                    disabled={submitting}
+                                                                >
+                                                                    {submitting ? "Submitting..." : "Submit For Approval"}
+                                                                    {!submitting && <BsArrowRightCircle className="ms-2" />}
+                                                                </button>
+                                                            )}
+                                                        </>
                                                     )}
                                                 </div>
+
 
                                             </div>
                                         </div>
