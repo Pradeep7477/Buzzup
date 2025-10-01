@@ -155,10 +155,17 @@ export default function EventOne() {
                                                             alt={item.title}
                                                         />
                                                     ) : (
-                                                        <video className="w-100 h-100 rounded-top object-cover" controls>
-                                                            <source src={item.image} type="video/mp4" />
-                                                            Your browser does not support the video tag.
-                                                        </video>
+                                                        <video
+                                                            src={item.image}
+                                                            className="w-100 h-100 rounded-top"
+                                                            autoPlay
+                                                            muted
+                                                            loop
+                                                            playsInline
+                                                            disablePictureInPicture
+                                                            controlsList="nodownload nofullscreen noremoteplayback"
+                                                            style={{ objectFit: 'cover' }}
+                                                        />
                                                     )}
                                                 </figure>
                                             </div>
@@ -167,12 +174,12 @@ export default function EventOne() {
                                             <div className="eventCaptions p-3 bg-light rounded-bottom border-top shadow-sm d-flex flex-column flex-grow-1">
                                                 <h6 className="fw-bold text-dark mb-1 fs-6">{item.title}</h6>
 
-                                                {item.date && (
+                                                {/* {item.date && (
                                                     <p className="text-muted d-flex align-items-center mb-1 small">
                                                         <BsCalendar2 className="text-danger me-2" />
                                                         <span>{item.date}</span>
                                                     </p>
-                                                )}
+                                                )} */}
 
                                                 {item.time && (
                                                     <p className="text-muted d-flex align-items-center mb-1 small">
