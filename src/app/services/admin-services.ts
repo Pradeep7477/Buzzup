@@ -216,6 +216,29 @@ export const UpdateChangesInPublishBusiness = async (data: any) => {
     return response.data;
 };
 
+// const GetChangeBusinessRequestList = async () => {
+//     const response = await axiosInstance.get(`ChangeRequest/GetChangeBusinessRequestList`);
+//     return response.data;
+// }
+
+const GetBusinessChangeRequestStatusList = async () => {
+    const response = await axiosInstance.get(`Master/GetBusinessChangeRequestStatusList`);
+    return response.data;
+}
+
+export const GetChangeBusinessRequestList = async (pageNumber: number = 1, pageSize: number = 10) => {
+    const response = await axiosInstance.get(
+        `/ChangeRequest/GetChangeBusinessRequestList?pageNumber=${pageNumber}&pageSize=${pageSize}`
+    );
+    return response.data; // keep full data, not just .data.data
+};
+
+
+ const ApplyOrRejectBusinessChange = async (statusId: string, businessId: string, businessReqId: string) => {
+    const response = await axiosInstance.post(`/ChangeRequest/ApplyOrRejectBusinessChange?statusId=${statusId}&businessId=${businessId}&businessReqId=${businessReqId}`);
+    return response.data;
+};
+
 // Export services
 const adminServices = {
     createBusiness,
@@ -242,7 +265,10 @@ const adminServices = {
     GetBusinessClaimStatusList,
     getCouponDetailsById,
     updateCouponOnBusiness,
-    UpdateChangesInPublishBusiness
+    UpdateChangesInPublishBusiness,
+    GetChangeBusinessRequestList,
+    GetBusinessChangeRequestStatusList,
+    ApplyOrRejectBusinessChange
 
 };
 
