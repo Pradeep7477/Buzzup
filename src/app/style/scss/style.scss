@@ -8636,177 +8636,219 @@ BuzzUpp Elements Styles
 /*----------------------------------------------
   User Dashboard Design 
 ----------------------------------------------*/
-.user-dashboard-inner {
-  background-color: var(--bs-dashboard-bg);
+/* Sidebar Wrapper - Full Height */
+.sidebar-wrapper {
+  position: sticky;
+  top: 0;
+  min-height: 100vh;
+  height: 100%;
 }
 
+.user-dashboard-inner {
+  background-color: var(--bs-dashboard-bg);
+  min-height: 100vh;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* Responsive adjustments */
+@media (max-width: 991px) {
+  .sidebar-wrapper {
+    min-height: auto;
+  }
+  
+  .user-dashboard-inner {
+    min-height: auto;
+  }
+}
+
+/* Dashboard List Group */
 .dashboardListgroup {
   list-style: none;
   padding: 0;
   margin: 0;
+}
 
-  li {
-    padding: 1rem 1.5rem;
-    border-bottom: 1px solid var(--bs-border-color);
-    transition: .3s;
-    position: relative;
-    display: flex;
-    align-items: center;
-    column-gap: 10px;
-    font-size: 16px;
+.dashboardListgroup li {
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--bs-border-color);
+  transition: .3s;
+  position: relative;
+  display: flex;
+  align-items: center;
+  column-gap: 10px;
+  font-size: 16px;
+}
 
-    .icons {
-      width: 45px;
-      height: 45px;
-      font-size: 18px;
-      align-items: center;
-      justify-content: center;
-      display: flex;
-      background: var(--bs-light);
-      border-radius: 50%;
+.dashboardListgroup li .icons {
+  width: 45px;
+  height: 45px;
+  font-size: 18px;
+  align-items: center;
+  justify-content: center;
+  display: flex;
+  background: var(--bs-light);
+  border-radius: 50%;
+}
 
-      i {
-        margin: 0;
-        height: auto;
-        line-height: 1;
-      }
-    }
+.dashboardListgroup li .icons i {
+  margin: 0;
+  height: auto;
+  line-height: 1;
+}
 
-    .listCaps {
-      flex: 1;
+.dashboardListgroup li .listCaps {
+  flex: 1;
+}
 
-      strong {
-        font-weight: 600;
-        color: var(--bs-dark);
-      }
+.dashboardListgroup li .listCaps strong {
+  font-weight: 600;
+  color: var(--bs-dark);
+}
 
-      .ratting {
-        color: #fff;
-        font-size: 14px;
-        font-weight: 600;
-        margin-bottom: 8px;
-        text-align: center;
-        line-height: 26px;
-        height: 26px;
-        width: 44px;
-        display: inline-block;
-        position: relative;
-        border-radius: 50px;
-        letter-spacing: -.5px;
-        background-color: rgba(255, 255, 255, .2);
-        margin: 0 3px;
-      }
+.dashboardListgroup li .listCaps .ratting {
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  text-align: center;
+  line-height: 26px;
+  height: 26px;
+  width: 44px;
+  display: inline-block;
+  position: relative;
+  border-radius: 50px;
+  letter-spacing: -.5px;
+  background-color: rgba(255, 255, 255, .2);
+  margin: 0 3px;
+}
 
-      .ratting.high {
-        background-color: #1baf65;
-      }
+.dashboardListgroup li .listCaps .ratting.high {
+  background-color: #1baf65;
+}
 
-      .ratting.mid {
-        background-color: #ffc10a;
-      }
+.dashboardListgroup li .listCaps .ratting.mid {
+  background-color: #ffc10a;
+}
 
-      .ratting.low {
-        background-color: #db2929;
-      }
+.dashboardListgroup li .listCaps .ratting.low {
+  background-color: #db2929;
+}
 
-      .listing-link {
-        font-weight: 600;
-      }
-    }
+.dashboardListgroup li .listCaps .listing-link {
+  font-weight: 600;
+}
 
-    &:last-child {
-      border-bottom: none !important;
-    }
-  }
+.dashboardListgroup li:last-child {
+  border-bottom: none !important;
+}
 
-  &.hovereffect {
-    position: relative;
-    transition: all ease 0.4s;
+.dashboardListgroup.hovereffect {
+  position: relative;
+  transition: all ease 0.4s;
+}
 
-    li {
-      position: relative;
-      transition: all ease 0.4s;
+.dashboardListgroup.hovereffect li {
+  position: relative;
+  transition: all ease 0.4s;
+}
 
-      &:hover {
-        background-color: var(--bs-light);
-      }
-    }
-  }
+.dashboardListgroup.hovereffect li:hover {
+  background-color: var(--bs-light);
 }
 
 .dashboardListgroup.nospace li {
   padding: 0;
 }
 
+/* Booking Activities */
 .bookingActivities {
   position: relative;
   width: 100%;
   padding: 1rem 0;
-
-  .bookingTitle {
-    position: relative;
-    width: 100%;
-    margin-bottom: 05px;
-
-    .titlesName {
-      display: flex;
-      align-items: center;
-      justify-content: start;
-      font-weight: 500;
-
-      .Bookscats {
-        margin-left: 05px;
-        font-size: 12px;
-        font-weight: 500;
-        padding: 6px 12px;
-        background: var(--bs-primary-bg-subtle);
-        color: var(--bs-primary);
-        display: inline-block;
-        border-radius: 50px;
-      }
-    }
-
-    .unpaid {
-      background-color: var(--bs-info-bg-subtle);
-      color: var(--bs-info);
-    }
-
-    .approved {
-      background-color: #e2f7e3;
-      color: #4caf50;
-    }
-
-    .pending {
-      background-color: #ffede7;
-      color: #ff5722;
-    }
-
-    .cancelled {
-      background-color: #f7dfdd;
-      color: #f44336;
-    }
-  }
-
-  .bookingDetails {
-    position: relative;
-    display: block;
-    margin: 1rem 0;
-
-    .singledetailInfo {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: start;
-      margin-bottom: 7px;
-
-      .listTitle {
-        margin-right: 1rem;
-        font-weight: 500;
-        color: var(--bs-dark);
-      }
-    }
-  }
 }
+
+.bookingActivities .bookingTitle {
+  position: relative;
+  width: 100%;
+  margin-bottom: 05px;
+}
+
+.bookingActivities .bookingTitle .titlesName {
+  display: flex;
+  align-items: center;
+  justify-content: start;
+  font-weight: 500;
+}
+
+.bookingActivities .bookingTitle .titlesName .Bookscats {
+  margin-left: 05px;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 6px 12px;
+  background: var(--bs-primary-bg-subtle);
+  color: var(--bs-primary);
+  display: inline-block;
+  border-radius: 50px;
+}
+
+.bookingActivities .bookingTitle .unpaid {
+  background-color: var(--bs-info-bg-subtle);
+  color: var(--bs-info);
+}
+
+.bookingActivities .bookingTitle .approved {
+  background-color: #e2f7e3;
+  color: #4caf50;
+}
+
+.bookingActivities .bookingTitle .pending {
+  background-color: #ffede7;
+  color: #ff5722;
+}
+
+.bookingActivities .bookingTitle .cancelled {
+  background-color: #f7dfdd;
+  color: #f44336;
+}
+
+.bookingActivities .bookingDetails {
+  position: relative;
+  display: block;
+  margin: 1rem 0;
+}
+
+.bookingActivities .bookingDetails .singledetailInfo {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: start;
+  margin-bottom: 7px;
+}
+
+.bookingActivities .bookingDetails .singledetailInfo .listTitle {
+  margin-right: 1rem;
+  font-weight: 500;
+  color: var(--bs-dark);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 .mngListings {
   position: relative;

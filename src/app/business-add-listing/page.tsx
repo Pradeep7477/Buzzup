@@ -922,7 +922,7 @@ function BusinessAddListingContent() {
             // Build payload
             const payload = {
                 businessId: businessId,
-                statusId: '68cd2291354aae3709bdf490',
+                statusId: '68da611c4b7e7f4da57d16ca',
                 businessChangeDto: {
                     name: data.name,
                     about: data.about,
@@ -1026,7 +1026,7 @@ function BusinessAddListingContent() {
                                                                         maxLength={200}
                                                                         className={`form-control rounded ${errors.email ? 'is-invalid' : ''} ${changeRequestMode ? 'bg-light' : ''}`}
                                                                         placeholder="Enter Business Name"
-                                                                         readOnly={changeRequestMode}
+                                                                        readOnly={changeRequestMode}
                                                                         {...register('name', { required: !isDraftMode && 'Business Name is required.' })}
                                                                     />
                                                                     {renderError(errors.name)}
@@ -1040,7 +1040,7 @@ function BusinessAddListingContent() {
                                                                         type="text"
                                                                         maxLength={100}
                                                                         className={`form-control rounded ${errors.email ? 'is-invalid' : ''} ${changeRequestMode ? 'bg-light' : ''}`}
-                                                                         readOnly={changeRequestMode}
+                                                                        readOnly={changeRequestMode}
                                                                         placeholder="First Name"
                                                                         {...register('firstName', { required: !isDraftMode && 'First name is required.' })}
                                                                     />
@@ -1056,7 +1056,7 @@ function BusinessAddListingContent() {
                                                                         maxLength={50}
                                                                         className={`form-control rounded ${errors.email ? 'is-invalid' : ''} ${changeRequestMode ? 'bg-light' : ''}`}
                                                                         placeholder="Last Name"
-                                                                         readOnly={changeRequestMode}
+                                                                        readOnly={changeRequestMode}
                                                                         {...register('lastName', { required: !isDraftMode && 'Last name is required.' })}
                                                                     />
                                                                     {renderError(errors.lastName)}
