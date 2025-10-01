@@ -267,7 +267,7 @@ export default function Dashboarduser() {
 
                                     {userDetails?.roleName === "BusinessOwner" && (
                                         <div className="row align-items-start g-4 mb-lg-5 mb-4">
-                                            <div className="col-xl-6 col-lg-6 col-md-12">
+                                            <div className="col-xl-12 col-lg-12 col-md-12">
                                                 <div className="card rounded-3 shadow-sm">
                                                     <div className="card-header py-3 px-4">
                                                         <h4 className="m-0">Recent Activities</h4>
@@ -280,7 +280,7 @@ export default function Dashboarduser() {
 
                                     {userDetails?.roleName === "Admin" && (
                                         <div className="row align-items-start g-4 mb-lg-5 mb-4">
-                                            <div className="col-xl-6 col-lg-6 col-md-12">
+                                            <div className="col-xl-12 col-lg-12 col-md-12">
                                                 <div className="card rounded-3 shadow-sm">
                                                     <div className="card-header py-3 px-4">
                                                         <h4 className="m-0">Recent Activities</h4>
@@ -291,7 +291,7 @@ export default function Dashboarduser() {
                                         </div>
                                     )}
                                     {userDetails?.roleName === "Admin" && (
-                                        <div className="container my-4">
+                                        <div className="container p-0 m-0">
                                             <div className="card rounded-3 shadow-sm">
                                                 {/* <div className="card-header px-4">
                                                 <h4>View All Users</h4>

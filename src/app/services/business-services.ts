@@ -65,6 +65,9 @@ const CreateBusinessClaim = async (claimDataObj: any) => {
   const response = await axiosInstance.post('Business/CreateBusinessClaim', claimDataObj);
   return response.data;
 }
+
+
+
 // Export all functions in one line
 export {
   getBusinessById,
@@ -78,5 +81,6 @@ export {
   GetReviewListCurntUserBusiness,
   GetRecentCreateUserList,
   GetBusinessMetaList,
-  CreateBusinessClaim
+  CreateBusinessClaim,
+
 };
