@@ -55,39 +55,45 @@ export default function AdminSidebar() {
                                 <li>
                                     <Link href="/bussiness-list" className={`${current === '/bussiness-list' ? 'active' : ''}`}>
                                         <BsUiRadiosGrid className="me-2" />
-                                        Business List
+                                        Businesses
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link href="/business-reapproval-list" className={`${current === '/business-reapproval-list' ? 'active' : ''}`}>
+                                        <BsUiRadiosGrid className="me-2" />
+                                        Businesses Re-approval
                                     </Link>
                                 </li>
                                 <li>
                                     <Link href="/bussiness-list" className={`${current === '/event-list' ? 'active' : ''}`}>
                                         <BsCalendarEvent className="me-2" />
-                                        Event List
+                                        Events
                                     </Link>
                                 </li>
                                 <li >
                                     <Link href="/coupon-list" className={`${current === '/coupon-list' ? 'active' : ''}`}>
                                         <BsTicketPerforated className="me-2" />
-                                        Coupon List
+                                        Coupons
                                     </Link>
                                 </li>
                                 <li >
                                     <Link href="/query" className={`${current === '/query' ? 'active' : ''}`}>
                                         <BsQuestionCircle className="me-2" />
-                                        Query List
+                                        Queries
                                     </Link>
                                 </li>
                                 <li >
                                     <Link href="/subscribers-list" className={`${current === '/subscribers-list' ? 'active' : ''}`}>
                                         <BsPeople className="me-2" />
-                                        Subscribers List
+                                        Subscribers
                                     </Link>
                                 </li>
-                                <li >
+                                {/* <li >
                                     <Link href="/claim-business-list" className={`${current === '/claim-business-list' ? 'active' : ''}`}>
                                         <BsListUl className="me-2" />
-                                        Claim Business List
+                                        Claim Business
                                     </Link>
-                                </li>
+                                </li> */}
                             </>
                         )}
 
@@ -102,19 +108,19 @@ export default function AdminSidebar() {
                                 <li>
                                     <Link href="/bussiness-list" className={`${current === '/bussiness-list' ? 'active' : ''}`}>
                                         <BsUiRadiosGrid className="me-2" />
-                                        Business List
+                                        Businesses
                                     </Link>
                                 </li>
                                 <li >
                                     <Link href="/event-list" className={`${current === '/event-list' ? 'active' : ''}`}>
                                         <BsCalendarEvent className="me-2" />
-                                        Event List
+                                        Events
                                     </Link>
                                 </li>
                                 <li >
                                     <Link href="/coupon-list" className={`${current === '/coupon-list' ? 'active' : ''}`}>
                                         <BsTicketPerforated className="me-2" />
-                                        Coupon List
+                                        Coupons
                                     </Link>
                                 </li>
                             </>
