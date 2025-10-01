@@ -51,7 +51,6 @@ export default function HomePage() {
 
 
     useEffect(() => {
-        
         const fetchData = async () => {
             try {
                 if (!navigator.geolocation) throw new Error("Geolocation not supported");
@@ -59,11 +58,16 @@ export default function HomePage() {
                 navigator.geolocation.getCurrentPosition(
                     async (position) => {
                         const { latitude, longitude } = position.coords;
+
+                        localStorage.setItem("Currentlatitude", latitude.toString());
+                        localStorage.setItem("Currentlongitude", longitude.toString());
+
                         try {
                             const [storesAndCouponsResponse, eventsResponse] = await Promise.allSettled([
                                 endUserServices.getTrendingHomeDataList(latitude.toString(), longitude.toString()),
                                 endUserServices.getTrendingHomeEventDataList(latitude.toString(), longitude.toString())
                             ]);
+
                             if (storesAndCouponsResponse.status === 'fulfilled') {
                                 const res = storesAndCouponsResponse.value;
                                 setTrendingStores(res?.trandingBusiness || []);
@@ -84,11 +88,11 @@ export default function HomePage() {
                                     category: store.category || "",
                                     reviewsCount: store.totalNoOfRatting || 0,
                                 }));
-                                setMarkers(mappedMarkers); // ✅ maintain separate state for map markers
-
+                                setMarkers(mappedMarkers);
                             } else {
                                 console.error("Stores/Coupons API Error:", storesAndCouponsResponse.reason);
                             }
+
                             if (eventsResponse.status === 'fulfilled') {
                                 setTrendingEvents(eventsResponse.value || []);
                             } else {
@@ -116,6 +120,7 @@ export default function HomePage() {
 
         fetchData();
     }, []);
+
 
     const baseText = "What are you looking for? ";
     const placeholderOptions = ["Pub", "Club", "Bar", "Whisky", "Vodka", "Rum", "Liquor", "Event", "Coupon"];
@@ -169,7 +174,7 @@ export default function HomePage() {
         console.log(event)
     }
 
-    
+
     const [query, setQuery] = useState("");
     // Default suggestions when input is empty
     // const [activeCategory, setActiveCategory] = useState<keyof typeof relatedSuggestions | "">("");
@@ -347,13 +352,27 @@ export default function HomePage() {
                         <div className="col-xl-7 col-lg-8 col-md-11 col-sm-12">
                             <div className="secHeading-wrap text-center">
                                 <h3 className="sectionHeading">
-                                    Explore Upcoming <span className="text-primary">Events</span>
+                                    Upcoming <span className="text-primary">Events</span>
                                 </h3>
                                 <p>Browse our upcoming events and join soon.</p>
                             </div>
                         </div>
                     </div>
                     <UpcomingEvents events={trendingEvents} />
+                    <div className="row align-items-center justify-content-center mt-5">
+                        <div className="col-xl-12 col-lg-12 col-md-12 col-12">
+                            <div className="text-center">
+                                <Link href="/explore-more-events" className="topLink">
+                                    <button
+                                        type="button"
+                                        className="btn btn-light-primary fw-medium rounded-pill px-md-5" >
+
+                                        Explore More Events
+                                    </button>
+                                </Link>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </section>
 

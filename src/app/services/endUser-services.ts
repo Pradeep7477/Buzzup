@@ -123,6 +123,12 @@ export const getAllPublishBusinessList = async (statusId = '689d928e565cdc39febd
     return response.data;
 };
 
+// More Event List Near Me List
+export const moreEventListNearMe = async (data: any) => {
+    const response = await endUserApi.post(`/Business/GetEventsListExplore`, data);
+    return response.data;
+};
+
 const endUserServices = {
     getTrendingHomeDataList,
     getTrendingHomeEventDataList,
@@ -137,6 +143,7 @@ const endUserServices = {
     getAllPublishBusinessList,
     GetEventMetaList,
     GetBusinessMetaList,
+    moreEventListNearMe
 };
 
 export default endUserServices;

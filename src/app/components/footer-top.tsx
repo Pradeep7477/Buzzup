@@ -10,6 +10,7 @@ export default function FooterTop() {
     const [email, setEmail] = useState("");
     const [message, setMessage] = useState<{ type: "success" | "error" | "", text: string }>({ type: "", text: "" });
     const [loading, setLoading] = useState(false);
+    const [emailError, setEmailError] = useState("");
 
     useEffect(() => {
         const storedDetails = localStorage.getItem('UserDetails');
@@ -18,11 +19,95 @@ export default function FooterTop() {
         }
     }, []);
 
+    // Comprehensive email validation
+    const validateEmail = (emailValue: string): boolean => {
+        // Check if email is empty
+        if (!emailValue.trim()) {
+            setEmailError("Email address is required.");
+            return false;
+        }
+
+        // Check minimum length
+        if (emailValue.length < 5) {
+            setEmailError("Email address is too short.");
+            return false;
+        }
+
+        // Check maximum length (RFC 5321)
+        if (emailValue.length > 254) {
+            setEmailError("Email address is too long.");
+            return false;
+        }
+
+        // Check for whitespace
+        if (/\s/.test(emailValue)) {
+            setEmailError("Email address cannot contain spaces.");
+            return false;
+        }
+
+        // Comprehensive email regex pattern
+        const emailRegex = /^[a-zA-Z0-9]([a-zA-Z0-9._-]*[a-zA-Z0-9])?@[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?(\.[a-zA-Z]{2,})+$/;
+
+        if (!emailRegex.test(emailValue)) {
+            setEmailError("Please enter a valid email address.");
+            return false;
+        }
+
+        // Check for consecutive dots
+        if (/\.\./.test(emailValue)) {
+            setEmailError("Email address cannot contain consecutive dots.");
+            return false;
+        }
+
+        // Check local part (before @) length
+        const localPart = emailValue.split('@')[0];
+        if (localPart.length > 64) {
+            setEmailError("Email local part is too long.");
+            return false;
+        }
+
+        // Check for valid characters in local part
+        if (/[^a-zA-Z0-9._-]/.test(localPart)) {
+            setEmailError("Email contains invalid characters.");
+            return false;
+        }
+
+        // Check if starts or ends with dot
+        if (localPart.startsWith('.') || localPart.endsWith('.')) {
+            setEmailError("Email cannot start or end with a dot.");
+            return false;
+        }
+
+        // Check domain part
+        const domain = emailValue.split('@')[1];
+        if (domain && domain.startsWith('-')) {
+            setEmailError("Invalid domain name.");
+            return false;
+        }
+
+        setEmailError("");
+        return true;
+    };
+
+    const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const value = e.target.value;
+        setEmail(value);
+
+        // Clear previous messages when user starts typing
+        if (emailError) {
+            setEmailError("");
+        }
+        if (message.text) {
+            setMessage({ type: "", text: "" });
+        }
+    };
+
     const handleSubscribe = async () => {
-        if (!email) {
-            setMessage({ type: "error", text: "Please enter a valid email address." });
+        // Validate email before submitting
+        if (!validateEmail(email)) {
             return;
         }
+
         try {
             setLoading(true);
             setMessage({ type: "", text: "" });
@@ -32,6 +117,7 @@ export default function FooterTop() {
             if (res.isSuccessful) {
                 setMessage({ type: "success", text: "Subscription successful. You will now receive updates from BuzzUpp." });
                 setEmail("");
+                setEmailError("");
             } else {
                 if (res.messageDetail?.message_code === "4449") {
                     setMessage({ type: "error", text: "This email is already subscribed to BuzzUpp updates." });
@@ -43,6 +129,12 @@ export default function FooterTop() {
             setMessage({ type: "error", text: "Unable to connect. Please try again later." });
         } finally {
             setLoading(false);
+        }
+    };
+
+    const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
+        if (e.key === 'Enter') {
+            handleSubscribe();
         }
     };
 
@@ -73,34 +165,39 @@ export default function FooterTop() {
                                     placeholder="Your Email Here..."
                                 />
                                 <div>
-                                        <button
-                                            className="btn btn-whites"
-                                            onClick={async () => {
-                                                const activity = {
-                                                    sessionId: generateSessionId(),
-                                                    userId: userDetails?.id || "guest",
-                                                    route: window.location.pathname,
-                                                    activityType: "button_click",
-                                                    activityDetails: { button: "Subscribe" },
-                                                };
+                                    <button
+                                        className="btn btn-whites"
+                                        onClick={async () => {
+                                            const activity = {
+                                                sessionId: generateSessionId(),
+                                                userId: userDetails?.id || "guest",
+                                                route: window.location.pathname,
+                                                activityType: "button_click",
+                                                activityDetails: { button: "Subscribe" },
+                                            };
 
-                                                try {
-                                                    await CreateUserActivityLog(activity);
-                                                    console.log("Activity logged successfully");
-                                                } catch (err) {
-                                                    console.error("Failed to log activity", err);
-                                                }
+                                            try {
+                                                await CreateUserActivityLog(activity);
+                                                console.log("Activity logged successfully");
+                                            } catch (err) {
+                                                console.error("Failed to log activity", err);
+                                            }
 
-                                                handleSubscribe(); // still submit your review
-                                            }}
+                                            handleSubscribe(); // still submit your review
+                                        }}
 
 
-                                            disabled={loading}
-                                        >
-                                            {loading ? "Loading..." : <><BiPaperPlane className="me-2" style={{ width: '20px', height: '20px' }} /> Subscribe</>}
-                                        </button>
+                                        disabled={loading}
+                                    >
+                                        {loading ? "Loading..." : <><BiPaperPlane className="me-2" style={{ width: '20px', height: '20px' }} /> Subscribe</>}
+                                    </button>
                                 </div>
                             </div>
+                            {emailError && (
+                                <div className="mt-2">
+                                    <small className="text-white">{emailError}</small>
+                                </div>
+                            )}
                             {message.text && (
                                 <div className="elementContent mt-3">
                                     <div
