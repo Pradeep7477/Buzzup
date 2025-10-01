@@ -57,6 +57,8 @@ export default function ClaimBusiness() {
         watch,
         control,
         reset,
+        setError,
+        clearErrors,
     } = useForm<ClaimFormData>({
         defaultValues: {
             firstName: "",
@@ -126,7 +128,7 @@ export default function ClaimBusiness() {
     }, [])
 
     const onSubmit = async (data: ClaimFormData) => {
-        
+
         try {
 
             const response = await CreateBusinessClaim(data);
@@ -230,11 +232,27 @@ export default function ClaimBusiness() {
                                                                     type="email"
                                                                     className={`form-control rounded ${errors.email ? "is-invalid" : ""}`}
                                                                     placeholder="example@email.com"
-                                                                    {...register("email", { required: "Email is required" })}
+                                                                    {...register("email", {
+                                                                        required: "Email is required",
+                                                                        pattern: {
+                                                                            value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, // standard email regex
+                                                                            message: "Please enter a valid email address",
+                                                                        },
+                                                                        onChange: (e) => {
+                                                                            // live runtime validation
+                                                                            const value = e.target.value;
+                                                                            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) && value.length > 0) {
+                                                                                setError("email", { type: "manual", message: "Invalid email format" });
+                                                                            } else {
+                                                                                clearErrors("email");
+                                                                            }
+                                                                        },
+                                                                    })}
                                                                 />
                                                                 {renderError(errors.email)}
                                                             </div>
                                                         </div>
+
 
                                                         {/* Phone */}
                                                         {/* Phone */}
