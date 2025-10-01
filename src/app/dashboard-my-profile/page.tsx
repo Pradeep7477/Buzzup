@@ -22,9 +22,9 @@ export default function MyProfile() {
     const [formData, setFormData] = useState({
         firstName: "",
         lastName: "",
-        phone: "",
         email: "",
-        roleName: ""
+        roleName: "",
+        phoneNumber: ""
     });
 
     const [userDetails, setUserDetails] = useState<any>(null);
@@ -46,9 +46,9 @@ export default function MyProfile() {
             setFormData({
                 firstName: parsedDetails.firstName || "",
                 lastName: parsedDetails.lastName || "",
-                phone: parsedDetails.phone || "",
                 email: parsedDetails.email || "",
-                roleName: parsedDetails.roleName || ""
+                roleName: parsedDetails.roleName || "",
+                phoneNumber: parsedDetails.phoneNumber
             });
         }
     }, []);
@@ -202,7 +202,7 @@ export default function MyProfile() {
         });
 
     const handleSaveProfile = async () => {
-        
+
         if (!userDetails) return;
         setLoading(true);
         try {
@@ -218,7 +218,7 @@ export default function MyProfile() {
                 firstName: formData.firstName,
                 lastName: formData.lastName,
                 email: formData.email,
-                phone: formData.phone,
+                phone: formData.phoneNumber,
                 profileImage: imageUrl,
             };
 
@@ -351,15 +351,26 @@ export default function MyProfile() {
                                                             <div className="form-group form-border">
                                                                 <label>Phone</label>
                                                                 <input
-                                                                    type="tel"
-                                                                    name="phone"
+                                                                    type="text" // use text to control length properly
+                                                                    name="phoneNumber"
                                                                     className="form-control"
-                                                                    value={formData.phone || ""}
-                                                                    onChange={handleChange}
-
+                                                                    value={formData.phoneNumber || ""}
+                                                                    maxLength={10} // prevent typing more than 10 digits
+                                                                    onChange={(e) => {
+                                                                        const value = e.target.value.replace(/\D/g, ""); // allow only digits
+                                                                        if (value.length <= 10) {
+                                                                            setFormData({ ...formData, phoneNumber: value });
+                                                                        }
+                                                                    }}
                                                                 />
+                                                                {formData.phoneNumber && formData.phoneNumber.length !== 10 && (
+                                                                    <span style={{ color: "red", fontSize: "0.8rem" }}>
+                                                                        Phone number must be exactly 10 digits
+                                                                    </span>
+                                                                )}
                                                             </div>
                                                         </div>
+
 
                                                         <div className="col-xl-6">
                                                             <div className="form-group form-border">
@@ -370,6 +381,7 @@ export default function MyProfile() {
                                                                     className="form-control"
                                                                     value={formData.email || ""}
                                                                     onChange={handleChange}
+                                                                    readOnly
 
                                                                 />
                                                             </div>
