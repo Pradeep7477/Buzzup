@@ -21,6 +21,9 @@ import { MapProvider } from '@/google-maps/map-provider';
 import { MapComponent } from '@/google-maps/component/map';
 import { FaUtensils } from 'react-icons/fa6';
 import Image from 'next/image';
+import AboutOne from './components/about-one';
+import HowItsWork from './components/how-its-work';
+import WorkingProcessTwo from './components/working-process-two';
 interface MarkerType {
     id: string;
     position: {
@@ -122,8 +125,8 @@ export default function HomePage() {
     }, []);
 
 
-    const baseText = "What are you looking for? ";
-    const placeholderOptions = ["Pub", "Club", "Bar", "Whisky", "Vodka", "Rum", "Liquor", "Event", "Coupon"];
+    const baseText = "Find nearby Liquor Stores, Bar, Pubs, Clubs, or DJ Parties";
+    const placeholderOptions = ["Liquor", "Bar", "Pubs", "Clubs", "DJ Parties"];
 
     const [currentIndex, setCurrentIndex] = useState(0);
     const [currentText, setCurrentText] = useState('');
@@ -234,9 +237,9 @@ export default function HomePage() {
                     <div className="row justify-content-center align-items-center mb-5 pt-lg-0 pt-5"  >
                         <div className="col-xl-10 col-lg-11 col-md-12 col-sm-12">
                             <div className="position-relative text-center ">
-                                <h1 className="text-white" >Explore Booze, Bars & Beyond.</h1>
+                                <h1 className="text-white" >Explore Bars, Booze, & Buzz Near You</h1>
                                 <p className="fs-5 fw-light text-white">
-                                    BuzzUpp helps you find nearby liquor stores, events, tastings & more – all in one tap.
+                                    BuzzUpp helps you discover nearby bars, pubs, wine shops, cocktail lounges, and party events.
                                 </p>
                             </div>
                         </div>
@@ -250,12 +253,12 @@ export default function HomePage() {
                                             <input
                                                 type="text"
                                                 className="form-control fs-6 fw-medium border-0"
-                                                placeholder={`${baseText}${currentText}`}
+                                                placeholder={`${baseText}`}
                                                 aria-label="Search for venues and drinks"
                                                 value={query}
                                                 onChange={(e) => {
                                                     setQuery(e.target.value);
-                                                    setActiveCategory(""); // Reset category on typing
+                                                    setActiveCategory("");
                                                 }}
                                             />
 
@@ -323,9 +326,9 @@ export default function HomePage() {
                         <div className="col-xl-7 col-lg-8 col-md-11 col-sm-12">
                             <div className="secHeading-wrap text-center">
                                 <h3 className="sectionHeading">
-                                    Trending Now: Bars, Booze &<span className="text-primary"> Best Store</span>
+                                    Featured Bars & Pubs <span className="text-primary">for You</span>
                                 </h3>
-                                <p>Explore the pulse of the party — top-rated bars, bold booze, and must-visit stores.</p>
+                                <p>Find trending bars and cocktail spots around you.</p>
                             </div>
                         </div>
                     </div>
@@ -352,9 +355,9 @@ export default function HomePage() {
                         <div className="col-xl-7 col-lg-8 col-md-11 col-sm-12">
                             <div className="secHeading-wrap text-center">
                                 <h3 className="sectionHeading">
-                                    Upcoming <span className="text-primary">Events</span>
+                                    Upcoming Nightlife <span className="text-primary">Events</span>
                                 </h3>
-                                <p>Browse our upcoming events and join soon.</p>
+                                <p>Never miss DJ nights, live music gigs, and party events happening near you.</p>
                             </div>
                         </div>
                     </div>
@@ -392,7 +395,29 @@ export default function HomePage() {
                 </div>
             </section>
 
+            <section>
+                <AboutOne />
+            </section>
 
+            <section className="light-top-gredient">
+                <div className="container">
+                    <div className="row align-items-center justify-content-center">
+                        <div className="col-xl-7 col-lg-8 col-md-11 col-sm-12">
+                            <div className="secHeading-wrap text-center">
+                                <h3 className="sectionHeading">
+                                    How BuzzUpp <span className="text-primary">Works?</span>
+                                </h3>
+                                <p className="text-muted">
+                                    Find verified nightlife spots, explore offers, and book your perfect buzz in just 3 steps.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <HowItsWork />
+                </div>
+            </section>
+
+            <WorkingProcessTwo />
 
             <section className="bg-light">
                 <div className="container">
