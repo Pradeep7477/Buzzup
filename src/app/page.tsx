@@ -125,7 +125,7 @@ export default function HomePage() {
     }, []);
 
 
-    const baseText = "Find nearby Liquor Stores, Bar, Pubs, Clubs, or DJ Parties";
+    const baseText = "Find nearby Liquor Stores, Bar, Pubs, Clubs or DJ Parties";
     const placeholderOptions = ["Liquor", "Bar", "Pubs", "Clubs", "DJ Parties"];
 
     const [currentIndex, setCurrentIndex] = useState(0);

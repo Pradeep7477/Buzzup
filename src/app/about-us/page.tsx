@@ -4,7 +4,7 @@ import Link from 'next/link'
 
 import CountUp from 'react-countup'
 
-import { counterData, workData } from '../data/data'
+import { counterData } from '../data/data'
 
 import { MdArrowForwardIos } from 'react-icons/md'
 import { BsCaretRight, BsPlayCircleFill } from 'react-icons/bs'
@@ -17,6 +17,30 @@ import Footer from '../components/footer/footer'
 import BackToTop from '../components/back-to-top'
 import Image from 'next/image'
 import { IconType } from 'react-icons'
+import { BsMap, BsGraphUp, BsPeople } from "react-icons/bs";
+import WorkingProcess from '../components/working-process'
+import JoinBuzzUpp from '../components/buzzupp-process'
+
+const workData = [
+    {
+        icon: BsMap,
+        title: "Accessibility",
+        description:
+            "Find what’s nearby, discover what’s new and relevant. Easily navigate to venues and experiences."
+    },
+    {
+        icon: BsGraphUp,
+        title: "Growth",
+        description:
+            "Present your beers or offerings the right way with tools to reach and engage audiences effectively."
+    },
+    {
+        icon: BsPeople,
+        title: "Community",
+        description:
+            "Creating a space where drink lovers, party-goers, and venues come together."
+    }
+];
 
 interface CounterData {
     number: number;
@@ -72,14 +96,14 @@ export default function AboutUs() {
             <section className="pb-5">
                 <div className="container">
                     <div className="row">
-                        <div className="row justify-content-center align-items-center">
+                        {/* <div className="row justify-content-center align-items-center">
                             <div className="col-xl-10 col-lg-11 col-md-12 col-sm-12">
                                 <div className="secHeading-wrap text-center">
-                                    <h3 className="sectionHeading">How We Start <span className="text-primary">Work</span></h3>
+                                    <h3 className="sectionHeading">Find Buzz  <span className="text-primary"> Anytime, Anywhere</span></h3>
                                     <p>Explore our work process step by step and our mission</p>
                                 </div>
                             </div>
-                        </div>
+                        </div> */}
                         <div className="row justify-content-between align-items-center g-4 mb-5">
                             <div className="col-xl-5 col-lg-5 col-md-6 col-sm-12">
                                 <div className="missionImg">
@@ -92,13 +116,16 @@ export default function AboutUs() {
                                         <div className="d-flex align-items-start mb-2">
                                             <span className="badge badge-xs badge-success rounded-pill">Our Vibe</span>
                                         </div>
-                                        <h2>Discover Our Mission & Passion</h2>
+                                        <div className="secHeading-wrap">
+                                            <h3 className="sectionHeading">Find Buzz  <span className="text-primary"> Anytime, Anywhere</span></h3>
+                                            <p>We help you discover verified bars, pubs, & parties near you.</p>
+                                        </div>
                                     </div>
                                     <p>
-                                        At BuzzUpp, we’re more than just your average liquor store or bar — we're a lifestyle destination. Our mission is to bring people together over curated spirits, unforgettable vibes, and premium experiences. Whether you're sipping whiskey, mixing cocktails, or dancing through the night, we’re here to elevate every moment.
+                                        The BuzzUpp platform was founded to help buzz lovers discover the best nearby drink, party, or night out. We designed and developed a single platform where discovering bars, pubs, liquor stores, craft breweries, cocktail lounges & live events feel effortless.
                                     </p>
                                     <p>
-                                        From exclusive liquor collections to electric club nights, we focus on quality, community, and creating memories that last. Our team works passionately to deliver top-tier service, a warm atmosphere, and a place where every night feels like a celebration. Raise your glass and join the movement!
+                                        What started as an idea to simplify bar hopping has grown into a navigator for anyone who wants to explore their city after dark. And for businesses, it’s a chance to be seen, heard, and celebrated by the very people looking for them. From verified listings and real photos to menus, reviews, and booking options, we’ve built BuzzUpp to make planning a night out as enjoyable as the mood and vibe itself.
                                     </p>
                                     <div className="d-flex align-items-start justify-content-md-start justify-content-center mt-4">
                                         <Link href="#" className="btn btn-light-primary rounded-pill px-5">Meet Our Crew</Link>
@@ -124,6 +151,101 @@ export default function AboutUs() {
                 </div>
             </section>
 
+
+            <section className="relative py-20 bg-gray-50">
+                <div className="container mx-auto px-4">
+
+                    {/* Section Heading */}
+                    <div className="text-center max-w-2xl mx-auto mb-16">
+                        <h2 className="text-4xl sm:text-5xl font-bold text-gray-900 mb-4">
+                            A Note from Our Founder
+                        </h2>
+                        <p className="text-gray-600 text-lg sm:text-xl">
+                            Sharing the vision that drives BuzzUpp forward.
+                        </p>
+                    </div>
+
+                    <div className="bg-white shadow-xl rounded-3xl flex flex-col md:flex-row items-center gap-10 p-8 md:p-16">
+
+                        {/* Quote Section */}
+                        <div className="w-full md:w-8/12 text-center md:text-left relative">
+                            <blockquote className="text-gray-800 italic text-lg sm:text-xl leading-relaxed relative pl-10 md:pl-14">
+                                <span className="text-primary-100 text-6xl absolute -left-6 top-0 md:-left-10 md:top-0">“</span>
+                                Every city has its unique buzz, and I want BuzzUpp to be the bridge that helps people feel it, live it, and remember it.
+                                From the very beginning, my vision has been to connect people and places — and communities — with the culture they create together,
+                                through one simple platform. I’m excited and confident for the journey ahead. Wherever your next buzz takes you, I hope BuzzUpp helps you find it faster and enjoy it conveniently.
+                            </blockquote>
+
+                            <div className="mt-6 md:mt-8">
+                                <p className="text-gray-900 font-semibold text-lg">— Sonika Vishwakarma</p>
+                                <p className="text-gray-600">Founder & CEO, BuzzUpp</p>
+                            </div>
+                        </div>
+
+                        {/* <div className="w-full md:w-4/12 flex justify-center md:justify-end">
+                            <img
+                                src="/img/founderImg.png"
+                                alt="Sonika Vishwakarma"
+                                className="w-48 h-48 md:w-56 md:h-56 rounded-full object-cover shadow-2xl border-4 border-primary-100"
+                            />
+                        </div> */}
+
+                    </div>
+
+                </div>
+            </section>
+
+
+            <section>
+                <div className="container">
+                    {/* Section Heading */}
+                    <div className="row justify-content-center align-items-center">
+                        <div className="col-xl-10 col-lg-11 col-md-12 col-sm-12">
+                            <div className="secHeading-wrap text-center">
+                                <h3 className="sectionHeading">
+                                    We’re More Than a <span className="text-primary">Map</span>
+                                </h3>
+                                <p>BuzzUpp connects people to experiences and venues to their audiences.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Process Cards */}
+                    <div className="row justify-content-center g-md-5 g-4">
+                        {workData.map((item, index) => {
+                            const Icon = item.icon;
+                            return (
+                                <div className="col-xl-4 col-lg-4 col-md-6" key={index}>
+                                    <div className="processWrap px-xl-4">
+                                        <div className="text-center">
+                                            <div className="processIcons d-block mb-4">
+                                                <div className="Icons fs-2 text-primary">
+                                                    <Icon />
+                                                </div>
+                                            </div>
+                                            <div className="processCaps">
+                                                <h4 className="fw-medium">{item.title}</h4>
+                                                <p className="m-0">{item.description}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            );
+                        })}
+
+                        {/* View More Button */}
+                        <div className="col-xl-12 col-lg-12 col-md-12">
+                            <div className="d-flex align-items-center justify-content-center mt-4">
+                                <a href="#" className="btn btn-light-primary rounded-pill px-5">
+                                    View More Details <BsCaretRight className="ms-2" />
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <JoinBuzzUpp />
             <section className="bg-cover" style={{ backgroundColor: '#ffffff' }} data-overlay="5">
                 <video
                     style={{
@@ -149,64 +271,25 @@ export default function AboutUs() {
                             <div className="col-xl-12 col-lg-12 col-md-12 col-sm-12">
                                 <div className="position-relative text-center py-5">
                                     <div className="promoTitle d-flex align-items-center justify-content-center">
-                                        <span className="badge badge-xs badge-transparent rounded-pill">Get Help with Promo Videos</span>
+                                        <span className="badge badge-xs badge-transparent rounded-pill">
+                                            Need Help with Listing?
+                                        </span>
                                     </div>
                                     <div className="promoHeading mb-5 mt-4">
-                                        <h2 className="text-light">Embark on your thrilling adventure with us.</h2>
-                                        <h3 className="text-light">Our agency will guide you through the captivating realm of digital innovation.</h3>
+                                        <h2 className="text-light">The BuzzUpp team is happy to support your business!</h2>
                                     </div>
                                     <div className="promoButtons">
-                                        <button type="button" className="btn btn-whites fw-medium rounded-pill px-4"><BsPlayCircleFill className="me-2" />Watch Promo Video</button>
+                                        <button type="button" className="btn btn-whites fw-medium rounded-pill px-4">
+                                            Register Today
+                                        </button>
                                     </div>
-
                                 </div>
+
                             </div>
                         </div>
                     </div>
                 </div>
             </section>
-
-            <section>
-                <div className="container">
-                    <div className="row justify-content-center align-items-center">
-                        <div className="col-xl-10 col-lg-11 col-md-12 col-sm-12">
-                            <div className="secHeading-wrap text-center">
-                                <h3 className="sectionHeading">Our Working <span className="text-primary">Process</span></h3>
-                                <p>Explore our work process step by step and our mission</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div className="row justify-content-center g-md-5 g-4">
-                        {workData.map((item: WorkData, index: number) => {
-                            let Icon = item.icon
-                            return (
-                                <div className="col-xl-4 col-lg-4 col-md-6" key={index}>
-                                    <div className="processWrap px-xl-4">
-                                        <div className="text-center">
-                                            <div className="processIcons d-block">
-                                                <div className="Icons">
-                                                    <Icon className="" />
-                                                </div>
-                                            </div>
-                                            <div className="processCaps">
-                                                <h4 className="fw-medium">Explore Best Place</h4>
-                                                <p className="m-0">Reviewers tend to be distracted by presented with the actual comprehensible content often happens that private corporate clients corder.</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            )
-                        })}
-
-                        <div className="col-xl-12 col-lg-12 col-md-12">
-                            <div className="d-flex align-items-center justify-content-center mt-4">
-                                <Link href="#" className="btn btn-light-primary rounded-pill px-5">View More Details<BsCaretRight className="ms-2" /></Link>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
             <section className="bg-light">
                 <div className="container">
                     <div className="row align-items-center justify-content-center">

@@ -182,7 +182,7 @@ export default function ContactUs() {
       >
         <div className="container text-center">
           <h1 className="display-4 fw-bold text-white">Contact Us</h1>
-          <p className="lead mt-3 mb-0 text-white">We're here to answer your questions and help you get started.</p>
+          <p className="lead mt-3 mb-0 text-white">Discover bars, pubs & parties near you.</p>
         </div>
       </section>
 
@@ -196,7 +196,7 @@ export default function ContactUs() {
                 title: 'Drop a Mail',
                 content: (
                   <>
-                    BuzzUpp@solzit.com
+                    BuzzUpp25@gmail.com
                     <br />
                     support@solzit.com
                   </>
@@ -220,10 +220,10 @@ export default function ContactUs() {
                   <>
                     <p>Let's connect via social media</p>
                     <div className="d-flex justify-content-center gap-2">
-                      <Link className="btn btn-outline-dark btn-sm rounded-circle" href="https://www.facebook.com/soluzioneinc/"><FaFacebookF /></Link>
+                      {/* <Link className="btn btn-outline-dark btn-sm rounded-circle" href="https://www.facebook.com/soluzioneinc/"><FaFacebookF /></Link>
                       <Link className="btn btn-outline-dark btn-sm rounded-circle" href="https://www.instagram.com/__soluzione__/"><FaInstagram /></Link>
-                      <Link className="btn btn-outline-dark btn-sm rounded-circle" href="https://x.com/soluzioneit"><FaTwitter /></Link>
-                      <Link className="btn btn-outline-dark btn-sm rounded-circle" href="https://www.linkedin.com/company/soluzione/"><FaLinkedin /></Link>
+                      <Link className="btn btn-outline-dark btn-sm rounded-circle" href="https://x.com/soluzioneit"><FaTwitter /></Link> */}
+                      <Link className="btn btn-outline-dark btn-sm rounded-circle" href="https://www.linkedin.com/company/buzzuppp/"><FaLinkedin /></Link>
                     </div>
                   </>
                 )
@@ -247,8 +247,8 @@ export default function ContactUs() {
           <div className="row align-items-start g-4">
             {/* Contact Form */}
             <div className="col-lg-7">
-              <h2 className="mb-3">Drop Us a Line</h2>
-              <p className="text-muted mb-4">Get in touch via form below and we will reply as soon as we can.</p>
+              <h2 className="mb-3">Let’s Talk — We’d Love to Hear From You</h2>
+              <p className="text-muted mb-4">Have a question about BuzzUpp, features, or your account? Drop us a message through the form below or email us directly.</p>
 
               <form onSubmit={handleSubmit}>
                 <div className="row g-3">
