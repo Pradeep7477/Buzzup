@@ -28,6 +28,10 @@ export default function MyProfile() {
     });
 
     const [userDetails, setUserDetails] = useState<any>(null);
+    // individual toggle states
+    const [showCurrent, setShowCurrent] = useState(false);
+    const [showNew, setShowNew] = useState(false);
+    const [showConfirm, setShowConfirm] = useState(false);
     // Update preview when userDetails loads
     useEffect(() => {
         if (userDetails?.profileImage) {
@@ -248,6 +252,44 @@ export default function MyProfile() {
         }
     };
 
+    const handleRemoveProfile = async () => {
+        if (!userDetails) return;
+        setLoading(true);
+        try {
+            const payload = {
+                firstName: formData.firstName,
+                lastName: formData.lastName,
+                email: formData.email,
+                phone: formData.phoneNumber,
+                profileImage: null, // 🚨 send null here
+            };
+
+            const response = await UpdateUserRegistration(payload);
+
+            if (response?.isSuccessful) {
+                const updatedUser = { ...userDetails, ...payload };
+                localStorage.setItem("UserDetails", JSON.stringify(updatedUser));
+                setUserDetails(updatedUser);
+
+                SweetAlertService.success({ message: "Profile removed successfully" });
+            } else {
+                SweetAlertService.failed({
+                    message: 'Failed to remove profile',
+                    data: { message: response?.data?.message || '' }
+                });
+            }
+        } catch (error: any) {
+            SweetAlertService.failed({
+                message: "Failed to remove profile",
+                data: { message: error?.response?.message || "Something went wrong!" },
+            });
+        }
+        finally {
+            setLoading(false);
+        }
+    };
+
+
 
 
     const handleProfileImageSave = async () => {
@@ -422,6 +464,8 @@ export default function MyProfile() {
                                                                     "Update Profile"
                                                                 )}
                                                             </button>
+
+
                                                         </div>
 
                                                     </div>
@@ -429,93 +473,121 @@ export default function MyProfile() {
                                             </div>
                                             <div className="card rounded-3 shadow-sm">
                                                 <div className="card-body p-4">
-                                                    <div className="row align-items-start">
+                                                    <div className="row">
                                                         <div className="col-12">
                                                             <h6 className="fw-semibold mb-3">Change Password</h6>
                                                         </div>
-                                                    </div>
 
-                                                    <div className="row align-items-start">
+                                                        {/* Old Password */}
+                                                        <div className="col-12 mb-3 position-relative">
+                                                            <label className="form-label fw-semibold">Old Password</label>
+                                                            <input
+                                                                type={showCurrent ? "text" : "password"}
+                                                                className={`form-control rounded-3 border-${errors.currentPassword ? "danger" : "black"
+                                                                    }`}
+                                                                name="currentPassword"
+                                                                placeholder="Enter old password"
+                                                                value={passwordData.currentPassword}
+                                                                onChange={handlePasswordChange}
+                                                            />
+                                                            <span
+                                                                className="position-absolute"
+                                                                style={{
+                                                                    right: "15px",
+                                                                    top: "60%",
+                                                                    transform: "translateY(-50%)",
+                                                                    cursor: "pointer",
+                                                                }}
+                                                                onClick={() => setShowCurrent(!showCurrent)}
+                                                            >
+                                                                {showCurrent ? "🙈" : "👁️"}
+                                                            </span>
+                                                            {errors.currentPassword && (
+                                                                <div className="text-danger small mt-1">{errors.currentPassword}</div>
+                                                            )}
+                                                        </div>
+
+                                                        {/* New Password */}
+                                                        <div className="col-md-6 mb-3 position-relative">
+                                                            <label className="form-label fw-semibold">New Password</label>
+                                                            <input
+                                                                type={showNew ? "text" : "password"}
+                                                                className={`form-control rounded-3 border-${errors.newPassword ? "danger" : "black"
+                                                                    }`}
+                                                                name="newPassword"
+                                                                placeholder="Enter new password"
+                                                                value={passwordData.newPassword}
+                                                                onChange={handlePasswordChange}
+                                                            />
+                                                            <span
+                                                                className="position-absolute"
+                                                                style={{
+                                                                    right: "15px",
+                                                                    top: "60%",
+                                                                    transform: "translateY(-50%)",
+                                                                    cursor: "pointer",
+                                                                }}
+                                                                onClick={() => setShowNew(!showNew)}
+                                                            >
+                                                                {showNew ? "🙈" : "👁️"}
+                                                            </span>
+                                                            {errors.newPassword && (
+                                                                <div className="text-danger small mt-1">{errors.newPassword}</div>
+                                                            )}
+                                                        </div>
+
+                                                        {/* Confirm Password */}
+                                                        <div className="col-md-6 mb-3 position-relative">
+                                                            <label className="form-label fw-semibold">Confirm Password</label>
+                                                            <input
+                                                                type={showConfirm ? "text" : "password"}
+                                                                className={`form-control rounded-3 border-${errors.confirmPassword ? "danger" : "black"
+                                                                    }`}
+                                                                name="confirmPassword"
+                                                                placeholder="Confirm new password"
+                                                                value={passwordData.confirmPassword}
+                                                                onChange={handlePasswordChange}
+                                                            />
+                                                            <span
+                                                                className="position-absolute"
+                                                                style={{
+                                                                    right: "15px",
+                                                                    top: "60%",
+                                                                    transform: "translateY(-50%)",
+                                                                    cursor: "pointer",
+                                                                }}
+                                                                onClick={() => setShowConfirm(!showConfirm)}
+                                                            >
+                                                                {showConfirm ? "🙈" : "👁️"}
+                                                            </span>
+                                                            {errors.confirmPassword && (
+                                                                <div className="text-danger small mt-1">{errors.confirmPassword}</div>
+                                                            )}
+                                                        </div>
+
+                                                        {/* Submit Button */}
                                                         <div className="col-12">
-                                                            <div className="form-group form-border mb-2">
-                                                                <label>Old Password</label>
-                                                                <input
-                                                                    type="password"
-                                                                    className="form-control"
-                                                                    name="currentPassword"
-                                                                    value={passwordData.currentPassword}
-                                                                    onChange={handlePasswordChange}
-                                                                />
-                                                                {errors.currentPassword && (
-                                                                    <small className="text-danger">{errors.currentPassword}</small>
-                                                                )}
-                                                            </div>
-                                                        </div>
-
-                                                        <div className="col-md-6">
-                                                            <div className="form-group form-border mb-2">
-                                                                <label>New Password</label>
-                                                                <input
-                                                                    type="password"
-                                                                    className="form-control"
-                                                                    name="newPassword"
-                                                                    value={passwordData.newPassword}
-                                                                    onChange={handlePasswordChange}
-                                                                />
-                                                                {errors.newPassword && (
-                                                                    <small className="text-danger">{errors.newPassword}</small>
-                                                                )}
-                                                            </div>
-                                                        </div>
-
-                                                        <div className="col-md-6">
-                                                            <div className="form-group form-border mb-2">
-                                                                <label>Confirm Password</label>
-                                                                <input
-                                                                    type="password"
-                                                                    className="form-control"
-                                                                    name="confirmPassword"
-                                                                    value={passwordData.confirmPassword}
-                                                                    onChange={handlePasswordChange}
-                                                                />
-                                                                {errors.confirmPassword && (
-                                                                    <small className="text-danger">{errors.confirmPassword}</small>
-                                                                )}
-                                                            </div>
-                                                        </div>
-
-                                                        <div className="col-12">
-                                                            <div className="d-flex align-items-center justify-content-start flex-wrap gap-3 mt-3">
-                                                                <button
-                                                                    className="btn btn-primary fw-samall flex-fill"
-                                                                    type="button"
-                                                                    onClick={handleSubmit}
-                                                                >
-                                                                    Change Password
-                                                                </button>
-                                                                {/* <button
-                                                                    className="btn btn-light-primary fw-medium flex-fill"
-                                                                    type="button"
-                                                                >
-                                                                    Delete Account
-                                                                </button> */}
-                                                            </div>
+                                                            <button
+                                                                className="btn btn-primary w-100 fw-semibold"
+                                                                type="button"
+                                                                onClick={handleSubmit}
+                                                            >
+                                                                Change Password
+                                                            </button>
                                                         </div>
                                                     </div>
                                                 </div>
                                             </div>
+                                            </div>
 
-
-                                        </div>
-
-                                        <div className="col-xl-4 col-lg-4 col-md-5">
-                                            <div className="card rounded-3 shadow-sm">
-                                                <div className="card-body py-5 p-4">
-                                                    <div className="dash-prf-start d-flex flex-column align-items-start justify-content-start">
-                                                        <div className="dash-prf-start-upper mx-auto">
-                                                            <div className="dash-prf-start-thumb w-40 h-40 mb-2">
-                                                                <figure>
-                                                                    {/* <Image
+                                            <div className="col-xl-4 col-lg-4 col-md-5">
+                                                <div className="card rounded-3 shadow-sm">
+                                                    <div className="card-body py-5 p-4">
+                                                        <div className="dash-prf-start d-flex flex-column align-items-start justify-content-start">
+                                                            <div className="dash-prf-start-upper mx-auto">
+                                                                <div className="dash-prf-start-thumb w-40 h-40 mb-2">
+                                                                    <figure>
+                                                                        {/* <Image
                                                                         src={userDetails?.profileImage || "/img/team-12.jpg"}
                                                                         width={0}
                                                                         height={0}
@@ -524,47 +596,70 @@ export default function MyProfile() {
                                                                         className="img-fluid circle"
                                                                         alt="User Image"
                                                                     /> */}
-                                                                    <div className="profile-img-wrapper" style={{ width: "120px", height: "120px", borderRadius: "50%", overflow: "hidden" }}>
-                                                                        <Image
-                                                                            src={preview || "/img/team-12.jpg"}
-                                                                            alt="User Image"
-                                                                            width={120}
-                                                                            height={120}
-                                                                            className="object-cover"
-                                                                        />
-                                                                    </div>
-                                                                </figure>
+                                                                        <div className="profile-img-wrapper" style={{ width: "120px", height: "120px", borderRadius: "50%", overflow: "hidden" }}>
+                                                                            <Image
+                                                                                src={preview || "/img/team-12.jpg"}
+                                                                                alt="User Image"
+                                                                                width={120}
+                                                                                height={120}
+                                                                                className="object-cover"
+                                                                            />
+                                                                        </div>
+                                                                    </figure>
 
+                                                                </div>
                                                             </div>
-                                                        </div>
-                                                        <div className="dash-prf-start-bottom mx-auto mt-3">
-                                                            <div className="upload-btn-wrapper small">
-                                                                <button
-                                                                    className="btn btn-md btn-light-primary fw-medium"
-                                                                    onClick={handleProfileImageSave}
-                                                                >
-                                                                    Change Profile Image
-                                                                </button>
-                                                                {/* <button className="btn btn-md btn-light-primary fw-medium" >Change Profile Image</button> */}
-                                                                <input type="file" name="myfile" onChange={handleFileChange} />
+                                                            <div className="dash-prf-start-bottom mx-auto mt-3">
+                                                                <div className="upload-btn-wrapper small d-flex gap-2">
+                                                                    {/* Change Profile Image */}
+                                                                    <button
+                                                                        className="btn btn-md btn-light-primary fw-medium flex-fill"
+                                                                        onClick={handleProfileImageSave}
+                                                                        type="button"
+                                                                    >
+                                                                        Change Profile
+                                                                    </button>
+                                                                    <input type="file" name="myfile" onChange={handleFileChange} />
+
+                                                                    {/* Remove Profile Image */}
+                                                                    <button
+                                                                        className=" btn btn-md btn-light-primary fw-medium flex-fill"
+                                                                        type="button"
+                                                                        onClick={handleRemoveProfile}
+                                                                        disabled={loading}
+                                                                    >
+                                                                        {loading ? (
+                                                                            <>
+                                                                                <span
+                                                                                    className="spinner-border spinner-border-sm me-2"
+                                                                                    role="status"
+                                                                                    aria-hidden="true"
+                                                                                ></span>
+                                                                                Removing...
+                                                                            </>
+                                                                        ) : (
+                                                                            "Remove Profile "
+                                                                        )}
+                                                                    </button>
+                                                                </div>
+
                                                             </div>
                                                         </div>
                                                     </div>
                                                 </div>
                                             </div>
                                         </div>
-                                    </div>
 
-                                    {/* <div className="row align-items-start g-4">
+                                        {/* <div className="row align-items-start g-4">
                                         <div className="col-xl-12 col-lg-12 col-md-12">
                                             © {new Date().getFullYear()} ListingHub. Develop with <FaHeart className="ms-1 text-danger"></FaHeart>  By <Link href="https://shreethemes.in/" target="_blank">Shreethemes</Link>
                                         </div>
                                     </div> */}
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
             </section>
             <BackToTop />
         </>
