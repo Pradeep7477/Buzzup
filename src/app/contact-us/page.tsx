@@ -6,7 +6,6 @@ import {
   FaInstagram, FaLinkedin, FaPaperPlane, FaTwitter
 } from 'react-icons/fa6'
 import { toast } from 'react-toastify'
-import 'react-toastify/dist/ReactToastify.css'
 
 import NavbarLight from '../components/navbar/navbar-light'
 import FooterTop from '../components/footer-top'
