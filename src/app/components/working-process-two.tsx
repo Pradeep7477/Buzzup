@@ -1,83 +1,175 @@
 import React from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-
-import { BsCheck, BsPhone, BsPlayFill } from 'react-icons/bs'
+import {
+    BsPhone,
+    BsPlayFill,
+    BsMegaphone,
+    BsCalendarEvent,
+    BsPercent,
+    BsSearch,
+} from 'react-icons/bs'
+import {
+    FaRegAddressCard,
+    FaRegStar,
+    FaGlassCheers,
+    FaConciergeBell,
+} from 'react-icons/fa'
 
 export default function WorkingProcessTwo() {
-  return (
-    <section className="pt-0">
-        <div className="container">
-            <div className="row align-items-center justify-content-between g-4">
-                
-                <div className="col-xl-5 col-lg-5 col-md-6">
-                    <Image src="/img/app.svg" width={0} height={0} sizes='100vw' style={{width:'100%', height:'100%'}} className="img-fluid" alt="Image"/>
-                </div>
-                
-                <div className="col-xl-6 col-lg-6 col-md-6">
-                    <div className="workingCaption">
-                        <div className="workingDescribe mb-4">
-                            <h3 className="fw-semibold lh-base">Explore BuzzUpp Working Process Step By Step with Easy Way.</h3>
-                            <p className="lead">In a professional context it often happens that private or corporate clients corder a publication to be made and presented.</p>
-                        </div>
-                        
-                        <div className="d-block availableFeatures mb-4">
-                            <div className="row align-items-center justify-content-start g-3">
-                                <div className="col-xl-6 col-lg-6 col-md-12 col-sm-6">
-                                    <div className="d-flex align-items-center justify-content-start gap-2">
-                                        <span className="square--30 circle bg-light-success text-success"><BsCheck/> </span>
-                                        <span className="text-dark">Featured Listing Available</span>
+    return (
+        <section className="pt-0 bg-light">
+            <div className="container py-5">
+                <div className="row align-items-center justify-content-between g-5">
+
+                    {/* Left Image */}
+                    <div className="col-xl-5 col-lg-5 col-md-6 text-center">
+                        <Image
+                            src="/img/app.svg"
+                            width={0}
+                            height={0}
+                            sizes="100vw"
+                            style={{ width: '100%', height: '100%' }}
+                            className="img-fluid"
+                            alt="BuzzUpp Seller or Event Organizer"
+                        />
+                    </div>
+
+                    {/* Right Content */}
+                    <div className="col-xl-6 col-lg-6 col-md-6">
+                        <div className="workingCaption">
+
+                            {/* Heading and Description */}
+                            <div className="secHeading-wrap mb-4 text-center text-md-start">
+                                <h3 className="fw-bold lh-base mb-3 text-dark">
+                                    Are You a Seller or
+                                    <span className="text-primary"> Event Organizer?</span>
+                                </h3>
+                                <p className="text-muted fs-6">
+                                    Join <strong>BuzzUp</strong> and put your bar, pub, liquor store, or event
+                                    in the spotlight — reaching out to locals while attracting new customers
+                                    with regular return visits.
+                                </p>
+                            </div>
+
+                            {/* Features List */}
+                            <div className="availableFeatures mb-5">
+                                <div className="row g-3">
+
+                                    {/* Business Profile */}
+                                    <div className="col-md-6">
+                                        <div className="d-flex align-items-start gap-3 p-2 rounded bg-white shadow-sm hover-shadow-sm transition">
+                                            <span className="square--35 circle  text-primary d-flex align-items-center justify-content-center fs-5">
+                                                <FaRegAddressCard />
+                                            </span>
+                                            <span className="text-dark small">
+                                                <strong>Business Profile Page:</strong> Showcase your digital menu,
+                                                photos, specialties, and more.
+                                            </span>
+                                        </div>
                                     </div>
-                                </div>
-                                <div className="col-xl-6 col-lg-6 col-md-12 col-sm-6">
-                                    <div className="d-flex align-items-center justify-content-start gap-2">
-                                        <span className="square--30 circle bg-light-success text-success"><BsCheck/></span>
-                                        <span className="text-dark">Cicero famously orated against</span>
+
+                                    {/* Updates & Announcements */}
+                                    <div className="col-md-6">
+                                        <div className="d-flex align-items-start gap-3 p-2 rounded bg-white shadow-sm hover-shadow-sm transition">
+                                            <span className="square--35 circle  text-info d-flex align-items-center justify-content-center fs-5">
+                                                <BsMegaphone />
+                                            </span>
+                                            <span className="text-dark small">
+                                                <strong>Updates & Announcements:</strong> Notify customers of
+                                                new arrivals or seasonal menus.
+                                            </span>
+                                        </div>
                                     </div>
-                                </div>
-                                <div className="col-xl-6 col-lg-6 col-md-12 col-sm-6">
-                                    <div className="d-flex align-items-center justify-content-start gap-2">
-                                        <span className="square--30 circle bg-light-success text-success"><BsCheck/></span>
-                                        <span className="text-dark">The wise man therefore always</span>
+
+                                    <div className="col-md-6">
+                                        <div className="d-flex align-items-start gap-3 p-2 rounded bg-white shadow-sm hover-shadow-sm transition">
+                                            <span className="square--35 circle  text-warning d-flex align-items-center justify-content-center fs-5">
+                                                <BsCalendarEvent />
+                                            </span>
+                                            <span className="text-dark small">
+                                                <strong>Event Listings:</strong> Promote tastings, live music, parties,
+                                                and more.
+                                            </span>
+                                        </div>
                                     </div>
-                                </div>
-                                <div className="col-xl-6 col-lg-6 col-md-12 col-sm-6">
-                                    <div className="d-flex align-items-center justify-content-start gap-2">
-                                        <span className="square--30 circle bg-light-success text-success"><BsCheck/></span>
-                                        <span className="text-dark">Usually, we prefer the real thing</span>
+
+                                    <div className="col-md-6">
+                                        <div className="d-flex align-items-start gap-3 p-2 rounded bg-white shadow-sm hover-shadow-sm transition">
+                                            <span className="square--35 circle  text-success d-flex align-items-center justify-content-center fs-5">
+                                                <BsPercent />
+                                            </span>
+                                            <span className="text-dark small">
+                                                <strong>Offers & Discounts:</strong> Share happy hours, coupons, and
+                                                exclusive member deals.
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    {/* <div className="col-md-6">
+                                        <div className="d-flex align-items-start gap-3 p-2 rounded bg-white shadow-sm hover-shadow-sm transition">
+                                            <span className="square--35 circle text-danger d-flex align-items-center justify-content-center fs-5">
+                                                <FaConciergeBell />
+                                            </span>
+                                            <span className="text-dark small">
+                                                <strong>Bookings & Reservations:</strong> Let customers reserve seats
+                                                or tables directly.
+                                            </span>
+                                        </div>
+                                    </div> */}
+
+                                    <div className="col-md-6">
+                                        <div className="d-flex align-items-start gap-3 p-2 rounded bg-white shadow-sm hover-shadow-sm transition">
+                                            <span className="square--35 circle  text-secondary d-flex align-items-center justify-content-center fs-5">
+                                                <FaGlassCheers />
+                                            </span>
+                                            <span className="text-dark small">
+                                                <strong>Highlight Specialties:</strong> Feature your cocktails, craft
+                                                beers, or signature drinks.
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <div className="col-md-6">
+                                        <div className="d-flex align-items-start gap-3 p-2 rounded bg-white shadow-sm hover-shadow-sm transition">
+                                            <span className="square--35 circle text-dark d-flex align-items-center justify-content-center fs-5">
+                                                <BsSearch />
+                                            </span>
+                                            <span className="text-dark small">
+                                                <strong>Search Visibility:</strong> Get discovered by nearby users
+                                                looking for pubs, stores, or events.
+                                            </span>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                        
-                        <div className="workingDemo mb-4">
-                            <div className="row align-items-center justify-content-center g-3">
-                                <div className="col-xl-8 col-lg-8 col-md-8">
-                                    <div className="form-group form-border position-relative m-0">
-                                        <input type="tel" className="form-control fw-medium ps-5" placeholder="41 256 524 5485"/>
-                                        <span className="position-absolute top-50 start-0 translate-middle-y fs-5 ms-3 text-primary"><BsPhone /></span>
-                                    </div>
-                                </div>
-                                <div className="col-xl-4 col-lg-4 col-md-4">
-                                    <div className="form-group m-0">
-                                        <button type="button" className="btn btn-dark fw-medium w-100">Get Free Demo</button>	
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div className="workingVideo">
-                            <div className="workingVideobox">
-                                <Link href="#" className="d-inline-flex align-items-center justify-content-start gap-3">
-                                    <span className="square--50 circle bg-light-primary text-primary shadow-sm"><BsPlayFill className="fs-4"/></span>
-                                    <span className="fw-semibold text-dark">See how BuzzUpp work online</span>
+
+                            <div className="d-flex flex-column flex-md-row align-items-center text-center text-md-start gap-3">
+
+                                <button
+                                    type="button"
+                                    className="btn btn-light-primary rounded-pill fw-medium px-5"
+                                >
+                                    Get Started
+                                </button>
+
+                                <Link
+                                    href="#"
+                                    className="d-inline-flex align-items-center justify-content-center gap-2 text-primary fw-semibold"
+                                >
+                                    <span className="square--45 circle bg-light-primary text-primary d-flex align-items-center justify-content-center shadow-sm">
+                                        <BsPlayFill className="fs-5" />
+                                    </span>
+                                    <span>See how BuzzUpp works online</span>
                                 </Link>
                             </div>
+
+
                         </div>
                     </div>
+
                 </div>
-            
             </div>
-        </div>
-    </section>
-  )
+        </section>
+    )
 }

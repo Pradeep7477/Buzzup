@@ -441,13 +441,13 @@ export default function HomePage() {
                         <div className="col-xl-7 col-lg-8 col-md-11 col-sm-12">
                             <div className="secHeading-wrap text-center">
                                 <h3 className="sectionHeading">
-                                    Latest Updates <span className="text-primary">News</span>
+                                    Blog Guides to Your <span className="text-primary"> Next Buzz</span>
                                 </h3>
                                 <p className="text-muted fs-5">
-                                    Join <span className="fw-semibold text-primary">BuzzUpp</span> and
-                                    get trending updates on <strong>Liquor</strong>, <strong>Clubs</strong>,
-                                    and <strong>Events</strong> in your city.
+                                    Check out our latest blogs for <strong>bar trends</strong>, <strong>party ideas</strong>,
+                                    and the coolest spots to explore near you.
                                 </p>
+
                             </div>
                         </div>
                     </div>

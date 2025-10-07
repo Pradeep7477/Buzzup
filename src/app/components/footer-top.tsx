@@ -164,9 +164,10 @@ export default function FooterTop() {
                                     className="form-control border-0"
                                     placeholder="Your Email Here..."
                                 />
-                                <div>
+                                <div className="w-full flex justify-center">
                                     <button
-                                        className="btn btn-whites"
+                                        className="btn btn-whites inline-flex items-center whitespace-nowrap"
+                                        style={{ whiteSpace: 'nowrap' }}
                                         onClick={async () => {
                                             const activity = {
                                                 sessionId: generateSessionId(),
@@ -183,15 +184,22 @@ export default function FooterTop() {
                                                 console.error("Failed to log activity", err);
                                             }
 
-                                            handleSubscribe(); // still submit your review
+                                            handleSubscribe();
                                         }}
-
-
                                         disabled={loading}
                                     >
-                                        {loading ? "Loading..." : <><BiPaperPlane className="me-2" style={{ width: '20px', height: '20px' }} /> Subscribe</>}
+                                        {loading ? (
+                                            "Loading..."
+                                        ) : (
+                                            <>
+                                                <BiPaperPlane className="me-2" style={{ width: "20px", height: "20px" }} />
+                                                Join Now
+                                            </>
+                                        )}
                                     </button>
                                 </div>
+
+
                             </div>
                             {emailError && (
                                 <div className="mt-2">

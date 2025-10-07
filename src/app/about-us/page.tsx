@@ -128,14 +128,14 @@ export default function AboutUs() {
                                         What started as an idea to simplify bar hopping has grown into a navigator for anyone who wants to explore their city after dark. And for businesses, it’s a chance to be seen, heard, and celebrated by the very people looking for them. From verified listings and real photos to menus, reviews, and booking options, we’ve built BuzzUpp to make planning a night out as enjoyable as the mood and vibe itself.
                                     </p>
                                     <div className="d-flex align-items-start justify-content-md-start justify-content-center mt-4">
-                                        <Link href="#" className="btn btn-light-primary rounded-pill px-5">Meet Our Crew</Link>
+                                        <Link href="/contact-us" className="btn btn-light-primary rounded-pill px-5">Get In Touch</Link>
                                     </div>
                                 </div>
                             </div>
 
                         </div>
 
-                        <div className="row justify-content-between align-items-center g-4 border-top">
+                        {/* <div className="row justify-content-between align-items-center g-4 border-top">
                             {counterData.map((item: CounterData, index: number) => {
                                 return (
                                     <div className="col-xl-3 col-lg-3 col-md-6 col-sm-6 col-6" key={index}>
@@ -146,7 +146,7 @@ export default function AboutUs() {
                                     </div>
                                 )
                             })}
-                        </div>
+                        </div> */}
                     </div>
                 </div>
             </section>
@@ -176,16 +176,24 @@ export default function AboutUs() {
                                 through one simple platform. I’m excited and confident for the journey ahead. Wherever your next buzz takes you, I hope BuzzUpp helps you find it faster and enjoy it conveniently.
                             </blockquote>
 
-                            <div className="mt-6 md:mt-8">
-                                <p className="text-gray-900 font-semibold text-lg">— Sonika Vishwakarma</p>
-                                <p className="text-gray-600">Founder & CEO, BuzzUpp</p>
+                            <div className="mt-6 md:mt-8 flex items-center justify-center md:justify-start gap-3">
+                                <img
+                                    src="/img/founderImg.png"
+                                    alt="Sonika Vishwakarma"
+                                    className="w-14 h-14 md:w-16 md:h-16 rounded-full object-cover shadow-lg border-2 border-primary-100"
+                                />
+                                <div>
+                                    <p className="text-gray-900 font-semibold text-lg">— Sonika Vishwakarma</p>
+                                    <p className="text-gray-600 text-sm md:text-base">Founder & CEO, BuzzUpp</p>
+                                </div>
                             </div>
                         </div>
 
+                        {/* Optional Right Image or Illustration */}
                         {/* <div className="w-full md:w-4/12 flex justify-center md:justify-end">
                             <img
                                 src="/img/founderImg.png"
-                                alt="Sonika Vishwakarma"
+                                alt="Founder Illustration"
                                 className="w-48 h-48 md:w-56 md:h-56 rounded-full object-cover shadow-2xl border-4 border-primary-100"
                             />
                         </div> */}
@@ -194,6 +202,7 @@ export default function AboutUs() {
 
                 </div>
             </section>
+
 
 
             <section>
@@ -290,7 +299,7 @@ export default function AboutUs() {
                     </div>
                 </div>
             </section>
-            <section className="bg-light">
+            {/* <section className="bg-light">
                 <div className="container">
                     <div className="row align-items-center justify-content-center">
                         <div className="col-xl-7 col-lg-8 col-md-11 col-sm-12">
@@ -316,7 +325,7 @@ export default function AboutUs() {
                     </div>
                     <TeamOne />
                 </div>
-            </section>
+            </section> */}
 
             <FooterTop />
             <Footer />
