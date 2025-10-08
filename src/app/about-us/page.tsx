@@ -176,17 +176,6 @@ export default function AboutUs() {
                                 through one simple platform. I’m excited and confident for the journey ahead. Wherever your next buzz takes you, I hope BuzzUpp helps you find it faster and enjoy it conveniently.
                             </blockquote>
 
-                            {/* <div className="mt-6 md:mt-8 flex items-center justify-center md:justify-start gap-3">
-                                <img
-                                    src="/img/founderImg.png"
-                                    alt="Sonika Vishwakarma"
-                                    className="w-14 h-14 md:w-16 md:h-16 rounded-full object-cover shadow-lg border-2 border-primary-100"
-                                />
-                                <div>
-                                    <p className="text-gray-900 font-semibold text-lg">— Sonika Vishwakarma</p>
-                                    <p className="text-gray-600 text-sm md:text-base">Founder & CEO, BuzzUpp</p>
-                                </div>
-                            </div> */}
                             <div className="reviewsers d-flex flex-column mt-5">
                                 <div className="d-flex align-items-center flex-column flex-thumbes gap-2">
                                     <div className="revws-pic">
@@ -254,7 +243,7 @@ export default function AboutUs() {
                         {/* View More Button */}
                         <div className="col-xl-12 col-lg-12 col-md-12">
                             <div className="d-flex align-items-center justify-content-center mt-4">
-                                <a href="#" className="btn btn-light-primary rounded-pill px-5">
+                                <a href="/" className="btn btn-light-primary rounded-pill px-5">
                                     View More Details <BsCaretRight className="ms-2" />
                                 </a>
                             </div>
@@ -288,18 +277,23 @@ export default function AboutUs() {
                         <div className="row justify-content-center align-items-center mb-5">
                             <div className="col-xl-12 col-lg-12 col-md-12 col-sm-12">
                                 <div className="position-relative text-center py-5">
-                                    <div className="promoTitle d-flex align-items-center justify-content-center">
-                                        <span className="badge badge-xs badge-transparent rounded-pill">
-                                            Need Help with Listing?
-                                        </span>
-                                    </div>
-                                    <div className="promoHeading mb-5 mt-4">
-                                        <h2 className="text-light">The BuzzUpp team is happy to support your business!</h2>
+                                    <div className="text-center">
+                                        <div className="text-center">
+                                            <div className="promoSubheading mb-3">
+                                                <h4 className="text-light fw-semibold mb-0">Need Help with Listing?</h4>
+                                            </div>
+                                            <div className="promoHeading mb-5 mt-2">
+                                                <h2 className="text-light">The BuzzUpp team is happy to support your business!</h2>
+                                            </div>
+                                        </div>
                                     </div>
                                     <div className="promoButtons">
-                                        <button type="button" className="btn btn-whites fw-medium rounded-pill px-4">
-                                            Register Today
-                                        </button>
+                                        <Link href="/new-business-register" className="topLink">
+                                            <button type="button" className="btn btn-whites fw-medium rounded-pill px-4">
+                                                Register Today
+                                            </button>
+                                        </Link>
+
                                     </div>
                                 </div>
 

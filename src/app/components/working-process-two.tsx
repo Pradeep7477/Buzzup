@@ -145,13 +145,15 @@ export default function WorkingProcessTwo() {
                             </div>
 
                             <div className="d-flex flex-column flex-md-row align-items-center text-center text-md-start gap-3">
+                                <Link href="/new-business-register" className="topLink">
+                                    <button
+                                        type="button"
+                                        className="btn btn-light-primary rounded-pill fw-medium px-5"
+                                    >
+                                        Get Started
+                                    </button>
+                                </Link>
 
-                                <button
-                                    type="button"
-                                    className="btn btn-light-primary rounded-pill fw-medium px-5"
-                                >
-                                    Get Started
-                                </button>
 
                                 <Link
                                     href="#"

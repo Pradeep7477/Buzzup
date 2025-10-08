@@ -796,7 +796,7 @@ function BusinessAddListingContent() {
 
             if (response?.isSuccessful) {
                 SweetAlertService.success({ message: response.messageDetail?.message });
-                router.push('/bussiness-list');
+                router.push('/login');
             }
         } catch (error) {
             console.error('Submission error:', error);

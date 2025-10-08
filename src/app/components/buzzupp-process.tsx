@@ -103,7 +103,7 @@ export default function  JoinBuzzUpp() {
               <div className="workingVideo">
                 <div className="workingVideobox">
                   <Link
-                    href="#"
+                    href="/new-business-register"
                     className="btn btn-light-primary rounded-pill px-5 fw-semibold"
                   >
                     Get Started Today
