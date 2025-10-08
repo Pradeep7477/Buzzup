@@ -6,7 +6,6 @@ import React, { useState } from 'react';
 import { FaEye, FaFacebook, FaGooglePlusG } from 'react-icons/fa6';
 import authServices from '../services/auth-services';
 import { toast, ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
 import { Spinner } from 'react-bootstrap';
 import { useRouter } from 'next/navigation';
 import SweetAlertService from '../services/SweetAlertService';

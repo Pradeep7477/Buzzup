@@ -158,7 +158,7 @@ export default function AboutUs() {
                     {/* Section Heading */}
                     <div className="text-center max-w-2xl mx-auto mb-16">
                         <h2 className="text-4xl sm:text-5xl font-bold text-gray-900 mb-4">
-                            A Note from Our Founder
+                            A Note from <span className="text-primary">Our Founder</span>
                         </h2>
                         <p className="text-gray-600 text-lg sm:text-xl">
                             Sharing the vision that drives BuzzUpp forward.
@@ -176,7 +176,7 @@ export default function AboutUs() {
                                 through one simple platform. I’m excited and confident for the journey ahead. Wherever your next buzz takes you, I hope BuzzUpp helps you find it faster and enjoy it conveniently.
                             </blockquote>
 
-                            <div className="mt-6 md:mt-8 flex items-center justify-center md:justify-start gap-3">
+                            {/* <div className="mt-6 md:mt-8 flex items-center justify-center md:justify-start gap-3">
                                 <img
                                     src="/img/founderImg.png"
                                     alt="Sonika Vishwakarma"
@@ -186,18 +186,27 @@ export default function AboutUs() {
                                     <p className="text-gray-900 font-semibold text-lg">— Sonika Vishwakarma</p>
                                     <p className="text-gray-600 text-sm md:text-base">Founder & CEO, BuzzUpp</p>
                                 </div>
+                            </div> */}
+                            <div className="reviewsers d-flex flex-column mt-5">
+                                <div className="d-flex align-items-center flex-column flex-thumbes gap-2">
+                                    <div className="revws-pic">
+                                        <Image
+                                            src="/img/founderImg.png"
+                                            width={0}
+                                            height={0}
+                                            sizes="100vw"
+                                            style={{ width: '150px', height: '150px' }}
+                                            className="img-fluid circle"
+                                            alt=""
+                                        />
+                                    </div>
+                                    <div className="revws-caps text-center">
+                                        <p className="text-gray-900 font-semibold text-lg">— Sonika Vishwakarma</p>
+                                        <p className="text-gray-600 text-sm md:text-base">Founder & CEO, BuzzUpp</p>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-
-                        {/* Optional Right Image or Illustration */}
-                        {/* <div className="w-full md:w-4/12 flex justify-center md:justify-end">
-                            <img
-                                src="/img/founderImg.png"
-                                alt="Founder Illustration"
-                                className="w-48 h-48 md:w-56 md:h-56 rounded-full object-cover shadow-2xl border-4 border-primary-100"
-                            />
-                        </div> */}
-
                     </div>
 
                 </div>
