@@ -46,28 +46,26 @@ export default function PartnerWithUs() {
           <div className="d-flex flex-wrap justify-content-center gap-3 mt-4">
             <Link
               href="/add-new-business"
-              className="btn btn-lg btn-primary rounded-pill shadow"
+              className="btn btn-m btn-primary rounded-pill shadow"
             >
               Register Your Business
             </Link>
 
             <Link
               href="/register-new-event"
-              className="btn btn-lg btn-primary rounded-pill shadow"
+              className="btn btn-m btn-primary rounded-pill shadow"
             >
               Register Your Event
             </Link>
 
-
-          </div>
-          <div className="d-flex flex-wrap justify-content-center gap-3 mt-5 ">
             <Link
               href="/claim-business"
-              className="btn btn-lg btn-primary rounded-pill shadow"
+              className="btn btn-m btn-primary rounded-pill shadow"
             >
-              Claim Business
+              Claim Your Business
             </Link>
           </div>
+
         </div>
 
 

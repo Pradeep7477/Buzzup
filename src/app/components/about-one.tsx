@@ -9,7 +9,7 @@ export default function AboutOne() {
 
                 <div className="col-xl-5 col-lg-6 col-md-5">
                     <div className="featuresImage">
-                        <Image src="/img/search-engine-isometric.svg" width={0} height={0} sizes='100vw' style={{ width: '100%', height: '100%' }} className="img-fluid" alt="Features Image" />
+                        <Image src="/img/whyBuzzuppImg.png" width={0} height={0} sizes='100vw' style={{ width: '100%', height: '100%' }} className="img-fluid" alt="Features Image" />
                     </div>
                 </div>
 

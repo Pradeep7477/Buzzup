@@ -295,9 +295,9 @@ export default function MyListings() {
                                               <li>
                                                 <Link
                                                   className="dropdown-item"
-                                                  href={`/business-add-listing?id=${item.id}`}
+                                                  href={`/view-business-details?id=${item.id}`}
                                                 >
-                                                  <BsCheck2Circle className="me-1" /> Edit
+                                                  <BsCheck2Circle className="me-1" /> View
                                                 </Link>
                                               </li>
 

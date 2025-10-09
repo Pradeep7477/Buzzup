@@ -234,10 +234,17 @@ export const GetChangeBusinessRequestList = async (pageNumber: number = 1, pageS
 };
 
 
- const ApplyOrRejectBusinessChange = async (statusId: string, businessId: string, businessReqId: string) => {
+const ApplyOrRejectBusinessChange = async (statusId: string, businessId: string, businessReqId: string) => {
     const response = await axiosInstance.post(`/ChangeRequest/ApplyOrRejectBusinessChange?statusId=${statusId}&businessId=${businessId}&businessReqId=${businessReqId}`);
     return response.data;
 };
+
+
+export const GetBusinessChangeRequestDetailsById = async (Id: string) => {
+    const response = await axiosInstance.get(`/ChangeRequest/GetBusinessChangeRequestDetailById?busienssRequestId=${Id}`);
+    return response.data;
+};
+
 
 // Export services
 const adminServices = {
@@ -268,7 +275,9 @@ const adminServices = {
     UpdateChangesInPublishBusiness,
     GetChangeBusinessRequestList,
     GetBusinessChangeRequestStatusList,
-    ApplyOrRejectBusinessChange
+    ApplyOrRejectBusinessChange,
+    GetBusinessChangeRequestDetailsById
+
 
 };
 

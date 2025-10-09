@@ -126,7 +126,7 @@ export default function HomePage() {
 
 
     const baseText = "Find nearby Liquor Stores, Bar, Pubs, Clubs or DJ Parties";
-    const placeholderOptions = ["Liquor", "Bar", "Pubs", "Clubs", "DJ Parties"];
+    const placeholderOptions = ["Liquor", "Bar", "Pubs", "Clubs", "DJ Parties", "Events"];
 
     const [currentIndex, setCurrentIndex] = useState(0);
     const [currentText, setCurrentText] = useState('');
@@ -183,7 +183,7 @@ export default function HomePage() {
     // const [activeCategory, setActiveCategory] = useState<keyof typeof relatedSuggestions | "">("");
 
 
-    const defaultSuggestions = ["Bar", "Pub", "Liquor Store"] as const;;
+    const defaultSuggestions = ["Bar", "Pub", "Liquor Store", "Party", "Events","DJ Night","Lounge",] as const;;
 
     // This defines related suggestions with fixed keys
     const relatedSuggestions = {
@@ -266,22 +266,18 @@ export default function HomePage() {
                                                 {/* {filteredSuggestions.length > 0 ? ( */}
                                                 <div className="d-flex flex-wrap p-2">
                                                     {filteredSuggestions.map((item, index) => (
-
-                                                        <div key={index} className="singleItem">
+                                                        <div key={index} className="singleItem d-flex justify-content-center align-items-center">
                                                             <button
-                                                                className="badge badge-transparent rounded-pill  btn-outline-secondary d-flex text-center m-2"
+                                                                className="badge badge-transparent rounded-pill btn-outline-secondary d-flex justify-content-center align-items-center m-2"
                                                                 onClick={() => {
                                                                     setQuery(item);
                                                                     setActiveCategory("");
                                                                 }}
                                                             >
-
-                                                                <span className="me-2">
-
-                                                                    {item}
-                                                                </span>
+                                                                <span className="text-center">{item}</span>
                                                             </button>
                                                         </div>
+
                                                     ))}
 
 

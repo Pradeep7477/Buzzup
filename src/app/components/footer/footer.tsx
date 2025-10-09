@@ -13,26 +13,26 @@ export default function Footer() {
         <footer className="footer skin-dark-footer">
             <div className="container-fluid">
                 <div className="row">
-                    
+
                     {/* Brand & About */}
                     <div className="col-12 col-md-5 col-lg-12 col-xl-4">
                         <div className="footer-widget pe-xl-4 mb-5">
                             <div className="footerLogo">
-                                <Image 
-                                    src='/img/brandlogo-chugcart (2).png' 
-                                    width={0} 
-                                    height={0} 
-                                    sizes='100vw' 
-                                    style={{ width: '160px', height: 'auto' }} 
-                                    className="img-fluid" 
-                                    alt="BuzzUpp Logo" 
+                                <Image
+                                    src='/img/buzzupp_logo.png'
+                                    width={0}
+                                    height={0}
+                                    sizes='100vw'
+                                    style={{ width: '160px', height: 'auto' }}
+                                    className="img-fluid"
+                                    alt="BuzzUpp Logo"
                                 />
                             </div>
                             <div className="footerText">
                                 <p className='footerText'>
-                                    © {new Date().getFullYear()} BuzzUpp. All rights reserved.  
+                                    © {new Date().getFullYear()} BuzzUpp. All rights reserved.
                                     <br />
-                                    Developed with <FaHeart className="ms-1 text-danger"/> by 
+                                    Developed with <FaHeart className="ms-1 text-danger" /> by
                                     <Link href="https://www.solzit.com/" className="text-primary footerText"> Soluzione IT Services</Link>
                                 </p>
                             </div>
