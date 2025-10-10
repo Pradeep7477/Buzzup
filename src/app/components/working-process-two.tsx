@@ -25,10 +25,10 @@ export default function WorkingProcessTwo() {
                     {/* Left Image */}
                     <div className="col-xl-5 col-lg-5 col-md-6 text-center">
                         <Image
-                            src="/img/app.svg"
+                            src="/img/Are_You_a_Seller_or_Event_Organizer.png"
                             width={0}
                             height={0}
-                            sizes="100vw"
+                            sizes="200vw"
                             style={{ width: '100%', height: '100%' }}
                             className="img-fluid"
                             alt="BuzzUpp Seller or Event Organizer"
@@ -106,18 +106,7 @@ export default function WorkingProcessTwo() {
                                         </div>
                                     </div>
 
-                                    {/* <div className="col-md-6">
-                                        <div className="d-flex align-items-start gap-3 p-2 rounded bg-white shadow-sm hover-shadow-sm transition">
-                                            <span className="square--35 circle text-danger d-flex align-items-center justify-content-center fs-5">
-                                                <FaConciergeBell />
-                                            </span>
-                                            <span className="text-dark small">
-                                                <strong>Bookings & Reservations:</strong> Let customers reserve seats
-                                                or tables directly.
-                                            </span>
-                                        </div>
-                                    </div> */}
-
+                                 
                                     <div className="col-md-6">
                                         <div className="d-flex align-items-start gap-3 p-2 rounded bg-white shadow-sm hover-shadow-sm transition">
                                             <span className="square--35 circle  text-secondary d-flex align-items-center justify-content-center fs-5">

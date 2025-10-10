@@ -592,7 +592,7 @@ function BusinessAddListingContent() {
     const BUSINESS_STATUS = {
         DRAFT: '688c97065b2b885e6c987251',
         PENDING_APPROVAL: '688c971d5b2b885e6c987252',
-        PUBLISH: '689d928e565cdc39febdff0f',
+        APPROVE: '688c97355b2b885e6c987253',
     };
 
     const handleMapLocationSelect = (geocodingResults: any[]) => {
@@ -812,13 +812,13 @@ function BusinessAddListingContent() {
                     updateBusinessAddressReq: addressReq,
                     updaetWorkingHoursReq: workingHoursReq,
                     updatemenuItemsReq: menuItemsReq,
-                    businessStatus: userDetails?.roleName === 'Admin' ? BUSINESS_STATUS.PUBLISH : BUSINESS_STATUS.PENDING_APPROVAL,
+                    businessStatus: userDetails?.roleName === 'Admin' ? BUSINESS_STATUS.APPROVE : BUSINESS_STATUS.PENDING_APPROVAL,
                 };
             } else {
                 payload = {
                     ...data,
                     businessAddressReq: addressReq,
-                    businessStatus: userDetails?.roleName === 'Admin' ? BUSINESS_STATUS.PUBLISH : BUSINESS_STATUS.PENDING_APPROVAL,
+                    businessStatus: userDetails?.roleName === 'Admin' ? BUSINESS_STATUS.APPROVE : BUSINESS_STATUS.PENDING_APPROVAL,
                 };
             }
 
@@ -1955,7 +1955,7 @@ function BusinessAddListingContent() {
                                                                     className="btn btn-primary rounded-pill fw-medium"
                                                                     disabled={submitting}
                                                                 >
-                                                                    {submitting ? "Publishing..." : "Publish"}
+                                                                    {submitting ? "Approving..." : "Approve"}
                                                                     {!submitting && <BsArrowRightCircle className="ms-2" />}
                                                                 </button>
                                                             ) : (
