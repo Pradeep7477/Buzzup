@@ -19,6 +19,7 @@ import ImageUplod from '@/app/components/admin/image-uplod'
 import AdminNavbarDark from '../components/navbar/admin-navbar-dark'
 import { MapProvider } from '@/google-maps/map-provider';
 import { MapComponent } from '@/google-maps/component/map';
+import NavbarDark from '../components/navbar/navbar-dark'
 
 interface Props {
     params: { id: string };
@@ -861,7 +862,8 @@ function BusinessAddListingContent() {
 
     return (
         <>
-            <AdminNavbarDark />
+            {/* <AdminNavbarDark /> */}
+            <NavbarDark />
 
             <section className="p-0">
                 <div className="container-fluid p-0">

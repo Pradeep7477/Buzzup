@@ -38,10 +38,10 @@ export default function Footer() {
                             </div>
                             <div className="footerSocialwrap">
                                 <ul className="footersocial">
-                                    <li><Link href="https://www.facebook.com/chugcart" className="social-link"><FaFacebookF /></Link></li>
-                                    <li><Link href="https://x.com/chugcart" className="social-link"><FaTwitter /></Link></li>
-                                    <li><Link href="https://www.instagram.com/chugcart" className="social-link"><FaInstagram /></Link></li>
-                                    <li><Link href="https://www.linkedin.com/company/chugcart" className="social-link"><FaLinkedin /></Link></li>
+                                    <li><Link href="https://www.facebook.com" className="social-link"><FaFacebookF /></Link></li>
+                                    <li><Link href="https://x.com" className="social-link"><FaTwitter /></Link></li>
+                                    <li><Link href="https://www.instagram.com" className="social-link"><FaInstagram /></Link></li>
+                                    <li><Link href="https://www.linkedin.com/company/buzzuppp" className="social-link"><FaLinkedin /></Link></li>
                                 </ul>
                             </div>
                         </div>
@@ -100,7 +100,7 @@ export default function Footer() {
                                 <div className="singleinfo">
                                     <div className="icons"><BsTelephoneOutbound /></div>
                                     <div className="caps">
-                                        <h5 className="title">+91-XXXXXXXXXX</h5>
+                                        <h5 className="title">+91-9302-980-560</h5>
                                         <p className="subs">Mon - Sat 10am - 6PM</p>
                                     </div>
                                 </div>
@@ -108,7 +108,7 @@ export default function Footer() {
                                 <div className="singleinfo">
                                     <div className="icons"><i className="far fa-envelope"></i></div>
                                     <div className="caps">
-                                        <h5 className="title">support@BuzzUpp.com</h5>
+                                        <h5 className="title">BuzzUpp25@gmail.com </h5>
                                         <p className="subs">Customer Support</p>
                                     </div>
                                 </div>

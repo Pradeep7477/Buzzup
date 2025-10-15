@@ -17,6 +17,7 @@ import SweetAlertService from '../services/SweetAlertService';
 import { MapProvider } from '@/google-maps/map-provider';
 import { MapComponent } from '@/google-maps/component/map';
 import AdminNavbarDark from '../components/navbar/admin-navbar-dark';
+import NavbarDark from '../components/navbar/navbar-dark';
 
 
 type FormData = {
@@ -509,7 +510,8 @@ function EventAddListing() {
 
     return (
         <>
-            <AdminNavbarDark />
+            {/* <AdminNavbarDark /> */}
+            <NavbarDark />
             <section className="p-0">
                 <div className="container-fluid p-0">
                     <div className="row user-dashboard g-0">
@@ -789,53 +791,6 @@ function EventAddListing() {
                                                                         {renderError(errors.time)}
                                                                     </div>
                                                                 </div>
-                                                                {/* <div className="col-xl-12 col-lg-12 col-md-12 col-sm-12">
-                                                                                                             <div className="form-group form-border">
-                                                                                                                 <label className="lableTitle">Location<span style={{ color: 'red' }}>*</span></label>
-                                                                                                                 <input
-                                                                                                                     type="text"
-                                                                                                                     className={`form-control rounded ${errors.location ? 'is-invalid' : ''}`}
-                                                                                                                     placeholder="Event venue address"
-                                                                                                                     {...register('location', { required: 'Location is required.' })}
-                                                                                                                 />
-                                                                                                                 {renderError(errors.location)}
-                                                                                                             </div>
-                                                                                                         </div>
-                                         
-                                                                                                         <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
-                                                                                                             <div className="form-group form-border">
-                                                                                                                 <label className="lableTitle">Longitude<span style={{ color: 'red' }}>*</span></label>
-                                                                                                                 <input
-                                                                                                                     type="number"
-                                                                                                                     step="any"
-                                                                                                                     className={`form-control rounded ${errors.longitude ? 'is-invalid' : ''}`}
-                                                                                                                     placeholder="Longitude"
-                                                                                                                     {...register('longitude', {
-                                                                                                                         required: 'Longitude is required.',
-                                                                                                                         valueAsNumber: true
-                                                                                                                     })}
-                                                                                                                 />
-                                                                                                                 {renderError(errors.longitude)}
-                                                                                                             </div>
-                                                                                                         </div>
-                                         
-                                                                                                         <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
-                                                                                                             <div className="form-group form-border">
-                                                                                                                 <label className="lableTitle">Latitude<span style={{ color: 'red' }}>*</span></label>
-                                                                                                                 <input
-                                                                                                                     type="number"
-                                                                                                                     step="any"
-                                                                                                                     className={`form-control rounded ${errors.latitude ? 'is-invalid' : ''}`}
-                                                                                                                     placeholder="Latitude"
-                                                                                                                     {...register('latitude', {
-                                                                                                                         required: 'Latitude is required.',
-                                                                                                                         valueAsNumber: true
-                                                                                                                     })}
-                                                                                                                 />
-                                                                                                                 {renderError(errors.latitude)}
-                                                                                                             </div>
-                                                                                                         </div> */}
-
                                                             </div>
                                                         </div>
                                                     </div>
