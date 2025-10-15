@@ -34,7 +34,7 @@ const getStatusIcon = (label: string) => {
 interface Business {
   id: string;
   name: string;
-  logoImageUrl: string;
+  logoImageUri: string;
   businessAddress: {
     city: string;
   };
@@ -222,7 +222,7 @@ export default function MyListings() {
                                         <div className="mngListings-thumb">
                                           <figure className="m-0">
                                             <Image
-                                              src={item?.logoImageUrl || falbackImage}
+                                              src={item?.logoImageUri || falbackImage}
                                               width={0}
                                               height={0}
                                               sizes="100vw"
