@@ -29,6 +29,7 @@ interface Business {
         city: string;
         stateId: string;
     };
+    businessTypeName: string;
 }
 
 const SkeletonBlock = ({ className = '' }: { className?: string }) => (
@@ -420,7 +421,7 @@ export default function TrendingStoreList({ stores }: { stores: Business[] }) {
                                                                 fontSize: '15px',
                                                             }}
                                                         >
-                                                            Liquor Store
+                                                           {store.businessTypeName}
                                                         </span>
                                                     </Link>
                                                 </div>

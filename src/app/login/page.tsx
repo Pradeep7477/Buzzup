@@ -46,7 +46,8 @@ export default function Login() {
     try {
       const res = await authServices.userAuthenticate({
         email: formData.email,
-        password: formData.password
+        password: formData.password,
+        ismobile: false,
       });
 
       SweetAlertService.success({ message: 'Login successful!' });

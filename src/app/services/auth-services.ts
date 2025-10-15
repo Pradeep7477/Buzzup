@@ -31,7 +31,7 @@ export const ageVerification = async (payload: {
   return response.data;
 };
 
-const userAuthenticate = (data: { email: string; password: string }) => {
+const userAuthenticate = (data: { email: string; password: string, ismobile: boolean }) => {
   return api.post('/User/UserAuthenticate', data)
 }
 
@@ -50,7 +50,7 @@ export const VerifyResetPassword = async (userDetails: any) => {
   return response.data;
 }
 export const UpdateUserRegistration = async (userDetails: any) => {
-  
+
   const response = await axiosInstance.post('/User/UpdateUserRegistration', userDetails)
   return response.data;
 }
@@ -59,7 +59,8 @@ export const googleAuthenticate = async (accessToken: string) => {
   const response = await axiosInstance.post(
     '/User/GoogleAuthenticate/google-authenticate',
     {
-      accessToken: accessToken
+      accessToken: accessToken,
+      ismobile: false
 
     }
   );
