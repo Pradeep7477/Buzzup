@@ -65,7 +65,7 @@ export default function AdminSidebar() {
                                     </Link>
                                 </li>
                                 <li>
-                                       <Link href="/event-list" className={`${current === '/event-list' ? 'active' : ''}`}>
+                                    <Link href="/event-list" className={`${current === '/event-list' ? 'active' : ''}`}>
                                         <BsCalendarEvent className="me-2" />
                                         Events
                                     </Link>

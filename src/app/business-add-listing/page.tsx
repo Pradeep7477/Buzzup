@@ -812,12 +812,14 @@ function BusinessAddListingContent() {
                     updateBusinessAddressReq: addressReq,
                     updaetWorkingHoursReq: workingHoursReq,
                     updatemenuItemsReq: menuItemsReq,
+                    isClaimed: userDetails?.roleName === 'Admin' ? false : true,
                     businessStatus: userDetails?.roleName === 'Admin' ? BUSINESS_STATUS.APPROVE : BUSINESS_STATUS.PENDING_APPROVAL,
                 };
             } else {
                 payload = {
                     ...data,
                     businessAddressReq: addressReq,
+                    isClaimed: userDetails?.roleName === 'Admin' ? false : true,
                     businessStatus: userDetails?.roleName === 'Admin' ? BUSINESS_STATUS.APPROVE : BUSINESS_STATUS.PENDING_APPROVAL,
                 };
             }

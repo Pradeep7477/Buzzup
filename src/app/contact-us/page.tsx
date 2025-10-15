@@ -45,39 +45,88 @@ export default function ContactUs() {
   const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
 
+    // Prevent spaces at the start for all fields
+    let processedValue = value;
+    if (value.startsWith(' ')) {
+      processedValue = value.trimStart();
+    }
+
+    // For email field, prevent spaces entirely
+    if (name === 'email' && value.includes(' ')) {
+      processedValue = value.replace(/\s/g, '');
+    }
+
     setFormData(prev => ({
       ...prev,
-      [name]: value
+      [name]: processedValue
     }));
 
     // Validate the field immediately
-    validateField(name, value);
+    validateField(name, processedValue);
+  };
+
+  const handleBlur = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target;
+    
+    // Trim trailing whitespace for all fields on blur and validate
+    const trimmedValue = value.trim();
+    setFormData(prev => ({
+      ...prev,
+      [name]: trimmedValue
+    }));
+    validateField(name, trimmedValue);
   };
 
   const validateField = (name: string, value: string) => {
     const nameRegex = /^[a-zA-Z]+(?: [a-zA-Z]+)*$/;
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    const phoneRegex = /^[0-9]{10,15}$/;
+    const phoneRegex = /^[0-9]{10}$/;
 
     let error = '';
 
     switch (name) {
       case 'name':
-        if (!value.trim()) error = 'Name is required.';
-        else if (!nameRegex.test(value.trim())) error = 'Please enter a valid name.';
+        if (!value) {
+          error = 'Name is required.';
+        } else if (value !== value.trim()) {
+          error = 'Name should not contain spaces at the beginning or end.';
+        } else if (!nameRegex.test(value)) {
+          error = 'Please enter a valid name.';
+        }
         break;
 
       case 'email':
-        if (value && !emailRegex.test(value)) error = 'Please enter a valid email address.';
+        if (value) {
+          if (value.includes(' ')) {
+            error = 'Email should not contain spaces.';
+          } else if (!emailRegex.test(value)) {
+            error = 'Please enter a valid email address.';
+          }
+        }
         break;
 
       case 'phoneNumber':
-        if (value && !phoneRegex.test(value))
-          error = 'Please enter a valid phone number (10-15 digits).';
+        if (!value) {
+          error = 'Phone number is required.';
+        } else if (value !== value.trim()) {
+          error = 'Phone number should not contain spaces at the beginning or end.';
+        } else if (!phoneRegex.test(value)) {
+          error = 'Please enter a valid 10-digit mobile number.';
+        }
         break;
 
       case 'query':
-        if (!value.trim()) error = 'Query is required.';
+        if (!value) {
+          error = 'Query is required.';
+        } else if (value !== value.trim()) {
+          error = 'Query should not contain spaces at the beginning or end.';
+        }
+        break;
+
+      case 'subject':
+        if (value !== value.trim()) {
+          error = 'Subject should not contain spaces at the beginning or end.';
+        }
         break;
     }
 
@@ -91,33 +140,45 @@ export default function ContactUs() {
     const newErrors: FormErrors = {};
     const nameRegex = /^[a-zA-Z]+(?: [a-zA-Z]+)*$/;
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    const phoneRegex = /^[0-9]{10,15}$/;
+    const phoneRegex = /^[0-9]{10}$/;
 
     // Name validation
-    if (!formData.name.trim()) {
+    if (!formData.name) {
       newErrors.name = "Name is required.";
-    } else if (!nameRegex.test(formData.name.trim())) {
+    } else if (formData.name !== formData.name.trim()) {
+      newErrors.name = "Name should not contain spaces at the beginning or end.";
+    } else if (!nameRegex.test(formData.name)) {
       newErrors.name = "Please enter a valid name.";
     }
 
-    // Either email or phone required - but only show error on phone field if both are empty
-    if (!formData.email.trim() && !formData.phoneNumber.trim()) {
-      newErrors.phoneNumber = "Either email or phone number is required.";
-      // Don't set email error here to avoid showing validation on non-mandatory field
-    } else {
-      // Validate email only if provided
-      if (formData.email.trim() && !emailRegex.test(formData.email.trim())) {
+    // Phone number validation (mandatory)
+    if (!formData.phoneNumber) {
+      newErrors.phoneNumber = "Phone number is required.";
+    } else if (formData.phoneNumber !== formData.phoneNumber.trim()) {
+      newErrors.phoneNumber = "Phone number should not contain spaces at the beginning or end.";
+    } else if (!phoneRegex.test(formData.phoneNumber)) {
+      newErrors.phoneNumber = "Please enter a valid 10-digit mobile number.";
+    }
+
+    // Email validation (non-mandatory - only validate if provided)
+    if (formData.email) {
+      if (formData.email.includes(' ')) {
+        newErrors.email = "Email should not contain spaces.";
+      } else if (!emailRegex.test(formData.email)) {
         newErrors.email = "Please enter a valid email address.";
-      }
-      // Validate phone only if provided
-      if (formData.phoneNumber.trim() && !phoneRegex.test(formData.phoneNumber.trim())) {
-        newErrors.phoneNumber = "Please enter a valid phone number (10-15 digits).";
       }
     }
 
     // Query validation
-    if (!formData.query.trim()) {
+    if (!formData.query) {
       newErrors.query = "Query is required.";
+    } else if (formData.query !== formData.query.trim()) {
+      newErrors.query = "Query should not contain spaces at the beginning or end.";
+    }
+
+    // Subject validation (optional)
+    if (formData.subject && formData.subject !== formData.subject.trim()) {
+      newErrors.subject = "Subject should not contain spaces at the beginning or end.";
     }
 
     setErrors(newErrors);
@@ -126,6 +187,19 @@ export default function ContactUs() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
+    
+    // Trim all fields before validation and submission
+    const trimmedFormData = {
+      ...formData,
+      name: formData.name.trim(),
+      subject: formData.subject.trim(),
+      email: formData.email.trim(),
+      phoneNumber: formData.phoneNumber.trim(),
+      query: formData.query.trim()
+    };
+    
+    setFormData(trimmedFormData);
+    
     // Validate the full form before submitting
     if (!validateForm()) return; // Stop submission if invalid
 
@@ -133,7 +207,7 @@ export default function ContactUs() {
 
     try {
       let response;
-      response = await endUserServices.AddQuery(formData);
+      response = await endUserServices.AddQuery(trimmedFormData);
       if (response) {
         setIsSuccess(true)
         setFormData({
@@ -219,9 +293,6 @@ export default function ContactUs() {
                   <>
                     <p>Let's connect via social media</p>
                     <div className="d-flex justify-content-center gap-2">
-                      {/* <Link className="btn btn-outline-dark btn-sm rounded-circle" href="https://www.facebook.com/soluzioneinc/"><FaFacebookF /></Link>
-                      <Link className="btn btn-outline-dark btn-sm rounded-circle" href="https://www.instagram.com/__soluzione__/"><FaInstagram /></Link>
-                      <Link className="btn btn-outline-dark btn-sm rounded-circle" href="https://x.com/soluzioneit"><FaTwitter /></Link> */}
                       <Link className="btn btn-outline-dark btn-sm rounded-circle" href="https://www.linkedin.com/company/buzzuppp/"><FaLinkedin /></Link>
                     </div>
                   </>
@@ -246,7 +317,7 @@ export default function ContactUs() {
           <div className="row align-items-start g-4">
             {/* Contact Form */}
             <div className="col-lg-7">
-              <h2 className="mb-3">Let’s Talk — We’d Love to Hear From You</h2>
+              <h2 className="mb-3">Let's Talk — We'd Love to Hear From You</h2>
               <p className="text-muted mb-4">Have a question about BuzzUpp, features, or your account? Drop us a message through the form below or email us directly.</p>
 
               <form onSubmit={handleSubmit}>
@@ -260,6 +331,7 @@ export default function ContactUs() {
                         className={`form-control rounded-3 shadow-sm bg-light ${errors.name ? 'is-invalid' : ''}`}
                         value={formData.name}
                         onChange={handleChange}
+                        onBlur={handleBlur}
                       />
                       {errors.name && <div className="text-danger small mt-1">{errors.name}</div>}
                     </div>
@@ -274,6 +346,7 @@ export default function ContactUs() {
                         className={`form-control rounded-3 shadow-sm bg-light ${errors.email ? 'is-invalid' : ''}`}
                         value={formData.email}
                         onChange={handleChange}
+                        onBlur={handleBlur}
                       />
                       {errors.email && <div className="text-danger small mt-1">{errors.email}</div>}
                     </div>
@@ -289,7 +362,8 @@ export default function ContactUs() {
                         value={formData.phoneNumber}
                         onChange={handleChange}
                         onKeyDown={handleNumberKeyPress}
-                        maxLength={15}
+                        maxLength={10}
+                        onBlur={handleBlur}
                       />
                       {errors.phoneNumber && <div className="text-danger small mt-1">{errors.phoneNumber}</div>}
                     </div>
@@ -301,10 +375,12 @@ export default function ContactUs() {
                       <input
                         type="text"
                         name="subject"
-                        className="form-control rounded-3 shadow-sm bg-light border-0"
+                        className={`form-control rounded-3 shadow-sm bg-light ${errors.subject ? 'is-invalid' : ''}`}
                         value={formData.subject}
                         onChange={handleChange}
+                        onBlur={handleBlur}
                       />
+                      {errors.subject && <div className="text-danger small mt-1">{errors.subject}</div>}
                     </div>
                   </div>
 
@@ -316,6 +392,7 @@ export default function ContactUs() {
                       rows={5}
                       value={formData.query}
                       onChange={handleChange}
+                      onBlur={handleBlur}
                     ></textarea>
                     {errors.query && <div className="text-danger small mt-1">{errors.query}</div>}
                   </div>
