@@ -44,8 +44,15 @@ function BusinessReviewList() {
 
     const [selectedReviewId, setSelectedReviewId] = useState<string | null>(null);
     const [replyText, setReplyText] = useState("");
-    const [submitting, setSubmitting] = useState(false)
-
+    const [submitting, setSubmitting] = useState(false);
+    const [userDetails, setUserDetails] = useState<any>(null);
+    useEffect(() => {
+        const storedDetails = localStorage.getItem('UserDetails');
+        if (storedDetails) {
+            const parsedDetails = JSON.parse(storedDetails);
+            setUserDetails(parsedDetails);
+        }
+    }, []);
     useEffect(() => {
         if (!businessId) return;
         const fetchData = async () => {
@@ -95,7 +102,7 @@ function BusinessReviewList() {
 
             const payload = {
                 reviewId: selectedReviewId,
-                responderId: "ADMIN_ID_HERE", // you may fetch from logged-in user
+                responderId: userDetails.id, // you may fetch from logged-in user
                 replyText: replyText.trim(),
             };
 

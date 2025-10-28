@@ -9,11 +9,11 @@ import 'swiper/css'
 
 interface Coupon {
     couponId: string;
-    couponImageUrl: string;
-    validTill: string;
+    couponImage: string;
+    validUntil: string;
     couponTitle: string | null;
     couponDescription: string | null;
-    couponCode: string;
+    code: string;
     businessName: string;
     discountPercentage: number | null;
     maxDiscountAmount: number;
@@ -73,7 +73,7 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
                                 </SwiperSlide>
                             ) : (
                                 coupons.map((coupon) => (
-                                    <SwiperSlide className="singleItem" key={coupon.couponId}>
+                                    <SwiperSlide className="singleItem" key={coupon.id}>
                                         <div className="listingitem-container">
                                             <div className="singlelisting-item bg-light-primary border-0">
                                                 <div className="listing-top-item">
@@ -81,15 +81,15 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
                                                         <div className="position-absolute start-0 top-0 ms-3 mt-3 z-2">
                                                             <div className="d-flex align-items-center justify-content-start gap-2">
                                                                 <span className="badge badge-xs text-uppercase listOpen">
-                                                                    Valid till: {formatDate(coupon.validTill)}
+                                                                    Valid till: {formatDate(coupon.validUntil)}
                                                                 </span>
                                                             </div>
                                                         </div>
 
-                                                        {coupon.couponImageUrl ? (
+                                                        {coupon.couponImage ? (
                                                             <div style={{ position: 'relative', width: '100%', height: '200px' }}>
                                                                 <Image
-                                                                    src={coupon.couponImageUrl}
+                                                                    src={coupon.couponImage}
                                                                     alt={coupon.couponTitle || coupon.businessName}
                                                                     fill
                                                                     className="img-fluid"
@@ -210,11 +210,11 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
                             <div className="row g-0 position-relative">
                                 {/* Left Side: Image */}
                                 <div className="col-md-6 bg-white d-flex align-items-center justify-content-center p-4">
-                                    {selectedCoupon.couponImageUrl ? (
+                                    {selectedCoupon.couponImage ? (
                                         <div className="w-100 border rounded p-3 bg-light d-flex align-items-center justify-content-center"
                                             style={{ height: '100%', maxHeight: '500px' }}>
                                             <Image
-                                                src={selectedCoupon.couponImageUrl}
+                                                src={selectedCoupon.couponImage}
                                                 alt={selectedCoupon.couponTitle || selectedCoupon.businessName}
                                                 width={500}
                                                 height={500}
@@ -260,11 +260,11 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
                                         </p>
 
                                         <div className="bg-light p-3 rounded d-flex justify-content-between align-items-center mb-3">
-                                            <span className="fw-bold text-primary">{selectedCoupon.couponCode}</span>
+                                            <span className="fw-bold text-primary">{selectedCoupon.code}</span>
                                             <button
                                                 className="btn btn-sm btn-outline-primary"
                                                 onClick={() => {
-                                                    navigator.clipboard.writeText(selectedCoupon.couponCode);
+                                                    navigator.clipboard.writeText(selectedCoupon.code);
                                                     const tooltip = new (window as any).bootstrap.Tooltip(
                                                         document.getElementById('copyButton'),
                                                         { trigger: 'manual', title: 'Copied!' }
@@ -284,7 +284,7 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
                                                 `Up to ₹${selectedCoupon.maxDiscountAmount} off`}
                                             </p>
                                             <p className="mb-1"><strong>Minimum Order:</strong> ₹{selectedCoupon.minOrderAmount}</p>
-                                            <p className="mb-1"><strong>Valid Till:</strong> {formatDate(selectedCoupon.validTill)}</p>
+                                            <p className="mb-1"><strong>Valid Till:</strong> {formatDate(selectedCoupon.validUntil)}</p>
                                         </div>
 
                                         {/* Terms & Conditions */}

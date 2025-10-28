@@ -156,7 +156,7 @@ export default function Reviews({ businessId }: { businessId: string }) {
                                                         <div className="reviewerMessage">
                                                             <div className="d-flex align-items-start justify-content-between gap-3 mb-2">
                                                                 <div className="reviewerInfo">
-                                                                    <h6 className="mb-0">Business Owner</h6>
+                                                                    <h6 className="mb-0"><span>{review?.getReviewReplyDto?.responderName}</span> Business Owner</h6>
                                                                     <p className="text-md mb-0">
                                                                         Replied  {new Date(review?.getReviewReplyDto?.createdDate).toLocaleDateString("en-US", {
                                                                             year: "numeric",
