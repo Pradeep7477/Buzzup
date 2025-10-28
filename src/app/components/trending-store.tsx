@@ -19,18 +19,20 @@ import SweetAlertService from '../services/SweetAlertService';
 
 interface Business {
     id: string;
-    businessName: string;
-    businessLogoUrl: string;
-    primaryContactNumber: string | null;
-    averageRatings: number;
-    totalNoOfRatting: number;
-    businessAddress: {
+    name: string;
+    description?: string;
+    logoImageUrl?: string;
+    phoneNumber?: string | null;
+    averageRattings: number;
+    noOfUsers: number;
+    address: {
         address: string;
         city: string;
         stateId: string;
     };
     businessTypeName: string;
 }
+
 
 const SkeletonBlock = ({ className = '' }: { className?: string }) => (
     <div className={`skeleton-shimmer ${className}`} />
@@ -100,13 +102,17 @@ const SkeletonCard = () => {
 
 
 export default function TrendingStoreList({ stores }: { stores: Business[] }) {
+    debugger
     const [loading, setLoading] = useState(true);
     const [userDetails, setUserDetails] = useState<any>(null);
     const [favourites, setFavourites] = useState<string[]>([]);
     const [compareStores, setCompareStores] = useState<string[]>([]); // 🔹 NEW
     const router = useRouter();
 
-    const getUrl = (name: string) => `/business-listing-details/${formatSlug(name)}`;
+    // const getUrl = (name: string) => `/business-listing-details/${formatSlug(name)}`;
+    const getUrl = (name?: string) =>
+        `/business-listing-details/${formatSlug(name ?? '')}`;
+
 
     const renderStars = (rating: number) => {
         const stars = [];
@@ -250,7 +256,7 @@ export default function TrendingStoreList({ stores }: { stores: Business[] }) {
                                 <div className="singlelisting-item bg-light-primary border-0">
                                     <div className="listing-top-item">
                                         <div style={{ position: 'relative', width: '100%', height: '250px' }}>
-                                            <Link href={getUrl(store.businessName)} className="topLink">
+                                            <Link href={getUrl(store.name)} className="topLink">
 
                                                 <div className="position-absolute start-0 top-0 ms-3 mt-3 z-2">
                                                     <div className="d-flex align-items-center justify-content-start gap-2">
@@ -260,11 +266,11 @@ export default function TrendingStoreList({ stores }: { stores: Business[] }) {
                                                     </div>
                                                 </div>
 
-                                                {store.businessLogoUrl ? (
+                                                {store.logoImageUrl ? (
                                                     <div style={{ position: 'relative', width: '100%', height: '100%' }}>
                                                         <Image
-                                                            src={store.businessLogoUrl}
-                                                            alt={store.businessName}
+                                                            src={store.logoImageUrl}
+                                                            alt={store.name}
                                                             fill
                                                             className="img-fluid"
                                                             style={{ objectFit: 'cover' }}
@@ -338,12 +344,12 @@ export default function TrendingStoreList({ stores }: { stores: Business[] }) {
                                         <div className="listing-middle-item px-3 py-4 !h-auto flex" style={{ flexGrow: 1 }}>
                                             <div className="d-flex align-items-start gap-3">
                                                 <div className="listing-avatar flex-shrink-0">
-                                                    <Link href={getUrl(store.businessName)} className="avatarImg">
+                                                    <Link href={getUrl(store.name)} className="avatarImg">
                                                         <div className="w-[60px] h-[60px] rounded-full overflow-hidden bg-white">
-                                                            {store.businessLogoUrl ? (
+                                                            {store.logoImageUrl ? (
                                                                 <Image
-                                                                    src={store.businessLogoUrl}
-                                                                    alt={store.businessName}
+                                                                    src={store.logoImageUrl}
+                                                                    alt={store.name}
                                                                     fill
                                                                     className="object-cover w-full h-full"
                                                                 />
@@ -359,26 +365,26 @@ export default function TrendingStoreList({ stores }: { stores: Business[] }) {
                                                 <div className="listing-details w-100 mt-2">
                                                     <h4 className="listingTitle mb-1 d-flex align-items-center gap-2">
                                                         <Link
-                                                            href={getUrl(store.businessName)}
+                                                            href={getUrl(store.name)}
                                                             className="titleLink text-dark text-decoration-none"
                                                         >
-                                                            {store.businessName}
+                                                            {store.name}
                                                         </Link>
                                                         <span className="verified">
                                                             <BsPatchCheckFill className="text-success" />
                                                         </span>
                                                     </h4>
                                                     <p className="mb-2 text-muted text-sm leading-snug line-clamp-2 h-[2.5rem] overflow-hidden">
-                                                        {store.businessAddress.address}, {store.businessAddress.city}
+                                                        {store.address.address}, {store.address.city}
                                                     </p>
                                                     <div className="listing-info-details d-flex justify-content-between text-muted small">
                                                         <div className="list-calls d-flex align-items-center">
                                                             <BsTelephone className="me-2" />
-                                                            {store.primaryContactNumber || 'N/A'}
+                                                            {store.phoneNumber || 'N/A'}
                                                         </div>
                                                         <div className="list-distance d-flex align-items-center">
                                                             <BsGeoAlt className="me-2" />
-                                                            {store.businessAddress.city}
+                                                            {store.address.city}
                                                         </div>
                                                     </div>
                                                 </div>
@@ -396,7 +402,7 @@ export default function TrendingStoreList({ stores }: { stores: Business[] }) {
                                             <div className="d-flex align-items-center justify-content-between gap-2 w-100">
                                                 <div className="catdWraps">
                                                     <Link
-                                                        href={getUrl(store.businessName)}
+                                                        href={getUrl(store.name)}
 
                                                         className="d-flex align-items-center justify-content-start gap-2 text-decoration-none text-dark"
                                                     >
@@ -421,20 +427,20 @@ export default function TrendingStoreList({ stores }: { stores: Business[] }) {
                                                                 fontSize: '15px',
                                                             }}
                                                         >
-                                                           {store.businessTypeName}
+                                                            {store.businessTypeName}
                                                         </span>
                                                     </Link>
                                                 </div>
 
                                                 <div className="listing-rates text-end d-flex flex-column align-items-end">
                                                     <span className="d-flex align-items-center gap-1 text-sm" style={{ fontSize: '14px' }}>
-                                                        {renderStars(store.averageRatings)}
+                                                        {renderStars(store.averageRattings)}
                                                     </span>
                                                     <span
                                                         className="text-muted mt-2"
                                                         style={{ fontSize: '13px', color: '#6c757d' }}
                                                     >
-                                                        ({store.totalNoOfRatting} Reviews)
+                                                        ({store.noOfUsers} Reviews)
                                                     </span>
                                                 </div>
                                             </div>

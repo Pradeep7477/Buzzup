@@ -46,13 +46,6 @@ export default function HomePage() {
     const [error, setError] = useState<string | null>(null);
     const [markers, setMarkers] = useState<MarkerType[]>([]);
 
-
-    // if (!localStorage.getItem("sessionId")) {
-    //     const UUID = localStorage.setItem("sessionId", crypto.randomUUID());
-    //     console.log('UUID', UUID)
-    // }
-
-
     useEffect(() => {
         const fetchData = async () => {
             try {
@@ -66,41 +59,60 @@ export default function HomePage() {
                         localStorage.setItem("Currentlongitude", longitude.toString());
 
                         try {
-                            const [storesAndCouponsResponse, eventsResponse] = await Promise.allSettled([
-                                endUserServices.getTrendingHomeDataList(latitude.toString(), longitude.toString()),
-                                endUserServices.getTrendingHomeEventDataList(latitude.toString(), longitude.toString())
+                            // Prepare API payload
+                            const payload = {
+                                name: null,
+                                categoryId: null,
+                                rating: null,
+                                features: null,
+                                latitude: latitude,
+                                longitude: longitude,
+                                minDistanceKm: null,
+                                maxDistanceKm: null,
+                                minPrice: null,
+                                maxPrice: null,
+                                pageNumber: 1
+                            };debugger
+
+                            // 🧩 Call all 3 APIs in parallel
+                            const [storeRes, eventRes, couponRes] = await Promise.all([
+                                endUserServices.getBusinessesListByAdvancedFilter(payload),
+                                endUserServices.getTrendingHomeEventDataList(latitude.toString(), longitude.toString()),
+                                endUserServices.getTrendingCoupons(latitude.toString(), longitude.toString())
                             ]);
 
-                            if (storesAndCouponsResponse.status === 'fulfilled') {
-                                const res = storesAndCouponsResponse.value;
-                                setTrendingStores(res?.trandingBusiness || []);
-                                setTrendingCoupons(res?.coupons || []);
-                                const stores = res?.trandingBusiness || [];
+                            // 🏪 Extract data safely
+                            const stores = storeRes?.data || [];
+                            const events = eventRes || [];
+                            const coupons = couponRes || [];
 
-                                // Convert stores -> MarkerType[]
+                            setTrendingStores(stores);
+                            setTrendingEvents(events);
+                            setTrendingCoupons(coupons);
+                            console.log('coupons', coupons)
+
+                            // 🗺️ Map stores to markers (only if it's a valid array)
+                            if (Array.isArray(stores)) {
                                 const mappedMarkers: MarkerType[] = stores.map((store: any) => ({
                                     id: store.id?.toString() || "",
                                     position: {
-                                        lat: parseFloat(store.businessAddress.latitude),
-                                        lng: parseFloat(store.businessAddress.longitude),
+                                        lat: parseFloat(store.businessAddress?.latitude || "0"),
+                                        lng: parseFloat(store.businessAddress?.longitude || "0"),
                                     },
                                     title: store.businessName || "Unknown",
-                                    address: store.businessAddress.city || "",
+                                    address: store.businessAddress?.city || "",
                                     phone: store.primaryContactNumber || "",
                                     image: store.backgroundImage || null,
-                                    category: store.category || "",
+                                    category: store.category || "", 
                                     reviewsCount: store.totalNoOfRatting || 0,
                                 }));
+
                                 setMarkers(mappedMarkers);
                             } else {
-                                console.error("Stores/Coupons API Error:", storesAndCouponsResponse.reason);
+                                console.warn("Stores response is not an array:", stores);
+                                setMarkers([]);
                             }
 
-                            if (eventsResponse.status === 'fulfilled') {
-                                setTrendingEvents(eventsResponse.value || []);
-                            } else {
-                                console.error("Events API Error:", eventsResponse.reason);
-                            }
                         } catch (apiError) {
                             console.error("API Processing Error:", apiError);
                             setError("Failed to process API data");
@@ -124,10 +136,9 @@ export default function HomePage() {
         fetchData();
     }, []);
 
-
+    // ---- Typing Animation ----
     const baseText = "Find nearby Liquor Stores, Bar, Pubs, Clubs or DJ Parties";
     const placeholderOptions = ["Liquor", "Bar", "Pubs", "Clubs", "DJ Parties", "Events"];
-
     const [currentIndex, setCurrentIndex] = useState(0);
     const [currentText, setCurrentText] = useState('');
     const [isDeleting, setIsDeleting] = useState(false);
@@ -163,49 +174,54 @@ export default function HomePage() {
         handleTyping();
 
         return () => {
-            if (timerRef.current) {
-                clearTimeout(timerRef.current);
-            }
+            if (timerRef.current) clearTimeout(timerRef.current);
         };
     }, [currentText, isDeleting, currentIndex, typingSpeed]);
 
+    // ---- Search Logic ----
     const handleSearch = (params: { keyword: string; location: string; category: string }) => {
         console.log('Search triggered with:', params);
     };
 
     const onLocationSelect = (event: any) => {
-        console.log(event)
-    }
-
+        console.log(event);
+    };
 
     const [query, setQuery] = useState("");
-    // Default suggestions when input is empty
-    // const [activeCategory, setActiveCategory] = useState<keyof typeof relatedSuggestions | "">("");
 
+    const defaultSuggestions = ["Bar", "Pub", "Liquor Store", "Party", "Events", "DJ Night", "Lounge"] as const;
 
-    const defaultSuggestions = ["Bar", "Pub", "Liquor Store", "Party", "Events","DJ Night","Lounge",] as const;;
-
-    // This defines related suggestions with fixed keys
     const relatedSuggestions = {
         Bar: ["Cocktail Bar", "Sports Bar", "Happy Hour", "Barbecue Night"],
         Pub: ["Pub Crawl", "Live Music Pub", "Craft Beer Pub", "Local Pub"],
         "Liquor Store": ["Wine Shop", "Spirits", "Whiskey Store", "Craft Distillery"],
-    } as const; // as const to make keys readonly and types literal
-    type Category = keyof typeof relatedSuggestions; // 'Bar' | 'Pub' | 'Liquor Store'
+    } as const;
 
+    type Category = keyof typeof relatedSuggestions;
     const [activeCategory, setActiveCategory] = useState<Category | "">("");
 
-    const allSuggestions = ["Bar", "Club", "DJ Night", "Pub", "Lounge", "Brewery", "Liquor Store", "Wine Tasting"];
+    const allSuggestions: string[] = [
+        "Bar",
+        "Club",
+        "DJ Night",
+        "Pub",
+        "Lounge",
+        "Brewery",
+        "Liquor Store",
+        "Wine Tasting"
+    ];
 
-    // Filter suggestions based on query, but if empty, use default suggestions
-    // Decide what suggestions to show
-    const filteredSuggestions = query
+    // ✅ Fixed: prevent "toLowerCase" crash
+    const safeQuery = query ?? "";
+
+    const filteredSuggestions = safeQuery
         ? allSuggestions.filter(item =>
-            item.toLowerCase().includes(query.toLowerCase())
+            (item ?? "").toLowerCase().includes(safeQuery.toLowerCase())
         )
         : activeCategory && relatedSuggestions[activeCategory]
             ? relatedSuggestions[activeCategory]
             : defaultSuggestions;
+
     const handleSuggestionSearch = () => {
         router.push(`/components/advance-search?q=${encodeURIComponent(query)}`);
     };

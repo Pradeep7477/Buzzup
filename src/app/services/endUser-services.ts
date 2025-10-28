@@ -33,6 +33,11 @@ export const getTrendingHomeEventDataList = async (latitudeId: string, longitude
     return response.data.data;
 };
 
+export const getTrendingCoupons = async (latitudeId: string, longitudeId: string) => {
+    const response = await endUserApi.get(`/Business/GetCouponPublishList?longitude=${longitudeId}&latitude=${latitudeId}`);
+    return response.data.data;
+};
+
 // Get Trending Home Data List
 export const getEventDetailsById = async (eventId: string) => {
     const response = await endUserApi.get(`/Business/GetEventById?id=${eventId}`);
@@ -88,19 +93,22 @@ export const CreateUserActivityLog = async (activity: any) => {
 
 export const getBusinessesListByAdvancedFilter = async (filters: Record<string, any>) => {
     try {
-        const queryString = Object.entries(filters)
-            .flatMap(([key, value]) => {
-                if (Array.isArray(value)) {
-                    return value.map(v => `${encodeURIComponent(key)}=${encodeURIComponent(v)}`);
-                }
-                if (value !== undefined && value !== null && value !== '') {
-                    return `${encodeURIComponent(key)}=${encodeURIComponent(value)}`;
-                }
-                return [];
-            })
-            .join('&');
+        // Ensure default structure (optional but good for safety)
+        const payload = {
+            name: filters.name ?? null,
+            categoryId: filters.categoryId ?? null,
+            rating: filters.rating ?? null,
+            features: filters.features ?? null,
+            latitude: filters.latitude ?? null,
+            longitude: filters.longitude ?? null,
+            minDistanceKm: filters.minDistanceKm ?? null,
+            maxDistanceKm: filters.maxDistanceKm ?? null,
+            minPrice: filters.minPrice ?? null,
+            maxPrice: filters.maxPrice ?? null,
+            pageNumber: filters.pageNumber ?? 1
+        };
 
-        const response = await endUserApi.get(`/Business/GetBusinessesAdvanced/advanced-filter?${queryString}`);
+        const response = await endUserApi.post(`/Business/GetBusinessesAdvanced/advanced-filter`, payload);
         return response.data;
 
     } catch (error) {
@@ -108,6 +116,7 @@ export const getBusinessesListByAdvancedFilter = async (filters: Record<string, 
         throw error;
     }
 };
+
 // Update Business
 export const AddQuery = async (data: any) => {
     const response = await endUserApi.post('/Business/CreateEnquiry', data);
@@ -129,6 +138,7 @@ export const moreEventListNearMe = async (data: any) => {
     return response.data;
 };
 
+
 const endUserServices = {
     getTrendingHomeDataList,
     getTrendingHomeEventDataList,
@@ -143,7 +153,8 @@ const endUserServices = {
     getAllPublishBusinessList,
     GetEventMetaList,
     GetBusinessMetaList,
-    moreEventListNearMe
+    moreEventListNearMe,
+    getTrendingCoupons
 };
 
 export default endUserServices;
