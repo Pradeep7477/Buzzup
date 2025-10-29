@@ -18,6 +18,7 @@ interface Coupon {
     discountPercentage: number | null;
     maxDiscountAmount: number;
     minOrderAmount: number;
+    id:string
 }
 
 export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
