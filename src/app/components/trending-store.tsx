@@ -102,7 +102,6 @@ const SkeletonCard = () => {
 
 
 export default function TrendingStoreList({ stores }: { stores: Business[] }) {
-    debugger
     const [loading, setLoading] = useState(true);
     const [userDetails, setUserDetails] = useState<any>(null);
     const [favourites, setFavourites] = useState<string[]>([]);
@@ -375,7 +374,7 @@ export default function TrendingStoreList({ stores }: { stores: Business[] }) {
                                                         </span>
                                                     </h4>
                                                     <p className="mb-2 text-muted text-sm leading-snug line-clamp-2 h-[2.5rem] overflow-hidden">
-                                                        {store.address.address}, {store.address.city}
+                                                        {store.address.address?.substring(0, 50)}..., {store.address.city}
                                                     </p>
                                                     <div className="listing-info-details d-flex justify-content-between text-muted small">
                                                         <div className="list-calls d-flex align-items-center">

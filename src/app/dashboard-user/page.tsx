@@ -27,6 +27,7 @@ interface User {
     firstName: string;
     lastName: string;
     email: string;
+    mobileNumber: string;
     roleName: string;
     createdOn: string;
 }
@@ -341,6 +342,7 @@ export default function Dashboarduser() {
                                                                         <th>Profile</th>
                                                                         <th>Name</th>
                                                                         <th>Email</th>
+                                                                        <th>Mobile Number</th>
                                                                         <th>Role</th>
                                                                         <th>Created On</th>
                                                                     </tr>
@@ -360,6 +362,7 @@ export default function Dashboarduser() {
                                                                                 </td>
                                                                                 <td>{user.firstName} {user.lastName}</td>
                                                                                 <td>{user.email}</td>
+                                                                                <td>{user.mobileNumber}</td>
                                                                                 <td>{user.roleName}</td>
                                                                                 <td>{user.createdOn ? new Date(user.createdOn).toLocaleDateString('en-GB') : ''}</td>
                                                                                 <td>
@@ -407,6 +410,7 @@ export default function Dashboarduser() {
                                                                         <th>Profile</th>
                                                                         <th>Name</th>
                                                                         <th>Email</th>
+                                                                        <th>Mobile Number</th>
                                                                         <th>Role</th>
                                                                         <th>Created On</th>
                                                                     </tr>
@@ -425,6 +429,7 @@ export default function Dashboarduser() {
                                                                                 )}
                                                                                 <td>{user.firstName} {user.lastName}</td>
                                                                                 <td>{user.email}</td>
+                                                                                <td>{user.mobileNumber}</td>
                                                                                 <td>{user.roleName}</td>
                                                                                 <td>{new Date(user.createdOn).toLocaleDateString()}</td>
                                                                                 <td>

@@ -21,6 +21,7 @@ import { MapComponent } from '@/google-maps/component/map';
 import { CreateFavourite, GetfavouriteListByUserId } from '@/app/services/admin-services';
 import { useRouter } from 'next/navigation';
 import { useSearchParams } from 'next/navigation';
+
 interface ListData {
   id: string;
   name: string;
@@ -41,7 +42,8 @@ interface ListData {
     longitude: number;
     latitude: number;
   };
-  businessName: string
+  businessName: string;
+  distance?: number;
 }
 
 interface MarkerType {
@@ -56,6 +58,7 @@ interface MarkerType {
   image: string | null;
   category: string;
   reviewsCount: number;
+  distance?: number;
 }
 
 interface FilterState {
@@ -70,6 +73,7 @@ interface FilterState {
   minPrice?: number;
   maxPrice?: number;
   pageNumber: number;
+  searchLocation?: string;
 }
 
 export default function SortingListing() {
@@ -90,37 +94,235 @@ export default function SortingListing() {
   const [debouncedValue, setDebouncedValue] = useState('');
   const [userDetails, setUserDetails] = useState<any>(null);
   const [favourites, setFavourites] = useState<string[]>([]);
+  const [userLocation, setUserLocation] = useState<{ lat: number; lng: number; address: string } | null>(null);
+  const [selectedLocation, setSelectedLocation] = useState<{ lat: number; lng: number; address: string } | null>(null);
+  const [locationLoading, setLocationLoading] = useState(true);
+
   const router = useRouter();
   const searchParams = useSearchParams();
-  const query = searchParams.get('q'); // Get the 'q' parameter
+  const query = searchParams.get('q');
 
   const [filters, setFilters] = useState<FilterState>({
     pageNumber: 1
   });
 
+  // Get user's current location and reverse geocode to get city name
+  useEffect(() => {
+    const getCurrentLocation = () => {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          async (position) => {
+            const { latitude, longitude } = position.coords;
+
+            try {
+              // Reverse geocode to get city name
+              const cityName = await reverseGeocode(latitude, longitude);
+              const currentLocation = {
+                lat: latitude,
+                lng: longitude,
+                address: cityName || 'Your Location'
+              };
+
+              setUserLocation(currentLocation);
+              setSelectedLocation(currentLocation);
+              setInputValue(cityName || 'Your Location');
+              setLocationLoading(false);
+
+              // Set initial filters with geolocation
+              const initialFilters = {
+                ...filters,
+                latitude: latitude,
+                longitude: longitude,
+                searchLocation: cityName || 'Your Location',
+                pageNumber: 1
+              };
+              setFilters(initialFilters);
+
+              // Trigger initial search with geolocation
+              fetchBusinesses(initialFilters);
+            } catch (error) {
+              console.log('Reverse geocoding error:', error);
+              // Fallback to coordinates if reverse geocoding fails
+              const currentLocation = {
+                lat: latitude,
+                lng: longitude,
+                address: 'Your Location'
+              };
+
+              setUserLocation(currentLocation);
+              setSelectedLocation(currentLocation);
+              setInputValue('Your Location');
+              setLocationLoading(false);
+
+              const initialFilters = {
+                ...filters,
+                latitude: latitude,
+                longitude: longitude,
+                searchLocation: 'Your Location',
+                pageNumber: 1
+              };
+              setFilters(initialFilters);
+              fetchBusinesses(initialFilters);
+            }
+          },
+          async (error) => {
+            console.log('Geolocation error:', error);
+            // Fallback to IP-based location or default location
+            try {
+              const fallbackLocation = await getFallbackLocation();
+              setUserLocation(fallbackLocation);
+              setSelectedLocation(fallbackLocation);
+              setInputValue(fallbackLocation.address);
+              setLocationLoading(false);
+
+              const initialFilters = {
+                ...filters,
+                latitude: fallbackLocation.lat,
+                longitude: fallbackLocation.lng,
+                searchLocation: fallbackLocation.address,
+                pageNumber: 1
+              };
+              setFilters(initialFilters);
+              fetchBusinesses(initialFilters);
+            } catch (fallbackError) {
+              console.log('Fallback location error:', fallbackError);
+              // Final fallback to default coordinates
+              const defaultLocation = {
+                lat: 20.5937, // India coordinates
+                lng: 78.9629,
+                address: 'India'
+              };
+              setUserLocation(defaultLocation);
+              setSelectedLocation(defaultLocation);
+              setInputValue('India');
+              setLocationLoading(false);
+
+              const initialFilters = {
+                ...filters,
+                latitude: defaultLocation.lat,
+                longitude: defaultLocation.lng,
+                searchLocation: 'India',
+                pageNumber: 1
+              };
+              setFilters(initialFilters);
+              fetchBusinesses(initialFilters);
+            }
+          },
+          {
+            enableHighAccuracy: true,
+            timeout: 10000,
+            maximumAge: 300000 // 5 minutes cache
+          }
+        );
+      } else {
+        console.log("Geolocation is not supported by this browser.");
+        const defaultLocation = {
+          lat: 20.5937,
+          lng: 78.9629,
+          address: 'India'
+        };
+        setUserLocation(defaultLocation);
+        setSelectedLocation(defaultLocation);
+        setInputValue('India');
+        setLocationLoading(false);
+
+        const initialFilters = {
+          ...filters,
+          latitude: defaultLocation.lat,
+          longitude: defaultLocation.lng,
+          searchLocation: 'India',
+          pageNumber: 1
+        };
+        setFilters(initialFilters);
+        fetchBusinesses(initialFilters);
+      }
+    };
+
+    getCurrentLocation();
+  }, []); // Empty dependency array - runs only on mount
+
+  // Reverse geocode coordinates to get city name
+  const reverseGeocode = async (lat: number, lng: number): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      if (!window.google || !window.google.maps) {
+        reject(new Error('Google Maps not loaded'));
+        return;
+      }
+
+      const geocoder = new google.maps.Geocoder();
+      const latlng = new google.maps.LatLng(lat, lng);
+
+      geocoder.geocode({ location: latlng }, (results, status) => {
+        if (status === 'OK' && results && results[0]) {
+          // Extract city name from address components
+          const addressComponents = results[0].address_components;
+          let city = '';
+          let state = '';
+          let country = '';
+
+          for (const component of addressComponents) {
+            const types = component.types;
+
+            if (types.includes('locality') || types.includes('sublocality')) {
+              city = component.long_name;
+            } else if (types.includes('administrative_area_level_1')) {
+              state = component.long_name;
+            } else if (types.includes('country')) {
+              country = component.long_name;
+            }
+          }
+
+          // Prefer city name, fallback to state, then country
+          const locationName = city || state || country || results[0].formatted_address.split(',')[0];
+          resolve(locationName);
+        } else {
+          reject(new Error(`Geocoding failed: ${status}`));
+        }
+      });
+    });
+  };
+
+  // Fallback location using IP-based geolocation
+  const getFallbackLocation = async (): Promise<{ lat: number; lng: number; address: string }> => {
+    try {
+      const response = await fetch('https://ipapi.co/json/');
+      const data = await response.json();
+
+      return {
+        lat: data.latitude,
+        lng: data.longitude,
+        address: data.city || data.region || data.country_name || 'Your Location'
+      };
+    } catch (error) {
+      console.log('IP-based location failed:', error);
+      throw error;
+    }
+  };
+
+  // Debounce for input changes
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedValue(inputValue);
-    }, 300); // 300ms debounce
+    }, 300);
 
-    return () => clearTimeout(timer); // clear timer on unmount or change
+    return () => clearTimeout(timer);
   }, [inputValue]);
 
+  // Initialize Google Maps services
   useEffect(() => {
     if (!window.google) return;
 
-    // Initialize services
     if (!autocompleteServiceRef.current) {
       autocompleteServiceRef.current = new window.google.maps.places.AutocompleteService();
     }
 
     if (!placesServiceRef.current) {
-      // Use a dummy div to attach PlacesService (it requires an HTML node)
       const dummyDiv = document.createElement('div');
       placesServiceRef.current = new window.google.maps.places.PlacesService(dummyDiv);
     }
   }, []);
 
+  // Fetch location predictions
   useEffect(() => {
     if (!debouncedValue || !autocompleteServiceRef.current) {
       setPredictions([]);
@@ -128,10 +330,9 @@ export default function SortingListing() {
     }
 
     const fetchPredictions = async () => {
-      autocompleteServiceRef.current!.getPlacePredictions({ input: inputValue }, (preds, status) => {
+      autocompleteServiceRef.current!.getPlacePredictions({ input: debouncedValue }, (preds, status) => {
         if (status === window.google.maps.places.PlacesServiceStatus.OK && preds) {
           setPredictions(preds);
-          console.log(preds)
         } else {
           setPredictions([]);
         }
@@ -141,7 +342,7 @@ export default function SortingListing() {
     fetchPredictions();
   }, [debouncedValue]);
 
-  // Debounce function to prevent too many API calls
+  // Debounce function
   const debounce = <F extends (...args: any[]) => any>(func: F, delay: number) => {
     let timer: NodeJS.Timeout;
     return (...args: Parameters<F>): void => {
@@ -149,7 +350,167 @@ export default function SortingListing() {
       timer = setTimeout(() => func(...args), delay);
     };
   };
-  // Fetch businesses based on current filters
+
+  // Handle location selection from predictions - This updates the selected location
+  const handleSelect = (placeId: string) => {
+    if (!placesServiceRef.current) return;
+
+    placesServiceRef.current.getDetails(
+      {
+        placeId,
+        fields: ["geometry", "formatted_address", "name", "address_components"]
+      },
+      (place, status) => {
+        if (status === window.google.maps.places.PlacesServiceStatus.OK && place?.geometry?.location) {
+          const lat = place.geometry.location.lat();
+          const lng = place.geometry.location.lng();
+
+          // Extract city name from place details
+          let locationName = place.formatted_address || place.name || 'Selected Location';
+
+          // Try to get city name from address components
+          if (place.address_components) {
+            for (const component of place.address_components) {
+              if (component.types.includes('locality') || component.types.includes('sublocality')) {
+                locationName = component.long_name;
+                break;
+              } else if (component.types.includes('administrative_area_level_1')) {
+                locationName = component.long_name;
+                break;
+              }
+            }
+          }
+
+          const newLocation = { lat, lng, address: locationName };
+          setSelectedLocation(newLocation);
+          setInputValue(locationName);
+          setShowPredictions(false);
+
+          // Update filters with new location coordinates
+          const newFilters = {
+            ...filters,
+            latitude: lat,
+            longitude: lng,
+            searchLocation: locationName,
+            pageNumber: 1
+          };
+          setFilters(newFilters);
+          setCurrentPage(1);
+
+          // Trigger search with new location
+          fetchBusinesses(newFilters);
+        } else {
+          console.error("Failed to get place details", status);
+        }
+      }
+    );
+  };
+
+  // Clear location search - Revert to initial geolocation
+  const clearLocationSearch = () => {
+    setInputValue('');
+    if (userLocation) {
+      // Revert to initial geolocation
+      setSelectedLocation(userLocation);
+      setInputValue(userLocation.address);
+
+      const newFilters = {
+        ...filters,
+        latitude: userLocation.lat,
+        longitude: userLocation.lng,
+        searchLocation: userLocation.address,
+        pageNumber: 1
+      };
+      setFilters(newFilters);
+      setCurrentPage(1);
+      fetchBusinesses(newFilters);
+    } else {
+      // If no user location, clear completely
+      setSelectedLocation(null);
+      const newFilters = { ...filters };
+      delete newFilters.latitude;
+      delete newFilters.longitude;
+      delete newFilters.searchLocation;
+      setFilters(newFilters);
+      setCurrentPage(1);
+      fetchBusinesses(newFilters);
+    }
+  };
+
+  // Use current location - This re-triggers geolocation with reverse geocoding
+  const useCurrentLocation = () => {
+    setLocationLoading(true);
+
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        async (position) => {
+          const { latitude, longitude } = position.coords;
+
+          try {
+            // Reverse geocode to get city name
+            const cityName = await reverseGeocode(latitude, longitude);
+            const currentLocation = {
+              lat: latitude,
+              lng: longitude,
+              address: cityName || 'Your Location'
+            };
+
+            setUserLocation(currentLocation);
+            setSelectedLocation(currentLocation);
+            setInputValue(cityName || 'Your Location');
+            setLocationLoading(false);
+
+            const newFilters = {
+              ...filters,
+              latitude: latitude,
+              longitude: longitude,
+              searchLocation: cityName || 'Your Location',
+              pageNumber: 1
+            };
+            setFilters(newFilters);
+            setCurrentPage(1);
+            fetchBusinesses(newFilters);
+          } catch (error) {
+            console.log('Reverse geocoding error:', error);
+            // Fallback to coordinates
+            const currentLocation = {
+              lat: latitude,
+              lng: longitude,
+              address: 'Your Location'
+            };
+
+            setUserLocation(currentLocation);
+            setSelectedLocation(currentLocation);
+            setInputValue('Your Location');
+            setLocationLoading(false);
+
+            const newFilters = {
+              ...filters,
+              latitude: latitude,
+              longitude: longitude,
+              searchLocation: 'Your Location',
+              pageNumber: 1
+            };
+            setFilters(newFilters);
+            setCurrentPage(1);
+            fetchBusinesses(newFilters);
+          }
+        },
+        (error) => {
+          console.log('Geolocation error:', error);
+          setLocationLoading(false);
+          alert('Unable to access your current location. Please check your browser permissions.');
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: 0 // Force fresh location
+        }
+      );
+    }
+  };
+
+  // Fetch businesses based on current filters with proper payload
   const fetchBusinesses = useCallback(async (newFilters?: Partial<FilterState>) => {
     setLoading(true);
     try {
@@ -160,38 +521,25 @@ export default function SortingListing() {
         queryFilters.name = searchQuery;
       }
 
-      // Special handling for clear filters case
-      const isClearingFilters = queryFilters.rating === undefined &&
-        queryFilters.categoryId === undefined &&
-        queryFilters.features === undefined &&
-        queryFilters.minPrice === undefined &&
-        queryFilters.maxPrice === undefined &&
-        queryFilters.minDistanceKm === undefined &&
-        queryFilters.maxDistanceKm === undefined &&
-        queryFilters.name === undefined;
+      // Clean filter object - remove undefined values and empty arrays
+      const cleanFilters: any = {
+        pageNumber: queryFilters.pageNumber || 1
+      };
 
-      // Clean filter object based on whether we're clearing filters or not
-      const cleanFilters = isClearingFilters
-        ? {
-          pageNumber: queryFilters.pageNumber || 1,
-          latitude: queryFilters.latitude,
-          longitude: queryFilters.longitude
-        }
-        : Object.fromEntries(
-          Object.entries(queryFilters).filter(([key, value]) => {
-            if (key === 'pageNumber') return true; // Always include pageNumber
-            if (key === 'latitude') return true; // Always include latitude if present
-            if (key === 'longitude') return true; // Always include longitude if present
-            return value !== undefined && value !== null && value !== '' &&
-              !(Array.isArray(value) && value.length === 0);
-          })
-        );
+      // Add filters only if they have values
+      if (queryFilters.name) cleanFilters.name = queryFilters.name;
+      if (queryFilters.categoryId && queryFilters.categoryId.length > 0) cleanFilters.categoryId = queryFilters.categoryId;
+      if (queryFilters.rating) cleanFilters.rating = queryFilters.rating;
+      if (queryFilters.features && queryFilters.features.length > 0) cleanFilters.features = queryFilters.features;
+      if (queryFilters.latitude) cleanFilters.latitude = queryFilters.latitude;
+      if (queryFilters.longitude) cleanFilters.longitude = queryFilters.longitude;
+      if (queryFilters.minDistanceKm) cleanFilters.minDistanceKm = queryFilters.minDistanceKm;
+      if (queryFilters.maxDistanceKm) cleanFilters.maxDistanceKm = queryFilters.maxDistanceKm;
+      if (queryFilters.minPrice) cleanFilters.minPrice = queryFilters.minPrice;
+      if (queryFilters.maxPrice) cleanFilters.maxPrice = queryFilters.maxPrice;
+      if (queryFilters.searchLocation) cleanFilters.searchLocation = queryFilters.searchLocation;
 
-      // Ensure pageNumber is always present
-      if (!cleanFilters.pageNumber) {
-        cleanFilters.pageNumber = 1;
-      }
-
+      console.log('Fetching with cleaned filters:', cleanFilters);
       const response = await getBusinessesListByAdvancedFilter(cleanFilters);
 
       if (response?.isSuccessful && response.data) {
@@ -210,33 +558,31 @@ export default function SortingListing() {
           image: store.backgroundImage || null,
           category: store.businessTypeName || "",
           reviewsCount: store.averageRattings || 0,
+          distance: store.distance || undefined,
         }));
-        setMarkers(mappedMarkers); // ✅ maintain separate state for map markers
+        setMarkers(mappedMarkers);
 
-        // If pagination info is available in response
+        // Pagination
         if (response.pagination) {
           setTotalPages(Math.ceil(response.pagination.total / response.pagination.pageSize));
         } else {
-          // Estimate based on response length
           setTotalPages(response.data.length === 0 ? 1 : Math.max(1, Math.ceil(response.data.length / 8)));
         }
       } else {
         setBusinesses([]);
+        setMarkers([]);
       }
     } catch (error) {
       console.error('Failed to fetch businesses:', error);
       setBusinesses([]);
+      setMarkers([]);
     } finally {
       setLoading(false);
     }
   }, [filters, searchQuery]);
+
   // Debounced version of fetchBusinesses
   const debouncedFetchBusinesses = useCallback(debounce(fetchBusinesses, 500), [fetchBusinesses]);
-
-  // Initial load and when filters change
-  useEffect(() => {
-    debouncedFetchBusinesses();
-  }, [debouncedFetchBusinesses]);
 
   // Handle pagination
   const handlePageChange = (page: number) => {
@@ -246,7 +592,7 @@ export default function SortingListing() {
     fetchBusinesses(newFilters);
   };
 
-  // Handle search
+  // Handle search from search bar
   const handleSearch = () => {
     const newFilters = { ...filters, pageNumber: 1 };
     setCurrentPage(1);
@@ -256,48 +602,62 @@ export default function SortingListing() {
 
   // Handle filter changes from sidebar
   const handleFiltersChange = useCallback((newFilters: any) => {
-    // Check if this is a clear filters action
-    const isClearingFilters = newFilters.rating === undefined &&
-      newFilters.categories === undefined &&
-      newFilters.amenities === undefined &&
-      newFilters.priceRange === undefined &&
-      newFilters.distanceRange === undefined &&
-      newFilters.searchTerm === undefined;
+    const updatedFilters: FilterState = {
+      pageNumber: 1,
+      // Always preserve the current location
+      ...(filters.latitude && { latitude: filters.latitude }),
+      ...(filters.longitude && { longitude: filters.longitude }),
+      ...(filters.searchLocation && { searchLocation: filters.searchLocation }),
+    };
 
-    const updatedFilters = isClearingFilters
-      ? {
-        pageNumber: 1,
-        latitude: newFilters.latitude,
-        longitude: newFilters.longitude,
-        // Explicitly set other filters to undefined
-        rating: undefined,
-        categoryId: undefined,
-        features: undefined,
-        minPrice: undefined,
-        maxPrice: undefined,
-        minDistanceKm: undefined,
-        maxDistanceKm: undefined,
-        name: undefined
+    // Add new filters if they exist
+    if (newFilters.rating && newFilters.rating !== 'all') {
+      updatedFilters.rating = parseInt(newFilters.rating);
+    }
+
+    if (newFilters.categories && Array.isArray(newFilters.categories) && newFilters.categories.length > 0) {
+      updatedFilters.categoryId = newFilters.categories;
+    }
+
+    if (newFilters.amenities && Array.isArray(newFilters.amenities) && newFilters.amenities.length > 0) {
+      updatedFilters.features = newFilters.amenities;
+    }
+
+    if (newFilters.searchTerm && newFilters.searchTerm.trim() !== '') {
+      updatedFilters.name = newFilters.searchTerm.trim();
+    }
+
+    // Price range
+    if (newFilters.priceRange && Array.isArray(newFilters.priceRange) && newFilters.priceRange.length === 2) {
+      if (newFilters.priceRange[0] !== undefined && newFilters.priceRange[0] !== 0) {
+        updatedFilters.minPrice = newFilters.priceRange[0];
       }
-      : {
-        ...filters,
-        pageNumber: 1, // Reset to first page when filters change
-        // Only add filters that have values
-        ...(newFilters.categories && newFilters.categories.length > 0 && { categoryId: newFilters.categories }),
-        ...(newFilters.amenities && newFilters.amenities.length > 0 && { features: newFilters.amenities }),
-        ...(newFilters.rating && newFilters.rating !== 'all' && { rating: parseInt(newFilters.rating) }),
-        ...(newFilters.priceRange && newFilters.priceRange[0] !== undefined && { minPrice: newFilters.priceRange[0] }),
-        ...(newFilters.priceRange && newFilters.priceRange[1] !== undefined && { maxPrice: newFilters.priceRange[1] }),
-        ...(newFilters.distanceRange && newFilters.distanceRange[0] !== undefined && { minDistanceKm: newFilters.distanceRange[0] }),
-        ...(newFilters.distanceRange && newFilters.distanceRange[1] !== undefined && { maxDistanceKm: newFilters.distanceRange[1] }),
-        ...(newFilters.latitude && { latitude: newFilters.latitude }),
-        ...(newFilters.longitude && { longitude: newFilters.longitude }),
-        ...(newFilters.searchTerm && { name: newFilters.searchTerm })
-      };
+      if (newFilters.priceRange[1] !== undefined && newFilters.priceRange[1] !== 20000) {
+        updatedFilters.maxPrice = newFilters.priceRange[1];
+      }
+    }
+
+    // Distance range (only applicable if location is set)
+    if (filters.latitude && filters.longitude && newFilters.distanceRange &&
+      Array.isArray(newFilters.distanceRange) && newFilters.distanceRange.length === 2) {
+      if (newFilters.distanceRange[0] !== undefined && newFilters.distanceRange[0] !== 0) {
+        updatedFilters.minDistanceKm = newFilters.distanceRange[0];
+      }
+      if (newFilters.distanceRange[1] !== undefined && newFilters.distanceRange[1] !== 50) {
+        updatedFilters.maxDistanceKm = newFilters.distanceRange[1];
+      }
+    }
+
+    console.log('Applying filters with location context:', {
+      location: selectedLocation?.address,
+      filters: updatedFilters
+    });
 
     setCurrentPage(1);
     setFilters(updatedFilters);
-  }, [filters]);
+    fetchBusinesses(updatedFilters);
+  }, [filters, selectedLocation, fetchBusinesses]);
+
   // Handle sorting
   const handleSort = (criteria: string) => {
     let sorted = [...businesses];
@@ -315,8 +675,12 @@ export default function SortingListing() {
       case 'zToA':
         sorted.sort((a, b) => b.name.localeCompare(a.name));
         break;
+      case 'nearest':
+        if (filters.latitude && filters.longitude) {
+          sorted.sort((a, b) => (a.distance || 0) - (b.distance || 0));
+        }
+        break;
       default:
-        // Default order - no sorting
         break;
     }
 
@@ -372,28 +736,11 @@ export default function SortingListing() {
     return stars;
   }
 
-  const handleSelect = (placeId: string) => {
-    console.log(placeId)
-    const place = placesServiceRef.current?.getDetails({
-      placeId,
-      fields: ["geometry"]
-    },
-      (place, status) => {
-        if (status === google.maps.places.PlacesServiceStatus.OK && place?.geometry?.location) {
-          const lat = place.geometry.location.lat();
-          const lng = place.geometry.location.lng();
-        } else {
-          console.error("Failed to get place details", status);
-        }
-      }
-    );
-  };
-
   const onLocationSelect = (event: any) => {
-    console.log(event)
+    console.log(event);
   }
 
-  // ✅ Load favourites on mount
+  // Load favourites on mount
   useEffect(() => {
     const storedDetails = localStorage.getItem('UserDetails');
     if (storedDetails) {
@@ -401,13 +748,9 @@ export default function SortingListing() {
       setUserDetails(parsed);
 
       GetfavouriteListByUserId().then((res) => {
-        // extract businessIds
         const favIds = (res?.data || []).map((fav: any) => fav.businessId);
         setFavourites(favIds);
-        setLoading(false);
       });
-    } else {
-      setLoading(false);
     }
   }, []);
 
@@ -423,20 +766,24 @@ export default function SortingListing() {
 
     try {
       const payload = {
-        // userId: userDetails.id,
         businessId: storeId,
         isFav: !currentlyFav,
       };
 
       await CreateFavourite(payload);
 
-      // Optimistic update
       setFavourites((prev) =>
         currentlyFav ? prev.filter((id) => id !== storeId) : [...prev, storeId]
       );
     } catch (error) {
       console.error('Error updating favourite:', error);
     }
+  };
+
+  // Format distance display
+  const formatDistance = (distance?: number) => {
+    if (!distance) return null;
+    return distance < 1 ? `${(distance * 1000).toFixed(0)}m` : `${distance.toFixed(1)}km`;
   };
 
   return (
@@ -468,7 +815,7 @@ export default function SortingListing() {
                               <input
                                 type="text"
                                 className="form-control fs-6 fw-medium border-0"
-                                placeholder="What are you looking for?"
+                                placeholder="Store Name"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
@@ -485,7 +832,7 @@ export default function SortingListing() {
                               <input
                                 type="text"
                                 className="form-control fs-6 fw-medium border-0"
-                                placeholder="Location"
+                                placeholder="Enter City or Address"
                                 value={inputValue}
                                 onChange={(e) => setInputValue(e.target.value)}
                                 onFocus={(e) => setShowPredictions(true)}
@@ -494,11 +841,41 @@ export default function SortingListing() {
                                 }, 300)}
                                 onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
                               />
+
+                              {/* Location action buttons */}
+                              <div className="position-absolute end-0 top-50 translate-middle-y me-3 d-flex gap-1">
+                                {inputValue && (
+                                  <button
+                                    type="button"
+                                    className="btn btn-sm btn-outline-secondary border-0"
+                                    onClick={clearLocationSearch}
+                                    title="Clear location"
+                                  >
+                                    ×
+                                  </button>
+                                )}
+                                <button
+                                  type="button"
+                                  className="btn btn-sm btn-outline-primary border-0"
+                                  onClick={useCurrentLocation}
+                                  title="Use my current location"
+                                  disabled={locationLoading}
+                                >
+                                  {locationLoading ? (
+                                    <div className="spinner-border spinner-border-sm" role="status">
+                                      <span className="visually-hidden">Loading...</span>
+                                    </div>
+                                  ) : (
+                                    <BsGeoAlt />
+                                  )}
+                                </button>
+                              </div>
+
                               {predictions.length > 0 && showPredictions && (
                                 <div
                                   className="list-group position-absolute w-100 shadow"
                                   style={{
-                                    top: '100%',              // Push dropdown below the input
+                                    top: '100%',
                                     left: 0,
                                     maxHeight: '200px',
                                     overflowY: 'auto',
@@ -509,7 +886,7 @@ export default function SortingListing() {
                                     <button
                                       type="button"
                                       key={prediction.place_id}
-                                      className="list-group-item list-group-item-action"
+                                      className="list-group-item list-group-item-action text-start"
                                       onClick={() => handleSelect(prediction.place_id)}
                                     >
                                       <span className='h6 d-block'>{prediction.structured_formatting.main_text} </span>
@@ -529,7 +906,7 @@ export default function SortingListing() {
                           type="button"
                           className="btn btn-primary rounded-pill full-width fw-medium"
                           onClick={handleSearch}
-                          disabled={loading}
+                          disabled={loading || locationLoading}
                         >
                           <BsSearch className="me-2" />
                           {loading ? 'Searching...' : 'Search'}
@@ -548,14 +925,23 @@ export default function SortingListing() {
         <div className="container">
           <div className="row g-4">
             <div className="col-xl-4 col-lg-4 col-md-12 col-sm-12">
-              <ListSidebarOne onFiltersChange={handleFiltersChange} />
+              <ListSidebarOne
+                onFiltersChange={handleFiltersChange}
+                hasLocation={!!selectedLocation}
+                currentLocation={selectedLocation}
+              />
             </div>
 
             <div className="col-xl-8 col-lg-8 col-md-12 col-sm-12">
               <div className="row align-items-center justify-content-between mb-4">
                 <div className="col-xl-5 col-lg-5 col-md-5 col-sm-6 col-6">
                   <div className="text-muted">
-                    {/* {businesses.length} businesses found */}
+                    {businesses.length} {businesses.length === 1 ? 'business' : 'businesses'} found
+                    {selectedLocation && (
+                      <span className="ms-2">
+                        near <strong>{selectedLocation.address}</strong>
+                      </span>
+                    )}
                   </div>
                 </div>
 
@@ -576,6 +962,9 @@ export default function SortingListing() {
                           <li><span className="dropdown-item" onClick={() => handleSort('default')}>Default Order</span></li>
                           <li><span className="dropdown-item" onClick={() => handleSort('highestRated')}>Highest Rated</span></li>
                           <li><span className="dropdown-item" onClick={() => handleSort('mostReviewed')}>Most Reviewed</span></li>
+                          {selectedLocation && (
+                            <li><span className="dropdown-item" onClick={() => handleSort('nearest')}>Nearest First</span></li>
+                          )}
                           <li><span className="dropdown-item" onClick={() => handleSort('aToZ')}>A to Z</span></li>
                           <li><span className="dropdown-item" onClick={() => handleSort('zToA')}>Z to A</span></li>
                         </ul>
@@ -597,6 +986,14 @@ export default function SortingListing() {
                   {businesses.length === 0 ? (
                     <div className="col-12 text-center py-5">
                       <p className="text-muted">No stores found matching your criteria.</p>
+                      {selectedLocation && (
+                        <button
+                          className="btn btn-outline-primary mt-2"
+                          onClick={clearLocationSearch}
+                        >
+                          Clear Location Filter
+                        </button>
+                      )}
                     </div>
                   ) : (
                     businesses.map((item: ListData, index: number) => (
@@ -608,6 +1005,11 @@ export default function SortingListing() {
                                 <div className="position-absolute start-0 top-0 ms-3 mt-3 z-2">
                                   <div className="d-flex align-items-center justify-content-start gap-2">
                                     <span className="badge badge-xs text-uppercase listOpen">Open</span>
+                                    {item.distance !== undefined && selectedLocation && (
+                                      <span className="badge badge-xs text-uppercase listDistance bg-primary">
+                                        {formatDistance(item.distance)}
+                                      </span>
+                                    )}
                                   </div>
                                 </div>
                                 <Image
@@ -632,7 +1034,6 @@ export default function SortingListing() {
                                   </Link>
                                   <Tooltip id="compare-tooltip" place="top" className="!bg-gray-900 !text-white px-3 py-2 rounded-md text-sm shadow-md" />
 
-                                  {/* Favourite Button */}
                                   <button
                                     onClick={() => handleFavourite(item.id)}
                                     className="bookmarkList bg-transparent border-0"
@@ -653,8 +1054,6 @@ export default function SortingListing() {
                                     className="!bg-gray-900 !text-white px-3 py-2 rounded-md text-sm shadow-md"
                                   />
                                 </div>
-
-
                               </div>
                             </div>
 
@@ -681,7 +1080,7 @@ export default function SortingListing() {
                                     </span>
                                   </Link>
                                 </h4>
-                                <p className="text-muted small">{item.description?.substring(0, 100)}...</p>
+                                <p className="text-muted small">{item.description?.substring(0, 50)}...</p>
                               </div>
                               <div className="listing-info-details">
                                 <div className="d-flex align-items-center justify-content-start gap-4">
@@ -694,6 +1093,11 @@ export default function SortingListing() {
                                   <div className="list-distance">
                                     <BsGeoAlt className="mb-0 me-2" />
                                     {item.address.city}
+                                    {item.distance !== undefined && selectedLocation && (
+                                      <span className="ms-1 text-primary">
+                                        ({formatDistance(item.distance)})
+                                      </span>
+                                    )}
                                   </div>
                                 </div>
                               </div>
@@ -733,7 +1137,7 @@ export default function SortingListing() {
                                         fontSize: '15px',
                                       }}
                                     >
-                                      Liquor Store
+                                      {item.businessTypeName}
                                     </span>
                                   </Link>
                                 </div>
@@ -765,7 +1169,6 @@ export default function SortingListing() {
                   <div className="col-xl-12 col-lg-12 col-md-12">
                     <nav aria-label="Page navigation example">
                       <ul className="pagination justify-content-center">
-                        {/* Prev Button */}
                         <li className={`page-item ${currentPage === 1 ? 'disabled' : ''}`}>
                           <button
                             className="page-link"
@@ -776,7 +1179,6 @@ export default function SortingListing() {
                           </button>
                         </li>
 
-                        {/* Page Numbers */}
                         {generatePageNumbers().map((page) => (
                           <li
                             key={page}
@@ -791,7 +1193,6 @@ export default function SortingListing() {
                           </li>
                         ))}
 
-                        {/* Next Button */}
                         <li className={`page-item ${currentPage === totalPages ? 'disabled' : ''}`}>
                           <button
                             className="page-link"
@@ -806,14 +1207,15 @@ export default function SortingListing() {
                   </div>
                 </div>
               )}
-
             </div>
           </div>
         </div>
       </section>
-      {/* {markers.length > 0 && ( */}
-      <MapComponent markers={markers} onLocationSelect={onLocationSelect} />
-      {/* )} */}
+
+      <MapComponent
+        markers={markers}
+        onLocationSelect={onLocationSelect}
+      />
 
       <FooterTop />
       <Footer />

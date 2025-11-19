@@ -18,48 +18,76 @@ interface Feature {
 
 interface FilterProps {
     onFiltersChange: (filters: any) => void;
+    hasLocation?: boolean;
+    currentLocation?: { lat: number; lng: number; address: string } | null;
 }
 
-const ListSidebarOne: React.FC<FilterProps> = ({ onFiltersChange }) => {
+const ListSidebarOne: React.FC<FilterProps> = ({
+    onFiltersChange,
+    hasLocation = false,
+    currentLocation = null
+}) => {
     const [categories, setCategories] = useState<Category[]>([]);
     const [features, setFeatures] = useState<Feature[]>([]);
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState<boolean>(true);
     const [geoLoading, setGeoLoading] = useState(true);
-
-    const [selectedRating, setSelectedRating] = useState('all');
+    const [selectedRating, setSelectedRating] = useState<string>('all');
     const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
     const [selectedFeatures, setSelectedFeatures] = useState<string[]>([]);
     const [priceRange, setPriceRange] = useState<[number, number]>([0, 20000]);
     const [distanceRange, setDistanceRange] = useState<[number, number]>([0, 50]);
-    const [searchTerm, setSearchTerm] = useState('');
+    const [searchTerm, setSearchTerm] = useState<string>('');
+
     const [latitude, setLatitude] = useState<number | null>(null);
     const [longitude, setLongitude] = useState<number | null>(null);
 
-    // Get user's current location
     useEffect(() => {
-        if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(
-                (position) => {
-                    setLatitude(position.coords.latitude);
-                    setLongitude(position.coords.longitude);
-                    setGeoLoading(false);
-                },
-                (error) => {
-                    console.error("Error getting location:", error);
-                    // Default to India coordinates if geolocation fails
-                    setLatitude(20.5937);
-                    setLongitude(78.9629);
-                    setGeoLoading(false);
-                }
-            );
+        debugger
+        if (currentLocation) {
+            setLatitude(currentLocation.lat);
+            setLongitude(currentLocation.lng);
         } else {
-            console.log("Geolocation is not supported by this browser.");
-            // Default to India coordinates if geolocation not supported
-            setLatitude(20.5937);
-            setLongitude(78.9629);
-            setGeoLoading(false);
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        setLatitude(position.coords.latitude);
+                        setLongitude(position.coords.longitude);
+                        setGeoLoading(false);
+                    },
+                    (error) => {
+                        console.error("Error getting location:", error);
+                        setLatitude(20.5937);
+                        setLongitude(78.9629);
+                        setGeoLoading(false);
+                    }
+                );
+            }
+
         }
-    }, []);
+    }, [currentLocation]);
+
+    // useEffect(() => {
+    //     if (navigator.geolocation) {
+    //         navigator.geolocation.getCurrentPosition(
+    //             (position) => {
+    //                 setLatitude(position.coords.latitude);
+    //                 setLongitude(position.coords.longitude);
+    //                 setGeoLoading(false);
+    //             },
+    //             (error) => {
+    //                 console.error("Error getting location:", error);
+    //                 setLatitude(20.5937);
+    //                 setLongitude(78.9629);
+    //                 setGeoLoading(false);
+    //             }
+    //         );
+    //     } else {
+    //         console.log("Geolocation is not supported by this browser.");
+    //         setLatitude(20.5937);
+    //         setLongitude(78.9629);
+    //         setGeoLoading(false);
+    //     }
+    // }, []);
 
     // Fetch categories and features on component mount
     useEffect(() => {
@@ -88,12 +116,8 @@ const ListSidebarOne: React.FC<FilterProps> = ({ onFiltersChange }) => {
         fetchData();
     }, []);
 
-    // Trigger API call whenever any filter changes
-    useEffect(() => {
-        if (!geoLoading && latitude !== null && longitude !== null) {
-            applyFilters();
-        }
-    }, [selectedRating, selectedCategories, selectedFeatures, priceRange, distanceRange, searchTerm, geoLoading]);
+    // Remove the automatic filter application useEffect
+    // Filters will now only be applied when the Apply Filter button is clicked
 
     // Handle rating change
     const handleRatingChange = (value: string) => {
@@ -118,9 +142,12 @@ const ListSidebarOne: React.FC<FilterProps> = ({ onFiltersChange }) => {
         setSelectedFeatures(updatedFeatures);
     };
 
-    // Apply filters
+    // Apply filters manually
     const applyFilters = () => {
-        if (latitude === null || longitude === null) return;
+        if (latitude === null || longitude === null) {
+            console.warn('Location not available yet');
+            return;
+        }
 
         const filters = {
             rating: selectedRating,
@@ -136,7 +163,7 @@ const ListSidebarOne: React.FC<FilterProps> = ({ onFiltersChange }) => {
         onFiltersChange(filters);
     };
 
-    // Clear all filters - Minimal payload version
+    // Clear all filters
     const clearFilters = () => {
         // Reset all local state
         setSelectedRating('all');
@@ -155,7 +182,8 @@ const ListSidebarOne: React.FC<FilterProps> = ({ onFiltersChange }) => {
 
         onFiltersChange(filters);
     };
-    if (loading || geoLoading) {
+
+    if (loading) {
         return (
             <div className="searchingSidebar pe-xl-5">
                 <div className="text-center py-5">
@@ -337,11 +365,19 @@ const ListSidebarOne: React.FC<FilterProps> = ({ onFiltersChange }) => {
                                 <div className="form-group mb-3">
                                     <button
                                         type="button"
-                                        className="btn btn-outline-secondary fw-medium full-width"
+                                        className="btn btn-primary fw-medium full-width  mb-3"
+                                        onClick={applyFilters}
+                                    >
+                                        Apply Filter
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="btn btn-outline-secondary fw-medium full-width mb-3"
                                         onClick={clearFilters}
                                     >
                                         Clear All Filters
                                     </button>
+
                                 </div>
                             </div>
                         </div>

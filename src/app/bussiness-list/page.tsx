@@ -373,25 +373,31 @@ export default function MyListings() {
                                                     </Link>
                                                   </li>
                                                 )}
-                                              <li>
-                                                <Link
-                                                  className="dropdown-item"
-                                                  href={`/business-coupons?id=${item.id}`}
-                                                >
-                                                  <BsCheck2Circle className="me-1" /> Add Coupon
-                                                </Link>
-                                              </li>
+                                              {item.businessStatusName !== 'Deactivate' &&
+                                                item.businessStatusName !== 'Rejected' && (
+                                                  <li>
+                                                    <Link
+                                                      className="dropdown-item"
+                                                      href={`/business-coupons?id=${item.id}`}
+                                                    >
+                                                      <BsCheck2Circle className="me-1" /> Add Coupon
+                                                    </Link>
+                                                  </li>
+                                                )}
+
 
                                               {/* View Reviews */}
-                                              <li>
-                                                <Link
-                                                  className="dropdown-item"
-                                                  href={`/review?id=${item.id}`}
-                                                >
-                                                  <BsCheck2Circle className="me-1" /> View Reviews
-                                                </Link>
-                                              </li>
-
+                                              {item.businessStatusName !== 'Deactivate' &&
+                                                item.businessStatusName !== 'Rejected' && (
+                                                  <li>
+                                                    <Link
+                                                      className="dropdown-item"
+                                                      href={`/review?id=${item.id}`}
+                                                    >
+                                                      <BsCheck2Circle className="me-1" /> View Reviews
+                                                    </Link>
+                                                  </li>
+                                                )}
                                               {/* Dynamic status list based on role + current business status */}
                                               {statusList
                                                 .filter((status: any) => {
