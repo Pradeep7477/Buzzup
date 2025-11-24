@@ -76,14 +76,14 @@ export default function HomePage() {
                                 pageNumber: 1
                             }; debugger
 
-                            // 🧩 Call all 3 APIs in parallel
+                            //  Call all 3 APIs in parallel
                             const [storeRes, eventRes, couponRes] = await Promise.all([
                                 endUserServices.getBusinessesListByAdvancedFilter(payload),
                                 endUserServices.getTrendingHomeEventDataList(latitude.toString(), longitude.toString()),
                                 endUserServices.getTrendingCoupons(latitude.toString(), longitude.toString())
                             ]);
 
-                            // 🏪 Extract data safely
+                            //  Extract data safely
                             const stores = storeRes?.data || [];
                             const events = eventRes || [];
                             const coupons = couponRes || [];
@@ -93,7 +93,7 @@ export default function HomePage() {
                             setTrendingCoupons(coupons);
                             console.log('coupons', coupons)
 
-                            // 🗺️ Map stores to markers (only if it's a valid array)
+                            //  Map stores to markers (only if it's a valid array)
                             if (Array.isArray(stores)) {
                                 const mappedMarkers: MarkerType[] = stores.map((store: any) => ({
                                     id: store.id?.toString() || "",
@@ -213,7 +213,7 @@ export default function HomePage() {
        
     ];
 
-    // ✅ Fixed: prevent "toLowerCase" crash
+    //  Fixed: prevent "toLowerCase" crash
     const safeQuery = query ?? "";
 
    const filteredSuggestions = safeQuery
