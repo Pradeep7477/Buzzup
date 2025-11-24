@@ -45,6 +45,8 @@ export default function HomePage() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [markers, setMarkers] = useState<MarkerType[]>([]);
+    const [selectedSuggestion, setSelectedSuggestion] = useState<string>("");
+
 
     useEffect(() => {
         const fetchData = async () => {
@@ -72,7 +74,7 @@ export default function HomePage() {
                                 minPrice: null,
                                 maxPrice: null,
                                 pageNumber: 1
-                            };debugger
+                            }; debugger
 
                             // 🧩 Call all 3 APIs in parallel
                             const [storeRes, eventRes, couponRes] = await Promise.all([
@@ -103,7 +105,7 @@ export default function HomePage() {
                                     address: store.businessAddress?.city || "",
                                     phone: store.primaryContactNumber || "",
                                     image: store.backgroundImage || null,
-                                    category: store.category || "", 
+                                    category: store.category || "",
                                     reviewsCount: store.totalNoOfRatting || 0,
                                 }));
 
@@ -208,19 +210,16 @@ export default function HomePage() {
         "Lounge",
         "Brewery",
         "Liquor Store",
-        "Wine Tasting"
+       
     ];
 
     // ✅ Fixed: prevent "toLowerCase" crash
     const safeQuery = query ?? "";
 
-    const filteredSuggestions = safeQuery
-        ? allSuggestions.filter(item =>
-            (item ?? "").toLowerCase().includes(safeQuery.toLowerCase())
-        )
-        : activeCategory && relatedSuggestions[activeCategory]
-            ? relatedSuggestions[activeCategory]
-            : defaultSuggestions;
+   const filteredSuggestions = safeQuery
+    ? allSuggestions // show all, not filtered
+    : defaultSuggestions;
+
 
     const handleSuggestionSearch = () => {
         router.push(`/components/advance-search?q=${encodeURIComponent(query)}`);
@@ -284,14 +283,17 @@ export default function HomePage() {
                                                     {filteredSuggestions.map((item, index) => (
                                                         <div key={index} className="singleItem d-flex justify-content-center align-items-center">
                                                             <button
-                                                                className="badge badge-transparent rounded-pill btn-outline-secondary d-flex justify-content-center align-items-center m-2"
+                                                                className={`badge badge-transparent rounded-pill m-2
+                                                                  ${selectedSuggestion === item ? "activeSuggestion" : ""}`}
                                                                 onClick={() => {
+                                                                    setSelectedSuggestion(item);
                                                                     setQuery(item);
                                                                     setActiveCategory("");
                                                                 }}
                                                             >
                                                                 <span className="text-center">{item}</span>
                                                             </button>
+
                                                         </div>
 
                                                     ))}
