@@ -74,7 +74,7 @@ export default function HomePage() {
                                 minPrice: null,
                                 maxPrice: null,
                                 pageNumber: 1
-                            }; debugger
+                            };
 
                             //  Call all 3 APIs in parallel
                             const [storeRes, eventRes, couponRes] = await Promise.all([
@@ -95,21 +95,23 @@ export default function HomePage() {
 
                             //  Map stores to markers (only if it's a valid array)
                             if (Array.isArray(stores)) {
+                                debugger
                                 const mappedMarkers: MarkerType[] = stores.map((store: any) => ({
                                     id: store.id?.toString() || "",
                                     position: {
-                                        lat: parseFloat(store.businessAddress?.latitude || "0"),
-                                        lng: parseFloat(store.businessAddress?.longitude || "0"),
+                                        lat: parseFloat(store.address?.latitude || "0"),
+                                        lng: parseFloat(store.address?.longitude || "0"),
                                     },
-                                    title: store.businessName || "Unknown",
-                                    address: store.businessAddress?.city || "",
-                                    phone: store.primaryContactNumber || "",
+                                    title: store.name || "Unknown",
+                                    address: store.address?.city || "",
+                                    phone: store.phoneNumber || "",
                                     image: store.backgroundImage || null,
-                                    category: store.category || "",
-                                    reviewsCount: store.totalNoOfRatting || 0,
+                                    category: store.businessTypeName || "",
+                                    reviewsCount: store.averageRattings || 0,
                                 }));
 
                                 setMarkers(mappedMarkers);
+                                console.log('markers', mappedMarkers)
                             } else {
                                 console.warn("Stores response is not an array:", stores);
                                 setMarkers([]);
@@ -210,15 +212,15 @@ export default function HomePage() {
         "Lounge",
         "Brewery",
         "Liquor Store",
-       
+
     ];
 
     //  Fixed: prevent "toLowerCase" crash
     const safeQuery = query ?? "";
 
-   const filteredSuggestions = safeQuery
-    ? allSuggestions // show all, not filtered
-    : defaultSuggestions;
+    const filteredSuggestions = safeQuery
+        ? allSuggestions // show all, not filtered
+        : defaultSuggestions;
 
 
     const handleSuggestionSearch = () => {
@@ -327,6 +329,14 @@ export default function HomePage() {
 
 
             </div>
+
+            <section className="py-3">
+                {markers.length > 0 && (
+                    <div className="">
+                        <MapComponent markers={markers} onLocationSelect={onLocationSelect} />
+                    </div>
+                )}
+            </section>
 
             <section className="py-5 pb-0">
                 <div className="container">
@@ -468,9 +478,7 @@ export default function HomePage() {
                     <BlogOne />
                 </div>
             </section>
-            {markers.length > 0 && (
-                <MapComponent markers={markers} onLocationSelect={onLocationSelect} />
-            )}
+
 
 
             <FooterTop />

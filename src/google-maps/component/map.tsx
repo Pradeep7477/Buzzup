@@ -65,6 +65,7 @@ const MapComponent = ({
     height: mapHeight,
   };
   const { lat, lng } = useLocation();
+  debugger
 
   useEffect(() => {
     if (!mapRef.current || hasFitBoundsRef.current) return;
@@ -129,72 +130,35 @@ const MapComponent = ({
                 position={marker.position}
                 mapPaneName={OverlayView.OVERLAY_MOUSE_TARGET}
               >
-                <div className="col-md-6 col-lg-4">
-                  <div className="listingitem-container">
-                    <div className="singlelisting-item bg-light border-0" style={{ width: overlayWidth }}>
-                      <div className="listing-top-item" style={{ height: overlayHeight }}>
-                        <Link href="#" className="topLink">
-                          <Image
-                            src={marker.image && marker.image.trim() !== "" ? marker.image : "/img/black-bacardi.jpeg"}
-                            alt={marker.title || "No image"}
-                            width={50}
-                            height={50}
-                          />
+                <div className="map-tooltip">
+                  <div className="map-tooltip-img">
+                    <Image
+                      src={marker.image && marker.image.trim() !== "" ? marker.image : "/img/black-bacardi.jpeg"}
+                      alt={marker.title}
+                      width={80}
+                      height={80}
+                    />
+                  </div>
 
-                        </Link>
-                        <div className="opssListing position-absolute start-0 bottom-0 ms-3 mb-4 z-2">
-                          <div className="d-flex align-items-center justify-content-between gap-2">
-                            <div className="listing-details">
-                              <h4 className="listingTitle">
-                                <Link href="#" className="titleLink">
-                                  {marker.title}
-                                  <span className="verified">
-                                    <BsPatchCheckFill className="m-0" />
-                                  </span>
-                                </Link>
-                              </h4>
-                              <div className="list-infos">
-                                <div className="gap-3 mt-1">
-                                  <div className="list-distance text-light d-flex align-items-center">
-                                    <BsGeoAlt className="mb-0 me-2" />
-                                    {marker.address}
-                                  </div>
-                                  <div className="list-calls text-light hide-mob mt-1 d-flex align-items-center">
-                                    <BsTelephone className="mb-0 me-2" /> {marker.phone}
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="listing-footer-item border-0">
-                        <div className="d-flex align-items-center justify-content-between gap-2">
-                          <div className="catdWraps">
-                            <div className="flex-start">
-                              <Link href="#" className="d-flex align-items-center justify-content-start gap-2">
-                                <span className="text-primary">
-                                  <FaUtensils />
-                                </span>
-                                <span className="catTitle">{marker.category}</span>
-                              </Link>
-                            </div>
-                          </div>
-                          <div className="listing-rates">
-                            <span className="d-flex align-items-center justify-content-start gap-1 text-sm">
-                              {[...Array(5)].map((_, i) => (
-                                <BsStarFill key={i} className="text-warning" />
-                              ))}
-                            </span>
-                            <span className="text-md text-muted-2 hide-mob mt-2">
-                              ({marker.reviewsCount} Reviews)
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+                  <div className="map-tooltip-content">
+                    <h4 className="map-tooltip-title">
+                      {marker.title}
+                    </h4>
+
+                    <p className="map-tooltip-address">
+                      <BsGeoAlt size={14} /> {marker.address || "No address"}
+                    </p>
+
+                    <p className="map-tooltip-phone">
+                      <BsTelephone size={14} /> {marker.phone || "N/A"}
+                    </p>
+
+                    <p className="map-tooltip-rating">
+                      ⭐⭐⭐⭐⭐ ({marker.reviewsCount})
+                    </p>
                   </div>
                 </div>
+
               </OverlayView>
             )}
           </Marker>
