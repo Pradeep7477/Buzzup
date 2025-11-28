@@ -125,6 +125,30 @@ export default function AdminSidebar() {
                                 </li>
                             </>
                         )}
+
+                        {userDetails?.roleName === 'User' && (
+                            <>
+                                <li>
+                                    <Link href="/my-wishlist" className={`${current === '/my-wishlist' ? 'active' : ''}`}>
+                                        <BsJournalCheck className="me-2" />
+                                        My Wishlist
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link href="/user-review" className={`${current === '/user-review' ? 'active' : ''}`}>
+                                        <BsJournalCheck className="me-2" />
+                                        My Review
+                                    </Link>
+                                </li>
+
+                                <li >
+                                    <Link href="/coupon-list" className={`${current === '/coupon-list' ? 'active' : ''}`}>
+                                        <BsTicketPerforated className="me-2" />
+                                        Coupons
+                                    </Link>
+                                </li>
+                            </>
+                        )}
                     </ul>
                 </div>
             </div>

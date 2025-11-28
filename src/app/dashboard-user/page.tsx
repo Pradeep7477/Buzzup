@@ -353,13 +353,34 @@ export default function Dashboarduser() {
                                                                             <tr key={index}>
                                                                                 <td>
                                                                                     {user.profileImageUrl ? (
-                                                                                        <img src={user.profileImageUrl} alt="profile" width="40" height="40" className="rounded-circle" />
+                                                                                        <img
+                                                                                            src={user.profileImageUrl}
+                                                                                            alt="profile"
+                                                                                            width="40"
+                                                                                            height="40"
+                                                                                            className="rounded-circle"
+                                                                                            style={{ objectFit: "cover" }}
+                                                                                        />
+                                                                                    ) : userDetails?.profileImage ? (
+                                                                                        <img
+                                                                                            src={userDetails.profileImage}
+                                                                                            alt="Profile"
+                                                                                            width="40"
+                                                                                            height="40"
+                                                                                            className="rounded-circle"
+                                                                                            style={{ objectFit: "cover" }}
+                                                                                        />
                                                                                     ) : (
-                                                                                        <div className="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center" style={{ width: '40px', height: '40px' }}>
-                                                                                            {(user.firstName?.charAt(0) || '')}{(user.lastName?.charAt(0) || '')}
+                                                                                        <div
+                                                                                            className="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center"
+                                                                                            style={{ width: "40px", height: "40px" }}
+                                                                                        >
+                                                                                            {(user.firstName?.charAt(0) || '')}
+                                                                                            {(user.lastName?.charAt(0) || '')}
                                                                                         </div>
                                                                                     )}
                                                                                 </td>
+
                                                                                 <td>{user.firstName} {user.lastName}</td>
                                                                                 <td>{user.email}</td>
                                                                                 <td>{user.mobileNumber}</td>
@@ -419,14 +440,36 @@ export default function Dashboarduser() {
                                                                     {filterUsers(inActiveUserList).length > 0 ? (
                                                                         filterUsers(inActiveUserList).map((user, index) => (
                                                                             <tr key={index}>
-                                                                                {user.profileImageUrl ? (
-                                                                                    <img src={user.profileImageUrl} alt="profile" width="40" height="40" className="rounded-circle" />
-                                                                                ) : (
-                                                                                    <div className="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center" style={{ width: '40px', height: '40px' }}>
-                                                                                        {(user.firstName?.charAt(0) || '')}{(user.lastName?.charAt(0) || '')}
+                                                                                <td>
+                                                                                    {user.profileImageUrl ? (
+                                                                                        <img
+                                                                                            src={user.profileImageUrl}
+                                                                                            alt="profile"
+                                                                                            width="40"
+                                                                                            height="40"
+                                                                                            className="rounded-circle"
+                                                                                            style={{ objectFit: "cover" }}
+                                                                                        />
+                                                                                    ) : userDetails?.profileImage ? (
+                                                                                        <img
+                                                                                            src={userDetails.profileImage}
+                                                                                            alt="Profile"
+                                                                                            width="40"
+                                                                                            height="40"
+                                                                                            className="rounded-circle"
+                                                                                            style={{ objectFit: "cover" }}
+                                                                                        />
+                                                                                    ) : (
+                                                                                        <div
+                                                                                            className="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center"
+                                                                                            style={{ width: "40px", height: "40px" }}
+                                                                                        >
+                                                                                            {(user.firstName?.charAt(0) || '')}
+                                                                                            {(user.lastName?.charAt(0) || '')}
+                                                                                        </div>
+                                                                                    )}
+                                                                                </td>
 
-                                                                                    </div>
-                                                                                )}
                                                                                 <td>{user.firstName} {user.lastName}</td>
                                                                                 <td>{user.email}</td>
                                                                                 <td>{user.mobileNumber}</td>
