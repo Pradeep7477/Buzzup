@@ -70,21 +70,6 @@ const UserReview: React.FC = () => {
     };
 
     return (
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
         <>
             <AdminNavbar />
 
@@ -101,7 +86,7 @@ const UserReview: React.FC = () => {
 
                                 <div className="dashCaption p-xl-5 p-3 p-md-4">
 
-       1                             <div className="row align-items-start g-4 mb-lg-5 mb-4 ">
+                                  <div className="row align-items-start g-4 mb-lg-5 mb-4 ">
                                         <div className="col-xl-12 col-lg-12 col-md-12">
                                             <div className="card rounded-3 shadow-sm">
                                                 <div className="card-header px-4 py-3 d-flex justify-content-between align-items-center">

@@ -142,7 +142,7 @@ export default function AdminSidebar() {
                                 </li>
 
                                 <li >
-                                    <Link href="/coupon-list" className={`${current === '/coupon-list' ? 'active' : ''}`}>
+                                    <Link href="/user-offers" className={`${current === '/user-offers' ? 'active' : ''}`}>
                                         <BsTicketPerforated className="me-2" />
                                         Coupons
                                     </Link>
