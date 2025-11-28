@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 
-import { BsPersonCircle, BsGeoAlt, BsGeoAltFill, BsSuitHeart, BsSuitHeartFill, BsBoxArrowRight } from "react-icons/bs";
+import { BsPersonCircle, BsGeoAlt, BsGeoAltFill, BsSuitHeart, BsSuitHeartFill, BsBoxArrowRight, BsPersonLinesFill } from "react-icons/bs";
 import { FiX } from 'react-icons/fi';
 import { BiGitCompare } from 'react-icons/bi'
 import Link from 'next/link';
@@ -177,6 +177,7 @@ export default function NavbarLight() {
                                                     <div className="dropdown-menu animated flipInX text-center left-1/2 -translate-x-1/2 md:left-auto md:translate-x-0">
                                                         <div className="drp_menu_headr bg-primary">
                                                             <h4>Hi, {userDetails?.firstName}</h4>
+                                                            <div className="drp_menu_headr-right"><button type="button" className="btn btn-whites text-dark"><Link href="/dashboard-my-profile"><BsPersonLinesFill className="me-2" />My Profile</Link></button></div>
                                                         </div>
                                                         <ul className="list-unstyled mb-0">
                                                             <li>
@@ -301,8 +302,9 @@ export default function NavbarLight() {
 
                                                 <div className="dropdown-menu pull-right animated flipInX">
                                                     <div className="drp_menu_headr bg-primary">
-                                                        <h4>Hi, {userDetails?.firstName}</h4>
-                                                    </div>
+                                                <h4>Hi, {userDetails?.firstName}</h4>
+                                                <div className="drp_menu_headr-right"><button type="button" className="btn btn-whites text-dark"><Link href="/dashboard-my-profile"><BsPersonLinesFill className="me-2" />My Profile</Link></button></div>
+                                            </div>
                                                     <ul>
                                                         <li>
                                                             <button
