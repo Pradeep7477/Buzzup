@@ -66,6 +66,11 @@ const CreateBusinessClaim = async (claimDataObj: any) => {
   return response.data;
 }
 
+const GetReviewListByUser = async () => {
+  const response = await axiosInstance.get('Business/GetReviewListByUser');
+  return response.data;
+}
+
 
 
 // Export all functions in one line
@@ -82,5 +87,6 @@ export {
   GetRecentCreateUserList,
   GetBusinessMetaList,
   CreateBusinessClaim,
+  GetReviewListByUser
 
 };
