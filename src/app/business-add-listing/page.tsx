@@ -1093,10 +1093,10 @@ function BusinessAddListingContent() {
                                                                 <div className="form-group form-border">
                                                                     <label className="lableTitle">Primary Contact Number<span style={{ color: 'red' }}>*</span></label>
                                                                     <input
-                                                                        type="text"
+                                                                        type="number"
                                                                         maxLength={10}
                                                                         className={`form-control rounded ${errors.mobileNumber ? 'is-invalid' : ''}`}
-                                                                        placeholder="Mobile Number"
+                                                                        placeholder="Primary Contact Number"
                                                                         {...register('mobileNumber', {
                                                                             required: !isDraftMode && 'Primary contact number is required.',
                                                                             pattern: {
@@ -1121,7 +1121,7 @@ function BusinessAddListingContent() {
                                                                 <div className="form-group form-border">
                                                                     <label className="lableTitle">Secondary Contact Number</label>
                                                                     <input
-                                                                        type="text"
+                                                                        type="number"
                                                                         maxLength={10}
                                                                         className={`form-control rounded ${errors.secondaryContactNumber ? 'is-invalid' : ''}`}
                                                                         placeholder="Secondary Contact Number"

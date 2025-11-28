@@ -4,16 +4,25 @@ import React, { ReactNode, createContext, useContext, useEffect, useState } from
 import SweetAlertService from './services/SweetAlertService';
 
 // Types for our context value
+interface Location {
+  city: string;
+  state: string;
+  country: string;
+  lat: number;
+  lng: number;
+}
+
 interface LocationContextType {
   lat: number | null;
   lng: number | null;
   city: string | null;
   loading: boolean;
   error: string | null;
+  updateLocation: (location: Location) => void;
 }
 
-const defaultLat = parseFloat(process.env.NEXT_PUBLIC_DEFAULT_LATITUDE!) || 28.558679;
-const defaultLng = parseFloat(process.env.NEXT_PUBLIC_DEFAULT_LONGITUDE!) || 77.206877;
+const defaultLat = parseFloat(process.env.NEXT_PUBLIC_DEFAULT_LATITUDE!);
+const defaultLng = parseFloat(process.env.NEXT_PUBLIC_DEFAULT_LONGITUDE!);
 
 // Create the context with default values
 const LocationContext = createContext<LocationContextType>({
@@ -22,6 +31,7 @@ const LocationContext = createContext<LocationContextType>({
   city: null,
   loading: true,
   error: null,
+  updateLocation: () => { },
 });
 
 // Hook to consume the context easily
@@ -40,8 +50,27 @@ export function LocationProvider({ children }: LocationProviderProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  // Load location from localStorage on initial render
   useEffect(() => {
-    // Wait for Google Maps API to be loaded
+    const savedLocation = localStorage.getItem('userLocation');
+    if (savedLocation) {
+      try {
+        const locationData = JSON.parse(savedLocation);
+        setLat(locationData.lat);
+        setLng(locationData.lng);
+        setCity(locationData.city);
+        setLoading(false);
+        return;
+      } catch (error) {
+        console.error('Error parsing saved location:', error);
+      }
+    }
+
+    // If no saved location, get from geolocation
+    getCurrentLocation();
+  }, []);
+
+  const getCurrentLocation = () => {
     if (!window.google || !window.google.maps || !window.google.maps.Geocoder) {
       setError('Google Maps API is not loaded');
       setLoading(false);
@@ -55,48 +84,11 @@ export function LocationProvider({ children }: LocationProviderProps) {
         (position) => {
           const latitude = position.coords.latitude;
           const longitude = position.coords.longitude;
-          setLat(latitude);
-          setLng(longitude);
-          localStorage.setItem('userLat', latitude.toString());
-          localStorage.setItem('userLng', longitude.toString());
-
-          geocoder.geocode({ location: { lat: latitude, lng: longitude } }, (results, status) => {
-            if (status === 'OK' && results && results.length > 0) {
-              const components = results[0].address_components;
-              const cityComponent = components.find(component => component.types.includes('locality'));
-              if (cityComponent) {
-                setCity(cityComponent.long_name);
-              } else {
-                setCity(null);
-                console.warn('City not found in address components');
-              }
-            } else {
-              console.error('Geocoding failed or no results:', status, results);
-              setError('Failed to get city from coordinates');
-            }
-            setLoading(false);
-          });
+          updateLocationFromCoords(latitude, longitude, geocoder);
         },
         (geoError) => {
           // On geolocation error fallback to default location
-          setLat(defaultLat);
-          setLng(defaultLng);
-          geocoder.geocode({ location: { lat: defaultLat, lng: defaultLng } }, (results, status) => {
-            if (status === 'OK' && results && results.length > 0) {
-              const components = results[0].address_components;
-              const cityComponent = components.find(component => component.types.includes('locality'));
-              if (cityComponent) {
-                setCity(cityComponent.long_name);
-              } else {
-                setCity(null);
-                console.warn('City not found in address components');
-              }
-            } else {
-              setError('Failed to get city from default coordinates');
-              console.error('Geocoding failed or no results:', status, results);
-            }
-            setLoading(false);
-          });
+          updateLocationFromCoords(defaultLat, defaultLng, geocoder);
           SweetAlertService.info({
             message: 'Location access denied or unavailable.',
           });
@@ -107,30 +99,68 @@ export function LocationProvider({ children }: LocationProviderProps) {
       SweetAlertService.info({
         message: 'Geolocation is not supported by your browser.',
       });
-      setLat(defaultLat);
-      setLng(defaultLng);
-          geocoder.geocode({ location: { lat: defaultLat, lng: defaultLng } }, (results, status) => {
-            if (status === 'OK' && results && results.length > 0) {
-              const components = results[0].address_components;
-              const cityComponent = components.find(component => component.types.includes('locality'));
-              if (cityComponent) {
-                setCity(cityComponent.long_name);
-              } else {
-                setCity(null);
-                console.warn('City not found in address components');
-              }
-            } else {
-              setError('Failed to get city from default coordinates');
-              console.error('Geocoding failed or no results:', status, results);
-            }
-            setLoading(false);
-          });
+      updateLocationFromCoords(defaultLat, defaultLng, geocoder);
       setLoading(false);
     }
-  }, []);
+  };
+
+  const updateLocationFromCoords = (latitude: number, longitude: number, geocoder: google.maps.Geocoder) => {
+    setLat(latitude);
+    setLng(longitude);
+
+    geocoder.geocode({ location: { lat: latitude, lng: longitude } }, (results, status) => {
+      if (status === 'OK' && results && results.length > 0) {
+        const components = results[0].address_components;
+        const cityComponent = components.find(component => component.types.includes('locality'));
+        if (cityComponent) {
+          const newCity = cityComponent.long_name;
+          setCity(newCity);
+
+          // Save to localStorage
+          const locationData = {
+            lat: latitude,
+            lng: longitude,
+            city: newCity
+          };
+          localStorage.setItem('userLocation', JSON.stringify(locationData));
+        } else {
+          setCity(null);
+          console.warn('City not found in address components');
+        }
+      } else {
+        console.error('Geocoding failed or no results:', status, results);
+        setError('Failed to get city from coordinates');
+      }
+      setLoading(false);
+    });
+  };
+
+  const updateLocation = (location: Location) => {
+    setLat(location.lat);
+    setLng(location.lng);
+    setCity(location.city);
+
+    // Save to localStorage
+    const locationData = {
+      lat: location.lat,
+      lng: location.lng,
+      city: location.city
+    };
+    localStorage.setItem('userLocation', JSON.stringify(locationData));
+
+    // Show success message
+    SweetAlertService.success({
+      message: `Location updated to ${location.city}`,
+    });
+
+    // Refresh the page to update listings
+    setTimeout(() => {
+      window.location.reload();
+    }, 1000);
+  };
 
   return (
-    <LocationContext.Provider value={{ lat, lng, city, loading, error }}>
+    <LocationContext.Provider value={{ lat, lng, city, loading, error, updateLocation }}>
       {children}
     </LocationContext.Provider>
   );

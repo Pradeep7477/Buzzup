@@ -1,7 +1,6 @@
 'use client';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
-import ThemNavbar from '../navbar/them-navbar';
 import ListSidebarOne from '../advance-search-filter-list';
 import FooterTop from '../footer-top';
 import Footer from '../footer/footer';
@@ -10,18 +9,18 @@ import { getBusinessesListByAdvancedFilter } from '@/app/services/endUser-servic
 import NavbarLight from '../navbar/navbar-light';
 import { BsGeoAlt, BsPatchCheckFill, BsSearch, BsStar, BsStarFill, BsSuitHeart, BsSuitHeartFill, BsTelephone } from 'react-icons/bs';
 import { FaArrowLeft, FaArrowRight } from 'react-icons/fa6';
-import { IconType } from 'react-icons';
 import Image from 'next/image';
 import { BiGitCompare } from 'react-icons/bi';
 import { Tooltip } from 'react-tooltip';
 import 'react-tooltip/dist/react-tooltip.css';
-import { Autocomplete } from '@react-google-maps/api';
 import formatSlug from '@/lib/format-slug';
 import { MapComponent } from '@/google-maps/component/map';
 import { CreateFavourite, GetfavouriteListByUserId } from '@/app/services/admin-services';
 import { useRouter } from 'next/navigation';
 import { useSearchParams } from 'next/navigation';
+import { useLocation } from '@/app/components/hooks/useLocation'; // Import the location hook
 
+// Interface for business listing data
 interface ListData {
   id: string;
   name: string;
@@ -46,6 +45,7 @@ interface ListData {
   distance?: number;
 }
 
+// Interface for map markers
 interface MarkerType {
   id: string;
   position: {
@@ -61,6 +61,7 @@ interface MarkerType {
   distance?: number;
 }
 
+// Interface for filter state
 interface FilterState {
   name?: string;
   categoryId?: string[];
@@ -76,170 +77,129 @@ interface FilterState {
   searchLocation?: string;
 }
 
+// Main component for advanced search and listing
 export default function SortingListing() {
+  // Generate URL for business details page
   const getUrl = (name: string) => `/business-listing-details/${formatSlug(name)}`;
+  
+  // State management
   const [markers, setMarkers] = useState<MarkerType[]>([]);
-  const autocompleteRef = useRef<google.maps.places.Autocomplete | null>(null);
   const [businesses, setBusinesses] = useState<ListData[]>([]);
   const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [searchQuery, setSearchQuery] = useState('');
-  const [locationQuery, setLocationQuery] = useState('');
   const [showPredictions, setShowPredictions] = useState(false);
   const [inputValue, setInputValue] = useState('');
-  const autocompleteServiceRef = useRef<google.maps.places.AutocompleteService | null>(null);
-  const placesServiceRef = useRef<google.maps.places.PlacesService | null>(null);
   const [predictions, setPredictions] = useState<google.maps.places.AutocompletePrediction[]>([]);
   const [debouncedValue, setDebouncedValue] = useState('');
   const [userDetails, setUserDetails] = useState<any>(null);
   const [favourites, setFavourites] = useState<string[]>([]);
-  const [userLocation, setUserLocation] = useState<{ lat: number; lng: number; address: string } | null>(null);
-  const [selectedLocation, setSelectedLocation] = useState<{ lat: number; lng: number; address: string } | null>(null);
-  const [locationLoading, setLocationLoading] = useState(true);
+
+  // Refs for Google Maps services
+  const autocompleteServiceRef = useRef<google.maps.places.AutocompleteService | null>(null);
+  const placesServiceRef = useRef<google.maps.places.PlacesService | null>(null);
+
+  // Use the location hook for centralized location management
+  const { lat, lng, city, loading: locationLoading, error: locationError, updateLocation } = useLocation();
 
   const router = useRouter();
   const searchParams = useSearchParams();
   const query = searchParams.get('q');
 
+  // Initialize filters state
   const [filters, setFilters] = useState<FilterState>({
     pageNumber: 1
   });
 
-  // Get user's current location and reverse geocode to get city name
+  // Initialize data when location is available from hook
   useEffect(() => {
-    const getCurrentLocation = () => {
-      if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-          async (position) => {
-            const { latitude, longitude } = position.coords;
+    if (lat && lng && !locationLoading) {
+      console.log('Using location from hook:', { lat, lng, city });
+      
+      // Set input value to current city
+      setInputValue(city || 'Your Location');
 
-            try {
-              // Reverse geocode to get city name
-              const cityName = await reverseGeocode(latitude, longitude);
-              const currentLocation = {
-                lat: latitude,
-                lng: longitude,
-                address: cityName || 'Your Location'
-              };
+      // Set filters with location from hook
+      const initialFilters = {
+        ...filters,
+        latitude: lat,
+        longitude: lng,
+        searchLocation: city || 'Your Location',
+        pageNumber: 1
+      };
+      setFilters(initialFilters);
 
-              setUserLocation(currentLocation);
-              setSelectedLocation(currentLocation);
-              setInputValue(cityName || 'Your Location');
-              setLocationLoading(false);
+      // Trigger initial search with location from hook
+      fetchBusinesses(initialFilters);
+    }
+  }, [lat, lng, locationLoading, city]);
 
-              // Set initial filters with geolocation
-              const initialFilters = {
-                ...filters,
-                latitude: latitude,
-                longitude: longitude,
-                searchLocation: cityName || 'Your Location',
-                pageNumber: 1
-              };
-              setFilters(initialFilters);
+  // Listen for location changes from the hook
+  useEffect(() => {
+    if (lat && lng) {
+      console.log('Location changed in advanced search:', { lat, lng, city });
+      // Update input value when location changes
+      setInputValue(city || 'Your Location');
+      
+      // Update filters with new location
+      const newFilters = {
+        ...filters,
+        latitude: lat,
+        longitude: lng,
+        searchLocation: city || 'Your Location',
+        pageNumber: 1
+      };
+      setFilters(newFilters);
+      setCurrentPage(1);
 
-              // Trigger initial search with geolocation
-              fetchBusinesses(initialFilters);
-            } catch (error) {
-              console.log('Reverse geocoding error:', error);
-              // Fallback to coordinates if reverse geocoding fails
-              const currentLocation = {
-                lat: latitude,
-                lng: longitude,
-                address: 'Your Location'
-              };
+      // Trigger search with new location
+      fetchBusinesses(newFilters);
+    }
+  }, [lat, lng, city]);
 
-              setUserLocation(currentLocation);
-              setSelectedLocation(currentLocation);
-              setInputValue('Your Location');
-              setLocationLoading(false);
+  // Debounce for input changes
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedValue(inputValue);
+    }, 300);
 
-              const initialFilters = {
-                ...filters,
-                latitude: latitude,
-                longitude: longitude,
-                searchLocation: 'Your Location',
-                pageNumber: 1
-              };
-              setFilters(initialFilters);
-              fetchBusinesses(initialFilters);
-            }
-          },
-          async (error) => {
-            console.log('Geolocation error:', error);
-            // Fallback to IP-based location or default location
-            try {
-              const fallbackLocation = await getFallbackLocation();
-              setUserLocation(fallbackLocation);
-              setSelectedLocation(fallbackLocation);
-              setInputValue(fallbackLocation.address);
-              setLocationLoading(false);
+    return () => clearTimeout(timer);
+  }, [inputValue]);
 
-              const initialFilters = {
-                ...filters,
-                latitude: fallbackLocation.lat,
-                longitude: fallbackLocation.lng,
-                searchLocation: fallbackLocation.address,
-                pageNumber: 1
-              };
-              setFilters(initialFilters);
-              fetchBusinesses(initialFilters);
-            } catch (fallbackError) {
-              console.log('Fallback location error:', fallbackError);
-              // Final fallback to default coordinates
-              const defaultLocation = {
-                lat: 20.5937, // India coordinates
-                lng: 78.9629,
-                address: 'India'
-              };
-              setUserLocation(defaultLocation);
-              setSelectedLocation(defaultLocation);
-              setInputValue('India');
-              setLocationLoading(false);
+  // Initialize Google Maps services
+  useEffect(() => {
+    if (!window.google) return;
 
-              const initialFilters = {
-                ...filters,
-                latitude: defaultLocation.lat,
-                longitude: defaultLocation.lng,
-                searchLocation: 'India',
-                pageNumber: 1
-              };
-              setFilters(initialFilters);
-              fetchBusinesses(initialFilters);
-            }
-          },
-          {
-            enableHighAccuracy: true,
-            timeout: 10000,
-            maximumAge: 300000 // 5 minutes cache
-          }
-        );
-      } else {
-        console.log("Geolocation is not supported by this browser.");
-        const defaultLocation = {
-          lat: 20.5937,
-          lng: 78.9629,
-          address: 'India'
-        };
-        setUserLocation(defaultLocation);
-        setSelectedLocation(defaultLocation);
-        setInputValue('India');
-        setLocationLoading(false);
+    if (!autocompleteServiceRef.current) {
+      autocompleteServiceRef.current = new window.google.maps.places.AutocompleteService();
+    }
 
-        const initialFilters = {
-          ...filters,
-          latitude: defaultLocation.lat,
-          longitude: defaultLocation.lng,
-          searchLocation: 'India',
-          pageNumber: 1
-        };
-        setFilters(initialFilters);
-        fetchBusinesses(initialFilters);
-      }
+    if (!placesServiceRef.current) {
+      const dummyDiv = document.createElement('div');
+      placesServiceRef.current = new window.google.maps.places.PlacesService(dummyDiv);
+    }
+  }, []);
+
+  // Fetch location predictions based on user input
+  useEffect(() => {
+    if (!debouncedValue || !autocompleteServiceRef.current) {
+      setPredictions([]);
+      return;
+    }
+
+    const fetchPredictions = async () => {
+      autocompleteServiceRef.current!.getPlacePredictions({ input: debouncedValue }, (preds, status) => {
+        if (status === window.google.maps.places.PlacesServiceStatus.OK && preds) {
+          setPredictions(preds);
+        } else {
+          setPredictions([]);
+        }
+      });
     };
 
-    getCurrentLocation();
-  }, []); // Empty dependency array - runs only on mount
+    fetchPredictions();
+  }, [debouncedValue]);
 
   // Reverse geocode coordinates to get city name
   const reverseGeocode = async (lat: number, lng: number): Promise<string> => {
@@ -282,76 +242,7 @@ export default function SortingListing() {
     });
   };
 
-  // Fallback location using IP-based geolocation
-  const getFallbackLocation = async (): Promise<{ lat: number; lng: number; address: string }> => {
-    try {
-      const response = await fetch('https://ipapi.co/json/');
-      const data = await response.json();
-
-      return {
-        lat: data.latitude,
-        lng: data.longitude,
-        address: data.city || data.region || data.country_name || 'Your Location'
-      };
-    } catch (error) {
-      console.log('IP-based location failed:', error);
-      throw error;
-    }
-  };
-
-  // Debounce for input changes
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedValue(inputValue);
-    }, 300);
-
-    return () => clearTimeout(timer);
-  }, [inputValue]);
-
-  // Initialize Google Maps services
-  useEffect(() => {
-    if (!window.google) return;
-
-    if (!autocompleteServiceRef.current) {
-      autocompleteServiceRef.current = new window.google.maps.places.AutocompleteService();
-    }
-
-    if (!placesServiceRef.current) {
-      const dummyDiv = document.createElement('div');
-      placesServiceRef.current = new window.google.maps.places.PlacesService(dummyDiv);
-    }
-  }, []);
-
-  // Fetch location predictions
-  useEffect(() => {
-    if (!debouncedValue || !autocompleteServiceRef.current) {
-      setPredictions([]);
-      return;
-    }
-
-    const fetchPredictions = async () => {
-      autocompleteServiceRef.current!.getPlacePredictions({ input: debouncedValue }, (preds, status) => {
-        if (status === window.google.maps.places.PlacesServiceStatus.OK && preds) {
-          setPredictions(preds);
-        } else {
-          setPredictions([]);
-        }
-      });
-    };
-
-    fetchPredictions();
-  }, [debouncedValue]);
-
-  // Debounce function
-  const debounce = <F extends (...args: any[]) => any>(func: F, delay: number) => {
-    let timer: NodeJS.Timeout;
-    return (...args: Parameters<F>): void => {
-      clearTimeout(timer);
-      timer = setTimeout(() => func(...args), delay);
-    };
-  };
-
-  // Handle location selection from predictions - This updates the selected location
+  // Handle location selection from predictions
   const handleSelect = (placeId: string) => {
     if (!placesServiceRef.current) return;
 
@@ -381,24 +272,19 @@ export default function SortingListing() {
             }
           }
 
-          const newLocation = { lat, lng, address: locationName };
-          setSelectedLocation(newLocation);
+          // Update the location hook with new location
+          updateLocation({
+            lat: lat,
+            lng: lng,
+            city: locationName,
+            state: '',
+            country: ''
+          });
+
           setInputValue(locationName);
           setShowPredictions(false);
 
-          // Update filters with new location coordinates
-          const newFilters = {
-            ...filters,
-            latitude: lat,
-            longitude: lng,
-            searchLocation: locationName,
-            pageNumber: 1
-          };
-          setFilters(newFilters);
-          setCurrentPage(1);
-
-          // Trigger search with new location
-          fetchBusinesses(newFilters);
+          console.log('Location updated via hook:', { lat, lng, city: locationName });
         } else {
           console.error("Failed to get place details", status);
         }
@@ -406,27 +292,24 @@ export default function SortingListing() {
     );
   };
 
-  // Clear location search - Revert to initial geolocation
+  // Clear location search and revert to current location from hook
   const clearLocationSearch = () => {
-    setInputValue('');
-    if (userLocation) {
-      // Revert to initial geolocation
-      setSelectedLocation(userLocation);
-      setInputValue(userLocation.address);
-
+    setInputValue(city || 'Your Location');
+    
+    if (lat && lng) {
+      // Use current location from hook
       const newFilters = {
         ...filters,
-        latitude: userLocation.lat,
-        longitude: userLocation.lng,
-        searchLocation: userLocation.address,
+        latitude: lat,
+        longitude: lng,
+        searchLocation: city || 'Your Location',
         pageNumber: 1
       };
       setFilters(newFilters);
       setCurrentPage(1);
       fetchBusinesses(newFilters);
     } else {
-      // If no user location, clear completely
-      setSelectedLocation(null);
+      // If no location from hook, clear completely
       const newFilters = { ...filters };
       delete newFilters.latitude;
       delete newFilters.longitude;
@@ -437,80 +320,28 @@ export default function SortingListing() {
     }
   };
 
-  // Use current location - This re-triggers geolocation with reverse geocoding
+  // Use current location from hook
   const useCurrentLocation = () => {
-    setLocationLoading(true);
-
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        async (position) => {
-          const { latitude, longitude } = position.coords;
-
-          try {
-            // Reverse geocode to get city name
-            const cityName = await reverseGeocode(latitude, longitude);
-            const currentLocation = {
-              lat: latitude,
-              lng: longitude,
-              address: cityName || 'Your Location'
-            };
-
-            setUserLocation(currentLocation);
-            setSelectedLocation(currentLocation);
-            setInputValue(cityName || 'Your Location');
-            setLocationLoading(false);
-
-            const newFilters = {
-              ...filters,
-              latitude: latitude,
-              longitude: longitude,
-              searchLocation: cityName || 'Your Location',
-              pageNumber: 1
-            };
-            setFilters(newFilters);
-            setCurrentPage(1);
-            fetchBusinesses(newFilters);
-          } catch (error) {
-            console.log('Reverse geocoding error:', error);
-            // Fallback to coordinates
-            const currentLocation = {
-              lat: latitude,
-              lng: longitude,
-              address: 'Your Location'
-            };
-
-            setUserLocation(currentLocation);
-            setSelectedLocation(currentLocation);
-            setInputValue('Your Location');
-            setLocationLoading(false);
-
-            const newFilters = {
-              ...filters,
-              latitude: latitude,
-              longitude: longitude,
-              searchLocation: 'Your Location',
-              pageNumber: 1
-            };
-            setFilters(newFilters);
-            setCurrentPage(1);
-            fetchBusinesses(newFilters);
-          }
-        },
-        (error) => {
-          console.log('Geolocation error:', error);
-          setLocationLoading(false);
-          alert('Unable to access your current location. Please check your browser permissions.');
-        },
-        {
-          enableHighAccuracy: true,
-          timeout: 10000,
-          maximumAge: 0 // Force fresh location
-        }
-      );
+    if (lat && lng) {
+      // Already have location from hook, just refresh
+      const newFilters = {
+        ...filters,
+        latitude: lat,
+        longitude: lng,
+        searchLocation: city || 'Your Location',
+        pageNumber: 1
+      };
+      setFilters(newFilters);
+      setCurrentPage(1);
+      fetchBusinesses(newFilters);
+    } else {
+      // If hook doesn't have location, show message
+      console.log('No location available from hook');
+      alert('Location service is currently unavailable. Please try again later.');
     }
   };
 
-  // Fetch businesses based on current filters with proper payload
+  // Fetch businesses based on current filters
   const fetchBusinesses = useCallback(async (newFilters?: Partial<FilterState>) => {
     setLoading(true);
     try {
@@ -545,7 +376,7 @@ export default function SortingListing() {
       if (response?.isSuccessful && response.data) {
         setBusinesses(response.data);
 
-        // Convert stores -> MarkerType[]
+        // Convert stores to MarkerType[]
         const mappedMarkers: MarkerType[] = response.data.map((store: any) => ({
           id: store.id?.toString() || "",
           position: {
@@ -581,9 +412,6 @@ export default function SortingListing() {
     }
   }, [filters, searchQuery]);
 
-  // Debounced version of fetchBusinesses
-  const debouncedFetchBusinesses = useCallback(debounce(fetchBusinesses, 500), [fetchBusinesses]);
-
   // Handle pagination
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
@@ -604,10 +432,10 @@ export default function SortingListing() {
   const handleFiltersChange = useCallback((newFilters: any) => {
     const updatedFilters: FilterState = {
       pageNumber: 1,
-      // Always preserve the current location
-      ...(filters.latitude && { latitude: filters.latitude }),
-      ...(filters.longitude && { longitude: filters.longitude }),
-      ...(filters.searchLocation && { searchLocation: filters.searchLocation }),
+      // Always preserve the current location from hook
+      ...(lat && { latitude: lat }),
+      ...(lng && { longitude: lng }),
+      ...(city && { searchLocation: city }),
     };
 
     // Add new filters if they exist
@@ -638,7 +466,7 @@ export default function SortingListing() {
     }
 
     // Distance range (only applicable if location is set)
-    if (filters.latitude && filters.longitude && newFilters.distanceRange &&
+    if (lat && lng && newFilters.distanceRange &&
       Array.isArray(newFilters.distanceRange) && newFilters.distanceRange.length === 2) {
       if (newFilters.distanceRange[0] !== undefined && newFilters.distanceRange[0] !== 0) {
         updatedFilters.minDistanceKm = newFilters.distanceRange[0];
@@ -649,16 +477,16 @@ export default function SortingListing() {
     }
 
     console.log('Applying filters with location context:', {
-      location: selectedLocation?.address,
+      location: city,
       filters: updatedFilters
     });
 
     setCurrentPage(1);
     setFilters(updatedFilters);
     fetchBusinesses(updatedFilters);
-  }, [filters, selectedLocation, fetchBusinesses]);
+  }, [filters, lat, lng, city, fetchBusinesses]);
 
-  // Handle sorting
+  // Handle sorting of businesses
   const handleSort = (criteria: string) => {
     let sorted = [...businesses];
 
@@ -676,7 +504,7 @@ export default function SortingListing() {
         sorted.sort((a, b) => b.name.localeCompare(a.name));
         break;
       case 'nearest':
-        if (filters.latitude && filters.longitude) {
+        if (lat && lng) {
           sorted.sort((a, b) => (a.distance || 0) - (b.distance || 0));
         }
         break;
@@ -715,6 +543,7 @@ export default function SortingListing() {
     return pages;
   };
 
+  // Render star ratings
   const renderStars = (rating: number) => {
     const stars = [];
     const fullStars = Math.floor(rating);
@@ -736,11 +565,12 @@ export default function SortingListing() {
     return stars;
   }
 
+  // Handle map location selection
   const onLocationSelect = (event: any) => {
-    console.log(event);
+    console.log('Map location selected:', event);
   }
 
-  // Load favourites on mount
+  // Load user details and favourites on mount
   useEffect(() => {
     const storedDetails = localStorage.getItem('UserDetails');
     if (storedDetails) {
@@ -754,8 +584,10 @@ export default function SortingListing() {
     }
   }, []);
 
+  // Check if business is in favourites
   const isFavourite = (id: string) => favourites.includes(id);
 
+  // Handle adding/removing favourites
   const handleFavourite = async (storeId: string) => {
     if (!userDetails) {
       router.push('/login');
@@ -780,16 +612,24 @@ export default function SortingListing() {
     }
   };
 
-  // Format distance display
+  // Format distance for display
   const formatDistance = (distance?: number) => {
     if (!distance) return null;
     return distance < 1 ? `${(distance * 1000).toFixed(0)}m` : `${distance.toFixed(1)}km`;
+  };
+
+  // Get location display text
+  const getLocationDisplayText = () => {
+    if (locationLoading) return 'Detecting location...';
+    if (locationError) return 'Location unavailable';
+    return city || 'Your Location';
   };
 
   return (
     <>
       <NavbarLight />
 
+      {/* Hero Banner Section */}
       <div
         className="image-cover hero-banner overflow py-5"
         style={{
@@ -806,6 +646,7 @@ export default function SortingListing() {
                   <div className="row gx-lg-2 gx-md-2 gx-3 gy-sm-2 gy-2">
                     <div className="col-xl-10 col-lg-9 col-md-12">
                       <div className="row gx-lg-2 gx-md-2 gx-3 gy-sm-2 gy-2">
+                        {/* Search Input for Store Name */}
                         <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                           <div className="form-group">
                             <div className="mobSearch d-flex align-items-center justify-content-start">
@@ -823,6 +664,8 @@ export default function SortingListing() {
                             </div>
                           </div>
                         </div>
+                        
+                        {/* Location Search Input */}
                         <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12 single-border">
                           <div className="form-group">
                             <div className="mobSearch d-flex align-items-center position-relative justify-content-start">
@@ -842,9 +685,9 @@ export default function SortingListing() {
                                 onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
                               />
 
-                              {/* Location action buttons */}
+                              {/* Location Action Buttons */}
                               <div className="position-absolute end-0 top-50 translate-middle-y me-3 d-flex gap-1">
-                                {inputValue && (
+                                {inputValue && inputValue !== city && (
                                   <button
                                     type="button"
                                     className="btn btn-sm btn-outline-secondary border-0"
@@ -871,6 +714,7 @@ export default function SortingListing() {
                                 </button>
                               </div>
 
+                              {/* Location Predictions Dropdown */}
                               {predictions.length > 0 && showPredictions && (
                                 <div
                                   className="list-group position-absolute w-100 shadow"
@@ -900,6 +744,8 @@ export default function SortingListing() {
                         </div>
                       </div>
                     </div>
+                    
+                    {/* Search Button */}
                     <div className="col-xl-2 col-lg-3 col-md-12 col-sm-12">
                       <div className="form-group">
                         <button
@@ -921,30 +767,35 @@ export default function SortingListing() {
         </div>
       </div>
 
+      {/* Main Content Section */}
       <section>
         <div className="container">
           <div className="row g-4">
+            {/* Sidebar Filters */}
             <div className="col-xl-4 col-lg-4 col-md-12 col-sm-12">
               <ListSidebarOne
                 onFiltersChange={handleFiltersChange}
-                hasLocation={!!selectedLocation}
-                currentLocation={selectedLocation}
+                hasLocation={!!(lat && lng)}
+                currentLocation={lat && lng ? { lat, lng, address: city || 'Your Location' } : null}
               />
             </div>
 
+            {/* Business Listings */}
             <div className="col-xl-8 col-lg-8 col-md-12 col-sm-12">
+              {/* Results Header */}
               <div className="row align-items-center justify-content-between mb-4">
                 <div className="col-xl-5 col-lg-5 col-md-5 col-sm-6 col-6">
                   <div className="text-muted">
                     {businesses.length} {businesses.length === 1 ? 'business' : 'businesses'} found
-                    {selectedLocation && (
+                    {lat && lng && (
                       <span className="ms-2">
-                        near <strong>{selectedLocation.address}</strong>
+                        near <strong>{getLocationDisplayText()}</strong>
                       </span>
                     )}
                   </div>
                 </div>
 
+                {/* Sort Dropdown */}
                 <div className="col-xl-5 col-lg-5 col-md-5 col-sm-6 col-6">
                   <div className="text-end">
                     <div className="dropdown d-inline-flex p-0">
@@ -962,7 +813,7 @@ export default function SortingListing() {
                           <li><span className="dropdown-item" onClick={() => handleSort('default')}>Default Order</span></li>
                           <li><span className="dropdown-item" onClick={() => handleSort('highestRated')}>Highest Rated</span></li>
                           <li><span className="dropdown-item" onClick={() => handleSort('mostReviewed')}>Most Reviewed</span></li>
-                          {selectedLocation && (
+                          {lat && lng && (
                             <li><span className="dropdown-item" onClick={() => handleSort('nearest')}>Nearest First</span></li>
                           )}
                           <li><span className="dropdown-item" onClick={() => handleSort('aToZ')}>A to Z</span></li>
@@ -974,6 +825,7 @@ export default function SortingListing() {
                 </div>
               </div>
 
+              {/* Loading State */}
               {loading ? (
                 <div className="text-center py-5">
                   <div className="spinner-border text-primary" role="status">
@@ -983,29 +835,32 @@ export default function SortingListing() {
                 </div>
               ) : (
                 <div className="row align-items-center justify-content-center g-xl-4 g-3">
+                  {/* No Results State */}
                   {businesses.length === 0 ? (
                     <div className="col-12 text-center py-5">
                       <p className="text-muted">No stores found matching your criteria.</p>
-                      {selectedLocation && (
+                      {/* {lat && lng && (
                         <button
                           className="btn btn-outline-primary mt-2"
                           onClick={clearLocationSearch}
                         >
                           Clear Location Filter
                         </button>
-                      )}
+                      )} */}
                     </div>
                   ) : (
+                    /* Business Listing Cards */
                     businesses.map((item: ListData, index: number) => (
                       <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12" key={item.id}>
                         <div className="listingitem-container">
                           <div className="singlelisting-item">
+                            {/* Listing Top Section with Image */}
                             <div className="listing-top-item">
                               <Link href={getUrl(item.name)} className="topLink">
                                 <div className="position-absolute start-0 top-0 ms-3 mt-3 z-2">
                                   <div className="d-flex align-items-center justify-content-start gap-2">
                                     <span className="badge badge-xs text-uppercase listOpen">Open</span>
-                                    {item.distance !== undefined && selectedLocation && (
+                                    {item.distance !== undefined && lat && lng && (
                                       <span className="badge badge-xs text-uppercase listDistance bg-primary">
                                         {formatDistance(item.distance)}
                                       </span>
@@ -1024,6 +879,7 @@ export default function SortingListing() {
                               </Link>
                               <div className="position-absolute end-0 bottom-0 me-3 mb-3 z-2 flex gap-2">
                                 <div className="row gap-2">
+                                  {/* Compare Button */}
                                   <Link
                                     href={`/comparison-store?id=${item.id}`}
                                     className="bookmarkList"
@@ -1034,6 +890,7 @@ export default function SortingListing() {
                                   </Link>
                                   <Tooltip id="compare-tooltip" place="top" className="!bg-gray-900 !text-white px-3 py-2 rounded-md text-sm shadow-md" />
 
+                                  {/* Favourite Button */}
                                   <button
                                     onClick={() => handleFavourite(item.id)}
                                     className="bookmarkList bg-transparent border-0"
@@ -1057,6 +914,7 @@ export default function SortingListing() {
                               </div>
                             </div>
 
+                            {/* Listing Middle Section with Details */}
                             <div className="listing-middle-item">
                               <div className="listing-avatar">
                                 <Link href={getUrl(item.name)} className="avatarImg">
@@ -1093,7 +951,7 @@ export default function SortingListing() {
                                   <div className="list-distance">
                                     <BsGeoAlt className="mb-0 me-2" />
                                     {item.address.city}
-                                    {item.distance !== undefined && selectedLocation && (
+                                    {item.distance !== undefined && lat && lng && (
                                       <span className="ms-1 text-primary">
                                         ({formatDistance(item.distance)})
                                       </span>
@@ -1103,6 +961,7 @@ export default function SortingListing() {
                               </div>
                             </div>
 
+                            {/* Listing Footer Section with Category and Rating */}
                             <div
                               className="listing-footer-item border-0"
                               style={{
@@ -1169,6 +1028,7 @@ export default function SortingListing() {
                   <div className="col-xl-12 col-lg-12 col-md-12">
                     <nav aria-label="Page navigation example">
                       <ul className="pagination justify-content-center">
+                        {/* Previous Page Button */}
                         <li className={`page-item ${currentPage === 1 ? 'disabled' : ''}`}>
                           <button
                             className="page-link"
@@ -1179,6 +1039,7 @@ export default function SortingListing() {
                           </button>
                         </li>
 
+                        {/* Page Number Buttons */}
                         {generatePageNumbers().map((page) => (
                           <li
                             key={page}
@@ -1193,6 +1054,7 @@ export default function SortingListing() {
                           </li>
                         ))}
 
+                        {/* Next Page Button */}
                         <li className={`page-item ${currentPage === totalPages ? 'disabled' : ''}`}>
                           <button
                             className="page-link"
@@ -1212,11 +1074,13 @@ export default function SortingListing() {
         </div>
       </section>
 
+      {/* Map Component */}
       <MapComponent
         markers={markers}
         onLocationSelect={onLocationSelect}
       />
 
+      {/* Footer Sections */}
       <FooterTop />
       <Footer />
       <BackToTop />

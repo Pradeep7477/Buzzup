@@ -5,7 +5,7 @@ import Image from 'next/image'
 import dynamic from 'next/dynamic'
 import {
     BsBrowserChrome, BsCalendar, BsEnvelope, BsFacebook,
-    BsInstagram, BsSuitHeart, BsTwitterX, BsWhatsapp, BsYoutube
+    BsInstagram, BsSuitHeart, BsTwitterX, BsWhatsapp, BsYoutube, BsGeoAlt
 } from 'react-icons/bs'
 import { BiPhone } from 'react-icons/bi'
 import { FaMinus, FaPlus } from 'react-icons/fa6'
@@ -30,30 +30,14 @@ interface BusinessAddress {
     stateId: string;
     countryId: string;
     zipcode: string;
+    longitude: number;
+    latitude: number;
 }
 
 interface WorkingHour {
     day: string;
     openingTime: string;
     closingTime: string;
-}
-interface BusinessData {
-    id: string;
-    name: string;
-    keywords: string;
-    about: string;
-    businessTypeId: string;
-    galleryImage: string[];
-    businessAddress: BusinessAddress;
-    workingHours: WorkingHour[];
-    ownerName: string;
-    firstName: string;
-    lastName: string;
-    email: string;
-    mobileNumber: string;
-    logoImageUrl?: string;
-    website?: string; // Optional if not always available
-    // Add other fields as needed...
 }
 
 interface BusinessCoupon {
@@ -69,11 +53,25 @@ interface BusinessCoupon {
     applicableCategories: string[];
     applicableItems: string[];
 }
+
 interface BusinessData {
-    // ... other fields ...
+    id: string;
+    name: string;
+    keywords: string;
+    about: string;
+    businessTypeId: string;
+    galleryImage: string[];
+    businessAddress: BusinessAddress;
+    workingHours: WorkingHour[];
+    ownerName: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    mobileNumber: string;
+    logoImageUrl?: string;
+    website?: string;
     businessCoupon: BusinessCoupon[];
 }
-
 
 interface Props {
     businessData: BusinessData;
@@ -86,17 +84,17 @@ export default function SingleSidebarThree({ businessData }: Props) {
         {
             icon: BsEnvelope,
             title: 'Email',
-            desc: 'pradeep.s@gmail.com' // Optional: replace with dynamic email if available
+            desc: businessData?.email || 'pradeep.s@gmail.com'
         },
         {
             icon: BiPhone,
             title: 'Phone No.',
-            desc: '+91 747 706 1782' // Optional: replace with dynamic phone if available
+            desc: businessData?.mobileNumber || '+91 747 706 1782'
         },
         {
             icon: BsBrowserChrome,
             title: 'Website',
-            desc: 'https://www.solzit.com/' // Optional: replace with dynamic website if available
+            desc: businessData?.website || 'https://www.solzit.com/'
         },
     ];
 
@@ -108,6 +106,28 @@ export default function SingleSidebarThree({ businessData }: Props) {
         { icon: BsWhatsapp, style: 'color--whatsapp' },
     ];
 
+    // Function to handle get directions
+    const handleGetDirections = () => {
+        const { businessAddress } = businessData;
+
+        if (businessAddress?.latitude && businessAddress?.longitude) {
+            // Using latitude and longitude for more accurate directions
+            const url = `https://www.google.com/maps/dir/?api=1&destination=${businessAddress.latitude},${businessAddress.longitude}`;
+            window.open(url, '_blank');
+        } else if (businessAddress?.address) {
+            const fullAddress = `${businessAddress.address}, ${businessAddress.city}, ${businessAddress.stateId} ${businessAddress.zipcode}`;
+            const url = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(fullAddress)}`;
+            window.open(url, '_blank');
+        }
+    };
+
+    const getFullAddress = () => {
+        const { businessAddress } = businessData;
+        if (!businessAddress) return 'Address not available';
+
+        return `${businessAddress.address}, ${businessAddress.city}, ${businessAddress.stateId} ${businessAddress.zipcode}`;
+    };
+
     const handleChange = (selected: any) => {
         setSelectedOptions(selected);
     };
@@ -117,7 +137,6 @@ export default function SingleSidebarThree({ businessData }: Props) {
 
     return (
         <div className="sidebarGroups d-flex flex-column gap-4">
-            {/* Coupon Card (Dynamic) */}
             {businessData.businessCoupon?.length > 0 && (
                 <div className="card p-0">
                     <div
@@ -167,7 +186,6 @@ export default function SingleSidebarThree({ businessData }: Props) {
                 </div>
             )}
 
-            {/* Profile Card */}
             <div className="card">
                 <div
                     className="bg-cover card-header py-3"
@@ -189,30 +207,14 @@ export default function SingleSidebarThree({ businessData }: Props) {
                             </div>
                             <div className="listingInfo">
                                 <p className="text-md fw-medium text-light mb-0">Posted By</p>
-                                <h5 className="text-light mb-0">{businessData?.ownerName || "N/A"}</h5>
+                                <h5 className="text-light mb-0">{businessData?.firstName} {businessData?.lastName}</h5>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <div className="avatarInfo mb-2">
-                    {[
-                        {
-                            icon: BsEnvelope,
-                            title: "Email",
-                            desc: businessData?.email || "N/A",
-                        },
-                        {
-                            icon: BiPhone,
-                            title: "Phone No.",
-                            desc: businessData?.mobileNumber || "N/A",
-                        },
-                        {
-                            icon: BsBrowserChrome,
-                            title: "Website",
-                            desc: businessData?.website || "https://www.solzit.com",
-                        },
-                    ].map((item, index) => {
+                    {personal.map((item, index) => {
                         const Icon = item.icon;
                         return (
                             <div className="py-3 px-3 border-top" key={index}>
@@ -225,7 +227,7 @@ export default function SingleSidebarThree({ businessData }: Props) {
                                         <p className="text-muted lh-base mb-0">
                                             {item.title === "Website" ? (
                                                 <a
-                                                    href={item.desc}
+                                                    href={item.desc.startsWith('http') ? item.desc : `https://${item.desc}`}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
                                                     className="text-decoration-none text-muted"
@@ -241,6 +243,58 @@ export default function SingleSidebarThree({ businessData }: Props) {
                             </div>
                         );
                     })}
+                    <div className="py-3 px-3 border-top">
+                        <div className="infoFlexio d-flex align-items-start gap-2">
+                            <div className="square--40 rounded bg-light-primary d-flex align-items-center justify-content-center flex-shrink-0 mt-1">
+                                <BsGeoAlt className="text-primary" />
+                            </div>
+                            <div className="infoDetails flex-grow-1">
+                                <div className="d-flex flex-column">
+                                    <div className="mb-2">
+                                        <p className="text-dark lh-base fw-medium fs-6 mb-1">Address</p>
+                                        <p className="text-muted lh-base mb-0">
+                                            {getFullAddress()}
+                                        </p>
+                                    </div>
+
+                                    <div className="d-flex justify-content-end">
+                                        <button
+                                            onClick={handleGetDirections}
+                                            className="btn btn-primary btn-sm"
+                                            style={{
+                                                fontSize: '0.8rem',
+                                                padding: '0.25rem 0.75rem'
+                                            }}
+                                        >
+                                            <BsGeoAlt className="me-1" />
+                                            Get Directions
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="py-3 px-3 border-top">
+                        <div className="infoFlexio d-flex flex-column align-items-center justify-content-center gap-3">
+                            <div className="text-center">
+                                <p className="text-dark lh-base fw-medium fs-6 mb-2">Download BuzzUpp App</p>
+                                <p className="text-muted lh-base mb-3 text-sm">
+                                    Scan QR code to download our mobile application
+                                </p>
+                            </div>
+                            <div className="qr-code-container text-center">
+                                <Image
+                                    src="/img/BuzzUpp_APK.png"
+                                    alt="BuzzUpp App QR Code"
+                                    width={150}
+                                    height={150}
+                                    className="img-fluid border rounded"
+                                />
+                            </div>
+
+                        </div>
+                    </div>
+
                 </div>
 
                 <div className="card-footer bg-white border-top">
@@ -259,7 +313,6 @@ export default function SingleSidebarThree({ businessData }: Props) {
                 </div>
             </div>
 
-            {/* Opening Hours */}
             <div className="card">
                 <div className="card-header py-3">
                     <div className="headerFirst"><h6>Opening Hours</h6></div>
@@ -278,25 +331,6 @@ export default function SingleSidebarThree({ businessData }: Props) {
                     </div>
                 </div>
             </div>
-
-            {/* Bookmark + Share */}
-            {/* <div className="card">
-                <div className="card-body px-3">
-                    <div className="form-group mb-1">
-                        <button type="button" className="btn btn-whites border rounded-pill fw-medium w-100"><BsSuitHeart className="me-2" />Bookmark This Listing</button>
-                    </div>
-                    <div className="form-group text-center mb-4">
-                        <p className="text-md">45 People Bookmark This Place</p>
-                    </div>
-                    <div className="form-group m-0">
-                        <div className="d-flex align-items-center justify-content-between flex-wrap gap-2">
-                            <button type="button" className="btn btn-md btn-whites border rounded-pill color--facebook flex-fill">Facebook</button>
-                            <button type="button" className="btn btn-md btn-whites border rounded-pill color--twitter flex-fill">Twitter</button>
-                            <button type="button" className="btn btn-md btn-whites border rounded-pill color--instagram flex-fill">Instagram</button>
-                        </div>
-                    </div>
-                </div>
-            </div> */}
         </div>
     )
 }

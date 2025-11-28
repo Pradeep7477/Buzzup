@@ -1,7 +1,7 @@
 'use client';
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useCallback } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation'; // For app directory
+import { useRouter } from 'next/navigation';
 import NavbarLight from './components/navbar/navbar-light';
 import Couponsoffers from './components/coupons-offers';
 import UpcomingEvents from './components/upcoming-events';
@@ -14,7 +14,6 @@ import BackToTop from './components/back-to-top';
 import AgeModal from './components/AgeModal';
 import endUserServices from './services/endUser-services';
 
-
 import { BsGeoAlt, BsMouse, BsPatchCheckFill, BsSearch, BsStarFill, BsSuitHeart, BsTelephone } from 'react-icons/bs';
 import BrandImage from './components/brand-image';
 import { MapProvider } from '@/google-maps/map-provider';
@@ -24,6 +23,8 @@ import Image from 'next/image';
 import AboutOne from './components/about-one';
 import HowItsWork from './components/how-its-work';
 import WorkingProcessTwo from './components/working-process-two';
+import { useLocation } from '@/app/context/LocationContext';
+
 interface MarkerType {
     id: string;
     position: {
@@ -37,8 +38,11 @@ interface MarkerType {
     category: string;
     reviewsCount: number;
 }
+
 export default function HomePage() {
     const router = useRouter();
+    const { currentLocation, isLoadingLocation } = useLocation();
+
     const [trendingStores, setTrendingStores] = useState<any[]>([]);
     const [trendingCoupons, setTrendingCoupons] = useState<any[]>([]);
     const [trendingEvents, setTrendingEvents] = useState<any[]>([]);
@@ -47,100 +51,7 @@ export default function HomePage() {
     const [markers, setMarkers] = useState<MarkerType[]>([]);
     const [selectedSuggestion, setSelectedSuggestion] = useState<string>("");
 
-
-    useEffect(() => {
-        const fetchData = async () => {
-            try {
-                if (!navigator.geolocation) throw new Error("Geolocation not supported");
-
-                navigator.geolocation.getCurrentPosition(
-                    async (position) => {
-                        const { latitude, longitude } = position.coords;
-
-                        localStorage.setItem("Currentlatitude", latitude.toString());
-                        localStorage.setItem("Currentlongitude", longitude.toString());
-
-                        try {
-                            // Prepare API payload
-                            const payload = {
-                                name: null,
-                                categoryId: null,
-                                rating: null,
-                                features: null,
-                                latitude: latitude,
-                                longitude: longitude,
-                                minDistanceKm: null,
-                                maxDistanceKm: null,
-                                minPrice: null,
-                                maxPrice: null,
-                                pageNumber: 1
-                            };
-
-                            //  Call all 3 APIs in parallel
-                            const [storeRes, eventRes, couponRes] = await Promise.all([
-                                endUserServices.getBusinessesListByAdvancedFilter(payload),
-                                endUserServices.getTrendingHomeEventDataList(latitude.toString(), longitude.toString()),
-                                endUserServices.getTrendingCoupons(latitude.toString(), longitude.toString())
-                            ]);
-
-                            //  Extract data safely
-                            const stores = storeRes?.data || [];
-                            const events = eventRes || [];
-                            const coupons = couponRes || [];
-
-                            setTrendingStores(stores);
-                            setTrendingEvents(events);
-                            setTrendingCoupons(coupons);
-                            console.log('coupons', coupons)
-
-                            //  Map stores to markers (only if it's a valid array)
-                            if (Array.isArray(stores)) {
-                                debugger
-                                const mappedMarkers: MarkerType[] = stores.map((store: any) => ({
-                                    id: store.id?.toString() || "",
-                                    position: {
-                                        lat: parseFloat(store.address?.latitude || "0"),
-                                        lng: parseFloat(store.address?.longitude || "0"),
-                                    },
-                                    title: store.name || "Unknown",
-                                    address: store.address?.city || "",
-                                    phone: store.phoneNumber || "",
-                                    image: store.backgroundImage || null,
-                                    category: store.businessTypeName || "",
-                                    reviewsCount: store.averageRattings || 0,
-                                }));
-
-                                setMarkers(mappedMarkers);
-                                console.log('markers', mappedMarkers)
-                            } else {
-                                console.warn("Stores response is not an array:", stores);
-                                setMarkers([]);
-                            }
-
-                        } catch (apiError) {
-                            console.error("API Processing Error:", apiError);
-                            setError("Failed to process API data");
-                        } finally {
-                            setLoading(false);
-                        }
-                    },
-                    (geoError) => {
-                        console.error("Geolocation Error:", geoError);
-                        setError("Location access denied");
-                        setLoading(false);
-                    }
-                );
-            } catch (err) {
-                console.error("Initialization Error:", err);
-                setError("Geolocation error");
-                setLoading(false);
-            }
-        };
-
-        fetchData();
-    }, []);
-
-    // ---- Typing Animation ----
+    // Typing Animation State
     const baseText = "Find nearby Liquor Stores, Bar, Pubs, Clubs or DJ Parties";
     const placeholderOptions = ["Liquor", "Bar", "Pubs", "Clubs", "DJ Parties", "Events"];
     const [currentIndex, setCurrentIndex] = useState(0);
@@ -149,6 +60,124 @@ export default function HomePage() {
     const [typingSpeed, setTypingSpeed] = useState(150);
     const timerRef = useRef<NodeJS.Timeout | null>(null);
 
+    // Search State
+    const [query, setQuery] = useState("");
+    const [activeCategory, setActiveCategory] = useState<string>("");
+
+    // Search Suggestions
+    const defaultSuggestions = ["Bar", "Pub", "Liquor Store", "Party", "Events", "DJ Night", "Lounge"] as const;
+    const allSuggestions: string[] = [
+        "Bar", "Club", "DJ Night", "Pub", "Lounge", "Brewery", "Liquor Store",
+    ];
+
+    const filteredSuggestions = query
+        ? allSuggestions
+        : defaultSuggestions;
+
+    const fetchData = useCallback(async (latitude: number, longitude: number) => {
+        try {
+            setLoading(true);
+            setError(null);
+
+            const payload = {
+                name: null,
+                categoryId: null,
+                rating: null,
+                features: null,
+                latitude: latitude,
+                longitude: longitude,
+                minDistanceKm: null,
+                maxDistanceKm: null,
+                minPrice: null,
+                maxPrice: null,
+                pageNumber: 1
+            };
+
+            // Call all 3 APIs in parallel
+            const [storeRes, eventRes, couponRes] = await Promise.all([
+                endUserServices.getBusinessesListByAdvancedFilter(payload),
+                endUserServices.getTrendingHomeEventDataList(latitude.toString(), longitude.toString()),
+                endUserServices.getTrendingCoupons(latitude.toString(), longitude.toString())
+            ]);
+
+            // Extract data safely
+            const stores = storeRes?.data || [];
+            const events = eventRes || [];
+            const coupons = couponRes || [];
+
+            setTrendingStores(stores);
+            setTrendingEvents(events);
+            setTrendingCoupons(coupons);
+
+            // Map stores to markers (only if it's a valid array)
+            if (Array.isArray(stores)) {
+                const mappedMarkers: MarkerType[] = stores.map((store: any) => ({
+                    id: store.id?.toString() || "",
+                    position: {
+                        lat: parseFloat(store.address?.latitude || "0"),
+                        lng: parseFloat(store.address?.longitude || "0"),
+                    },
+                    title: store.name || "Unknown",
+                    address: store.address?.city || "",
+                    phone: store.phoneNumber || "",
+                    image: store.backgroundImage || null,
+                    category: store.businessTypeName || "",
+                    reviewsCount: store.averageRattings || 0,
+                }));
+
+                setMarkers(mappedMarkers);
+            } else {
+                console.warn("Stores response is not an array:", stores);
+                setMarkers([]);
+            }
+
+        } catch (apiError) {
+            console.error("API Processing Error:", apiError);
+            setError("Failed to process API data");
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
+    // Initialize data when location is available
+    useEffect(() => {
+        if (currentLocation && !isLoadingLocation) {
+            fetchData(currentLocation.lat, currentLocation.lng);
+        }
+    }, [currentLocation, isLoadingLocation, fetchData]);
+
+    // Fallback to geolocation if context location is not available
+    useEffect(() => {
+        if (!currentLocation && !isLoadingLocation) {
+            const fetchDataWithGeolocation = async () => {
+                try {
+                    if (!navigator.geolocation) throw new Error("Geolocation not supported");
+
+                    navigator.geolocation.getCurrentPosition(
+                        async (position) => {
+                            const { latitude, longitude } = position.coords;
+                            localStorage.setItem("Currentlatitude", latitude.toString());
+                            localStorage.setItem("Currentlongitude", longitude.toString());
+                            await fetchData(latitude, longitude);
+                        },
+                        (geoError) => {
+                            console.error("Geolocation Error:", geoError);
+                            setError("Location access denied");
+                            setLoading(false);
+                        }
+                    );
+                } catch (err) {
+                    console.error("Initialization Error:", err);
+                    setError("Geolocation error");
+                    setLoading(false);
+                }
+            };
+
+            fetchDataWithGeolocation();
+        }
+    }, [currentLocation, isLoadingLocation, fetchData]);
+
+    // Typing Animation Effect
     useEffect(() => {
         const currentOption = placeholderOptions[currentIndex];
 
@@ -182,7 +211,7 @@ export default function HomePage() {
         };
     }, [currentText, isDeleting, currentIndex, typingSpeed]);
 
-    // ---- Search Logic ----
+    // Event Handlers
     const handleSearch = (params: { keyword: string; location: string; category: string }) => {
         console.log('Search triggered with:', params);
     };
@@ -191,48 +220,75 @@ export default function HomePage() {
         console.log(event);
     };
 
-    const [query, setQuery] = useState("");
-
-    const defaultSuggestions = ["Bar", "Pub", "Liquor Store", "Party", "Events", "DJ Night", "Lounge"] as const;
-
-    const relatedSuggestions = {
-        Bar: ["Cocktail Bar", "Sports Bar", "Happy Hour", "Barbecue Night"],
-        Pub: ["Pub Crawl", "Live Music Pub", "Craft Beer Pub", "Local Pub"],
-        "Liquor Store": ["Wine Shop", "Spirits", "Whiskey Store", "Craft Distillery"],
-    } as const;
-
-    type Category = keyof typeof relatedSuggestions;
-    const [activeCategory, setActiveCategory] = useState<Category | "">("");
-
-    const allSuggestions: string[] = [
-        "Bar",
-        "Club",
-        "DJ Night",
-        "Pub",
-        "Lounge",
-        "Brewery",
-        "Liquor Store",
-
-    ];
-
-    //  Fixed: prevent "toLowerCase" crash
-    const safeQuery = query ?? "";
-
-    const filteredSuggestions = safeQuery
-        ? allSuggestions // show all, not filtered
-        : defaultSuggestions;
-
+    const handleSuggestionSelect = (suggestion: string) => {
+        setSelectedSuggestion(suggestion);
+        setQuery(suggestion);
+        setActiveCategory("");
+    };
 
     const handleSuggestionSearch = () => {
-        router.push(`/components/advance-search?q=${encodeURIComponent(query)}`);
+        if (query.trim()) {
+            router.push(`/components/advance-search?q=${encodeURIComponent(query)}`);
+        }
     };
+
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setQuery(e.target.value);
+        setActiveCategory("");
+    };
+
+    const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
+        if (e.key === 'Enter') {
+            handleSuggestionSearch();
+        }
+    };
+
+    // Render loading state
+    if (loading && trendingStores.length === 0) {
+        return (
+            <>
+                <AgeModal />
+                <NavbarLight />
+                <div className="min-vh-100 d-flex justify-content-center align-items-center bg-light">
+                    <div className="text-center">
+                        <p className="mt-3 text-muted fs-5 fw-medium">Finding the best spots near you...</p>
+                    </div>
+                </div>
+            </>
+        );
+    }
+
+    // Render error state
+    if (error && trendingStores.length === 0) {
+        return (
+            <>
+                <AgeModal />
+                <NavbarLight />
+                <div className="min-vh-100 d-flex justify-content-center align-items-center bg-light">
+                    <div className="text-center">
+                        <div className="alert alert-warning border-0 shadow-sm p-4">
+                            <h5 className="text-dark mb-3">Unable to load data</h5>
+                            <p className="text-muted mb-4">{error}</p>
+                            <button
+                                className="btn btn-primary px-4 py-2"
+                                onClick={() => window.location.reload()}
+                            >
+                                Try Again
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </>
+        );
+    }
+
     return (
         <>
-            < AgeModal />
+            <AgeModal />
             <NavbarLight />
-            <div
-                className="image-cover hero-header full-height position-relative"
-            >
+
+            {/* Hero Section */}
+            <div className="image-cover hero-header full-height position-relative">
                 <video
                     autoPlay
                     loop
@@ -250,17 +306,19 @@ export default function HomePage() {
                 >
                     <source src="https://bsinxtgenstorage.blob.core.windows.net/publicassests/testing/Web%20video%20chugcart.mp4" />
                 </video>
+
                 <div className="container">
-                    <div className="row justify-content-center align-items-center mb-5 pt-lg-0 pt-5"  >
+                    <div className="row justify-content-center align-items-center mb-5 pt-lg-0 pt-5">
                         <div className="col-xl-10 col-lg-11 col-md-12 col-sm-12">
-                            <div className="position-relative text-center ">
-                                <h1 className="text-white" >Explore Bars, Booze, & Buzz Near You</h1>
+                            <div className="position-relative text-center">
+                                <h1 className="text-white">Explore Bars, Booze, & Buzz Near You</h1>
                                 <p className="fs-5 fw-light text-white">
                                     BuzzUpp helps you discover nearby bars, pubs, wine shops, cocktail lounges, and party events.
                                 </p>
                             </div>
                         </div>
                     </div>
+
                     <div className="row align-items-start justify-content-center mb-lg-5 mb-4">
                         <div className="col-xl-8 col-lg-10 col-md-12 col-sm-12">
                             <div className="heroSearch rounded-search style-01">
@@ -273,64 +331,53 @@ export default function HomePage() {
                                                 placeholder={`${baseText}`}
                                                 aria-label="Search for venues and drinks"
                                                 value={query}
-                                                onChange={(e) => {
-                                                    setQuery(e.target.value);
-                                                    setActiveCategory("");
-                                                }}
+                                                onChange={handleInputChange}
+                                                onKeyPress={handleKeyPress}
                                             />
 
                                             <div className="suggestions position-absolute mt-1 w-100">
-                                                {/* {filteredSuggestions.length > 0 ? ( */}
                                                 <div className="d-flex flex-wrap p-2">
                                                     {filteredSuggestions.map((item, index) => (
                                                         <div key={index} className="singleItem d-flex justify-content-center align-items-center">
                                                             <button
-                                                                className={`badge badge-transparent rounded-pill m-2
-                                                                  ${selectedSuggestion === item ? "activeSuggestion" : ""}`}
-                                                                onClick={() => {
-                                                                    setSelectedSuggestion(item);
-                                                                    setQuery(item);
-                                                                    setActiveCategory("");
-                                                                }}
+                                                                className={`badge badge-transparent rounded-pill m-2 ${selectedSuggestion === item ? "activeSuggestion" : ""}`}
+                                                                onClick={() => handleSuggestionSelect(item)}
                                                             >
                                                                 <span className="text-center">{item}</span>
                                                             </button>
-
                                                         </div>
-
                                                     ))}
-
-
                                                 </div>
-
                                             </div>
-
                                         </div>
                                     </div>
+
                                     <div className="col-xl-2 col-lg-3 col-md-4 col-sm-12">
                                         <div className="form-group">
-                                            <button type="button" className="btn btn-primary full-width fw-medium rounded-pill" onClick={handleSuggestionSearch}>
+                                            <button
+                                                type="button"
+                                                className="btn btn-primary full-width fw-medium rounded-pill"
+                                                onClick={handleSuggestionSearch}
+                                            >
                                                 <BsSearch className="me-2" />Search
                                             </button>
                                         </div>
                                     </div>
-
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
+
                 <div className="mousedrop z-1">
                     <Link href="#mains" className="mousewheel center">
                         <BsMouse className="" />
                     </Link>
                 </div>
-
-
-
             </div>
 
-            <section className="py-3">
+            {/* Map Section */}
+            <section className="py-0">
                 {markers.length > 0 && (
                     <div className="">
                         <MapComponent markers={markers} onLocationSelect={onLocationSelect} />
@@ -338,12 +385,7 @@ export default function HomePage() {
                 )}
             </section>
 
-            <section className="py-5 pb-0">
-                <div className="container">
-                    <BrandImage />
-                </div>
-            </section>
-
+            {/* Featured Stores Section */}
             <section>
                 <div className="container">
                     <div className="row align-items-center justify-content-center">
@@ -356,16 +398,15 @@ export default function HomePage() {
                             </div>
                         </div>
                     </div>
+
                     <TrendingStoreList stores={trendingStores} />
+
                     <div className="row align-items-center justify-content-center mt-5">
                         <div className="col-xl-12 col-lg-12 col-md-12 col-12">
                             <div className="text-center">
                                 <Link href="/components/advance-search" className="topLink">
-                                    <button
-                                        type="button"
-                                        className="btn btn-light-primary fw-medium rounded-pill px-md-5" >
-
-                                        Explore More Stores
+                                    <button type="button" className="btn btn-light-primary fw-medium rounded-pill px-md-5">
+                                        Find More Hangouts
                                     </button>
                                 </Link>
                             </div>
@@ -373,6 +414,8 @@ export default function HomePage() {
                     </div>
                 </div>
             </section>
+
+            {/* Events Section */}
             <section className="bg-light">
                 <div className="container">
                     <div className="row align-items-center justify-content-center">
@@ -385,15 +428,14 @@ export default function HomePage() {
                             </div>
                         </div>
                     </div>
+
                     <UpcomingEvents events={trendingEvents} />
+
                     <div className="row align-items-center justify-content-center mt-5">
                         <div className="col-xl-12 col-lg-12 col-md-12 col-12">
                             <div className="text-center">
                                 <Link href="/explore-more-events" className="topLink">
-                                    <button
-                                        type="button"
-                                        className="btn btn-light-primary fw-medium rounded-pill px-md-5" >
-
+                                    <button type="button" className="btn btn-light-primary fw-medium rounded-pill px-md-5">
                                         Explore More Events
                                     </button>
                                 </Link>
@@ -403,6 +445,7 @@ export default function HomePage() {
                 </div>
             </section>
 
+            {/* Coupons Section */}
             <section className="pb-0">
                 <div className="container">
                     <div className="row align-items-center justify-content-center">
@@ -415,34 +458,12 @@ export default function HomePage() {
                             </div>
                         </div>
                     </div>
+
                     <Couponsoffers coupons={trendingCoupons} />
                 </div>
             </section>
 
-            <section>
-                <AboutOne />
-            </section>
-
-            <section className="light-top-gredient">
-                <div className="container">
-                    <div className="row align-items-center justify-content-center">
-                        <div className="col-xl-7 col-lg-8 col-md-11 col-sm-12">
-                            <div className="secHeading-wrap text-center">
-                                <h3 className="sectionHeading">
-                                    How BuzzUpp <span className="text-primary">Works?</span>
-                                </h3>
-                                <p className="text-muted">
-                                    Find verified nightlife spots, explore offers, and book your perfect buzz in just 3 steps.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                    <HowItsWork />
-                </div>
-            </section>
-
-            <WorkingProcessTwo />
-
+            {/* Testimonials Section */}
             <section className="bg-light">
                 <div className="container">
                     <div className="row align-items-center justify-content-center">
@@ -455,10 +476,12 @@ export default function HomePage() {
                             </div>
                         </div>
                     </div>
+
                     <ClientOne />
                 </div>
             </section>
 
+            {/* Blog Section */}
             <section>
                 <div className="container">
                     <div className="row align-items-center justify-content-center">
@@ -471,20 +494,18 @@ export default function HomePage() {
                                     Check out our latest blogs for <strong>bar trends</strong>, <strong>party ideas</strong>,
                                     and the coolest spots to explore near you.
                                 </p>
-
                             </div>
                         </div>
                     </div>
+
                     <BlogOne />
                 </div>
             </section>
 
-
-
+            {/* Footer */}
             <FooterTop />
             <Footer />
             <BackToTop />
         </>
     );
 }
-

@@ -7,6 +7,8 @@ import BackToTop from "../components/back-to-top";
 import { FaGlassCheers, FaStore, FaMusic } from "react-icons/fa";
 import { MdOutlineSupportAgent } from "react-icons/md";
 import NavbarLight from "../components/navbar/navbar-light";
+import HowItsWork from "../components/how-its-work";
+import WorkingProcessTwo from "../components/working-process-two";
 
 export default function PartnerWithUs() {
   return (
@@ -70,7 +72,25 @@ export default function PartnerWithUs() {
 
 
       </div>
+      <section className="light-top-gredient">
+        <div className="container">
+          <div className="row align-items-center justify-content-center">
+            <div className="col-xl-7 col-lg-8 col-md-11 col-sm-12">
+              <div className="secHeading-wrap text-center">
+                <h3 className="sectionHeading">
+                  How BuzzUpp <span className="text-primary">Works?</span>
+                </h3>
+                <p className="text-muted">
+                  Find verified nightlife spots, explore offers, and book your perfect buzz in just 3 steps.
+                </p>
+              </div>
+            </div>
+          </div>
+          <HowItsWork />
+        </div>
+      </section>
 
+      <WorkingProcessTwo />
       {/* Get Started Section */}
       <section className="bg-light py-5">
         <div className="container text-center">

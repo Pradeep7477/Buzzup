@@ -120,7 +120,6 @@ export default function MyListings() {
 
 
   const handleStatusChange = async (statusValue: string, businessId: string, businessReqId: string) => {
-    debugger
     try {
       const response = await adminServices.ApplyOrRejectBusinessChange(statusValue, businessId, businessReqId);
 

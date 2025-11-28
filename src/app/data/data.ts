@@ -247,53 +247,54 @@ export const listData = [
 export const reviewData = [
     {
         rate: [FaStar, FaStar, FaStar, FaStar, FaStar],
-        title: '"Best Night Out Experience!"',
-        desc: `This bar has an amazing vibe and a killer cocktail menu. Every weekend we hang out here and it never disappoints!`,
+        title: '"Found the Best Nightlife Spots Instantly!"',
+        desc: `BuzzUpp made it so easy to explore Bengaluru’s nightlife. I found trending clubs, checked real reviews, and booked instantly. Super smooth experience!`,
         image: '/img/clubShopkeeper1.png',
         name: 'Aryan Mehta',
-        position: 'Bar Regular'
+        position: 'Nightlife Explorer – Bengaluru'
     },
     {
         rate: [FaStar, FaStar, FaStar, FaStar, FaStar],
-        title: '"My Go-To Liquor Store!"',
-        desc: `Great selection of spirits and the staff always helps me find the perfect bottle. Highly recommended!`,
+        title: '"Perfect App for Liquor Store Discovery"',
+        desc: `I shifted to Delhi recently and BuzzUpp helped me locate verified liquor stores nearby. Loved the curated recommendations and the clean UI.`,
         image: '/img/clubShopkeeper2.png',
         name: 'Megha Sinha',
-        position: 'Whiskey Enthusiast'
+        position: 'Verified User – Delhi'
     },
     {
         rate: [FaStar, FaStar, FaStar, FaStar, FaStar],
-        title: '"Unforgettable Club Vibes"',
-        desc: `The DJ here absolutely killed it! Lights, sound, drinks – everything was top-notch. Best nightclub experience in town.`,
+        title: '"Best Clubbing Experience Ever!"',
+        desc: `Visited an amazing club in Mumbai after seeing it trending on BuzzUpp. Great music, great crowd, and the app showed live offers too. Really helpful!`,
         image: '/img/clubShopkeeper3.png',
         name: 'Rohit Raj',
-        position: 'Partygoer'
+        position: 'Partygoer – Mumbai'
     },
     {
         rate: [FaStar, FaStar, FaStar, FaStar, FaStar],
-        title: '"Amazing Pub Atmosphere"',
-        desc: `Perfect place to chill after work. Love the craft beer and the live music on Fridays. A hidden gem!`,
+        title: '"My Favorite After-Work Hangout"',
+        desc: `BuzzUpp suggested a cozy pub in Pune with live music. It’s now my go-to spot after work. The real-time photos and menus were super useful.`,
         image: '/img/clubShopkeeper4.png',
         name: 'Riya Kapoor',
-        position: 'Craft Beer Lover'
+        position: 'Working Professional – Pune'
     },
     {
         rate: [FaStar, FaStar, FaStar, FaStar, FaStar],
-        title: '"Great Spot for Weekend Fun"',
-        desc: `Whether it's drinks with friends or a dance night, this place covers it all. Friendly staff and great energy!`,
+        title: '"Makes Weekend Planning So Easy"',
+        desc: `I use BuzzUpp every weekend to discover bars and events in Hyderabad. The app always shows trending places with ratings and offers. Totally worth it!`,
         image: '/img/clubShopkeeper5.png',
         name: 'Kabir Singh',
-        position: 'Weekend Explorer'
+        position: 'Weekend Explorer – Hyderabad'
     },
     {
         rate: [FaStar, FaStar, FaStar, FaStar, FaStar],
-        title: '"Top Shelf Selection & Service"',
-        desc: `I was surprised by the variety of international wines and spirits. The staff even gave me cocktail tips!`,
+        title: '"Amazing for Wine & Cocktail Lovers"',
+        desc: `Found a premium wine lounge in Goa thanks to BuzzUpp’s collections. Also loved the curated lists like “Top Cocktail Bars Near Me” – very helpful!`,
         image: '/img/clubShopkeeper1.png',
         name: 'Naina Sharma',
-        position: 'Wine Aficionado'
-    },
+        position: 'Wine Enthusiast – Goa'
+    }
 ];
+
 
 
 export const blogData = [
@@ -351,29 +352,29 @@ export const blogData = [
 
 // Company Info
 export const footerLink1 = [
-  { label: 'About BuzzUpp', href: '/about-us' },
-  { label: 'Careers', href: '/#' },
-  { label: 'BuzzUpp Report', href: '/#' },
-  { label: 'Investor Relations', href: '/#' },
+    { label: 'About BuzzUpp', href: '/about-us' },
+    { label: 'Careers', href: '/#' },
+    { label: 'BuzzUpp Report', href: '/#' },
+    { label: 'Investor Relations', href: '/#' },
 ];
 
 // Legal & Policies
 export const footerLink2 = [
-  { label: 'Privacy Policy', href: '/privacy-policy' },
-  { label: 'Terms & Conditions', href: '/terms-conditions' },
-  { label: 'Trust & Safety', href: '/#' },
-  { label: 'Paid Advertising', href: '/#' },
+    { label: 'Privacy Policy', href: '/privacy-policy' },
+    { label: 'Terms & Conditions', href: '/terms-conditions' },
+    { label: 'Trust & Safety', href: '/#' },
+    { label: 'Paid Advertising', href: '/#' },
 ];
 
 // Resources & Support
 export const footerLink3 = [
-  { label: 'Help Center', href: '/help-center' },
-  { label: 'Contact Us', href: '/contact-us' },
-  { label: 'Blog', href: '/blog' },
-  { label: 'Business Center', href: '/#' },
-  { label: 'Advertise With Us', href: '/#' },
-  { label: 'Affiliates', href: '/#' },
-  { label: 'Submit Listing', href: '/#' },
+    { label: 'Help Center', href: '/help-center' },
+    { label: 'Contact Us', href: '/contact-us' },
+    { label: 'Blog', href: '/blog' },
+    { label: 'Business Center', href: '/#' },
+    { label: 'Advertise With Us', href: '/#' },
+    { label: 'Affiliates', href: '/#' },
+    { label: 'Submit Listing', href: '/#' },
 ];
 
 

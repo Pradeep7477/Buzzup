@@ -2,27 +2,27 @@
 import React, { useState, useEffect } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 
-import { BsPersonCircle, BsBasket2, BsSearch, BsFilter, BsGeoAlt, BsSpeedometer, BsPersonLinesFill, BsJournalCheck, BsUiRadiosGrid, BsBookmarkStar, BsChatDots, BsYelp, BsWallet, BsPatchPlus, BsBoxArrowInRight, BsPersonPlus, BsQuestionCircle, BsShieldCheck, BsPersonVcard, BsCalendar2Check, BsPersonCheck, BsBlockquoteLeft, BsEnvelopeCheck, BsCoin, BsPatchQuestion, BsHourglassTop, BsInfoCircle, BsXOctagon, BsGear, BsGeoAltFill, BsX, BsSuitHeart, BsBoxArrowRight, BsSuitHeartFill, } from "react-icons/bs";
+import { BsPersonCircle, BsGeoAlt, BsGeoAltFill, BsSuitHeart, BsSuitHeartFill, BsBoxArrowRight } from "react-icons/bs";
 import { FiX } from 'react-icons/fi';
-import { BiGitCompare, BiSolidShoppingBagAlt } from 'react-icons/bi'
+import { BiGitCompare } from 'react-icons/bi'
 import Link from 'next/link';
 import Image from 'next/image';
-import { useLocation } from '@/app/getLocation';
 import { FaSortDown } from 'react-icons/fa6';
 import SweetAlertService from '@/app/services/SweetAlertService';
-
+import LocationSelector from '@/app/components/LocationSelector';
+import { useLocation } from '@/app/components/hooks/useLocation'
 
 export default function NavbarLight() {
     const [scroll, setScroll] = useState(false);
     const [current, setCurrent] = useState('');
     const [windowWidth, setWindowWidth] = useState(0);
     const [toggle, setIsToggle] = useState(false);
+    const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
 
     const router = useRouter();
     const [favourites, setFavourites] = useState<string[]>([]);
     const [userDetails, setUserDetails] = useState<any>(null);
     const [compareStores, setCompareStores] = useState<string[]>([]);
-
 
     useEffect(() => {
         const storedDetails = localStorage.getItem("UserDetails");
@@ -51,6 +51,12 @@ export default function NavbarLight() {
             window.removeEventListener("storage", handleStorageChange);
         };
     }, []);
+
+    const handleLocationSelect = (location: any) => {
+        console.log('Location selected:', location);
+        updateLocation(location);
+        setIsLocationModalOpen(false);
+    };
 
     // Wishlist
     const handleWishlistClick = (e: React.MouseEvent) => {
@@ -82,13 +88,13 @@ export default function NavbarLight() {
         router.push("/");
     };
 
-    const location = usePathname();
-    const { lat, lng, city, loading, error } = useLocation();
+    const locationPath = usePathname();
+    const { lat, lng, city, loading, error, updateLocation } = useLocation();
 
     useEffect(() => {
         if (typeof window === "undefined") return;
         window.scrollTo(0, 0);
-        setCurrent(location);
+        setCurrent(locationPath);
 
         const handlerScroll = () => {
             setScroll(window.scrollY > 50);
@@ -110,6 +116,16 @@ export default function NavbarLight() {
             window.removeEventListener("resize", handleResize);
         };
     }, [windowWidth]);
+
+    const getLocationText = () => {
+        if (loading) {
+            return 'Detecting Location...';
+        }
+        if (error) {
+            return 'Select Location';
+        }
+        return city || 'Select Location';
+    };
 
     return (
         <>
@@ -221,15 +237,28 @@ export default function NavbarLight() {
                             </div>
                             <span className='nav-menus-wrapper-close-button' onClick={() => setIsToggle(!toggle)}>✕</span>
                             <ul className="nav-menu nav-center">
-                                {/* <li className="active"><Link href="#">Home<span className="submenu-indicator"><span className="submenu-indicator-chevron"></span></span></Link> */}
-                                <li className={`${current === '/' ? 'active' : ''}`}><Link href="/">Home</Link>
-
-                                </li>
+                                <li className={`${current === '/' ? 'active' : ''}`}><Link href="/">Home</Link></li>
                                 <li className={`${current === '/contact-us' ? 'active' : ''}`}><Link href="/contact-us" className='d-flex'>Contact Us</Link></li>
                                 <li className={`${current === '/about-us' ? 'active' : ''}`}><Link href="/about-us" className='d-flex'>About Us</Link></li>
                                 <li className={`${current === '/blog' ? 'active' : ''}`}><Link href="/blog" className='d-flex'>Blogs</Link></li>
                                 <li className={`${current === '/new-business-register' ? 'active' : ''}`}><Link href="/new-business-register" className='d-flex'>Add Business</Link></li>
-                                <li><Link href="#" className="mob-addlisting light" ><BsGeoAltFill className="me-1" />{city}</Link></li>
+
+                                <li className="d-block d-lg-none">
+                                    <button
+                                        onClick={() => setIsLocationModalOpen(true)}
+                                        className="mob-addlisting light nav-link d-flex align-items-center text-red-900 bg-red-500/10 hover:bg-red-500/20 px-3 py-2 rounded-lg transition-all duration-200 w-full"
+                                    >
+                                        <BsGeoAltFill className="me-2 text-red-400" />
+                                        <span className="navCl font-medium">
+                                            {getLocationText()}
+                                        </span>
+                                        {loading && (
+                                            <div className="spinner-border spinner-border-sm ms-2" role="status">
+                                                <span className="visually-hidden">Loading...</span>
+                                            </div>
+                                        )}
+                                    </button>
+                                </li>
                             </ul>
 
                             <ul className="nav-menu nav-menu-social align-to-right">
@@ -323,11 +352,23 @@ export default function NavbarLight() {
                                     </a>
                                 </li>
 
-                                <li className="list-buttons light">
+                                {/* <li className="list-buttons light">
                                     <Link href={""}>
                                         <BsGeoAlt className="fs-6 me-1" />
                                         {city}
                                     </Link>
+                                </li> */}
+                                <li className="list-buttons light">
+                                    <div className="flexlastButton">
+                                        <button
+                                            type="button"
+                                            className="btn px-4 btn-primary text-white fw-medium"
+                                            onClick={() => setIsLocationModalOpen(true)}
+                                        >
+                                            <BsGeoAlt className="me-2" />
+                                            {loading ? 'Loading...' : city || 'Select Location'}
+                                        </button>
+                                    </div>
                                 </li>
                             </ul>
 
@@ -336,6 +377,15 @@ export default function NavbarLight() {
                 </div >
             </div >
             <div className="clearfix"></div>
+
+            {/* Location Selector Modal */}
+            <LocationSelector
+                isOpen={isLocationModalOpen}
+                onClose={() => setIsLocationModalOpen(false)}
+                currentCity={city}
+                onLocationSelect={handleLocationSelect}
+            />
+
 
             <div className="modal fade" id="login" tabIndex={-1} role="dialog" aria-labelledby="loginmodal" aria-hidden="true">
                 <div className="modal-dialog" id="loginmodal">

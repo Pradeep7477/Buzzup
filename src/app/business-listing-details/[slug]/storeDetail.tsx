@@ -1,5 +1,3 @@
-// app/business-listing-details/[id]/page.tsx
-
 'use client';
 
 import React, { Suspense, useEffect, useState } from 'react';
@@ -36,15 +34,13 @@ interface Props {
 export default function BusinessListingDetails({ storeId }: { storeId: string }) {
   return (
     <Suspense fallback={<div>Loading...</div>}>
-      <BusinessListingDetail storeId={storeId}/>
+      <BusinessListingDetail storeId={storeId} />
     </Suspense>
   );
 }
 function BusinessListingDetail({ storeId }: { storeId: string }) {
-  // const { id } = useParams();
   const router = useRouter();
   const searchParams = useSearchParams();
-  // const id = searchParams.get('id');
   const id = storeId;
   const [business, setBusiness] = useState<any>(null);
 
@@ -165,22 +161,14 @@ function BusinessListingDetail({ storeId }: { storeId: string }) {
             <div className="row align-items-start gx-xl-5 g-4">
               <div className="col-xl-8 col-lg-8 col-md-12 col-sm-12">
                 <Descriptions business={business} />
-                <Products menuItems={business.menuItems} />
-
-
-                {/* <Products business={business} /> */}
-                <Features business={business} />
-
                 <Galleries images={business.galleryImage} />
-                {/* <Maps location={business.businessAddress} /> */}
-                {/* <Statistics /> */}
+                {/* <Products menuItems={business.menuItems} /> */}
+                <Features business={business} />
                 <Reviews businessId={business.id} />
                 <List businessTypeId={business.businessTypeId} />
               </div>
-
               <div className="col-xl-4 col-lg-4 col-md-12 col-sm-12">
                 <SingleSidebarThree businessData={business} />
-
               </div>
             </div>
           </div>

@@ -22,10 +22,11 @@ export default function HowItsWork() {
         },
         {
             icon: BsCalendarCheck,
-            title: "Book & Enjoy",
-            desc: "Book your spot or walk in to enjoy your moment."
+            title: "Subscribe",
+            desc: "Subscribe to exclusive plans and unlock premium benefits."
         }
     ];
+
 
     return (
         <div className="row align-items-stretch justify-content-center g-4">

@@ -246,9 +246,10 @@ export default function TrendingStoreList({ stores }: { stores: Business[] }) {
                             </SwiperSlide>
                         ))
                     ) : stores.length === 0 ? (
-                        <SwiperSlide>
-                            <div className="text-center">No trending stores found</div>
-                        </SwiperSlide>
+                            <div className="flex items-center justify-center h-full text-center">
+                                No trending stores found
+                            </div>
+
                     ) : (
                         stores.map((store) => (
                             <SwiperSlide className="flex h-auto" key={store.id} style={{ height: '100%' }}>

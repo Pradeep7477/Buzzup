@@ -7,10 +7,8 @@ import { FaUtensils } from "react-icons/fa6";
 import Link from "next/link";
 import Image from "next/image";
 
-// ✅ Import location context
 import { useLocation } from "@/app/getLocation";
 
-// === Props Types ===
 interface MarkerType {
   id: string;
   position: {
@@ -53,8 +51,6 @@ const MapComponent = ({
   mapHeight = '50vh',
   overlayWidth = "230px",
   overlayHeight = "120px",
-  defaultLat = parseFloat(process.env.NEXT_PUBLIC_DEFAULT_LATITUDE!) || 28.558679,
-  defaultLng = parseFloat(process.env.NEXT_PUBLIC_DEFAULT_LONGITUDE!) || 77.206877,
   onLocationSelect,
 }: MapComponentProps) => {
   const mapRef = useRef<google.maps.Map | null>(null);
@@ -65,7 +61,6 @@ const MapComponent = ({
     height: mapHeight,
   };
   const { lat, lng } = useLocation();
-  debugger
 
   useEffect(() => {
     if (!mapRef.current || hasFitBoundsRef.current) return;
@@ -78,8 +73,8 @@ const MapComponent = ({
     } else if (lat && lng) {
       mapRef.current.setCenter({ lat, lng });
       mapRef.current.setZoom(defaultMapZoom);
-    } else {
-      mapRef.current.setCenter({ lat: defaultLat, lng: defaultLng });
+    // } else {
+    //   mapRef.current.setCenter({ lat: defaultLat, lng: defaultLng });
       mapRef.current.setZoom(defaultMapZoom);
     }
   }, [lat, lng, markers]);

@@ -42,7 +42,6 @@ const ListSidebarOne: React.FC<FilterProps> = ({
     const [longitude, setLongitude] = useState<number | null>(null);
 
     useEffect(() => {
-        debugger
         if (currentLocation) {
             setLatitude(currentLocation.lat);
             setLongitude(currentLocation.lng);

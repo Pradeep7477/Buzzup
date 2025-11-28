@@ -623,7 +623,7 @@ function EventAddListing() {
                                                                     <div className="form-group form-border">
                                                                         <label className="lableTitle">Mobile Number<span style={{ color: 'red' }}>*</span></label>
                                                                         <input
-                                                                            type="tel"
+                                                                            type="number"
                                                                             maxLength={10}
                                                                             className={`form-control rounded ${errors.contactNumber ? 'is-invalid' : ''}`}
                                                                             placeholder="Enter Mobile Number"
