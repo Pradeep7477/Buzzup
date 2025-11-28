@@ -4,7 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 
-import { BsBookmarkStar, BsCalendarEvent, BsChatDots, BsHeart, BsJournalCheck, BsListUl, BsPass, BsPatchPlus, BsPeople, BsPersonLinesFill, BsQuestionCircle, BsSpeedometer, BsTicketPerforated, BsUiRadiosGrid, BsWallet, BsYelp } from 'react-icons/bs'
+import { BsBookmarkStar, BsCalendarEvent, BsChatDots, BsHeart, BsHouseExclamation, BsJournalCheck, BsListUl, BsPass, BsPatchPlus, BsPeople, BsPersonLinesFill, BsQuestionCircle, BsSpeedometer, BsTicketPerforated, BsUiRadiosGrid, BsWallet, BsYelp } from 'react-icons/bs'
 
 export default function AdminSidebar() {
     const [current, setCurrent] = useState('');
@@ -128,6 +128,13 @@ export default function AdminSidebar() {
 
                         {userDetails?.roleName === 'User' && (
                             <>
+
+                                <li>
+                                    <Link href="/#" className={`${current === '/#' ? 'active' : ''}`}>
+                                        <BsHouseExclamation className="me-2" />
+                                        Home
+                                    </Link>
+                                </li>
                                 <li>
                                     <Link href="/my-wishlist" className={`${current === '/my-wishlist' ? 'active' : ''}`}>
                                         <BsJournalCheck className="me-2" />
