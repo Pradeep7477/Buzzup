@@ -104,7 +104,7 @@ export default function Login() {
         SweetAlertService.success({ message: 'Google Login successful!' });
         // router.push('/#');
 
-        if (usersDetails?.roleId == '6890734c300a1e50ba68cb5a') router.push('/dashboard-my-profile');
+        if (usersDetails?.roleId == '6890734c300a1e50ba68cb5a') router.push('/#');
         if (usersDetails?.roleId == '6890735b300a1e50ba68cb5b') router.push('/bussiness-list');
         if (usersDetails?.roleId == '68907343300a1e50ba68cb59') router.push('/dashboard-user');
 
