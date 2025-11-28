@@ -428,9 +428,6 @@ export default function Reviews({ businessId }: { businessId: string }) {
                                 ))
                             ) : (
                                 <div className="text-center py-12">
-                                    <div className="text-gray-300 mb-4">
-                                        <FaStar size={64} />
-                                    </div>
                                     <p className="text-gray-500 text-lg">No reviews yet. Be the first to share your experience!</p>
                                 </div>
                             )}
@@ -441,16 +438,14 @@ export default function Reviews({ businessId }: { businessId: string }) {
                                 <div className="row align-items-start gx-xl-3 gx-lg-3">
                                     <div className="col-xl-6 col-lg-6 col-md-12">
                                         <div className="form-group form-border">
-                                            <div className="position-relative">
+                                            <label className="lableTitle">Select Rating<span style={{ color: 'red' }}>*</span></label>
+                                            <div className="selects">
                                                 <Select
                                                     placeholder="Select Rating"
+                                                    className="location form-control"
                                                     options={options}
                                                     value={rating}
                                                     onChange={setRating}
-                                                    classNamePrefix="react-select"
-                                                    styles={{
-                                                        menuPortal: (base) => ({ ...base, zIndex: 9999 })
-                                                    }}
                                                 />
                                             </div>
                                         </div>
@@ -458,7 +453,6 @@ export default function Reviews({ businessId }: { businessId: string }) {
 
                                     <div className="col-xl-12 col-lg-12 col-md-12">
                                         <div className="form-group form-border">
-                                            {/* Giving fixed min-height avoids the page jumping as previews appear */}
                                             <textarea
                                                 className="form-control border"
                                                 placeholder="Leave Review Message"

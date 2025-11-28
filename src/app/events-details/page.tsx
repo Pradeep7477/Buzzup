@@ -272,40 +272,15 @@ function EventDetails({ id }: { id: string }) {
                     <div className="container">
                         <div className="row align-items-start gx-xl-5 g-4">
                             <div className="col-xl-8 col-lg-8 col-md-12 col-sm-12">
-                                {/* <div id="pricing"> */}
-                                    <Pricings ticketList={eventData?.getTicketLists || []} />
-                                {/* </div> */}
-
-                                {/* <div id="gallery"> */}
-                                    <Galleries images={eventData?.galleryImages || []} />
-                                {/* </div> */}
-
-                                {/* <div id="highlights"> */}
-                                    <Products />
-                                {/* </div> */}
-
-                                {/* <div id="feature"> */}
-                                    <Features features={eventData?.features || []} />
-                                {/* </div> */}
-
-                                {/* <div id="map"> */}
-                                    <Maps />
-                                {/* </div> */}
-
-                                {/* If you add reviews later */}
-                                {/* <div id="review">
-                                 <Reviews eventId={eventData?.id} />
-                                </div> */}
-
-
-
-
+                                <Pricings ticketList={eventData?.getTicketLists || []} />
+                                <Galleries images={eventData?.galleryImages || []} />
+                                <Products />
+                                <Features features={eventData?.features || []} />
+                                {/* <Maps /> */}
                             </div>
-
                             <div className="col-xl-4 col-lg-4 col-md-12 col-sm-12">
-                                <SingleSidebarOne />
+                                <SingleSidebarOne eventData={eventData} />
                             </div>
-
                         </div>
 
                     </div>

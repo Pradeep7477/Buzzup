@@ -306,7 +306,7 @@ export default function LocationSelector({
             const latlng = new google.maps.LatLng(latitude, longitude);
 
             geocoder.geocode({ location: latlng }, (results, status) => {
-              if (status === 'OK' && results && results[0]) {
+              if (results && results[0]) {
                 const address = results[0].formatted_address;
                 const addressComponents = results[0].address_components;
 
@@ -490,11 +490,11 @@ export default function LocationSelector({
                   {searchQuery && (
                     <button
                       type="button"
-                      className="btn btn-sm position-absolute top-50 end-0 translate-middle-y me-3"
+                      className="btn btn-sm position-absolute top-50 end-0 translate-middle-y me-3 p-0"
                       onClick={handleClearSearch}
                       style={{ background: 'transparent', border: 'none' }}
                     >
-                      <BsX size={18} className="text-muted" />
+                      {/* <BsX size={18} className="text-muted" /> */}
                     </button>
                   )}
                 </div>
