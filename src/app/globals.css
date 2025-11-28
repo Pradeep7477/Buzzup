@@ -309,7 +309,7 @@ html {
     }
 }
 
-@keyframes modal-slide-up {
+/* @keyframes modal-slide-up {
     0% {
         opacity: 0;
         transform: translateY(30px) scale(0.95);
@@ -341,51 +341,39 @@ html {
     animation: fade-in 0.3s ease-out;
 }
 
-/* Custom scrollbar styling - HIDDEN but functional */
 .modal-scrollbar::-webkit-scrollbar {
     width: 0px;
-    /* Hide scrollbar */
     background: transparent;
-    /* Make scrollbar track transparent */
 }
 
 .modal-scrollbar::-webkit-scrollbar-track {
     background: transparent;
-    /* Hide track */
 }
 
 .modal-scrollbar::-webkit-scrollbar-thumb {
     background: transparent;
-    /* Hide thumb */
     border-radius: 0px;
 }
 
 .modal-scrollbar::-webkit-scrollbar-thumb:hover {
     background: transparent;
-    /* Hide thumb on hover */
 }
 
-/* For Firefox - hide scrollbar but keep functionality */
 .modal-scrollbar {
     scrollbar-width: none;
-    /* Firefox */
     -ms-overflow-style: none;
-    /* IE and Edge */
 }
 
-/* Backdrop blur effect */
 .backdrop-blur-sm {
     backdrop-filter: blur(8px);
 }
 
-/* Smooth transitions */
 * {
     transition-property: color, background-color, border-color, transform, box-shadow;
     transition-duration: 200ms;
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Custom styles for location selector */
 .hover-bg:hover {
     background-color: #f8f9fa !important;
     transform: translateY(-1px);
@@ -407,7 +395,6 @@ html {
     cursor: pointer;
 }
 
-/* Smooth animations */
 .modal-content {
     animation: modalSlideIn 0.3s ease-out;
 }
@@ -424,14 +411,11 @@ html {
     }
 }
 
-/* Custom scrollbar for suggestions - also hidden */
 .suggestions-dropdown .card-body {
     max-height: 400px;
     overflow-y: auto;
     scrollbar-width: none;
-    /* Firefox */
     -ms-overflow-style: none;
-    /* IE and Edge */
 }
 
 .suggestions-dropdown .card-body::-webkit-scrollbar {
@@ -457,16 +441,12 @@ html {
     max-height: calc(90vh - 120px);
     scroll-behavior: smooth;
 
-    /* Hide scrollbar but keep scrolling */
     scrollbar-width: none;
-    /* Firefox */
     -ms-overflow-style: none;
-    /* IE and Edge */
 }
 
 .modal-body::-webkit-scrollbar {
     display: none;
-    /* Chrome, Safari, Opera */
 }
 .media-video {
     height: 220px !important;
@@ -476,4 +456,4 @@ html {
 }
 .media-item {
     height: 220px !important;
-}
+} */
