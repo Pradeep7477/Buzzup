@@ -9,6 +9,7 @@ import SweetAlertService from '@/app/services/SweetAlertService'
 import { generateSessionId } from '@/utils/activityLogger'
 import { CreateUserActivityLog } from '@/app/services/endUser-services'
 import { useRouter } from 'next/navigation'
+import Image from 'next/image';
 
 const Select = dynamic(() => import('react-select'), { ssr: false })
 
@@ -190,48 +191,6 @@ export default function Reviews({ businessId }: { businessId: string }) {
                         )}
                     </div>
                 ))}
-                <style jsx>{`
-                    .media-grid {
-                        display: grid;
-                        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-                    }
-                    .media-item {
-                        height: 220px;
-                        display: flex;
-                        align-items: center;
-                        justify-content: center;
-                    }
-                    .media-item-inner {
-                        width: 100%;
-                        height: 100%;
-                        position: relative;
-                        display: flex;
-                        align-items: center;
-                        justify-content: center;
-                        overflow: hidden;
-                        background: #fff;
-                    }
-                    .media-image, .media-video {
-                        width: 100%;
-                        height: 100%;
-                        object-fit: contain;
-                        max-height: 100%;
-                    }
-                    .media-play-overlay {
-                        position: absolute;
-                        inset: 0;
-                        display: flex;
-                        align-items: center;
-                        justify-content: center;
-                        pointer-events: none;
-                        color: rgba(255,255,255,0.95);
-                        font-size: 22px;
-                        background: linear-gradient(180deg, rgba(0,0,0,0.07) 0%, rgba(0,0,0,0.0) 40%);
-                    }
-                    @media (max-width: 640px) {
-                        .media-item { height: 180px; }
-                    }
-                `}</style>
             </div>
         )
     }
@@ -271,70 +230,6 @@ export default function Reviews({ businessId }: { businessId: string }) {
                         </div>
                     ))}
                 </div>
-
-                <style jsx>{`
-                    .preview-grid {
-                        display: grid;
-                        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-                        gap: 8px;
-                        align-items: start;
-                    }
-                    .preview-item { width: 100%; }
-                    .preview-inner {
-                        position: relative;
-                        width: 100%;
-                        height: 100px;
-                        background: #f7f7f7;
-                        border-radius: 8px;
-                        overflow: hidden;
-                        display: flex;
-                        align-items: center;
-                        justify-content: center;
-                    }
-                    .preview-image, .preview-video {
-                        width: 100%;
-                        height: 100%;
-                        object-fit: cover;
-                    }
-                    .remove-btn {
-                        position: absolute;
-                        top: 6px;
-                        right: 6px;
-                        background: rgba(0,0,0,0.6);
-                        color: #fff;
-                        border: none;
-                        padding: 6px;
-                        border-radius: 50%;
-                        display: flex;
-                        align-items: center;
-                        justify-content: center;
-                    }
-                    .preview-badge {
-                        position: absolute;
-                        left: 6px;
-                        bottom: 6px;
-                        background: rgba(0,0,0,0.6);
-                        color: #fff;
-                        padding: 4px 6px;
-                        border-radius: 6px;
-                        display: flex;
-                        gap: 6px;
-                        align-items: center;
-                        font-size: 12px;
-                    }
-                    .file-name {
-                        display: block;
-                        margin-top: 6px;
-                        font-size: 12px;
-                        color: #444;
-                        white-space: nowrap;
-                        overflow: hidden;
-                        text-overflow: ellipsis;
-                    }
-                    @media (max-width: 640px) {
-                        .preview-inner { height: 84px; }
-                    }
-                `}</style>
             </div>
         )
     }
@@ -388,9 +283,48 @@ export default function Reviews({ businessId }: { businessId: string }) {
                                                 <p className="text-gray-800 leading-relaxed text-base">{review.description}</p>
                                             </div>
 
+
                                             {review.mediaFilesBase64 && review.mediaFilesBase64.length > 0 && (
-                                                <MediaGrid mediaUrls={review.mediaFilesBase64} />
+                                                <div className="reviewMedia d-flex flex-wrap gap-3 mb-3">
+
+                                                    {review.mediaFilesBase64.map((file: string, index: number) => {
+                                                        const lower = file.toLowerCase();
+                                                        const isVideo =
+                                                            lower.endsWith(".mp4") ||
+                                                            lower.startsWith("data:video");
+
+                                                        return (
+                                                            <div key={index} className="media-preview">
+                                                                {isVideo ? (
+                                                                    <video
+                                                                        src={file}
+                                                                        controls
+                                                                        className="rounded"
+                                                                        style={{
+                                                                            width: "380px",
+                                                                            height: "250px",
+                                                                            objectFit: "cover"
+                                                                        }}
+                                                                    />
+                                                                ) : (
+                                                                    <Image
+                                                                        src={file}
+                                                                        alt={`review-media-${index}`}
+                                                                        width={380}
+                                                                        height={250}
+                                                                        className="rounded"
+                                                                        style={{ objectFit: "cover" }}
+                                                                    />
+                                                                )}
+                                                            </div>
+                                                        );
+                                                    })}
+
+                                                </div>
                                             )}
+
+
+
 
                                             {review.getReviewReplyDto && (
                                                 <div className="replyReviews mt-6 p-5 bg-blue-50 rounded-xl border border-blue-200">
@@ -532,42 +466,6 @@ export default function Reviews({ businessId }: { businessId: string }) {
                     </div>
                 </div>
             </div>
-
-            <style jsx>{`
-    /* FIX VIDEO SHAKING */
-    .media-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-        gap: 12px;
-    }
-
-    /* give fixed stable height */
-    .media-item {
-        height: 220px !important;
-        flex-shrink: 0;
-    }
-
-    .media-item-inner {
-        height: 100%;
-        width: 100%;
-        position: relative;
-        overflow: hidden;
-    }
-
-    .media-video,
-    .media-image {
-        height: 100%;
-        width: 100%;
-        object-fit: cover; /* prevents layout shift */
-    }
-
-    @media (max-width: 640px) {
-        .media-item {
-            height: 180px !important;
-        }
-    }
-`}</style>
-
         </div>
     )
 }

@@ -22,10 +22,11 @@ import FooterTop from '../../components/footer-top';
 import Footer from '../../components/footer/footer';
 import BackToTop from '../../components/back-to-top';
 
-import { FiArrowRight } from 'react-icons/fi';
-import { FaLocationDot } from 'react-icons/fa6';
-import { BsBriefcase, BsSendCheck, BsStarFill, BsStarHalf, BsX } from 'react-icons/bs';
+import { FiArrowRight, FiCopy } from 'react-icons/fi';
+import { FaShareAlt, FaPhoneAlt } from 'react-icons/fa';
+import { BsBriefcase, BsSendCheck, BsStarFill, BsStarHalf, BsX, BsCheckLg } from 'react-icons/bs';
 import NavbarLight from '@/app/components/navbar/navbar-light';
+import { FaLocationDot } from 'react-icons/fa6';
 
 interface Props {
   params: { id: any };
@@ -43,6 +44,8 @@ function BusinessListingDetail({ storeId }: { storeId: string }) {
   const searchParams = useSearchParams();
   const id = storeId;
   const [business, setBusiness] = useState<any>(null);
+  const [showCallModal, setShowCallModal] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -53,6 +56,71 @@ function BusinessListingDetail({ storeId }: { storeId: string }) {
     };
     fetchData();
   }, [id]);
+
+  const handleShare = () => {
+    if (navigator.share) {
+      navigator.share({
+        title: business?.name,
+        text: `Check out ${business?.name} on our platform`,
+        url: window.location.href,
+      });
+    } else {
+      navigator.clipboard.writeText(window.location.href);
+      alert('Link copied to clipboard!');
+    }
+  };
+
+  const handleCallClick = () => {
+    setShowCallModal(true);
+  };
+
+  const handleCallNow = () => {
+    if (business?.phone) {
+      window.location.href = `tel:${business.phone}`;
+    }
+  };
+
+  const copyPhoneNumber = async () => {
+    const phoneNumber = business?.phone || '8090556675';
+
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(phoneNumber);
+      }
+      else {
+        const textArea = document.createElement('textarea');
+        textArea.value = phoneNumber;
+        textArea.style.position = 'fixed';
+        textArea.style.left = '-999999px';
+        textArea.style.top = '-999999px';
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+
+        const successful = document.execCommand('copy');
+        document.body.removeChild(textArea);
+
+        if (!successful) {
+          throw new Error('Failed to copy');
+        }
+      }
+
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+
+    } catch (err) {
+      console.error('Failed to copy:', err);
+      // Fallback - show the number for manual copy
+      prompt('Copy this phone number:', phoneNumber);
+    }
+  };
+
+
+  const formatPhoneNumber = (phone: string) => {
+    if (!phone) return '';
+    // Add spaces every 2 digits for better readability
+    return phone.replace(/(\d{2})(?=\d)/g, '$1 ');
+  };
 
   if (!business) return <p className="text-center py-5">Loading...</p>;
 
@@ -121,25 +189,31 @@ function BusinessListingDetail({ storeId }: { storeId: string }) {
                       </div>
                     </div>
                   </div>
-                  {/* <div className="lastColumn">
+
+                  {/* Share & Call Buttons Section */}
+                  <div className="lastColumn">
                     <div className="d-flex align-items-center justify-content-md-end flex-wrap gap-3">
-                      <div className="flexStart Priceinfo d-flex flex-column">
-                        <span className="fw-medium text-light">Price Range</span>
-                        <span className="fw-bold fs-6 text-light">INR-1500 - INR-1800</span>
-                      </div>
-                      <div className="flexlastButton">
-                        <button
-                          type="button"
-                          className="btn px-4 btn-whites text-primary fw-medium"
-                          data-bs-toggle="modal"
-                          data-bs-target="#messageModal"
-                        >
-                          <BsSendCheck className="me-2" />
-                          Send Message
-                        </button>
-                      </div>
+                      {/* Share Button */}
+                      <button
+                        type="button"
+                        className="btn px-4 btn-whites text-primary fw-medium d-flex align-items-center"
+                        onClick={handleShare}
+                      >
+                        <FaShareAlt className="me-2" />
+                        Share
+                      </button>
+
+                      {/* Call Button */}
+                      <button
+                        type="button"
+                        className="btn px-4 btn-primary fw-medium d-flex align-items-center"
+                        onClick={handleCallClick}
+                      >
+                        <FaPhoneAlt className="me-2" />
+                        Call
+                      </button>
                     </div>
-                  </div> */}
+                  </div>
                 </div>
               </div>
             </div>
@@ -179,6 +253,75 @@ function BusinessListingDetail({ storeId }: { storeId: string }) {
       <Footer />
       <BackToTop />
 
+      {/* Call Modal */}
+      {showCallModal && (
+        <div className="modal show d-block" tabIndex={-1} style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
+          <div className="modal-dialog modal-dialog-centered">
+            <div className="modal-content">
+              <div className="modal-header border-0 flex-column align-items-start">
+                <h5 className="modal-title fw-semibold">Call</h5>
+                <small className="text-muted">{business.name}</small>
+                <button
+                  type="button"
+                  className="btn-close position-absolute end-0 top-0 me-3 mt-3"
+                  onClick={() => setShowCallModal(false)}
+                ></button>
+              </div>
+
+              <div className="modal-body text-center py-4">
+                <div className="phone-number-display mb-4">
+                  <div className="d-flex align-items-center justify-content-center gap-3">
+                    <div className="flex-grow-1">
+                      <div className="d-inline-block bg-light p-2 rounded">
+                        <code className="fs-4">{formatPhoneNumber(business?.phone || '8090556675')}</code>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className={`btn ${copied ? 'btn-success' : 'btn-primary'} btn-sm d-flex align-items-center`}
+                      onClick={copyPhoneNumber}
+                    >
+                      {copied ? (
+                        <>
+                          <BsCheckLg className="me-1" /> Copied!
+                        </>
+                      ) : (
+                        <>
+                          <FiCopy className="me-1" /> Copy
+                        </>
+                      )}
+                    </button>
+                  </div>
+                  {copied && (
+                    <div className="text-success mt-2 small">
+                      <BsCheckLg className="me-1" /> Phone number copied to clipboard!
+                    </div>
+                  )}
+                </div>
+                {/* <div className="d-flex gap-3 justify-content-center">
+                  <button
+                    type="button"
+                    className="btn btn-outline-secondary px-4"
+                    onClick={() => setShowCallModal(false)}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-primary px-4 d-flex align-items-center"
+                    onClick={handleCallNow}
+                  >
+                    <FaPhoneAlt className="me-2" />
+                    Call Now
+                  </button>
+                </div> */}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Message Modal (existing) */}
       <div className="modal modal-lg fade" id="messageModal" tabIndex={-1} aria-labelledby="messageModalLabel" aria-hidden="true">
         <div className="modal-dialog modal-dialog-centered">
           <div className="modal-content">
