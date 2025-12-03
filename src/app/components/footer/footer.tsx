@@ -15,7 +15,8 @@ export default function Footer() {
                 <div className="row">
 
                     {/* Brand & About */}
-                    <div className="col-12 col-md-5 col-lg-12 col-xl-4">
+                    <div className="col-12 col-md-5 col-lg-4 col-xl-2">
+
                         <div className="footer-widget pe-xl-4 mb-5">
                             <div className="footerLogo">
                                 <Image
@@ -116,8 +117,28 @@ export default function Footer() {
                             </div>
                         </div>
                     </div>
+
+                    {/* QR Scanner */}
+                    <div className="col-6 col-md-4 col-lg-3 col-xl-2">
+                        <div className="footer-widget text-center text-md-start">
+                            <h4 className="widget-title">Scan to Download App</h4>
+
+                            <div className="qr-wrap mt-3">
+                                <Image
+                                    src="/img/BuzzUpp_APK.png"
+                                    alt="BuzzUpp QR Code"
+                                    width={140}
+                                    height={140}
+                                    className="img-fluid rounded shadow-sm"
+                                />
+                            </div>
+                        </div>
+                    </div>
+
                 </div>
+
             </div>
-        </footer>
+
+        </footer >
     )
 }

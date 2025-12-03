@@ -32,6 +32,7 @@ export default function MyProfile() {
     const [showCurrent, setShowCurrent] = useState(false);
     const [showNew, setShowNew] = useState(false);
     const [showConfirm, setShowConfirm] = useState(false);
+
     // Update preview when userDetails loads
     useEffect(() => {
         if (userDetails?.profileImage) {
@@ -46,6 +47,7 @@ export default function MyProfile() {
             const parsedDetails = JSON.parse(storedDetails);
             setUserDetails(parsedDetails);
 
+
             // patch into formData
             setFormData({
                 firstName: parsedDetails.firstName || "",
@@ -57,6 +59,7 @@ export default function MyProfile() {
         }
     }, []);
 
+    const isUser = formData.roleName === "User";
 
 
     // Password state
@@ -349,7 +352,8 @@ export default function MyProfile() {
 
                                 <div className="dashCaption p-xl-5 p-3 p-md-4">
                                     <div className="row align-items-start g-4 mb-lg-5 mb-4">
-                                        <div className="col-xl-8 col-lg-8 col-md-7">
+                                        <div className={isUser ? "col-12" : "col-xl-8 col-lg-8 col-md-7"}>
+
                                             <div className="card rounded-3 shadow-sm mb-lg-5 mb-4">
                                                 <div className="card-body p-4">
                                                     <div className="row align-items-start">
@@ -370,6 +374,7 @@ export default function MyProfile() {
                                                                     className="form-control"
                                                                     value={formData.firstName || ""}
                                                                     onChange={handleChange}
+                                                                    readOnly={isUser}
 
                                                                 />
                                                             </div>
@@ -384,6 +389,7 @@ export default function MyProfile() {
                                                                     className="form-control"
                                                                     value={formData.lastName || ""}
                                                                     onChange={handleChange}
+                                                                    readOnly={isUser}
 
                                                                 />
                                                             </div>
@@ -404,6 +410,7 @@ export default function MyProfile() {
                                                                             setFormData({ ...formData, phoneNumber: value });
                                                                         }
                                                                     }}
+                                                                    readOnly={isUser}
                                                                 />
                                                                 {formData.phoneNumber && formData.phoneNumber.length !== 10 && (
                                                                     <span style={{ color: "red", fontSize: "0.8rem" }}>
@@ -449,7 +456,7 @@ export default function MyProfile() {
                                                                 className="btn btn-primary fw-small flex-fill d-flex align-items-center justify-content-center"
                                                                 type="button"
                                                                 onClick={handleSaveProfile}
-                                                                disabled={loading} // disable while loading
+                                                                disabled={loading || isUser} // disable while loading
                                                             >
                                                                 {loading ? (
                                                                     <>
@@ -471,115 +478,120 @@ export default function MyProfile() {
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div className="card rounded-3 shadow-sm">
-                                                <div className="card-body p-4">
-                                                    <div className="row">
-                                                        <div className="col-12">
-                                                            <h6 className="fw-semibold mb-3">Change Password</h6>
-                                                        </div>
+                                            {/* CHANGE PASSWORD — HIDDEN FOR USER */}
+                                            {!isUser && (
+                                                <div className="card rounded-3 shadow-sm">
+                                                    <div className="card-body p-4">
+                                                        <div className="row">
+                                                            <div className="col-12">
+                                                                <h6 className="fw-semibold mb-3">Change Password</h6>
+                                                            </div>
 
-                                                        {/* Old Password */}
-                                                        <div className="col-12 mb-3 position-relative">
-                                                            <label className="form-label fw-semibold">Old Password</label>
-                                                            <input
-                                                                type={showCurrent ? "text" : "password"}
-                                                                className={`form-control rounded-3 border-${errors.currentPassword ? "danger" : "black"
-                                                                    }`}
-                                                                name="currentPassword"
-                                                                placeholder="Enter old password"
-                                                                value={passwordData.currentPassword}
-                                                                onChange={handlePasswordChange}
-                                                            />
-                                                            <span
-                                                                className="position-absolute"
-                                                                style={{
-                                                                    right: "15px",
-                                                                    top: "60%",
-                                                                    transform: "translateY(-50%)",
-                                                                    cursor: "pointer",
-                                                                }}
-                                                                onClick={() => setShowCurrent(!showCurrent)}
-                                                            >
-                                                                {showCurrent ? "🙈" : "👁️"}
-                                                            </span>
-                                                            {errors.currentPassword && (
-                                                                <div className="text-danger small mt-1">{errors.currentPassword}</div>
-                                                            )}
-                                                        </div>
+                                                            {/* Old Password */}
+                                                            <div className="col-12 mb-3 position-relative">
+                                                                <label className="form-label fw-semibold">Old Password</label>
+                                                                <input
+                                                                    type={showCurrent ? "text" : "password"}
+                                                                    className={`form-control rounded-3 border-${errors.currentPassword ? "danger" : "black"
+                                                                        }`}
+                                                                    name="currentPassword"
+                                                                    placeholder="Enter old password"
+                                                                    value={passwordData.currentPassword}
+                                                                    onChange={handlePasswordChange}
+                                                                />
+                                                                <span
+                                                                    className="position-absolute"
+                                                                    style={{
+                                                                        right: "15px",
+                                                                        top: "60%",
+                                                                        transform: "translateY(-50%)",
+                                                                        cursor: "pointer",
+                                                                    }}
+                                                                    onClick={() => setShowCurrent(!showCurrent)}
+                                                                >
+                                                                    {showCurrent ? "🙈" : "👁️"}
+                                                                </span>
+                                                                {errors.currentPassword && (
+                                                                    <div className="text-danger small mt-1">{errors.currentPassword}</div>
+                                                                )}
+                                                            </div>
 
-                                                        {/* New Password */}
-                                                        <div className="col-md-6 mb-3 position-relative">
-                                                            <label className="form-label fw-semibold">New Password</label>
-                                                            <input
-                                                                type={showNew ? "text" : "password"}
-                                                                className={`form-control rounded-3 border-${errors.newPassword ? "danger" : "black"
-                                                                    }`}
-                                                                name="newPassword"
-                                                                placeholder="Enter new password"
-                                                                value={passwordData.newPassword}
-                                                                onChange={handlePasswordChange}
-                                                            />
-                                                            <span
-                                                                className="position-absolute"
-                                                                style={{
-                                                                    right: "15px",
-                                                                    top: "60%",
-                                                                    transform: "translateY(-50%)",
-                                                                    cursor: "pointer",
-                                                                }}
-                                                                onClick={() => setShowNew(!showNew)}
-                                                            >
-                                                                {showNew ? "🙈" : "👁️"}
-                                                            </span>
-                                                            {errors.newPassword && (
-                                                                <div className="text-danger small mt-1">{errors.newPassword}</div>
-                                                            )}
-                                                        </div>
+                                                            {/* New Password */}
+                                                            <div className="col-md-6 mb-3 position-relative">
+                                                                <label className="form-label fw-semibold">New Password</label>
+                                                                <input
+                                                                    type={showNew ? "text" : "password"}
+                                                                    className={`form-control rounded-3 border-${errors.newPassword ? "danger" : "black"
+                                                                        }`}
+                                                                    name="newPassword"
+                                                                    placeholder="Enter new password"
+                                                                    value={passwordData.newPassword}
+                                                                    onChange={handlePasswordChange}
+                                                                />
+                                                                <span
+                                                                    className="position-absolute"
+                                                                    style={{
+                                                                        right: "15px",
+                                                                        top: "60%",
+                                                                        transform: "translateY(-50%)",
+                                                                        cursor: "pointer",
+                                                                    }}
+                                                                    onClick={() => setShowNew(!showNew)}
+                                                                >
+                                                                    {showNew ? "🙈" : "👁️"}
+                                                                </span>
+                                                                {errors.newPassword && (
+                                                                    <div className="text-danger small mt-1">{errors.newPassword}</div>
+                                                                )}
+                                                            </div>
 
-                                                        {/* Confirm Password */}
-                                                        <div className="col-md-6 mb-3 position-relative">
-                                                            <label className="form-label fw-semibold">Confirm Password</label>
-                                                            <input
-                                                                type={showConfirm ? "text" : "password"}
-                                                                className={`form-control rounded-3 border-${errors.confirmPassword ? "danger" : "black"
-                                                                    }`}
-                                                                name="confirmPassword"
-                                                                placeholder="Confirm new password"
-                                                                value={passwordData.confirmPassword}
-                                                                onChange={handlePasswordChange}
-                                                            />
-                                                            <span
-                                                                className="position-absolute"
-                                                                style={{
-                                                                    right: "15px",
-                                                                    top: "60%",
-                                                                    transform: "translateY(-50%)",
-                                                                    cursor: "pointer",
-                                                                }}
-                                                                onClick={() => setShowConfirm(!showConfirm)}
-                                                            >
-                                                                {showConfirm ? "🙈" : "👁️"}
-                                                            </span>
-                                                            {errors.confirmPassword && (
-                                                                <div className="text-danger small mt-1">{errors.confirmPassword}</div>
-                                                            )}
-                                                        </div>
+                                                            {/* Confirm Password */}
+                                                            <div className="col-md-6 mb-3 position-relative">
+                                                                <label className="form-label fw-semibold">Confirm Password</label>
+                                                                <input
+                                                                    type={showConfirm ? "text" : "password"}
+                                                                    className={`form-control rounded-3 border-${errors.confirmPassword ? "danger" : "black"
+                                                                        }`}
+                                                                    name="confirmPassword"
+                                                                    placeholder="Confirm new password"
+                                                                    value={passwordData.confirmPassword}
+                                                                    onChange={handlePasswordChange}
+                                                                />
+                                                                <span
+                                                                    className="position-absolute"
+                                                                    style={{
+                                                                        right: "15px",
+                                                                        top: "60%",
+                                                                        transform: "translateY(-50%)",
+                                                                        cursor: "pointer",
+                                                                    }}
+                                                                    onClick={() => setShowConfirm(!showConfirm)}
+                                                                >
+                                                                    {showConfirm ? "🙈" : "👁️"}
+                                                                </span>
+                                                                {errors.confirmPassword && (
+                                                                    <div className="text-danger small mt-1">{errors.confirmPassword}</div>
+                                                                )}
+                                                            </div>
 
-                                                        {/* Submit Button */}
-                                                        <div className="col-12">
-                                                            <button
-                                                                className="btn btn-primary w-100 fw-semibold"
-                                                                type="button"
-                                                                onClick={handleSubmit}
-                                                            >
-                                                                Change Password
-                                                            </button>
+                                                            {/* Submit Button */}
+                                                            <div className="col-12">
+                                                                <button
+                                                                    className="btn btn-primary w-100 fw-semibold"
+                                                                    type="button"
+                                                                    onClick={handleSubmit}
+                                                                >
+                                                                    Change Password
+                                                                </button>
+                                                            </div>
                                                         </div>
                                                     </div>
                                                 </div>
-                                            </div>
-                                            </div>
+                                            )}
 
+                                        </div>
+                                        {/* RIGHT SIDEBAR (Profile Image) — HIDDEN FOR USER */}
+                                        {!isUser && (
                                             <div className="col-xl-4 col-lg-4 col-md-5">
                                                 <div className="card rounded-3 shadow-sm">
                                                     <div className="card-body py-5 p-4">
@@ -648,18 +660,19 @@ export default function MyProfile() {
                                                     </div>
                                                 </div>
                                             </div>
-                                        </div>
+                                        )}
+                                    </div>
 
-                                        {/* <div className="row align-items-start g-4">
+                                    {/* <div className="row align-items-start g-4">
                                         <div className="col-xl-12 col-lg-12 col-md-12">
                                             © {new Date().getFullYear()} ListingHub. Develop with <FaHeart className="ms-1 text-danger"></FaHeart>  By <Link href="https://shreethemes.in/" target="_blank">Shreethemes</Link>
                                         </div>
                                     </div> */}
-                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
+                </div>
             </section>
             <BackToTop />
         </>
