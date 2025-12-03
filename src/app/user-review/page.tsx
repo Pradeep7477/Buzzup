@@ -7,6 +7,7 @@ import { FaHeart } from "react-icons/fa6";
 import AdminSidebar from "../components/admin/admin-sidebar";
 import AdminNavbar from "../components/navbar/admin-navbar";
 import Link from 'next/link'
+import Image from 'next/image'
 
 interface Review {
     id: string;
@@ -15,6 +16,7 @@ interface Review {
     rating: number;
     description: string;
     createdDate: string;
+    mediaFilesBase64?: string[];
     getReviewReplyDto?: {
         replyText: string;
     };
@@ -86,7 +88,7 @@ const UserReview: React.FC = () => {
 
                                 <div className="dashCaption p-xl-5 p-3 p-md-4">
 
-                                  <div className="row align-items-start g-4 mb-lg-5 mb-4 ">
+                                    <div className="row align-items-start g-4 mb-lg-5 mb-4 ">
                                         <div className="col-xl-12 col-lg-12 col-md-12">
                                             <div className="card rounded-3 shadow-sm">
                                                 <div className="card-header px-4 py-3 d-flex justify-content-between align-items-center">
@@ -163,6 +165,38 @@ const UserReview: React.FC = () => {
                                                                                             </div>
                                                                                         )}
                                                                                     </div>
+
+                                                                                    {item.mediaFilesBase64 && item.mediaFilesBase64.length > 0 && (
+                                                                                        <div className="reviewMedia d-flex flex-wrap gap-3 mb-3">
+
+                                                                                            {item.mediaFilesBase64.map((file, index) => {
+                                                                                                const isVideo = file.toLowerCase().endsWith(".mp4");
+
+                                                                                                return (
+                                                                                                    <div key={index} className="media-preview">
+                                                                                                        {isVideo ? (
+                                                                                                            <video
+                                                                                                                src={file}
+                                                                                                                controls
+                                                                                                                className="rounded"
+                                                                                                                style={{ width: "150px", height: "150px", objectFit: "cover" }}
+                                                                                                            />
+                                                                                                        ) : (
+                                                                                                            <Image
+                                                                                                                src={file}
+                                                                                                                alt="review-media"
+                                                                                                                width={150}
+                                                                                                                height={150}
+                                                                                                                className="rounded"
+                                                                                                                style={{ objectFit: "cover" }}
+                                                                                                            />
+                                                                                                        )}
+                                                                                                    </div>
+                                                                                                );
+                                                                                            })}
+
+                                                                                        </div>
+                                                                                    )}
                                                                                 </div>
                                                                             </div>
                                                                         </div>

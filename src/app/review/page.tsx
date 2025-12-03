@@ -25,6 +25,7 @@ interface Review {
     userName: string;
     description: string;
     rating: number;
+    mediaFilesBase64?: string[];
 }
 
 export default function ReviewListbyBusinessId() {
@@ -217,6 +218,38 @@ function BusinessReviewList() {
                                                                                         <div className="reviewDescription d-block mb-3">
                                                                                             <p className="m-0">{item.description}</p>
                                                                                         </div>
+                                                                                        {item.mediaFilesBase64 && item.mediaFilesBase64.length > 0 && (
+                                                                                            <div className="reviewMedia d-flex flex-wrap gap-3 mb-3">
+
+                                                                                                {item.mediaFilesBase64.map((file, index) => {
+                                                                                                    const isVideo = file.toLowerCase().endsWith(".mp4");
+
+                                                                                                    return (
+                                                                                                        <div key={index} className="media-preview">
+                                                                                                            {isVideo ? (
+                                                                                                                <video
+                                                                                                                    src={file}
+                                                                                                                    controls
+                                                                                                                    className="rounded"
+                                                                                                                    style={{ width: "150px", height: "150px", objectFit: "cover" }}
+                                                                                                                />
+                                                                                                            ) : (
+                                                                                                                <Image
+                                                                                                                    src={file}
+                                                                                                                    alt="review-media"
+                                                                                                                    width={150}
+                                                                                                                    height={150}
+                                                                                                                    className="rounded"
+                                                                                                                    style={{ objectFit: "cover" }}
+                                                                                                                />
+                                                                                                            )}
+                                                                                                        </div>
+                                                                                                    );
+                                                                                                })}
+
+                                                                                            </div>
+                                                                                        )}
+
                                                                                         <div className="reviewreply">
                                                                                             <button type="button" className="btn btn-sm fw-medium btn-light-primary rounded-pill" onClick={() => setSelectedReviewId(item.id)} data-bs-toggle="modal" data-bs-target="#replyModal">
                                                                                                 <BsReply className="me-2" />Reply to this review
