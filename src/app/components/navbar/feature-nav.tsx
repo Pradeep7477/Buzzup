@@ -24,9 +24,9 @@ export default function FeatureNav() {
                     <li className="nav-item">
                         <a className="nav-link d-flex align-items-center" href="#reviews"><BsStarHalf className="me-2" />Reviews</a>
                     </li>
-                    <li className="nav-item">
-                        <a className="nav-link d-flex align-items-center" href="#maps"><BsMap className="me-2" />Maps</a>
-                    </li>
+                    {/* <li className="nav-item">
+                        <a className="nav-link d-flex align-items-center" href="#similarPlaces"><BsMap className="me-2" />List</a>
+                    </li> */}
 
                 </ul>
             </nav>

@@ -10,7 +10,6 @@ const DEFAULT_OG_IMAGE = `${BASE_URL}img/brandlogo-chugcart.png`;
 export async function generateMetadata({ params: paramsPromise }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await paramsPromise;
   const store = await getSlugType(slug, "store");
-  console.log("store data", store)
   const currentUrl = `${BASE_URL}business-listing-details/${slug}`
   const finalImageUrl = store.data?.image || DEFAULT_OG_IMAGE;
 

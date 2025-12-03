@@ -265,7 +265,7 @@ export default function ClaimBusiness() {
                                                                     type="tel"
                                                                     className={`form-control rounded ${errors.phone ? "is-invalid" : ""}`}
                                                                     placeholder="Enter phone number"
-                                                                    maxLength={10} // ✅ max 10 digits
+                                                                    maxLength={10}
                                                                     {...register("phone", {
                                                                         required: "Phone number is required",
                                                                         pattern: {

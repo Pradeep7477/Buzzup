@@ -822,7 +822,7 @@ function BusinessAddListingContent() {
         if (draftError) return draftError;
 
         if (!data.about) return "Description is required";
-        if (!data.mobileNumber) return "Primary Contact Number is required";
+        if (!data.mobileNumber) return "Primary contact number is required";
         if (!data.businessAddressReq?.address) return "Address is required";
         if (!data.businessAddressReq?.city) return "City is required";
         if (!data.businessAddressReq?.stateId) return "State is required";
@@ -963,52 +963,57 @@ function BusinessAddListingContent() {
                                                                 <div className="form-group form-border">
                                                                     <label className="lableTitle">Primary Contact Number<span style={{ color: 'red' }}>*</span></label>
                                                                     <input
-                                                                        type="number"
+                                                                        type="tel"
+                                                                        className={`form-control rounded ${errors.mobileNumber ? "is-invalid" : ""}`}
+                                                                        placeholder="Primary Contact Number"
                                                                         maxLength={10}
-                                                                        className={`form-control rounded ${errors.mobileNumber ? 'is-invalid' : ''}`}
-                                                                        placeholder="Primary contact number"
-                                                                        {...register('mobileNumber', {
-                                                                            required: !isDraftMode && 'Primary contact number is required.',
+                                                                        {...register("mobileNumber", {
+                                                                            required: "Primary contact number is required",
                                                                             pattern: {
                                                                                 value: /^[0-9]{10}$/,
-                                                                                message: 'Invalid contact number.'
+                                                                                message: "Primary contact number must be 10 digits",
                                                                             },
-                                                                            maxLength: {
-                                                                                value: 10,
-                                                                                message: 'Contact number cannot exceed 10 digits.'
-                                                                            },
-                                                                            minLength: {
-                                                                                value: 10,
-                                                                                message: 'Contact number must be 10 digits.'
-                                                                            }
                                                                         })}
+                                                                        onKeyDown={(e) => {
+                                                                            if (
+                                                                                ["Backspace", "Delete", "Tab", "ArrowLeft", "ArrowRight"].includes(e.key)
+                                                                            ) return;
+                                                                            if (!/^[0-9]$/.test(e.key)) e.preventDefault();
+                                                                        }}
                                                                     />
                                                                     {renderError(errors.mobileNumber)}
                                                                 </div>
                                                             </div>
 
+
                                                             <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                 <div className="form-group form-border">
                                                                     <label className="lableTitle">Secondary Contact Number</label>
                                                                     <input
-                                                                        type="number"
+                                                                        type="tel"
                                                                         maxLength={10}
                                                                         className={`form-control rounded ${errors.secondaryContactNumber ? 'is-invalid' : ''}`}
                                                                         placeholder="Secondary Contact Number"
                                                                         {...register('secondaryContactNumber', {
                                                                             pattern: {
                                                                                 value: /^[0-9]{10}$/,
-                                                                                message: 'Invalid contact number.'
+                                                                                message: 'Invalid Secondary contact number.'
                                                                             },
                                                                             maxLength: {
                                                                                 value: 10,
-                                                                                message: 'Contact number cannot exceed 10 digits.'
+                                                                                message: 'Secondary contact number cannot exceed 10 digits.'
                                                                             },
                                                                             minLength: {
                                                                                 value: 10,
-                                                                                message: 'Contact number must be 10 digits.'
+                                                                                message: 'Secondary contact number must be 10 digits.'
                                                                             }
                                                                         })}
+                                                                        onKeyDown={(e) => {
+                                                                            if (
+                                                                                ["Backspace", "Delete", "Tab", "ArrowLeft", "ArrowRight"].includes(e.key)
+                                                                            ) return;
+                                                                            if (!/^[0-9]$/.test(e.key)) e.preventDefault();
+                                                                        }}
                                                                     />
                                                                     {renderError(errors.secondaryContactNumber)}
                                                                 </div>

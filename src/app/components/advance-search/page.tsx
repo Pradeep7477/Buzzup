@@ -81,7 +81,7 @@ interface FilterState {
 export default function SortingListing() {
   // Generate URL for business details page
   const getUrl = (name: string) => `/business-listing-details/${formatSlug(name)}`;
-  
+
   // State management
   const [markers, setMarkers] = useState<MarkerType[]>([]);
   const [businesses, setBusinesses] = useState<ListData[]>([]);
@@ -115,8 +115,7 @@ export default function SortingListing() {
   // Initialize data when location is available from hook
   useEffect(() => {
     if (lat && lng && !locationLoading) {
-      console.log('Using location from hook:', { lat, lng, city });
-      
+
       // Set input value to current city
       setInputValue(city || 'Your Location');
 
@@ -138,10 +137,9 @@ export default function SortingListing() {
   // Listen for location changes from the hook
   useEffect(() => {
     if (lat && lng) {
-      console.log('Location changed in advanced search:', { lat, lng, city });
       // Update input value when location changes
       setInputValue(city || 'Your Location');
-      
+
       // Update filters with new location
       const newFilters = {
         ...filters,
@@ -283,8 +281,6 @@ export default function SortingListing() {
 
           setInputValue(locationName);
           setShowPredictions(false);
-
-          console.log('Location updated via hook:', { lat, lng, city: locationName });
         } else {
           console.error("Failed to get place details", status);
         }
@@ -295,7 +291,7 @@ export default function SortingListing() {
   // Clear location search and revert to current location from hook
   const clearLocationSearch = () => {
     setInputValue(city || 'Your Location');
-    
+
     if (lat && lng) {
       // Use current location from hook
       const newFilters = {
@@ -335,9 +331,6 @@ export default function SortingListing() {
       setCurrentPage(1);
       fetchBusinesses(newFilters);
     } else {
-      // If hook doesn't have location, show message
-      console.log('No location available from hook');
-      alert('Location service is currently unavailable. Please try again later.');
     }
   };
 
@@ -370,7 +363,6 @@ export default function SortingListing() {
       if (queryFilters.maxPrice) cleanFilters.maxPrice = queryFilters.maxPrice;
       if (queryFilters.searchLocation) cleanFilters.searchLocation = queryFilters.searchLocation;
 
-      console.log('Fetching with cleaned filters:', cleanFilters);
       const response = await getBusinessesListByAdvancedFilter(cleanFilters);
 
       if (response?.isSuccessful && response.data) {
@@ -475,12 +467,6 @@ export default function SortingListing() {
         updatedFilters.maxDistanceKm = newFilters.distanceRange[1];
       }
     }
-
-    console.log('Applying filters with location context:', {
-      location: city,
-      filters: updatedFilters
-    });
-
     setCurrentPage(1);
     setFilters(updatedFilters);
     fetchBusinesses(updatedFilters);
@@ -565,9 +551,7 @@ export default function SortingListing() {
     return stars;
   }
 
-  // Handle map location selection
   const onLocationSelect = (event: any) => {
-    console.log('Map location selected:', event);
   }
 
   // Load user details and favourites on mount
@@ -664,7 +648,7 @@ export default function SortingListing() {
                             </div>
                           </div>
                         </div>
-                        
+
                         {/* Location Search Input */}
                         <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12 single-border">
                           <div className="form-group">
@@ -744,7 +728,7 @@ export default function SortingListing() {
                         </div>
                       </div>
                     </div>
-                    
+
                     {/* Search Button */}
                     <div className="col-xl-2 col-lg-3 col-md-12 col-sm-12">
                       <div className="form-group">

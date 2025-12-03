@@ -623,7 +623,7 @@ function EventAddListing() {
                                                                     <div className="form-group form-border">
                                                                         <label className="lableTitle">Mobile Number<span style={{ color: 'red' }}>*</span></label>
                                                                         <input
-                                                                            type="number"
+                                                                            type="tel"
                                                                             maxLength={10}
                                                                             className={`form-control rounded ${errors.contactNumber ? 'is-invalid' : ''}`}
                                                                             placeholder="Enter Mobile Number"
@@ -642,6 +642,12 @@ function EventAddListing() {
                                                                                     message: 'Mobile number must be 10 digits.'
                                                                                 }
                                                                             })}
+                                                                            onKeyDown={(e) => {
+                                                                            if (
+                                                                                ["Backspace", "Delete", "Tab", "ArrowLeft", "ArrowRight"].includes(e.key)
+                                                                            ) return;
+                                                                            if (!/^[0-9]$/.test(e.key)) e.preventDefault();
+                                                                        }}
                                                                         />
                                                                         {renderError(errors.contactNumber)}
                                                                     </div>

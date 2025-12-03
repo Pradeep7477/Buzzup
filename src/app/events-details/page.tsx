@@ -266,10 +266,10 @@ function EventDetails({ id }: { id: string }) {
                     </div>
                 </section>
             </div>
-            <FeatureNav />
+            {/* <FeatureNav /> */}
             <section className="gray-simple pt-4 pt-xl-5">
                 <div data-bs-spy="scroll" data-bs-target="#scrollphyNav" data-bs-smooth-scroll="true" className="scrollspy-example" tabIndex={0}>
-                    <div className="container">
+                    <div className="m-4">
                         <div className="row align-items-start gx-xl-5 g-4">
                             <div className="col-xl-8 col-lg-8 col-md-12 col-sm-12">
                                 <Pricings ticketList={eventData?.getTicketLists || []} />
@@ -282,7 +282,6 @@ function EventDetails({ id }: { id: string }) {
                                 <SingleSidebarOne eventData={eventData} />
                             </div>
                         </div>
-
                     </div>
                 </div>
             </section>

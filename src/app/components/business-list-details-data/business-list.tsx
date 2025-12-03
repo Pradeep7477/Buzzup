@@ -16,7 +16,7 @@ import {
     BsSuitHeart,
     BsTelephone,
 } from 'react-icons/bs';
-import { FaWineBottle } from 'react-icons/fa'; // default icon
+import { FaWineBottle } from 'react-icons/fa';
 import { GetMatchingBusinessList } from '@/app/services/business-services';
 
 interface Business {
@@ -46,7 +46,6 @@ export default function List({ businessTypeId }: { businessTypeId: number }) {
             GetMatchingBusinessList(businessTypeId)
                 .then((res: any) => {
                     if (res) {
-                        console.log('GetMatchingBusinessList response:', res); // ✅ log it
                         setBusinesses(res);
                     } else {
                         console.warn('No data returned or not successful');
@@ -69,7 +68,7 @@ export default function List({ businessTypeId }: { businessTypeId: number }) {
                     aria-expanded="false"
                     className="collapsed"
                 >
-                    <h4 className="listingcollapseTitle">Similar Lists</h4>
+                    <h4 className="listingcollapseTitle">Similar Places</h4>
                 </Link>
             </div>
 
@@ -109,13 +108,13 @@ export default function List({ businessTypeId }: { businessTypeId: number }) {
                                                                 <span className="badge badge-xs text-uppercase listOpen">
                                                                     Open
                                                                 </span>
-                                                                <span className="badge badge-xs badge-transparent">
+                                                                {/* <span className="badge badge-xs badge-transparent">
                                                                     $$$
                                                                 </span>
                                                                 <span className="badge badge-xs badge-transparent">
                                                                     <BsStar className="mb-0 me-1" />
                                                                     Featured
-                                                                </span>
+                                                                </span> */}
                                                             </div>
                                                         </div>
                                                         <Image

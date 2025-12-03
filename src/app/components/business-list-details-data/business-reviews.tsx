@@ -86,7 +86,7 @@ export default function Reviews({ businessId }: { businessId: string }) {
         for (const file of newFilesArr) {
             const fileType = file.type.split('/')[0]
             const isValidType = fileType === 'image' || fileType === 'video'
-            const isValidSize = file.size <= 50 * 1024 * 1024
+            const isValidSize = file.size <= 10 * 1024 * 1024
 
             if (!isValidType) {
                 SweetAlertService.info({ message: `${file.name} is not a valid image or video file.` })
@@ -203,36 +203,65 @@ export default function Reviews({ businessId }: { businessId: string }) {
         return (
             <div className="media-previews mt-3">
                 <h6 className="mb-2">Selected Media ({files.length}/10):</h6>
-                <div className="preview-grid">
-                    {previews.map((p, idx) => (
-                        <div className="preview-item" key={idx}>
-                            <div className="preview-inner">
-                                {isVideoFile(files[idx]) ? (
-                                    <>
-                                        <video className="preview-video" muted playsInline>
-                                            <source src={p} type={files[idx].type} />
-                                        </video>
-                                        <div className="preview-badge">
-                                            <FaVideo />
-                                            <span>Video</span>
-                                        </div>
-                                    </>
+
+                <div className="d-flex flex-wrap gap-3">
+
+                    {previews.map((p: string, idx: number) => {
+                        const file = files[idx];
+                        const isVideo = file && file.type.startsWith("video");
+
+                        return (
+                            <div key={idx} className="media-preview position-relative">
+
+                                {isVideo ? (
+                                    <video
+                                        src={p}
+                                        controls
+                                        className="rounded"
+                                        style={{
+                                            width: "380px",
+                                            height: "250px",
+                                            objectFit: "cover"
+                                        }}
+                                    />
                                 ) : (
-                                    <img src={p} alt={`preview-${idx}`} className="preview-image" />
+                                    <Image
+                                        src={p}
+                                        alt={`preview-${idx}`}
+                                        width={380}
+                                        height={250}
+                                        className="rounded"
+                                        style={{ objectFit: "cover" }}
+                                    />
                                 )}
-                                <button className="remove-btn" onClick={() => removeMedia(idx)} aria-label="Remove media">
-                                    <FaTimes size={12} />
+
+                                {/* Remove button on top-right */}
+                                <button
+                                    className="remove-btn position-absolute top-0 end-0 m-2 btn btn-light rounded-circle p-1"
+                                    onClick={() => removeMedia(idx)}
+                                    aria-label="Remove media"
+                                >
+                                    <FaTimes size={14} />
                                 </button>
+
+                                {/* filename under preview */}
+                                <small className="file-name d-block mt-1 text-truncate" title={file?.name}>
+                                    {file?.name}
+                                </small>
                             </div>
-                            <small className="file-name" title={files[idx].name}>
-                                {files[idx].name}
-                            </small>
-                        </div>
-                    ))}
+                        );
+                    })}
+
                 </div>
             </div>
+
         )
     }
+
+    const averageRating =
+        reviews.length > 0
+            ? (reviews.reduce((a, b) => a + (b.rating ?? b.ratting ?? 0), 0) / reviews.length).toFixed(1)
+            : "0.0";
 
     return (
         <div className="listingSingleblock mb-4" id="reviews">
@@ -253,6 +282,26 @@ export default function Reviews({ businessId }: { businessId: string }) {
             <div id="review" className="panel-collapse collapse show">
                 <div className="card-body p-4 pt-2">
                     <div className="allreviewsWrapper">
+                        {/* Rating Summary (Top Section) */}
+                        {/* <div className="rating-summary w-full flex flex-col items-center justify-center py-6 mb-6 border rounded-xl bg-gray-50">
+                            <h2 className="text-4xl font-bold text-green-600 flex items-center gap-2">
+                                {averageRating}
+                                <FaStar className="text-green-600 text-3xl" />
+                            </h2>
+                            <p className="text-gray-600 mt-1 text-sm">
+                                Based on {reviews.length} ratings
+                            </p>
+
+                            <div className="flex items-center mt-2 gap-1 text-gray-500 text-xs cursor-pointer">
+                                <span>How are ratings calculated?</span>
+                                <span
+                                    title="Ratings are calculated using weighted averages & machine learning to prevent spam."
+                                    className="text-gray-400"
+                                >
+                                    ❓
+                                </span>
+                            </div>
+                        </div> */}
                         {/* Reviews List */}
                         <div className="allreviewsLists mb-8">
                             {reviews.length > 0 ? (
@@ -261,21 +310,23 @@ export default function Reviews({ businessId }: { businessId: string }) {
                                         <div className="reviewerMessage">
                                             <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-4">
                                                 <div className="reviewerInfo flex-1">
-                                                    <div className="flex items-center gap-3 mb-2">
-                                                        <h6 className="font-bold text-gray-900 text-lg mb-0">{review.userName}</h6>
-                                                        <div className="flex items-center gap-1">
-                                                            {[...Array(5)].map((_, i) => (
-                                                                <FaStar key={i} className={`text-base ${i < (review.rating ?? review.ratting ?? 0) ? 'text-yellow-400' : 'text-gray-300'}`} />
-                                                            ))}
+                                                    <div className="d-flex align-items-start justify-content-between gap-3 mb-3">
+                                                        <div className="reviewerInfo">
+                                                            <h6 className="mb-0">{review.userName}</h6>
+                                                            <p className="text-md mb-0">Posted on {new Date(review.createdDate).toLocaleDateString("en-US", {
+                                                                year: "numeric",
+                                                                month: "short",
+                                                                day: "numeric",
+                                                            })}</p>
+                                                        </div>
+                                                        <div className="reviewsFlexlast">
+                                                            <div className="d-flex align-items-center justify-content-start gap-1">
+                                                                {[...Array(5)].map((_, i) => (
+                                                                    <FaStar key={i} className={`text-sm text-warning active ${i < (review.rating ?? review.ratting ?? 0) ? 'text-yellow-400' : 'text-gray-300'}`} />
+                                                                ))}
+                                                            </div>
                                                         </div>
                                                     </div>
-                                                    <p className="text-sm text-gray-600 mb-0">
-                                                        Posted {new Date(review.createdDate).toLocaleDateString("en-US", {
-                                                            year: "numeric",
-                                                            month: "short",
-                                                            day: "numeric",
-                                                        })}
-                                                    </p>
                                                 </div>
                                             </div>
 

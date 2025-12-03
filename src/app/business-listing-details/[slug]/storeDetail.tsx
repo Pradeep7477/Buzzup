@@ -8,6 +8,13 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 
+import { Swiper, SwiperSlide } from 'swiper/react';
+import { Autoplay } from 'swiper/modules';
+import 'swiper/css';
+
+import Lightbox from "yet-another-react-lightbox";
+import "yet-another-react-lightbox/styles.css";
+
 import FeatureNav from '../../components/navbar/feature-nav';
 import Descriptions from '../../components/business-list-details-data/business-descriptions';
 import PricingTwo from '../../components/business-list-details-data/business-pricing-two';
@@ -24,7 +31,7 @@ import BackToTop from '../../components/back-to-top';
 
 import { FiArrowRight, FiCopy } from 'react-icons/fi';
 import { FaShareAlt, FaPhoneAlt } from 'react-icons/fa';
-import { BsBriefcase, BsSendCheck, BsStarFill, BsStarHalf, BsX, BsCheckLg } from 'react-icons/bs';
+import { BsBriefcase, BsSendCheck, BsStarFill, BsStarHalf, BsX, BsCheckLg, BsTelephone } from 'react-icons/bs';
 import NavbarLight from '@/app/components/navbar/navbar-light';
 import { FaLocationDot } from 'react-icons/fa6';
 
@@ -46,16 +53,60 @@ function BusinessListingDetail({ storeId }: { storeId: string }) {
   const [business, setBusiness] = useState<any>(null);
   const [showCallModal, setShowCallModal] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+
+  let [isOpen, setisOpen] = useState<boolean>(false);
+  let [currentImageIndex, setCurrentImageIndex] = useState<number>(0);
+
+  let handleImageClick = (index: number) => {
+    setCurrentImageIndex(index);
+    setisOpen(true);
+  };
+
+  const [allImages, setAllImages] = useState<string[]>([]);
 
   useEffect(() => {
     const fetchData = async () => {
+      setIsLoading(true);
       if (id) {
-        const data = await getBusinessById(id as string);
-        setBusiness(data);
+        try {
+          const data = await getBusinessById(id as string);
+          setBusiness(data);
+          const imagesForSlider = [];
+          if (data.backgroundImage) {
+            imagesForSlider.push(data.backgroundImage);
+          }
+          if (data.logoImageUrl) {
+            imagesForSlider.push(data.logoImageUrl);
+          }
+          if (data.galleryImage && data.galleryImage.length > 0) {
+            imagesForSlider.push(...data.galleryImage);
+          }
+          // if (data.menuItems && data.menuItems.length > 0) {
+          //   data.menuItems.forEach((item: any) => {
+          //     if (item.menuImage) {
+          //       imagesForSlider.push(item.menuImage);
+          //     }
+          //   });
+          // }
+          // if (data.businessCoupon && data.businessCoupon.length > 0) {
+          //   data.businessCoupon.forEach((coupon: any) => {
+          //     if (coupon.couponImage) {
+          //       imagesForSlider.push(coupon.couponImage);
+          //     }
+          //   });
+          // }
+          setAllImages(imagesForSlider);
+          const slides = imagesForSlider.map((image) => ({ src: image }));
+        } catch (error) {
+        }
       }
+      setIsLoading(false);
     };
     fetchData();
   }, [id]);
+
+  const slides = allImages.map((image) => ({ src: image }));
 
   const handleShare = () => {
     if (navigator.share) {
@@ -81,7 +132,7 @@ function BusinessListingDetail({ storeId }: { storeId: string }) {
   };
 
   const copyPhoneNumber = async () => {
-    const phoneNumber = business?.phone || '8090556675';
+    const phoneNumber = business?.mobileNumber;
 
     try {
       if (navigator.clipboard && window.isSecureContext) {
@@ -109,9 +160,6 @@ function BusinessListingDetail({ storeId }: { storeId: string }) {
       setTimeout(() => setCopied(false), 2000);
 
     } catch (err) {
-      console.error('Failed to copy:', err);
-      // Fallback - show the number for manual copy
-      prompt('Copy this phone number:', phoneNumber);
     }
   };
 
@@ -122,13 +170,128 @@ function BusinessListingDetail({ storeId }: { storeId: string }) {
     return phone.replace(/(\d{2})(?=\d)/g, '$1 ');
   };
 
-  if (!business) return <p className="text-center py-5">Loading...</p>;
+  if (isLoading) return <div className="d-flex justify-content-center align-items-center min-vh-100">
+    <div className="spinner-border text-primary" role="status">
+      <span className="visually-hidden">Loading...</span>
+    </div>
+  </div>;
+
+  if (!business) return <p className="text-center py-5">No business found.</p>;
 
   return (
     <>
       <NavbarLight />
 
-      <section
+      <section className="py-0">
+        <div className="container-fluid p-0">
+          <div className="row align-items-start">
+            <div className="col-xl-12 col-lg-12 col-md-12 col-12">
+              <div className="owl-carousel owl-theme galleryslide">
+                {allImages.length > 0 ? (
+                  <Swiper
+                    slidesPerView={2.5}
+                    spaceBetween={0}
+                    modules={[Autoplay]}
+                    loop={true}
+                    autoplay={{ delay: 2000, disableOnInteraction: false, }}
+                    breakpoints={{
+                      320: { slidesPerView: 1 },
+                      640: { slidesPerView: 2 },
+                      1024: { slidesPerView: 2 },
+                      1440: { slidesPerView: 2.5 },
+                    }}
+                  >
+                    {allImages.map((item, index) => {
+                      return (
+                        <SwiperSlide className="gallery-slides" key={index}>
+                          <Link href="#" onClick={() => handleImageClick(index)} className="mfp-gallery">
+                            <Image
+                              src={item}
+                              width={0}
+                              height={0}
+                              sizes='100vw'
+                              style={{ width: '100%', height: '600px', objectFit: 'cover' }}
+                              className="img-fluid"
+                              alt={`${business.name} image ${index + 1}`}
+                            />
+                          </Link>
+                        </SwiperSlide>
+                      )
+                    })}
+                  </Swiper>
+                ) : (
+                  <div className="text-center py-5">
+                    <p>No images available</p>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <Lightbox open={isOpen} close={() => setisOpen(false)} slides={slides} index={currentImageIndex} />
+
+      <section className="position-relative py-4 bg-white">
+        <div className="container">
+          <div className="row align-items-start">
+            <div className="col-xl-12 col-lg-12 col-md-12 col-12">
+              <div className="mainlistingInfos">
+                <div className="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                  <div className="firstColumn">
+                    <div className="listingFirstinfo d-flex align-items-center justify-content-start gap-3 flex-wrap">
+                      <div className="listingCaptioninfo">
+                        <div className="propertyTitlename d-flex align-items-center gap-2 mb-1">
+                          <h3 className="fw-semibold mb-0">{business.name}</h3>
+                        </div>
+                        <div className="listingsbasicInfo">
+                          <div className="d-flex align-items-center justify-content-start flex-wrap gap-2">
+                            <div className="flexItem me-2">
+                              <span className="text-md fw-medium d-flex align-items-center">
+                                <FaLocationDot className="me-2" />
+                                  {business.businessAddress.city}, {business.businessAddress.address}
+                              </span>
+                            </div>
+                            <div className="flexItem me-2">
+                              <span className="text-md text-success fw-medium d-flex align-items-center">
+                                <BsBriefcase className="me-2" />
+                                {business.email}
+                              </span>
+                            </div>
+
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="lastColumn">
+                    <div className="d-flex align-items-center justify-content-md-end flex-wrap gap-3">
+                      <button
+                        type="button"
+                        className="btn px-4 btn-whites text-primary fw-medium d-flex align-items-center"
+                        onClick={handleShare}
+                      >
+                        <FaShareAlt className="me-2" />
+                        Share
+                      </button>
+                      <button
+                        type="button"
+                        className="btn px-4 btn-primary fw-medium d-flex align-items-center"
+                        onClick={handleCallClick}
+                      >
+                        <FaPhoneAlt className="me-2" />
+                        Call
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* <section
         className="bg-cover position-relative ht-500 py-0"
         style={{ backgroundImage: `url(${business.backgroundImage})` }}
         data-overlay="4"
@@ -190,10 +353,8 @@ function BusinessListingDetail({ storeId }: { storeId: string }) {
                     </div>
                   </div>
 
-                  {/* Share & Call Buttons Section */}
                   <div className="lastColumn">
                     <div className="d-flex align-items-center justify-content-md-end flex-wrap gap-3">
-                      {/* Share Button */}
                       <button
                         type="button"
                         className="btn px-4 btn-whites text-primary fw-medium d-flex align-items-center"
@@ -202,8 +363,6 @@ function BusinessListingDetail({ storeId }: { storeId: string }) {
                         <FaShareAlt className="me-2" />
                         Share
                       </button>
-
-                      {/* Call Button */}
                       <button
                         type="button"
                         className="btn px-4 btn-primary fw-medium d-flex align-items-center"
@@ -219,9 +378,9 @@ function BusinessListingDetail({ storeId }: { storeId: string }) {
             </div>
           </div>
         </div>
-      </section>
+      </section> */}
 
-      <FeatureNav />
+      {/* <FeatureNav /> */}
 
       <section className="gray-simple pt-4 pt-xl-5">
         <div
@@ -231,12 +390,14 @@ function BusinessListingDetail({ storeId }: { storeId: string }) {
           className="scrollspy-example"
           tabIndex={0}
         >
-          <div className="container">
-            <div className="row align-items-start gx-xl-5 g-4">
+          <div className="m-4">
+            <div className="row align-items-start">
               <div className="col-xl-8 col-lg-8 col-md-12 col-sm-12">
                 <Descriptions business={business} />
                 <Galleries images={business.galleryImage} />
-                {/* <Products menuItems={business.menuItems} /> */}
+                {business.menuItems && business.menuItems.length > 0 && (
+                  <Products menuItems={business.menuItems} />
+                )}
                 <Features business={business} />
                 <Reviews businessId={business.id} />
                 <List businessTypeId={business.businessTypeId} />
@@ -273,7 +434,7 @@ function BusinessListingDetail({ storeId }: { storeId: string }) {
                   <div className="d-flex align-items-center justify-content-center gap-3">
                     <div className="flex-grow-1">
                       <div className="d-inline-block bg-light p-2 rounded">
-                        <code className="fs-4">{formatPhoneNumber(business?.phone || '8090556675')}</code>
+                        <code className="fs-4">{formatPhoneNumber(business?.mobileNumber)}</code>
                       </div>
                     </div>
                     <button
@@ -336,7 +497,7 @@ function BusinessListingDetail({ storeId }: { storeId: string }) {
             <div className="modal-body p-md-5">
               <div className="messageForm">
                 <div className="form-group form-border">
-                  <textarea className="form-control" placeholder="Type your Message To Dan"></textarea>
+                  <textarea className="form-control" placeholder="Type your Message"></textarea>
                 </div>
                 <button type="button" className="btn btn-primary fw-medium px-md-5">
                   Send message <FiArrowRight className="ms-2" />
