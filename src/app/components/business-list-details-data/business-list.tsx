@@ -11,7 +11,6 @@ import 'swiper/css';
 import {
     BsGeoAlt,
     BsPatchCheckFill,
-    BsStar,
     BsStarFill,
     BsSuitHeart,
     BsTelephone,
@@ -38,6 +37,14 @@ interface Business {
     };
 }
 
+// ✅ FALLBACK IMAGE HANDLER
+const fallbackImg = "/images/default.png";
+
+const safeImageSrc = (url: string | null | undefined) => {
+    if (!url || url.trim() === "") return fallbackImg;
+    return url;
+};
+
 export default function List({ businessTypeId }: { businessTypeId: number }) {
     const [businesses, setBusinesses] = useState<Business[]>([]);
 
@@ -54,7 +61,6 @@ export default function List({ businessTypeId }: { businessTypeId: number }) {
                 .catch((err) => console.error('API Error:', err));
         }
     }, [businessTypeId]);
-
 
     return (
         <div className="listingSingleblock">
@@ -97,51 +103,51 @@ export default function List({ businessTypeId }: { businessTypeId: number }) {
                                         <div className="listingitem-container">
                                             <div className="singlelisting-item bg-light border-0">
                                                 <div className="listing-top-item">
+
                                                     <div className="position-absolute end-0 top-0 me-3 mt-3 z-2">
                                                         <Link href="#" className="bookmarkList">
                                                             <BsSuitHeart className="m-0" />
                                                         </Link>
                                                     </div>
+
                                                     <Link href="#" className="topLink">
                                                         <div className="position-absolute start-0 top-0 ms-3 mt-3 z-2">
                                                             <div className="d-flex align-items-center justify-content-start gap-2">
                                                                 <span className="badge badge-xs text-uppercase listOpen">
                                                                     Open
                                                                 </span>
-                                                                {/* <span className="badge badge-xs badge-transparent">
-                                                                    $$$
-                                                                </span>
-                                                                <span className="badge badge-xs badge-transparent">
-                                                                    <BsStar className="mb-0 me-1" />
-                                                                    Featured
-                                                                </span> */}
                                                             </div>
                                                         </div>
-                                                        <Image
-                                                            src={item.logoImageUrl}
-                                                            width={0}
-                                                            height={0}
-                                                            sizes="100vw"
-                                                            style={{ width: '100%', height: '100%' }}
-                                                            className="img-fluid"
-                                                            alt="Listing Image"
-                                                        />
+
+                                                        {/*  UPDATED LISTING IMAGE */}
+                                                        <div style={{ position: "relative", width: "100%", height: "180px" }}>
+                                                            <Image
+                                                                src={safeImageSrc(item.logoImageUrl)}
+                                                                alt="Listing Image"
+                                                                fill
+                                                                className="img-fluid"
+                                                                style={{ objectFit: "cover" }}
+                                                            />
+                                                        </div>
                                                     </Link>
+
                                                     <div className="opssListing position-absolute start-0 bottom-0 ms-3 mb-4 z-2">
                                                         <div className="d-flex align-items-center justify-content-between gap-2">
                                                             <div className="listing-avatar">
-                                                                <Link href="#" className="avatarImg">
+
+                                                                {/*  UPDATED AVATAR IMAGE */}
+                                                                <div style={{ position: "relative", width: "50px", height: "50px" }}>
                                                                     <Image
-                                                                        src={item.logoImageUrl}
-                                                                        width={0}
-                                                                        height={0}
-                                                                        sizes="100vw"
-                                                                        style={{ width: '100%', height: '100%' }}
-                                                                        className="img-fluid circle"
+                                                                        src={safeImageSrc(item.logoImageUrl)}
                                                                         alt="Avatar"
+                                                                        fill
+                                                                        className="img-fluid circle"
+                                                                        style={{ objectFit: "cover", borderRadius: "50%" }}
                                                                     />
-                                                                </Link>
+                                                                </div>
+
                                                             </div>
+
                                                             <div className="listing-details">
                                                                 <h4 className="listingTitle">
                                                                     <Link href="#" className="titleLink">
@@ -151,12 +157,14 @@ export default function List({ businessTypeId }: { businessTypeId: number }) {
                                                                         </span>
                                                                     </Link>
                                                                 </h4>
+
                                                                 <div className="list-infos">
                                                                     <div className="gap-3 mt-1">
                                                                         <div className="list-distance text-light d-flex align-items-center">
                                                                             <BsGeoAlt className="mb-0 me-2" />
                                                                             {item.address.city}
                                                                         </div>
+
                                                                         {item.phoneNumber && (
                                                                             <div className="list-calls text-light hide-mob mt-1 d-flex align-items-center">
                                                                                 <BsTelephone className="mb-0 me-2" />
@@ -168,7 +176,9 @@ export default function List({ businessTypeId }: { businessTypeId: number }) {
                                                             </div>
                                                         </div>
                                                     </div>
+
                                                 </div>
+
                                                 <div className="listing-footer-item border-0">
                                                     <div className="d-flex align-items-center justify-content-between gap-2">
                                                         <div className="catdWraps">
@@ -184,6 +194,7 @@ export default function List({ businessTypeId }: { businessTypeId: number }) {
                                                                 </Link>
                                                             </div>
                                                         </div>
+
                                                         <div className="listing-rates">
                                                             <span className="d-flex align-items-center justify-content-start gap-1 text-sm">
                                                                 {[...Array(5)].map((_, i) => (
@@ -196,6 +207,7 @@ export default function List({ businessTypeId }: { businessTypeId: number }) {
                                                         </div>
                                                     </div>
                                                 </div>
+
                                             </div>
                                         </div>
                                     </SwiperSlide>

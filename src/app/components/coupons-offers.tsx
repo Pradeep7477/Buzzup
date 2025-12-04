@@ -18,7 +18,7 @@ interface Coupon {
     discountPercentage: number | null;
     maxDiscountAmount: number;
     minOrderAmount: number;
-    id:string
+    id: string
 }
 
 export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
@@ -88,15 +88,12 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
                                                         </div>
 
                                                         {coupon.couponImage ? (
-                                                            <div style={{ position: 'relative', width: '100%', height: '200px' }}>
-                                                                <Image
-                                                                    src={coupon.couponImage}
-                                                                    alt={coupon.couponTitle || coupon.businessName}
-                                                                    fill
-                                                                    className="img-fluid"
-                                                                    style={{ objectFit: 'cover' }}
-                                                                />
-                                                            </div>
+                                                            <Image
+                                                                src={coupon.couponImage || ""}
+                                                                alt={coupon.couponTitle || coupon.businessName}
+                                                                fill
+                                                                style={{ objectFit: 'cover' }}
+                                                            />
                                                         ) : (
                                                             <div className="bg-light d-flex align-items-center justify-content-center"
                                                                 style={{ height: '200px' }}>

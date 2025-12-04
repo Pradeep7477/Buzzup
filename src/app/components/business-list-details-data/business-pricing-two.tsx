@@ -58,7 +58,7 @@ export default function BusinessPricingTwo({ menuItems }: Props) {
                 <div className="d-flex align-items-center justify-content-between p-2 bg-light rounded">
                   <div className="d-flex align-items-center gap-2">
                     <img
-                      src={item.menuImage}
+                      src={item.menuImage || ""}
                       alt={item.itemName}
                       className="rounded-circle"
                       style={{ width: '40px', height: '40px', objectFit: 'cover' }}

@@ -64,7 +64,7 @@ export default function Pricings() {
                                     <div className="pricingMenu d-block">
                                         <div className="d-flex align-items-center justify-content-between gap-2 border br-dashed rounded-pill p-2">
                                             <div className="pricingMain d-flex align-items-center justify-content-start gap-2">
-                                                <div className="pricingMenuthumb"><figure className="m-0"><Image src={item.image} width={48} height={48} className="img-fluid avatar-lg circle" alt=""/></figure></div>
+                                                <div className="pricingMenuthumb"><figure className="m-0"><Image src={item.image || ""} width={48} height={48} className="img-fluid avatar-lg circle" alt=""/></figure></div>
                                                 
                                                 <div className="prcCaptions">
                                                     <h6 className="fw-medium mb-0">{item.title}</h6>

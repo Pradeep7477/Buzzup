@@ -54,7 +54,7 @@ export default function Products({ menuItems }: ProductsProps) {
                     <Link href="#">
                       <figure className="m-0 ratio ratio-1x1">
                         <Image
-                          src={item.menuImage}
+                          src={item.menuImage || ""}
                           width={300}
                           height={300}
                           className="img-fluid object-fit-cover rounded-2"

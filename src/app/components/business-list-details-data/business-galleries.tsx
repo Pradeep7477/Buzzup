@@ -50,7 +50,7 @@ const Galleries: React.FC<GalleriesProps> = ({ images }) => {
                   onClick={() => handleImageClick(index)}
                 >
                   <Image
-                    src={img}
+                    src={img || ""}
                     width={0}
                     height={0}
                     sizes="100vw"

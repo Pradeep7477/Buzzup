@@ -386,7 +386,13 @@ function BusinessAddListingContent() {
         menuImage: ''
     });
 
-
+    useEffect(() => {
+        if (showMap) {
+            setTimeout(() => {
+                window.dispatchEvent(new Event("resize"));
+            }, 200);
+        }
+    }, [showMap]);
 
 
     // City Options
@@ -1294,30 +1300,48 @@ function BusinessAddListingContent() {
                                                 <div className="card rounded-3 shadow-sm">
                                                     <div className="card-header py-4 px-4 d-flex justify-content-between align-items-center">
                                                         <h4 className="fs-5 fw-medium mb-0">
-                                                            <BsGeoAlt className="text-primary me-2" />Add Location
+                                                            <BsGeoAlt className="text-primary me-2" /> Add Location
                                                         </h4>
+
                                                         <button
                                                             type="button"
                                                             className="btn btn-outline-primary btn-sm"
-                                                            onClick={() => setShowMap(!showMap)}
+                                                            onClick={() => {
+                                                                setShowMap(prev => !prev);
+
+                                                                // Force Google Maps to re-render after toggle
+                                                                setTimeout(() => {
+                                                                    const mapContainer = document.querySelector(".google-map-container");
+                                                                    if (mapContainer) {
+                                                                        window.dispatchEvent(new Event('resize'));
+                                                                    }
+                                                                }, 200);
+                                                            }}
                                                         >
-                                                            {showMap ? 'Hide Map' : 'Select on Map'}
+                                                            {showMap ? "Hide Map" : "Select on Map"}
                                                         </button>
                                                     </div>
 
+
                                                     <div className="card-body">
+
                                                         {/* Map Section */}
                                                         {showMap && (
                                                             <div className="row mb-4">
                                                                 <div className="col-12">
                                                                     <div className="border rounded p-2">
+
                                                                         <MapProvider>
-                                                                            <MapComponent
-                                                                                markers={[]}
-                                                                                mapHeight="400px"
-                                                                                onLocationSelect={handleMapLocationSelect}
-                                                                            />
+                                                                            <div className="google-map-container">
+                                                                                <MapComponent
+                                                                                    key={showMap ? "map-open" : "map-close"}  // Force re-render
+                                                                                    markers={[]}
+                                                                                    mapHeight="400px"
+                                                                                    onLocationSelect={handleMapLocationSelect}
+                                                                                />
+                                                                            </div>
                                                                         </MapProvider>
+
                                                                         <small className="text-muted d-block mt-2">
                                                                             Click on the map to select your location. Address fields will be auto-filled.
                                                                         </small>
@@ -1335,8 +1359,8 @@ function BusinessAddListingContent() {
                                                                         <div>
                                                                             <strong>Selected Location:</strong><br />
                                                                             <small>{selectedMapLocation.address}</small><br />
-
                                                                         </div>
+
                                                                         <button
                                                                             type="button"
                                                                             className="btn btn-sm btn-outline-secondary ms-auto"
@@ -1354,14 +1378,18 @@ function BusinessAddListingContent() {
                                                             </div>
                                                         )}
 
+
                                                         {/* Address Fields */}
                                                         <div className="row">
+
+                                                            {/* Address */}
                                                             <div className="col-xl-12">
                                                                 <div className="form-group form-border">
                                                                     <label className="lableTitle">
                                                                         Address<span style={{ color: 'red' }}>*</span>
                                                                         <small className="text-muted ms-2">(Select on Map to auto-fill)</small>
                                                                     </label>
+
                                                                     <input
                                                                         type="text"
                                                                         maxLength={200}
@@ -1371,6 +1399,7 @@ function BusinessAddListingContent() {
                                                                             required: !isDraftMode && 'Address is required.'
                                                                         })}
                                                                     />
+
                                                                     {renderError(errors.businessAddressReq?.address)}
                                                                 </div>
                                                             </div>
@@ -1458,7 +1487,7 @@ function BusinessAddListingContent() {
                                                                 </div>
                                                             </div>
 
-                                                            {/* Hidden Lat/Lng (auto-populated) */}
+                                                            {/* Hidden Lat/Lng */}
                                                             <input
                                                                 type="hidden"
                                                                 {...register('businessAddressReq.latitude', {
@@ -1466,6 +1495,7 @@ function BusinessAddListingContent() {
                                                                     valueAsNumber: true,
                                                                 })}
                                                             />
+
                                                             <input
                                                                 type="hidden"
                                                                 {...register('businessAddressReq.longitude', {
@@ -1473,8 +1503,10 @@ function BusinessAddListingContent() {
                                                                     valueAsNumber: true,
                                                                 })}
                                                             />
+
                                                         </div>
                                                     </div>
+
                                                 </div>
                                             </div>
                                         </div>

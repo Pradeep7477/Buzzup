@@ -215,7 +215,7 @@ export default function SingleSidebarThree({ businessData }: Props) {
                             <div className="square--80 circle bg-transparents mx-auto p-1 z-2">
                                 {/* FIXED: Always provide a src to Image component */}
                                 <Image
-                                    src={businessData?.logoImageUrl || "/default-avatar.png"} // Fallback to default image
+                                    src={businessData?.logoImageUrl || ""} // Fallback to default image
                                     alt="Avatar"
                                     width={80}
                                     height={80}

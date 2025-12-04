@@ -177,7 +177,7 @@ export default function Reviews({ businessId }: { businessId: string }) {
                                     className="media-video"
                                 // prevents autoplay; user will hit play.
                                 >
-                                    <source src={url} />
+                                    <source src={url || ""} />
                                     Your browser does not support the video tag.
                                 </video>
                                 <div className="media-play-overlay" aria-hidden>
@@ -186,7 +186,7 @@ export default function Reviews({ businessId }: { businessId: string }) {
                             </div>
                         ) : (
                             <div className="media-item-inner">
-                                <img src={url} alt={`review-media-${i}`} className="media-image" />
+                                <img src={url || ""} alt={`review-media-${i}`} className="media-image" />
                             </div>
                         )}
                     </div>

@@ -206,7 +206,7 @@ function BusinessListingDetail({ storeId }: { storeId: string }) {
                         <SwiperSlide className="gallery-slides" key={index}>
                           <Link href="#" onClick={() => handleImageClick(index)} className="mfp-gallery">
                             <Image
-                              src={item}
+                              src={item || ""}
                               width={0}
                               height={0}
                               sizes='100vw'
