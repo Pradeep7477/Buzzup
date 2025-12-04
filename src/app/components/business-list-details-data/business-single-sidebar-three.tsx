@@ -135,6 +135,22 @@ export default function SingleSidebarThree({ businessData }: Props) {
     const options = [/* same menu list */];
     const option2 = [/* same time list */];
 
+    const isBusinessOpen = () => {
+        if (!businessData?.workingHours?.length) return false;
+        
+        const now = new Date();
+        const currentDay = now.toLocaleDateString('en-US', { weekday: 'long' });
+        const currentTime = now.toTimeString().slice(0, 5); // HH:MM format
+        
+        const todayHours = businessData.workingHours.find(hour => 
+            hour.day.toLowerCase() === currentDay.toLowerCase()
+        );
+        
+        if (!todayHours) return false;
+        
+        return currentTime >= todayHours.openingTime && currentTime <= todayHours.closingTime;
+    };
+
     return (
         <div className="sidebarGroups d-flex flex-column gap-4">
             {businessData.businessCoupon?.length > 0 && (
@@ -197,12 +213,18 @@ export default function SingleSidebarThree({ businessData }: Props) {
                     <div className="avatarBox position-relative z-1">
                         <div className="d-flex align-items-center justify-content-start gap-3">
                             <div className="square--80 circle bg-transparents mx-auto p-1 z-2">
+                                {/* FIXED: Always provide a src to Image component */}
                                 <Image
-                                    src={businessData?.logoImageUrl || "/img/icon.png"}
+                                    src={businessData?.logoImageUrl || "/default-avatar.png"} // Fallback to default image
                                     alt="Avatar"
                                     width={80}
                                     height={80}
                                     className="img-fluid circle"
+                                    onError={(e) => {
+                                        // Handle broken image URLs
+                                        const target = e.target as HTMLImageElement;
+                                        target.style.display = 'none';
+                                    }}
                                 />
                             </div>
                             <div className="listingInfo">
@@ -291,10 +313,8 @@ export default function SingleSidebarThree({ businessData }: Props) {
                                     className="img-fluid border rounded"
                                 />
                             </div>
-
                         </div>
                     </div>
-
                 </div>
 
                 <div className="card-footer bg-white border-top">
@@ -316,7 +336,11 @@ export default function SingleSidebarThree({ businessData }: Props) {
             <div className="card">
                 <div className="card-header py-3">
                     <div className="headerFirst"><h6>Opening Hours</h6></div>
-                    <div className="headerLast"><span className="badge badge-xs badge-success rounded-pill">Now Open</span></div>
+                    <div className="headerLast">
+                        <span className={`badge badge-xs rounded-pill ${isBusinessOpen() ? 'badge-success' : 'badge-danger'}`}>
+                            {isBusinessOpen() ? 'Now Open' : 'Closed'}
+                        </span>
+                    </div>
                 </div>
                 <div className="card-body p-0">
                     <div className="openingsInfo">
@@ -324,7 +348,9 @@ export default function SingleSidebarThree({ businessData }: Props) {
                             <div className="py-3 px-3 border-top" key={index}>
                                 <div className="infoFlexio d-flex align-items-center justify-content-between">
                                     <p className="text-dark text-md fw-medium lh-base mb-0">{hour.day}</p>
-                                    <p className="text-dark text-sm fw-medium lh-base mb-0">{hour.openingTime} - {hour.closingTime}</p>
+                                    <p className="text-dark text-sm fw-medium lh-base mb-0">
+                                        {hour.openingTime} - {hour.closingTime}
+                                    </p>
                                 </div>
                             </div>
                         ))}

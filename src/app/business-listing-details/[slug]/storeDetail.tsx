@@ -249,7 +249,7 @@ function BusinessListingDetail({ storeId }: { storeId: string }) {
                             <div className="flexItem me-2">
                               <span className="text-md fw-medium d-flex align-items-center">
                                 <FaLocationDot className="me-2" />
-                                  {business.businessAddress.city}, {business.businessAddress.address}
+                                {business.businessAddress.city}, {business.businessAddress.address}
                               </span>
                             </div>
                             <div className="flexItem me-2">
@@ -395,9 +395,9 @@ function BusinessListingDetail({ storeId }: { storeId: string }) {
               <div className="col-xl-8 col-lg-8 col-md-12 col-sm-12">
                 <Descriptions business={business} />
                 <Galleries images={business.galleryImage} />
-                {business.menuItems && business.menuItems.length > 0 && (
+                {/* {business.menuItems && business.menuItems.length > 0 && (
                   <Products menuItems={business.menuItems} />
-                )}
+                )} */}
                 <Features business={business} />
                 <Reviews businessId={business.id} />
                 <List businessTypeId={business.businessTypeId} />
