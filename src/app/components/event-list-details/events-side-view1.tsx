@@ -196,22 +196,6 @@ export default function SingleSidebarEvent({ eventData }: Props) {
 
     return (
         <div className="sidebarGroups d-flex flex-column gap-4">
-            <button
-                onClick={testCoordinates}
-                style={{
-                    position: 'fixed',
-                    bottom: '10px',
-                    right: '10px',
-                    zIndex: 1000,
-                    background: 'red',
-                    color: 'white',
-                    padding: '5px',
-                    fontSize: '10px'
-                }}
-            >
-                Debug Coords
-            </button>
-
             <div className="card">
                 <div className="bg-cover card-header ht-150" style={{ backgroundImage: `url('/img/event-profile-background.jpg')` }}></div>
                 <div className="card-body mt-n3 p-0">
@@ -273,11 +257,6 @@ export default function SingleSidebarEvent({ eventData }: Props) {
                                             <p className="text-dark lh-base fw-medium fs-6 mb-0">
                                                 {eventData?.location || 'The Barrel Lounge, Bhopal, Madhya Pradesh'}
                                             </p>
-                                            {/* {eventData?.latitude && eventData?.longitude && (
-                                                <small className="text-muted">
-                                                    Coordinates: {eventData.latitude.toFixed(4)}, {eventData.longitude.toFixed(4)}
-                                                </small>
-                                            )} */}
                                         </div>
 
                                         <div className="d-flex justify-content-end gap-2">
