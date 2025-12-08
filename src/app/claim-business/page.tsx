@@ -17,14 +17,28 @@ const Select = dynamic(() => import('react-select'), { ssr: false })
 
 
 
+// type ClaimFormData = {
+//     businessName: string
+//     email: string
+//     phone: string
+//     category: string
+//     message: string
+//     firstName: string;
+//     lastName: string;
+//     contactNumber: string;
+//     businessId: string;
+//     comment: string;
+//     address: string;
+//     city: string;
+//     state: string;
+//     postalCode: string;
+//     zipCode: string;
+//     claimBusinessStatusId: '68cd2291354aae3709bdf490';  // 👈 added
+// };
 type ClaimFormData = {
-    businessName: string
-    email: string
-    phone: string
-    category: string
-    message: string
     firstName: string;
     lastName: string;
+    email: string;
     contactNumber: string;
     businessId: string;
     comment: string;
@@ -33,8 +47,9 @@ type ClaimFormData = {
     state: string;
     postalCode: string;
     zipCode: string;
-    claimBusinessStatusId: '68cd2291354aae3709bdf490';  // 👈 added
+    claimBusinessStatusId: string;
 };
+
 
 type SelectOption = {
     value: string
@@ -81,21 +96,26 @@ export default function ClaimBusiness() {
         try {
             const response = await GetBusinessMetaList();
 
-            // ✅ Map API response to react-select format
-            const options = response.data.map((item: any) => ({
-                value: item.id,     // API's id
-                label: item.name,   // API's name
-            }));
+            if (!response || !response.data || !Array.isArray(response.data)) {
+                // console.error(" Invalid business list response:", response);
+                setBusinessList([]); // prevent further errors
+                return;
+            }
 
-            console.log("Business Options:", options); // 👈 check shape here
+            const options = response.data.map((item: any) => ({
+                value: item.id,
+                label: item.name,
+            }));
 
             setBusinessList(options);
         } catch (error) {
-            console.error("Error fetching business list", error);
+            // console.error("Error fetching business list", error);
         }
     };
 
+
     const handleBusinessChange = async (selected: any) => {
+        debugger
         if (selected) {
             // set the selected businessId in form
             setValue("businessId", selected.value, { shouldValidate: true });
@@ -113,7 +133,8 @@ export default function ClaimBusiness() {
                 setValue("state", businessData?.businessAddress?.stateId || "");
                 setValue("postalCode", businessData?.businessAddress?.zipcode || "");
                 setValue("zipCode", businessData?.businessAddress?.zipcode || "");
-                // setValue("message", businessData?.businessAddress?.description || ""); // depends on API response
+                setValue("claimBusinessStatusId", "68cd2291354aae3709bdf490");
+
             } catch (error) {
                 console.error("Error fetching business details", error);
             }
@@ -163,7 +184,7 @@ export default function ClaimBusiness() {
 
     // watch selected businessName so <Select /> shows correct value
     const selectedBusiness = businessList.find(
-        (b) => b.value === watch('businessName')
+        (b) => b.value === watch('businessId')
     )
 
     return (
@@ -199,7 +220,7 @@ export default function ClaimBusiness() {
                                                                     Business Name <span className="text-danger">*</span>
                                                                 </label>
                                                                 <Controller
-                                                                    name="businessName"
+                                                                    name="businessId"
                                                                     control={control}
                                                                     rules={{ required: "Business name is required" }}
                                                                     render={({ field }) => (
@@ -208,7 +229,7 @@ export default function ClaimBusiness() {
                                                                             options={businessList}
                                                                             placeholder="Select Business"
                                                                             value={businessList.find((b) => b.value === field.value) || null}
-                                                                            className={`form-control ${errors.businessName ? "is-invalid" : ""}`}
+                                                                            className={`form-control ${errors.businessId ? "is-invalid" : ""}`}
                                                                             onChange={(selected: any) => {
                                                                                 field.onChange(selected?.value || "");
                                                                                 handleBusinessChange(selected);
@@ -216,8 +237,8 @@ export default function ClaimBusiness() {
                                                                         />
                                                                     )}
                                                                 />
-                                                                {errors.businessName && (
-                                                                    <span className="text-danger">{errors.businessName.message}</span>
+                                                                {errors.businessId && (
+                                                                    <span className="text-danger">{errors.businessId.message}</span>
                                                                 )}
                                                             </div>
                                                         </div>
@@ -263,10 +284,10 @@ export default function ClaimBusiness() {
                                                                 </label>
                                                                 <input
                                                                     type="tel"
-                                                                    className={`form-control rounded ${errors.phone ? "is-invalid" : ""}`}
+                                                                    className={`form-control rounded ${errors.contactNumber ? "is-invalid" : ""}`}
                                                                     placeholder="Enter phone number"
                                                                     maxLength={10}
-                                                                    {...register("phone", {
+                                                                    {...register("contactNumber", {
                                                                         required: "Phone number is required",
                                                                         pattern: {
                                                                             value: /^[0-9]{10}$/,
@@ -283,7 +304,7 @@ export default function ClaimBusiness() {
                                                                         if (!/^[0-9]$/.test(e.key)) e.preventDefault();
                                                                     }}
                                                                 />
-                                                                {renderError(errors.phone)}
+                                                                {renderError(errors.contactNumber)}
                                                             </div>
                                                         </div>
 
@@ -382,14 +403,14 @@ export default function ClaimBusiness() {
                                                                     Message / About <span className="text-danger">*</span>
                                                                 </label>
                                                                 <textarea
-                                                                    className={`form-control rounded ht-150 ${errors.message ? "is-invalid" : ""}`}
+                                                                    className={`form-control rounded ht-150 ${errors.comment ? "is-invalid" : ""}`}
                                                                     placeholder="Tell us about your business..."
-                                                                    {...register("message", {
+                                                                    {...register("comment", {
                                                                         required: "Message is required",
                                                                         minLength: { value: 50, message: "Minimum 50 characters required" },
                                                                     })}
                                                                 ></textarea>
-                                                                {renderError(errors.message)}
+                                                                {renderError(errors.comment)}
                                                             </div>
                                                         </div>
                                                     </div>
