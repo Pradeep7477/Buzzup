@@ -76,6 +76,13 @@ export default function AdminSidebar() {
                                         Coupons
                                     </Link>
                                 </li>
+
+                                <li >
+                                    <Link href="/claim-business-list" className={`${current === '/claim-business-list' ? 'active' : ''}`}>
+                                        <BsListUl className="me-2" />
+                                        Claim Business
+                                    </Link>
+                                </li>
                                 <li >
                                     <Link href="/query" className={`${current === '/query' ? 'active' : ''}`}>
                                         <BsQuestionCircle className="me-2" />
@@ -88,12 +95,7 @@ export default function AdminSidebar() {
                                         Subscribers
                                     </Link>
                                 </li>
-                                {/* <li >
-                                    <Link href="/claim-business-list" className={`${current === '/claim-business-list' ? 'active' : ''}`}>
-                                        <BsListUl className="me-2" />
-                                        Claim Business
-                                    </Link>
-                                </li> */}
+
                             </>
                         )}
 
