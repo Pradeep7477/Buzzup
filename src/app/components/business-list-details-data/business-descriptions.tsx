@@ -26,6 +26,27 @@ const BusinessDescriptions: React.FC<DescriptionsProps> = ({ business }) => {
         <div className="card-body p-4 pt-2">
           <p>{business?.about}</p>
         </div>
+        {!business.isClaimed && (
+          <div className="d-flex justify-content-end m-2">
+            <Link
+              href={{
+                pathname: '/claim-business',
+                query: {
+                  businessName: business.name,
+                  businessId: business.id
+                }
+              }}
+              className="btn px-4 btn-primary fw-medium d-flex align-items-center"
+              style={{
+                borderRadius: '50px',
+                textDecoration: 'none',
+                transition: 'all 0.3s ease'
+              }}
+            >
+              Claim Ownership
+            </Link>
+          </div>
+        )}
       </div>
     </div>
   );

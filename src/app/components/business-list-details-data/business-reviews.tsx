@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
-import { FaStar, FaTimes, FaPlay, FaVideo } from 'react-icons/fa'
+import { FaStar, FaTimes, FaPlay, FaVideo, FaStarHalfAlt } from 'react-icons/fa'
 import { CreateReview, getReview } from '@/app/services/admin-services'
 import SweetAlertService from '@/app/services/SweetAlertService'
 import { generateSessionId } from '@/utils/activityLogger'
@@ -32,6 +32,114 @@ export default function Reviews({ businessId }: { businessId: string }) {
         { value: '5', label: '5 Star - Excellent' },
     ]
 
+    // Function to get star color based on rating
+    const getStarColor = (ratingValue: number) => {
+        if (ratingValue >= 4.5) return '#22c55e'; // Green
+        if (ratingValue >= 4.0) return '#84cc16'; // Lime green
+        if (ratingValue >= 3.5) return '#eab308'; // Yellow
+        if (ratingValue >= 3.0) return '#f97316'; // Orange
+        if (ratingValue >= 2.0) return '#ef4444'; // Red
+        return '#dc2626'; // Dark red
+    }
+
+    // Function to get rating badge color
+    const getRatingBadgeColor = (ratingValue: number) => {
+        if (ratingValue >= 4.5) return { bg: '#dcfce7', text: '#166534', border: '#86efac' };
+        if (ratingValue >= 4.0) return { bg: '#f0fdf4', text: '#15803d', border: '#bbf7d0' };
+        if (ratingValue >= 3.5) return { bg: '#fefce8', text: '#854d0e', border: '#fde047' };
+        if (ratingValue >= 3.0) return { bg: '#fff7ed', text: '#9a3412', border: '#fdba74' };
+        if (ratingValue >= 2.0) return { bg: '#fef2f2', text: '#991b1b', border: '#fca5a5' };
+        return { bg: '#fee2e2', text: '#7f1d1d', border: '#f87171' };
+    }
+
+    // Function to render colored star rating
+    const renderColoredStars = (ratingValue: number, size: number = 20) => {
+        const fullStars = Math.floor(ratingValue);
+        const hasHalfStar = ratingValue % 1 >= 0.5;
+        const starColor = getStarColor(ratingValue);
+        
+        return (
+            <div className="flex items-center gap-1">
+                {[...Array(5)].map((_, index) => {
+                    const starNumber = index + 1;
+                    
+                    if (starNumber <= fullStars) {
+                        // Full star
+                        return (
+                            <FaStar 
+                                key={index}
+                                size={size}
+                                style={{ color: starColor, fill: starColor }}
+                            />
+                        );
+                    } else if (starNumber === fullStars + 1 && hasHalfStar) {
+                        // Half star
+                        return (
+                            <div key={index} className="relative" style={{ width: size, height: size }}>
+                                <FaStar 
+                                    size={size}
+                                    style={{ color: '#d1d5db', fill: '#d1d5db' }}
+                                />
+                                <div 
+                                    className="absolute top-0 left-0 overflow-hidden"
+                                    style={{ width: '50%', height: size }}
+                                >
+                                    <FaStar 
+                                        size={size}
+                                        style={{ color: starColor, fill: starColor, position: 'absolute', left: 0 }}
+                                    />
+                                </div>
+                            </div>
+                        );
+                    } else {
+                        // Empty star
+                        return (
+                            <FaStar 
+                                key={index}
+                                size={size}
+                                style={{ color: '#d1d5db', fill: '#d1d5db' }}
+                            />
+                        );
+                    }
+                })}
+            </div>
+        );
+    }
+
+    // Function to render average stars with custom styling
+    const renderAverageStars = (ratingValue: number) => {
+        const starColor = getStarColor(ratingValue);
+        
+        return (
+            <div className="flex items-center gap-1">
+                {[...Array(5)].map((_, index) => {
+                    const starPosition = index + 1;
+                    const filledPercentage = Math.max(0, Math.min(100, (ratingValue - index) * 100));
+                    
+                    return (
+                        <div key={index} className="relative" style={{ width: 28, height: 28 }}>
+                            {/* Background star (gray) */}
+                            <FaStar 
+                                size={28}
+                                style={{ color: '#d1d5db', fill: '#d1d5db', position: 'absolute' }}
+                            />
+                            {/* Foreground star (colored) with clip-path */}
+                            <div 
+                                className="absolute top-0 left-0 overflow-hidden"
+                                style={{ width: `${filledPercentage}%`, height: 28 }}
+                            >
+                                <FaStar 
+                                    size={28}
+                                    style={{ color: starColor, fill: starColor, position: 'absolute', left: 0 }}
+                                />
+                            </div>
+                        </div>
+                    );
+                })}
+            </div>
+        );
+    }
+
     useEffect(() => {
         const storedDetails = localStorage.getItem('UserDetails')
         if (storedDetails) setUserDetails(JSON.parse(storedDetails))
@@ -49,6 +157,11 @@ export default function Reviews({ businessId }: { businessId: string }) {
             console.error('Error fetching reviews:', err)
         }
     }
+
+    // Calculate average rating
+    const averageRating = reviews.length > 0
+        ? reviews.reduce((sum, review) => sum + (review.rating || 0), 0) / reviews.length
+        : 0
 
     // Helpers
     const fileToBase64 = (file: File) =>
@@ -141,7 +254,7 @@ export default function Reviews({ businessId }: { businessId: string }) {
                 userId: userDetails.id,
                 businessId,
                 description: description.trim(),
-                rating: parseInt(rating.value, 10), // changed field to `rating` for clarity
+                rating: parseInt(rating.value, 10),
                 mediaFilesBase64,
             }
 
@@ -258,11 +371,6 @@ export default function Reviews({ businessId }: { businessId: string }) {
         )
     }
 
-    const averageRating =
-        reviews.length > 0
-            ? (reviews.reduce((a, b) => a + (b.rating ?? b.ratting ?? 0), 0) / reviews.length).toFixed(1)
-            : "0.0";
-
     return (
         <div className="listingSingleblock mb-4" id="reviews">
             <div className="SingleblockHeader">
@@ -282,135 +390,182 @@ export default function Reviews({ businessId }: { businessId: string }) {
             <div id="review" className="panel-collapse collapse show">
                 <div className="card-body p-4 pt-2">
                     <div className="allreviewsWrapper">
-                        {/* Rating Summary (Top Section) */}
-                        {/* <div className="rating-summary w-full flex flex-col items-center justify-center py-6 mb-6 border rounded-xl bg-gray-50">
-                            <h2 className="text-4xl font-bold text-green-600 flex items-center gap-2">
-                                {averageRating}
-                                <FaStar className="text-green-600 text-3xl" />
-                            </h2>
-                            <p className="text-gray-600 mt-1 text-sm">
-                                Based on {reviews.length} ratings
-                            </p>
-
-                            <div className="flex items-center mt-2 gap-1 text-gray-500 text-xs cursor-pointer">
-                                <span>How are ratings calculated?</span>
-                                <span
-                                    title="Ratings are calculated using weighted averages & machine learning to prevent spam."
-                                    className="text-gray-400"
-                                >
-                                    ❓
-                                </span>
+                        {/* Average Rating Section */}
+                        <div className="average-rating-section mb-6 p-5 bg-gradient-to-r from-blue-50 to-gray-50 rounded-xl border border-gray-200">
+                            <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+                                <div className="text-center md:text-left">
+                                    <div className="flex items-center gap-2 mb-2">
+                                        <h2 className="text-4xl font-bold" style={{ color: getStarColor(averageRating) }}>
+                                            {averageRating.toFixed(1)}★
+                                        </h2>
+                                        <span className="text-gray-600 text-lg">/ 5.0</span>
+                                    </div>
+                                    {/* <div className="flex items-center gap-1 mb-3">
+                                        {renderAverageStars(averageRating)}
+                                    </div> */}
+                                    <p className="text-gray-600">
+                                        Based on <span className="font-semibold">{reviews.length}</span> {reviews.length === 1 ? 'review' : 'reviews'}
+                                    </p>
+                                </div>
+                                
+                                {/* <div className="rating-distribution w-full md:w-auto min-w-[250px]">
+                                    <h6 className="font-semibold text-gray-700 mb-3 text-center md:text-left">Rating Distribution</h6>
+                                    <div className="space-y-2">
+                                        {[5, 4, 3, 2, 1].map((star) => {
+                                            const count = reviews.filter(r => Math.round(r.rating || 0) === star).length;
+                                            const percentage = reviews.length > 0 ? (count / reviews.length) * 100 : 0;
+                                            
+                                            // Get color for this star rating
+                                            let barColor = '#22c55e'; // Default green for 5 stars
+                                            switch (star) {
+                                                case 5: barColor = '#22c55e'; break; // Green
+                                                case 4: barColor = '#84cc16'; break; // Lime
+                                                case 3: barColor = '#eab308'; break; // Yellow
+                                                case 2: barColor = '#f97316'; break; // Orange
+                                                case 1: barColor = '#ef4444'; break; // Red
+                                            }
+                                            
+                                            return (
+                                                <div key={star} className="flex items-center gap-2">
+                                                    <span className="text-sm text-gray-600 w-8">{star}★</span>
+                                                    <div className="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
+                                                        <div 
+                                                            className="h-full rounded-full transition-all duration-500"
+                                                            style={{ 
+                                                                width: `${percentage}%`,
+                                                                backgroundColor: barColor 
+                                                            }}
+                                                        />
+                                                    </div>
+                                                    <span className="text-sm text-gray-600 w-10 text-right">
+                                                        {count} ({percentage.toFixed(0)}%)
+                                                    </span>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                </div> */}
                             </div>
-                        </div> */}
+                        </div>
+
                         {/* Reviews List */}
                         <div className="allreviewsLists mb-8">
                             {reviews.length > 0 ? (
-                                reviews.map((review, index) => (
-                                    <div key={index} className="singlereviews border-b border-gray-200 pb-8 mb-8 last:border-b-0 last:mb-0 last:pb-4">
-                                        <div className="reviewerMessage">
-                                            <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-4">
-                                                <div className="reviewerInfo flex-1">
-                                                    <div className="d-flex align-items-start justify-content-between gap-3 mb-3">
-                                                        <div className="reviewerInfo">
-                                                            <h6 className="mb-0">{review.userName}</h6>
-                                                            <p className="text-md mb-0">Posted on {new Date(review.createdDate).toLocaleDateString("en-US", {
-                                                                year: "numeric",
-                                                                month: "short",
-                                                                day: "numeric",
-                                                            })}</p>
-                                                        </div>
-                                                        <div className="reviewsFlexlast">
-                                                            <div className="d-flex align-items-center justify-content-start gap-1">
-                                                                {[...Array(5)].map((_, i) => (
-                                                                    <FaStar key={i} className={`text-sm text-warning active ${i < (review.rating ?? review.ratting ?? 0) ? 'text-yellow-400' : 'text-gray-300'}`} />
-                                                                ))}
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            <div className="messageDescription mb-4">
-                                                <p className="text-gray-800 leading-relaxed text-base">{review.description}</p>
-                                            </div>
-
-
-                                            {review.mediaFilesBase64 && review.mediaFilesBase64.length > 0 && (
-                                                <div className="reviewMedia d-flex flex-wrap gap-3 mb-3">
-
-                                                    {review.mediaFilesBase64.map((file: string, index: number) => {
-                                                        const lower = file.toLowerCase();
-                                                        const isVideo =
-                                                            lower.endsWith(".mp4") ||
-                                                            lower.startsWith("data:video");
-
-                                                        return (
-                                                            <div key={index} className="media-preview">
-                                                                {isVideo ? (
-                                                                    <video
-                                                                        src={file}
-                                                                        controls
-                                                                        className="rounded"
-                                                                        style={{
-                                                                            width: "380px",
-                                                                            height: "250px",
-                                                                            objectFit: "cover"
-                                                                        }}
-                                                                    />
-                                                                ) : (
-                                                                    <Image
-                                                                        src={file}
-                                                                        alt={`review-media-${index}`}
-                                                                        width={380}
-                                                                        height={250}
-                                                                        className="rounded"
-                                                                        style={{ objectFit: "cover" }}
-                                                                    />
-                                                                )}
-                                                            </div>
-                                                        );
-                                                    })}
-
-                                                </div>
-                                            )}
-
-
-
-
-                                            {review.getReviewReplyDto && (
-                                                <div className="replyReviews mt-6 p-5 bg-blue-50 rounded-xl border border-blue-200">
-                                                    <div className="flex items-start gap-4">
-                                                        <div className="flex-shrink-0">
-                                                            <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
-                                                                <span className="text-blue-600 font-bold text-sm">BO</span>
-                                                            </div>
-                                                        </div>
-                                                        <div className="flex-1">
-                                                            <div className="flex flex-wrap items-center gap-2 mb-2">
-                                                                <h6 className="font-semibold text-gray-900 text-base mb-0">
-                                                                    {review.getReviewReplyDto.responderName}
-                                                                </h6>
-                                                                <span className="px-3 py-1 bg-blue-100 text-blue-800 text-sm rounded-full font-medium">
-                                                                    Business Owner
-                                                                </span>
-                                                            </div>
-                                                            <p className="text-sm text-gray-600 mb-3">
-                                                                Replied {new Date(review.getReviewReplyDto.createdDate).toLocaleDateString("en-US", {
+                                reviews.map((review, index) => {
+                                    const reviewRating = review.rating || 0;
+                                    const badgeColors = getRatingBadgeColor(reviewRating);
+                                    
+                                    return (
+                                        <div key={index} className="singlereviews border-b border-gray-200 pb-8 mb-8 last:border-b-0 last:mb-0 last:pb-4 mt-4">
+                                            <div className="reviewerMessage">
+                                                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-4">
+                                                    <div className="reviewerInfo flex-1">
+                                                        <div className="d-flex align-items-start justify-content-between gap-3 mb-3">
+                                                            <div className="reviewerInfo">
+                                                                <h6 className="mb-0">{review.userName}</h6>
+                                                                <p className="text-md mb-0">Posted on {new Date(review.createdDate).toLocaleDateString("en-US", {
                                                                     year: "numeric",
                                                                     month: "short",
                                                                     day: "numeric",
-                                                                })}
-                                                            </p>
-                                                            <div className="messageDescription">
-                                                                <p className="text-gray-800 text-base">{review.getReviewReplyDto.replyText}</p>
+                                                                })}</p>
+                                                            </div>
+                                                            <div className="reviewsFlexlast">
+                                                                <div className="d-flex align-items-center justify-content-start gap-2">
+                                                                    <div className="d-flex align-items-center gap-1">
+                                                                        {renderColoredStars(reviewRating, 18)}
+                                                                    </div>
+                                                                    <span 
+                                                                        className="ms-2 text-sm font-semibold px-2 py-1 rounded-full"
+                                                                        style={{
+                                                                            backgroundColor: badgeColors.bg,
+                                                                            color: badgeColors.text,
+                                                                            border: `1px solid ${badgeColors.border}`
+                                                                        }}
+                                                                    >
+                                                                        {reviewRating.toFixed(1)}
+                                                                    </span>
+                                                                </div>
                                                             </div>
                                                         </div>
                                                     </div>
                                                 </div>
-                                            )}
+
+                                                <div className="messageDescription mb-4">
+                                                    <p className="text-gray-800 leading-relaxed text-base">{review.description}</p>
+                                                </div>
+
+                                                {review.mediaFilesBase64 && review.mediaFilesBase64.length > 0 && (
+                                                    <div className="reviewMedia d-flex flex-wrap gap-3 mb-3">
+                                                        {review.mediaFilesBase64.map((file: string, index: number) => {
+                                                            const lower = file.toLowerCase();
+                                                            const isVideo =
+                                                                lower.endsWith(".mp4") ||
+                                                                lower.startsWith("data:video");
+
+                                                            return (
+                                                                <div key={index} className="media-preview">
+                                                                    {isVideo ? (
+                                                                        <video
+                                                                            src={file}
+                                                                            controls
+                                                                            className="rounded"
+                                                                            style={{
+                                                                                width: "380px",
+                                                                                height: "250px",
+                                                                                objectFit: "cover"
+                                                                            }}
+                                                                        />
+                                                                    ) : (
+                                                                        <Image
+                                                                            src={file}
+                                                                            alt={`review-media-${index}`}
+                                                                            width={380}
+                                                                            height={250}
+                                                                            className="rounded"
+                                                                            style={{ objectFit: "cover" }}
+                                                                        />
+                                                                    )}
+                                                                </div>
+                                                            );
+                                                        })}
+                                                    </div>
+                                                )}
+
+                                                {review.getReviewReplyDto && (
+                                                    <div className="replyReviews mt-6 p-5 bg-blue-50 rounded-xl border border-blue-200">
+                                                        <div className="flex items-start gap-4">
+                                                            <div className="flex-shrink-0">
+                                                                <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                                                                    <span className="text-blue-600 font-bold text-sm">BO</span>
+                                                                </div>
+                                                            </div>
+                                                            <div className="flex-1">
+                                                                <div className="flex flex-wrap items-center gap-2 mb-2">
+                                                                    <h6 className="font-semibold text-gray-900 text-base mb-0">
+                                                                        {review.getReviewReplyDto.responderName}
+                                                                    </h6>
+                                                                    <span className="px-3 py-1 bg-blue-100 text-blue-800 text-sm rounded-full font-medium">
+                                                                        Business Owner
+                                                                    </span>
+                                                                </div>
+                                                                <p className="text-sm text-gray-600 mb-3">
+                                                                    Replied {new Date(review.getReviewReplyDto.createdDate).toLocaleDateString("en-US", {
+                                                                        year: "numeric",
+                                                                        month: "short",
+                                                                        day: "numeric",
+                                                                    })}
+                                                                </p>
+                                                                <div className="messageDescription">
+                                                                    <p className="text-gray-800 text-base">{review.getReviewReplyDto.replyText}</p>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                )}
+                                            </div>
                                         </div>
-                                    </div>
-                                ))
+                                    );
+                                })
                             ) : (
                                 <div className="text-center py-12">
                                     <p className="text-gray-500 text-lg">No reviews yet. Be the first to share your experience!</p>

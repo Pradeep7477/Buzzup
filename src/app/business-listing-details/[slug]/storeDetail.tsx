@@ -31,7 +31,7 @@ import BackToTop from '../../components/back-to-top';
 
 import { FiArrowRight, FiCopy } from 'react-icons/fi';
 import { FaShareAlt, FaPhoneAlt } from 'react-icons/fa';
-import { BsBriefcase, BsSendCheck, BsStarFill, BsStarHalf, BsX, BsCheckLg, BsTelephone } from 'react-icons/bs';
+import { BsBriefcase, BsSendCheck, BsStarFill, BsStarHalf, BsX, BsCheckLg, BsTelephone, BsPatchPlus } from 'react-icons/bs';
 import NavbarLight from '@/app/components/navbar/navbar-light';
 import { FaLocationDot } from 'react-icons/fa6';
 
@@ -122,6 +122,10 @@ function BusinessListingDetail({ storeId }: { storeId: string }) {
   };
 
   const handleCallClick = () => {
+    setShowCallModal(true);
+  };
+
+  const claimBusiness = () => {
     setShowCallModal(true);
   };
 
@@ -258,7 +262,6 @@ function BusinessListingDetail({ storeId }: { storeId: string }) {
                                 {business.email}
                               </span>
                             </div>
-
                           </div>
                         </div>
                       </div>
@@ -282,6 +285,26 @@ function BusinessListingDetail({ storeId }: { storeId: string }) {
                         <FaPhoneAlt className="me-2" />
                         Call
                       </button>
+
+                      {/* {!business.isClaimed && (
+                        <Link
+                          href={{
+                            pathname: '/claim-business',
+                            query: {
+                              businessName: business.name,
+                              businessId: business.id
+                            }
+                          }}
+                          className="btn px-4 btn-primary fw-medium d-flex align-items-center"
+                          style={{
+                            borderRadius: '50px',
+                            textDecoration: 'none',
+                            transition: 'all 0.3s ease'
+                          }}
+                        >
+                          Claim this Store
+                        </Link>
+                      )} */}
                     </div>
                   </div>
                 </div>

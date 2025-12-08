@@ -131,7 +131,7 @@ export default function TrendingStoreList({ stores }: { stores: Business[] }) {
         return stars;
     };
 
-    // ✅ Load favourites & compare on mount
+    // Load favourites & compare on mount
     useEffect(() => {
         const storedDetails = localStorage.getItem('UserDetails');
         if (storedDetails) {
@@ -374,9 +374,9 @@ export default function TrendingStoreList({ stores }: { stores: Business[] }) {
                                                             <BsPatchCheckFill className="text-success" />
                                                         </span>
                                                     </h4>
-                                                    <p className="mb-2 text-muted text-sm leading-snug line-clamp-2 h-[2.5rem] overflow-hidden">
+                                                    {/* <p className="mb-2 text-muted text-sm leading-snug line-clamp-2 h-[2.5rem] overflow-hidden">
                                                         {store.address.address?.substring(0, 50)}..., {store.address.city}
-                                                    </p>
+                                                    </p> */}
                                                     <div className="listing-info-details d-flex justify-content-between text-muted small">
                                                         <div className="list-calls d-flex align-items-center">
                                                             <BsTelephone className="me-2" />
