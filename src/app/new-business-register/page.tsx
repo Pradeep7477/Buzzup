@@ -60,12 +60,12 @@ export default function PartnerWithUs() {
               Register Your Event
             </Link>
 
-            <Link
+            {/* <Link
               href="/claim-business"
               className="btn btn-m btn-primary rounded-pill shadow"
             >
               Claim Your Business
-            </Link>
+            </Link> */}
           </div>
 
         </div>
