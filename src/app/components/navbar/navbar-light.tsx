@@ -129,7 +129,7 @@ export default function NavbarLight() {
 
     return (
         <>
-            <div className={`header header-transparent dark navdark ${scroll ? 'header-fixed' : ''}`} data-sticky-element="">
+            <div className={`header header-transparent dark navdark ${scroll ? 'header-fixed' : ''}`} data-sticky-element="" >
                 <div className="container-fluid">
                     <nav id="navigation" className={windowWidth > 991 ? "navigation navigation-landscape" : "navigation navigation-portrait"}>
                         <div className="nav-header">
@@ -239,10 +239,10 @@ export default function NavbarLight() {
                             <span className='nav-menus-wrapper-close-button' onClick={() => setIsToggle(!toggle)}>✕</span>
                             <ul className="nav-menu nav-center">
                                 <li className={`${current === '/' ? 'active' : ''}`}><Link href="/">Home</Link></li>
-                                <li className={`${current === '/contact-us' ? 'active' : ''}`}><Link href="/contact-us" className='d-flex'>Contact Us</Link></li>
                                 <li className={`${current === '/about-us' ? 'active' : ''}`}><Link href="/about-us" className='d-flex'>About Us</Link></li>
                                 <li className={`${current === '/blog' ? 'active' : ''}`}><Link href="/blog" className='d-flex'>Blogs</Link></li>
                                 <li className={`${current === '/new-business-register' ? 'active' : ''}`}><Link href="/new-business-register" className='d-flex'>Add Business</Link></li>
+                                <li className={`${current === '/contact-us' ? 'active' : ''}`}><Link href="/contact-us" className='d-flex'>Contact Us</Link></li>
 
                                 <li className="d-block d-lg-none">
                                     <button

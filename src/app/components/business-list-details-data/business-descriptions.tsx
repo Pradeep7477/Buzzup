@@ -27,7 +27,7 @@ const BusinessDescriptions: React.FC<DescriptionsProps> = ({ business }) => {
           <p>{business?.about}</p>
         </div>
         {!business.isClaimed && (
-          <div className="d-flex justify-content-end m-2">
+          <div className="d-flex  m-2">
             <Link
               href={{
                 pathname: '/claim-business',
@@ -40,7 +40,8 @@ const BusinessDescriptions: React.FC<DescriptionsProps> = ({ business }) => {
               style={{
                 borderRadius: '50px',
                 textDecoration: 'none',
-                transition: 'all 0.3s ease'
+                transition: 'all 0.3s ease',
+                height: '40px',
               }}
             >
               Claim Ownership
