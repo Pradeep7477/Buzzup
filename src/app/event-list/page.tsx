@@ -360,14 +360,14 @@ export default function EventListings() {
                                                                                                         </li>
                                                                                                     )}
 
-                                                                                                <li>
+                                                                                                {/* <li>
                                                                                                     <Link
                                                                                                         className="dropdown-item"
                                                                                                         href={`/review?id=${item.id}`}
                                                                                                     >
                                                                                                         <BsCheck2Circle className="me-1" /> View Reviews
                                                                                                     </Link>
-                                                                                                </li>
+                                                                                                </li> */}
 
                                                                                                 {/* Dynamic status list based on role + current business status */}
                                                                                                 {statusList.filter((status: any) => {
