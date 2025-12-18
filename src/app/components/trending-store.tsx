@@ -141,6 +141,9 @@ export default function TrendingStoreList({ stores }: { stores: Business[] }) {
             GetfavouriteListByUserId().then((res) => {
                 const favIds = (res?.data || []).map((fav: any) => fav.businessId);
                 setFavourites(favIds);
+                localStorage.setItem("Favourites", JSON.stringify(favIds));
+                //  notify navbar (same tab)
+                window.dispatchEvent(new Event("favourites-updated"));
                 setLoading(false);
             });
         } else {
@@ -246,9 +249,9 @@ export default function TrendingStoreList({ stores }: { stores: Business[] }) {
                             </SwiperSlide>
                         ))
                     ) : stores.length === 0 ? (
-                            <div className="flex items-center justify-center h-full text-center">
-                                No trending stores found
-                            </div>
+                        <div className="flex items-center justify-center h-full text-center">
+                            No trending stores found
+                        </div>
 
                     ) : (
                         stores.map((store) => (
