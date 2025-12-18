@@ -593,6 +593,7 @@ export default function Reviews({ businessId }: { businessId: string }) {
 
                                     <div className="col-xl-12 col-lg-12 col-md-12">
                                         <div className="form-group form-border">
+                                             <label className="lableTitle">Message<span style={{ color: 'red' }}>*</span></label>
                                             <textarea
                                                 className="form-control border"
                                                 placeholder="Leave Review Message"

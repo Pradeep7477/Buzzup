@@ -247,13 +247,16 @@ function BusinessListingDetail({ storeId }: { storeId: string }) {
                       <div className="listingCaptioninfo">
                         <div className="propertyTitlename d-flex align-items-center gap-2 mb-1">
                           <h3 className="fw-semibold mb-0">{business.name}</h3>
+
                           {business.isClaimed && (
-                            <span className="verified">
-                              <BsPatchCheckFill className="text-success" />
+                            <span className="badge bg-success d-flex align-items-center gap-1">
+                              <BsPatchCheckFill size={14} />
+                              Verified
                             </span>
                           )}
                         </div>
-                       
+
+
 
                         <div className="listingsbasicInfo">
                           <div className="d-flex align-items-center justify-content-start flex-wrap gap-2">
@@ -269,10 +272,10 @@ function BusinessListingDetail({ storeId }: { storeId: string }) {
                                 {business.email}
                               </span>
                             </div>
-                            
+
                           </div>
                         </div>
-                         {/* Rating Section */}
+                        {/* Rating Section */}
                         {business?.averageRattings > 0 && (
                           <div className="d-flex align-items-center gap-2 mt-1">
                             <div className="rating-stars d-flex align-items-center">
