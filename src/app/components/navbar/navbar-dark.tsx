@@ -222,11 +222,11 @@ export default function NavbarDark() {
                                 <li className={`${current === '/' ? 'active' : ''}`}><Link href="/">Home</Link>
 
                                 </li>
-                                <li className={`${current === '/contact-us' ? 'active' : ''}`}><Link href="/contact-us" className='d-flex'>Contact Us</Link></li>
                                 <li className={`${current === '/about-us' ? 'active' : ''}`}><Link href="/about-us" className='d-flex'>About Us</Link></li>
                                 <li className={`${current === '/blog' ? 'active' : ''}`}><Link href="/blog" className='d-flex'>Blogs</Link></li>
                                 <li className={`${current === '/new-business-register' ? 'active' : ''}`}><Link href="/new-business-register" className='d-flex'>Add Business</Link></li>
                                 <li><Link href="#" className="mob-addlisting light" ><BsGeoAltFill className="me-1" />{city}</Link></li>
+                                <li className={`${current === '/contact-us' ? 'active' : ''}`}><Link href="/contact-us" className='d-flex'>Contact Us</Link></li>
                             </ul>
 
                             <ul className="nav-menu nav-menu-social align-to-right">

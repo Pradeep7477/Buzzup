@@ -8,7 +8,10 @@ import AdminNavbar from '../components/navbar/admin-navbar';
 import AdminSidebar from '../components/admin/admin-sidebar';
 import BackToTop from '../components/back-to-top';
 
-import { BsCheck2, BsCheck2Circle, BsFileText, BsGearFill, BsPatchCheck, BsPatchPlus, BsPencilSquare, BsSend, BsStarFill, BsStarHalf, BsX } from 'react-icons/bs';
+import {
+  BsCheck2, BsCheck2Circle, BsFileText, BsGearFill, BsPatchCheck, BsPatchPlus, BsPencilSquare, BsSend, BsStarFill, BsStarHalf, BsX, BsPauseCircle,
+  BsPlayCircle
+} from 'react-icons/bs';
 import { FaArrowLeft, FaArrowRight, FaHeart } from 'react-icons/fa6';
 
 import { getBusinessList } from '../services/business-services';
@@ -31,6 +34,13 @@ const getStatusIcon = (label: string) => {
       return <BsCheck2 className="me-1" />;
     case "submit for approval":
       return <BsSend className="me-1" />;
+    case "deactivate":
+      return <BsPauseCircle className="me-1 text-danger" />;
+
+    case "activate & publish":
+    case "activate and publish":
+    case "publish":
+      return <BsPlayCircle className="me-1 text-success" />;
     default:
       return null;
   }
@@ -413,6 +423,13 @@ export default function MyListings() {
                                                     if (currentStatus === "approved") {
                                                       return label.includes("publish") || label.includes("deactivate");
                                                     }
+                                                    if (currentStatus === "publish") {
+                                                      return label.includes("deactivate");
+                                                    }
+                                                    if (currentStatus === "deactivate") {
+                                                      return label.includes("publish");
+                                                    }
+
                                                   }
 
                                                   if (role === "68907343300a1e50ba68cb59") {
@@ -426,21 +443,42 @@ export default function MyListings() {
                                                     if (currentStatus === "approved") {
                                                       return label.includes("publish") || label.includes("deactivate");
                                                     }
+                                                    if (currentStatus === "publish") {
+                                                      return label.includes("deactivate");
+                                                    }
+                                                    if (currentStatus === "deactivate") {
+                                                      return label.includes("publish");
+                                                    }
+
+
+
                                                   }
 
                                                   return false;
                                                 })
-                                                .map((status: any) => (
-                                                  <li key={status.id}>
-                                                    <button
-                                                      className={`dropdown-item ${status?.label?.toLowerCase() === "rejected" ? "text-danger" : ""}`}
-                                                      onClick={() => handleStatusChange(item.id, status.id)}
-                                                    >
-                                                      {getStatusIcon(status.name)}
-                                                      {status.name}
-                                                    </button>
-                                                  </li>
-                                                ))}
+                                                .map((status: any) => {
+                                                  const currentStatus = (item.businessStatusName || "").trim().toLowerCase();
+                                                  const statusName = status.name;
+
+                                                  const displayLabel =
+                                                    currentStatus === "deactivate" && statusName.toLowerCase() === "publish"
+                                                      ? "Activate & Publish"
+                                                      : statusName;
+
+                                                  return (
+                                                    <li key={status.id}>
+                                                      <button
+                                                        className={`dropdown-item ${status?.label?.toLowerCase() === "rejected" ? "text-danger" : ""
+                                                          }`}
+                                                        onClick={() => handleStatusChange(item.id, status.id)}
+                                                      >
+                                                        {getStatusIcon(statusName)}
+                                                        {displayLabel}
+                                                      </button>
+                                                    </li>
+                                                  );
+                                                })
+                                              }
                                             </ul>
                                           </div>
                                         </div>

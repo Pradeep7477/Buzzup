@@ -25,15 +25,21 @@ export default function NavbarLight() {
     const [compareStores, setCompareStores] = useState<string[]>([]);
 
     useEffect(() => {
-        const storedDetails = localStorage.getItem("UserDetails");
-        if (storedDetails) setUserDetails(JSON.parse(storedDetails));
+        // 🔹 initial load
+        const syncFromStorage = () => {
+            const storedDetails = localStorage.getItem("UserDetails");
+            setUserDetails(storedDetails ? JSON.parse(storedDetails) : null);
 
-        const storedCompare = localStorage.getItem("CompareStores");
-        if (storedCompare) setCompareStores(JSON.parse(storedCompare));
+            const storedCompare = localStorage.getItem("CompareStores");
+            setCompareStores(storedCompare ? JSON.parse(storedCompare) : []);
 
-        const storedFav = localStorage.getItem("Favourites");
-        if (storedFav) setFavourites(JSON.parse(storedFav));
+            const storedFav = localStorage.getItem("Favourites");
+            setFavourites(storedFav ? JSON.parse(storedFav) : []);
+        };
 
+        syncFromStorage();
+
+        // 🔹 cross-tab updates
         const handleStorageChange = (e: StorageEvent) => {
             if (e.key === "CompareStores") {
                 setCompareStores(e.newValue ? JSON.parse(e.newValue) : []);
@@ -45,12 +51,25 @@ export default function NavbarLight() {
                 setUserDetails(e.newValue ? JSON.parse(e.newValue) : null);
             }
         };
+
+        // 🔹 same-tab updates (LOGIN / FAV API)
+        const handleFavUpdate = () => {
+            syncFromStorage();
+        };
+
         window.addEventListener("storage", handleStorageChange);
+        window.addEventListener("favourites-updated", handleFavUpdate);
+        window.addEventListener("user-updated", handleFavUpdate);
 
         return () => {
             window.removeEventListener("storage", handleStorageChange);
+            window.removeEventListener("favourites-updated", handleFavUpdate);
+            window.removeEventListener("user-updated", handleFavUpdate);
         };
     }, []);
+
+
+
 
     const handleLocationSelect = (location: any) => {
         console.log('Location selected:', location);
@@ -84,9 +103,15 @@ export default function NavbarLight() {
 
     const handleLogout = () => {
         localStorage.clear();
+
+        // 🔥 reset in-memory state
         setUserDetails(null);
+        setFavourites([]);
+        setCompareStores([]);
+
         router.push("/");
     };
+
 
     const locationPath = usePathname();
     const { lat, lng, city, loading, error, updateLocation } = useLocation();
@@ -129,7 +154,7 @@ export default function NavbarLight() {
 
     return (
         <>
-            <div className={`header header-transparent dark navdark ${scroll ? 'header-fixed' : ''}`} data-sticky-element="">
+            <div className={`header header-transparent dark navdark ${scroll ? 'header-fixed' : ''}`} data-sticky-element="" >
                 <div className="container-fluid">
                     <nav id="navigation" className={windowWidth > 991 ? "navigation navigation-landscape" : "navigation navigation-portrait"}>
                         <div className="nav-header">
@@ -239,10 +264,10 @@ export default function NavbarLight() {
                             <span className='nav-menus-wrapper-close-button' onClick={() => setIsToggle(!toggle)}>✕</span>
                             <ul className="nav-menu nav-center">
                                 <li className={`${current === '/' ? 'active' : ''}`}><Link href="/">Home</Link></li>
-                                <li className={`${current === '/contact-us' ? 'active' : ''}`}><Link href="/contact-us" className='d-flex'>Contact Us</Link></li>
                                 <li className={`${current === '/about-us' ? 'active' : ''}`}><Link href="/about-us" className='d-flex'>About Us</Link></li>
                                 <li className={`${current === '/blog' ? 'active' : ''}`}><Link href="/blog" className='d-flex'>Blogs</Link></li>
                                 <li className={`${current === '/new-business-register' ? 'active' : ''}`}><Link href="/new-business-register" className='d-flex'>Add Business</Link></li>
+                                <li className={`${current === '/contact-us' ? 'active' : ''}`}><Link href="/contact-us" className='d-flex'>Contact Us</Link></li>
 
                                 <li className="d-block d-lg-none">
                                     <button
@@ -302,9 +327,9 @@ export default function NavbarLight() {
 
                                                 <div className="dropdown-menu pull-right animated flipInX">
                                                     <div className="drp_menu_headr bg-primary">
-                                                <h4>Hi, {userDetails?.firstName}</h4>
-                                                <div className="drp_menu_headr-right"><button type="button" className="btn btn-whites text-dark"><Link href="/dashboard-my-profile"><BsPersonLinesFill className="me-2" />My Profile</Link></button></div>
-                                            </div>
+                                                        <h4>Hi, {userDetails?.firstName}</h4>
+                                                        <div className="drp_menu_headr-right"><button type="button" className="btn btn-whites text-dark"><Link href="/dashboard-my-profile"><BsPersonLinesFill className="me-2" />My Profile</Link></button></div>
+                                                    </div>
                                                     <ul>
                                                         <li>
                                                             <button

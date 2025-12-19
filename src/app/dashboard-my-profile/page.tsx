@@ -14,6 +14,8 @@ import SweetAlertService from '../services/SweetAlertService'
 import { message } from '../data/data'
 export default function MyProfile() {
     const [loading, setLoading] = useState(false);
+    type LoadingAction = "update" | "remove" | null;
+    const [loadingAction, setLoadingAction] = useState<LoadingAction>(null);
     // At least 8 chars, one uppercase, one lowercase, one number, one special char
     const strongPasswordRegex =
         /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
@@ -211,7 +213,7 @@ export default function MyProfile() {
     const handleSaveProfile = async () => {
 
         if (!userDetails) return;
-        setLoading(true);
+        setLoadingAction("update");
         try {
             let imageUrl = userDetails?.profileImage;
 
@@ -251,13 +253,13 @@ export default function MyProfile() {
             });
         }
         finally {
-            setLoading(false); // stop loading
+            setLoadingAction(null);// stop loading
         }
     };
 
     const handleRemoveProfile = async () => {
         if (!userDetails) return;
-        setLoading(true);
+      setLoadingAction("remove");
         try {
             const payload = {
                 firstName: formData.firstName,
@@ -288,7 +290,7 @@ export default function MyProfile() {
             });
         }
         finally {
-            setLoading(false);
+           setLoadingAction(null);// stop loading
         }
     };
 

@@ -30,10 +30,10 @@ import Footer from '../../components/footer/footer';
 import BackToTop from '../../components/back-to-top';
 
 import { FiArrowRight, FiCopy } from 'react-icons/fi';
-import { FaShareAlt, FaPhoneAlt } from 'react-icons/fa';
-import { BsBriefcase, BsSendCheck, BsStarFill, BsStarHalf, BsX, BsCheckLg, BsTelephone, BsPatchPlus } from 'react-icons/bs';
+import { FaShareAlt, FaPhoneAlt, FaCheckCircle, FaStarHalfAlt } from 'react-icons/fa';
+import { BsBriefcase, BsSendCheck, BsStarFill, BsStarHalf, BsX, BsCheckLg, BsTelephone, BsPatchPlus, BsPatchCheckFill } from 'react-icons/bs';
 import NavbarLight from '@/app/components/navbar/navbar-light';
-import { FaLocationDot } from 'react-icons/fa6';
+import { FaLocationDot, FaRegStar, FaStar } from 'react-icons/fa6';
 
 interface Props {
   params: { id: any };
@@ -247,7 +247,17 @@ function BusinessListingDetail({ storeId }: { storeId: string }) {
                       <div className="listingCaptioninfo">
                         <div className="propertyTitlename d-flex align-items-center gap-2 mb-1">
                           <h3 className="fw-semibold mb-0">{business.name}</h3>
+
+                          {business.isClaimed && (
+                            <span className="badge bg-success d-flex align-items-center gap-1">
+                              <BsPatchCheckFill size={14} />
+                              Verified
+                            </span>
+                          )}
                         </div>
+
+
+
                         <div className="listingsbasicInfo">
                           <div className="d-flex align-items-center justify-content-start flex-wrap gap-2">
                             <div className="flexItem me-2">
@@ -262,8 +272,35 @@ function BusinessListingDetail({ storeId }: { storeId: string }) {
                                 {business.email}
                               </span>
                             </div>
+
                           </div>
                         </div>
+                        {/* Rating Section */}
+                        {business?.averageRattings > 0 && (
+                          <div className="d-flex align-items-center gap-2 mt-1">
+                            <div className="rating-stars d-flex align-items-center">
+                              {[1, 2, 3, 4, 5].map((star) => (
+                                <span key={star}>
+                                  {business.averageRattings >= star ? (
+                                    <FaStar className="text-warning me-1" />
+                                  ) : business.averageRattings >= star - 0.5 ? (
+                                    <FaStarHalfAlt className="text-warning me-1" />
+                                  ) : (
+                                    <FaRegStar className="text-warning me-1" />
+                                  )}
+                                </span>
+                              ))}
+                            </div>
+
+                            <span className="fw-semibold text-dark">
+                              {business.averageRattings.toFixed(1)}
+                            </span>
+
+                            {/* <span className="text-muted text-sm">
+                              / 5
+                            </span> */}
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
