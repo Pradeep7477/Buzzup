@@ -124,7 +124,12 @@ export default function EventListings() {
 
     const handleStatusChange = async (businessId: string, statusValue: string) => {
         try {
-            const response = await UpdateEventStatus(statusValue, businessId);
+            const updateStatusPayload: any = {
+                eventId: businessId,
+                eventStatusId: statusValue
+            }
+
+            const response = await UpdateEventStatus(updateStatusPayload);
 
             if (response?.isSuccessful) {
                 SweetAlertService.success({

@@ -107,7 +107,7 @@ export function LocationProvider({ children }: LocationProviderProps) {
           setGeocoder(geoService);
 
           setGoogleMapsLoaded(true);
-          console.log('Google Maps services initialized successfully');
+          // console.log('Google Maps services initialized successfully');
         } catch (err) {
           console.error('Error initializing Google Maps services:', err);
           setGoogleMapsLoaded(false);

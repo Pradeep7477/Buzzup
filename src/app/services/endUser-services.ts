@@ -29,28 +29,28 @@ export const getTrendingHomeDataList = async (latitudeId: string, longitudeId: s
 };
 
 export const getTrendingHomeEventDataList = async (latitudeId: string, longitudeId: string) => {
-    const response = await endUserApi.get(`/Business/GetTrandingEventList?longitude=${longitudeId}&latitude=${latitudeId}`);
+    const response = await endUserApi.get(`/Event/GetTrandingEventList?longitude=${longitudeId}&latitude=${latitudeId}`);
     return response.data.data;
 };
 
 export const getTrendingCoupons = async (latitudeId: string, longitudeId: string) => {
-    const response = await endUserApi.get(`/Business/GetCouponPublishList?longitude=${longitudeId}&latitude=${latitudeId}`);
+    const response = await endUserApi.get(`/Coupon/GetCouponPublishList?longitude=${longitudeId}&latitude=${latitudeId}`);
     return response.data.data;
 };
 
 // Get Trending Home Data List
 export const getEventDetailsById = async (eventId: string) => {
-    const response = await endUserApi.get(`/Business/GetEventById?id=${eventId}`);
+    const response = await endUserApi.get(`/Event/GetEventById?id=${eventId}`);
     return response.data.data;
 };
 
 export const getSimilarEventByCategoryId = async (eventCategoryId: string) => {
-    const response = await endUserApi.get(`/Business/GetSimillarEventList?eventCategoryId=${eventCategoryId}`);
+    const response = await endUserApi.get(`/Event/GetSimillarEventList?eventCategoryId=${eventCategoryId}`);
     return response.data.data;
 };
 
 export const GetEventMetaList = async () => {
-    const response = await endUserApi.get(`/Business/GetEventMetaList`);
+    const response = await endUserApi.get(`/Event/GetEventMetaList`);
     return response.data.data;
 };
 
@@ -74,13 +74,13 @@ export const compareBusiness = async (businessIds: string[]) => {
 
 // Get Busiess Feature
 export const getBusinessFeatureList = async () => {
-    const response = await endUserApi.get('/Business/GetBusinessFeatureList');
+    const response = await endUserApi.get('/Master/GetBusinessFeatureList');
     return response.data;
 };
 
 // get Bussiness Category List
 export const getBusinessCategoryList = async () => {
-    const response = await endUserApi.get('/Business/GetCategoryList');
+    const response = await endUserApi.get('/Master/GetCategoryList');
     return response.data;
 };
 
@@ -134,7 +134,7 @@ export const getAllPublishBusinessList = async (statusId = '689d928e565cdc39febd
 
 // More Event List Near Me List
 export const moreEventListNearMe = async (data: any) => {
-    const response = await endUserApi.post(`/Business/GetEventsListExplore`, data);
+    const response = await endUserApi.post(`/Event/GetEventsListExplore`, data);
     return response.data;
 };
 

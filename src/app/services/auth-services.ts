@@ -32,21 +32,21 @@ export const ageVerification = async (payload: {
 };
 
 const userAuthenticate = (data: { email: string; password: string, ismobile: boolean }) => {
-  return api.post('/User/UserAuthenticate', data)
+  return api.post('/Auth/UserAuthenticate', data)
 }
 
 export const ChangePassword = async (data: any) => {
-  const response = await axiosInstance.post('/User/ChangePassword', data)
+  const response = await axiosInstance.post('/Auth/ChangePassword', data)
   return response.data;
 }
 
 export const ForgotPassword = async (emailId: any) => {
-  const response = await axiosInstance.post('/User/ForgotPassword', emailId)
+  const response = await axiosInstance.post('/Auth/ForgotPassword', emailId)
   return response.data;
 }
 
 export const VerifyResetPassword = async (userDetails: any) => {
-  const response = await axiosInstance.post('/User/VerifyResetPassword', userDetails)
+  const response = await axiosInstance.post('/Auth/VerifyResetPassword', userDetails)
   return response.data;
 }
 export const UpdateUserRegistration = async (userDetails: any) => {
@@ -57,7 +57,7 @@ export const UpdateUserRegistration = async (userDetails: any) => {
 
 export const googleAuthenticate = async (accessToken: string) => {
   const response = await axiosInstance.post(
-    '/User/GoogleAuthenticate/google-authenticate',
+    '/Auth/GoogleAuthenticate/google-authenticate',
     {
       accessToken: accessToken,
       ismobile: false

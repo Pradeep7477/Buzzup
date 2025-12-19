@@ -101,15 +101,20 @@ export default function MyListings() {
 
 
     const handleStatusChange = async (claimId: string, statusId: string) => {
+        const processBusinessPayload: any = {
+            businessClaimId: claimId,
+            businessClaimStatusId: statusId
+        }
         try {
-            const response = await ProcessBusinessClaims(claimId, statusId);
+
+            const response = await ProcessBusinessClaims(processBusinessPayload);
 
             if (response?.isSuccessful) {
                 SweetAlertService.success({
                     message: response?.messageDetail?.message || "Status updated successfully",
                 });
 
-                // 🔥 Update claim in local state instantly
+                // Update claim in local state instantly
                 setClaims((prevClaims) =>
                     prevClaims.map((claim) =>
                         claim.id === claimId

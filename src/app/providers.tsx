@@ -34,7 +34,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     return <>{children}</>;
 }
 
-// 👇 updated logActivity with API call
+// updated logActivity with API call
 function logActivity(activity: { activityType: string; route: string }) {
     const payload = {
         sessionId: localStorage.getItem("sessionId") || "guest-session",
@@ -44,6 +44,7 @@ function logActivity(activity: { activityType: string; route: string }) {
     };
 
     CreateUserActivityLog(payload)
-        .then(() => console.log("Activity logged:", payload))
+        .then(() =>
+            console.log("Activity logged:", payload))
         .catch((err: any) => console.error("Failed to log activity", err));
 }

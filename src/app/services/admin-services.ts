@@ -10,13 +10,13 @@ export const createBusiness = async (businessData: any) => {
 
 // Get Busiess Feature
 export const getBusinessFeatureList = async () => {
-    const response = await axiosInstance.get('/Business/GetBusinessFeatureList');
+    const response = await axiosInstance.get('/Master/GetBusinessFeatureList');
     return response.data.data;
 };
 
 // get Bussiness Category List
 export const getBusinessCategoryList = async () => {
-    const response = await axiosInstance.get('/Business/GetCategoryList');
+    const response = await axiosInstance.get('/Master/GetCategoryList');
     return response.data.data;
 };
 
@@ -51,32 +51,32 @@ export const updateBusiness = async (data: any) => {
 // Get All Events
 // Get Business List with pagination
 export const getAllEventList = async (pageNumber: number = 1, pageSize: number = 10) => {
-    const response = await axiosInstance.get(`/Business/GetEventList?pageNumber=${pageNumber}&pageSize=${pageSize}`
+    const response = await axiosInstance.get(`/Event/GetEventList?pageNumber=${pageNumber}&pageSize=${pageSize}`
     );
     return response.data; // keep full data, not just .data.data
 };
 
 // Add Event
 export const createEvent = async (eventData: any) => {
-    const response = await axiosInstance.post('/Business/CreateEvent', eventData);
+    const response = await axiosInstance.post('/Event/CreateEvent', eventData);
     return response.data;
 };
 
 // Get Events Details By Id
 export const getEventDetailsById = async (id: string) => {
-    const response = await axiosInstance.get(`/Business/GetEventById?id=${id}`);
+    const response = await axiosInstance.get(`/Event/GetEventById?id=${id}`);
     return response.data;
 };
 
 // Update Business
 export const updateEvent = async (data: any) => {
-    const response = await axiosInstance.post('/Business/UpdateEvent', data);
+    const response = await axiosInstance.post('/Event/UpdateEvent', data);
     return response.data;
 };
 
 // get Event Feature
 export const getEventFeatureList = async () => {
-    const response = await axiosInstance.get('/Business/GetEventFeatureList');
+    const response = await axiosInstance.get('/Master/GetEventFeatureList');
     return response.data;
 };
 
@@ -130,8 +130,8 @@ export const SubscriberList = async () => {
     return response.data;
 };
 //Post Change status  event  and admin listing 
-export const UpdateEventStatus = async (businessId: string, statusId: string) => {
-    const response = await axiosInstance.post(`/Business/UpdateEventStatus?eventStatusId=${businessId}&EventId=${statusId}`);
+export const UpdateEventStatus = async (updateStatusPayload: string) => {
+    const response = await axiosInstance.post(`/Business/UpdateEventStatus`, updateStatusPayload);
     return response.data;
 };
 
@@ -166,31 +166,31 @@ export const UpdateUserStatus = async (userId: string, isActive: boolean) => {
 
 // Add Coupons On Business
 export const AddCouponOnBusiness = async (data: any) => {
-    const response = await axiosInstance.post('/Business/CreateCoupon', data);
+    const response = await axiosInstance.post('/Coupon/CreateCoupon', data);
     return response.data;
 };
 
 // Coupons List
 export const allCouponList = async () => {
-    const response = await axiosInstance.get('/Business/GetCouponList');
+    const response = await axiosInstance.get('/Coupon/GetCouponList');
     return response.data;
 };
 
 // Update Coupon Status
 export const updateCouponStatus = async (CouponId: string, StatusId: string) => {
-    const response = await axiosInstance.post(`/Business/UpdateBusinessCouponStatus?CouponId=${CouponId}&StatusId=${StatusId}`);
+    const response = await axiosInstance.post(`/Coupon/UpdateBusinessCouponStatus?CouponId=${CouponId}&StatusId=${StatusId}`);
     return response.data;
 };
 
 // Get Coupon Details By Id
 export const getCouponDetailsById = async (couponid: string) => {
-    const response = await axiosInstance.get(`/Business/GetCouponDetailsById?CouponId=${couponid}`);
+    const response = await axiosInstance.get(`/Coupon/GetCouponDetailsById?CouponId=${couponid}`);
     return response.data.data;
 };
 
 // Update Coupons On Business
 export const updateCouponOnBusiness = async (data: any) => {
-    const response = await axiosInstance.post('/Business/UpdateCouponDetail', data);
+    const response = await axiosInstance.post('/Coupon/UpdateCouponDetail', data);
     return response.data;
 };
 
@@ -205,8 +205,8 @@ export const GetClaimBusinessList = async () => {
 };
 
 //for business list status update like delete , reject, approve 
-export const ProcessBusinessClaims = async (claimId: string, claimStatusId: string) => {
-    const response = await axiosInstance.post(`/Business/ProcessBusinessClaims?businessClaimId=${claimId}&businesClaimStatusId=${claimStatusId}`);
+export const ProcessBusinessClaims = async (processBusinessPayload: string) => {
+    const response = await axiosInstance.post(`/Business/ProcessBusinessClaims`, processBusinessPayload);
     return response.data;
 };
 

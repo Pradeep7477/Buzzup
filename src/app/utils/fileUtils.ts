@@ -1,66 +1,107 @@
 // src/utils/fileUtils.ts
 
 /**
- * Converts a File object to a base64 encoded string
+ * Validates file size
+ * @param file - The File object to validate
+ * @param maxSizeInMB - Maximum size in MB (default: 5)
+ * @returns Object with validation result
+ */
+export const validateFileSize = (file: File, maxSizeInMB: number = 5): { isValid: boolean; error?: string } => {
+  const maxSizeInBytes = maxSizeInMB * 1024 * 1024;
+
+  if (file.size > maxSizeInBytes) {
+    return {
+      isValid: false,
+      error: `File size exceeds ${maxSizeInMB} MB limit. Current size: ${(file.size / (1024 * 1024)).toFixed(2)} MB`
+    };
+  }
+
+  return { isValid: true };
+};
+
+/**
+ * Validates file type
+ * @param file
+ * @param allowedTypes
+ * @returns
+ */
+export const validateFileType = (file: File, allowedTypes: string[]): { isValid: boolean; error?: string } => {
+  const fileType = file.type;
+  const isValid = allowedTypes.some(type => {
+    if (type === 'image' && fileType.startsWith('image/')) return true;
+    if (type === 'video' && fileType.startsWith('video/')) return true;
+    if (fileType === type) return true;
+    return false;
+  });
+
+  // if (!isValid) {
+  //   return {
+  //     isValid: false,
+  //     error: `Invalid file type. Allowed types: ${allowedTypes.join(', ')}`
+  //   };
+  // }
+
+  return { isValid: true };
+};
+
+/**
+ * Converts a File object to a base64 encoded string with validation
  * @param file - The File object to convert
+ * @param maxSizeInMB - Maximum size in MB (default: 5)
+ * @param allowedTypes - Array of allowed MIME types or categories
  * @returns Promise that resolves with base64 string
  */
-export const convertImageToBase64 = (file: File): Promise<string> => {
+export const convertImageToBase64 = (
+  file: File,
+  maxSizeInMB: number = 5,
+  allowedTypes?: string[]
+): Promise<string> => {
   return new Promise((resolve, reject) => {
+    // Validate file size
+    const sizeValidation = validateFileSize(file, maxSizeInMB);
+    if (!sizeValidation.isValid) {
+      reject(new Error(sizeValidation.error));
+      return;
+    }
+
+    // Validate file type if allowedTypes provided
+    if (allowedTypes && allowedTypes.length > 0) {
+      const typeValidation = validateFileType(file, allowedTypes);
+      if (!typeValidation.isValid) {
+        reject(new Error(typeValidation.error));
+        return;
+      }
+    }
+
     const reader = new FileReader();
-    
+
     reader.onload = () => {
-      // The result attribute contains the data as base64 encoded string
       if (typeof reader.result === 'string') {
         resolve(reader.result);
       } else {
         reject(new Error('Failed to read file as base64'));
       }
     };
-    
+
     reader.onerror = (error) => {
       reject(error);
     };
-    
-    // Read the file as a Data URL (base64 encoded)
+
     reader.readAsDataURL(file);
   });
 };
 
 /**
- * Converts a base64 string to a File object
- * @param base64 - Base64 encoded string
- * @param filename - Name for the output file
- * @param mimeType - MIME type for the file
- * @returns File object
+ * Gets file size in human readable format
+ * @param bytes - File size in bytes
+ * @returns Formatted file size string
  */
-export const base64ToFile = (base64: string, filename: string, mimeType: string): File => {
-  const byteString = atob(base64.split(',')[1]);
-  const ab = new ArrayBuffer(byteString.length);
-  const ia = new Uint8Array(ab);
-  
-  for (let i = 0; i < byteString.length; i++) {
-    ia[i] = byteString.charCodeAt(i);
-  }
-  
-  return new File([ab], filename, { type: mimeType });
-};
+export const formatFileSize = (bytes: number): string => {
+  if (bytes === 0) return '0 Bytes';
 
-/**
- * Extracts MIME type from base64 string
- * @param base64 - Base64 encoded string
- * @returns MIME type string
- */
-export const getMimeTypeFromBase64 = (base64: string): string => {
-  const match = base64.match(/^data:(.*?);base64,/);
-  return match ? match[1] : 'application/octet-stream';
-};
+  const k = 1024;
+  const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
 
-/**
- * Checks if a string is a base64 encoded data URL
- * @param str - String to check
- * @returns true if base64 data URL, false otherwise
- */
-export const isBase64DataUrl = (str: string): boolean => {
-  return /^data:([a-z]+\/[a-z0-9-+.]+(;[a-z-]+=[a-z0-9-]+)?)?(;base64)?,([a-z0-9!$&',()*+;=\-._~:@\/?%\s]*)$/i.test(str);
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
 };

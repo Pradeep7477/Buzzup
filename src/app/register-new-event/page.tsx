@@ -259,11 +259,19 @@ function EventAddListing() {
 
     const handleFileUpload = async (file: File, setter: (value: string) => void) => {
         try {
-            const base64 = await convertImageToBase64(file);
+            const currentMediaType = watch('mediaType');
+            const allowedTypes = currentMediaType === 'image' ? ['image/*'] : ['video/*'];
+
+            const base64 = await convertImageToBase64(
+                file,
+                10,
+                allowedTypes
+            );
             setter(base64);
+            setErrorMessage('');
         } catch (error) {
             console.error('Error uploading file:', error);
-            setErrorMessage('Failed to upload file. Please try again.');
+            setErrorMessage(error instanceof Error ? error.message : 'Failed to upload file. Please try again.');
         }
     };
 
@@ -407,12 +415,10 @@ function EventAddListing() {
                 }
             }
 
-            console.log("Submitting data =>", data);
-
             let latitude = data.latitude;
             let longitude = data.longitude;
 
-            // 🟢 If no lat/lng but user entered an address → try geocoding
+            // If no lat/lng but user entered an address → try geocoding
             if ((!latitude || !longitude) && data.location) {
                 const coords = await getLatLngFromAddress(data.location);
                 if (coords) {
@@ -426,7 +432,7 @@ function EventAddListing() {
                 }
             }
 
-            // 🛑 If still no coordinates → block submission
+            //If still no coordinates → block submission
             if (!latitude || !longitude) {
                 setErrorMessage("Event location is required. Please enter a valid address or select on map.");
                 return;
@@ -458,7 +464,7 @@ function EventAddListing() {
                 SweetAlertService.success({
                     message: response.messageDetail?.message || actionMessage,
                 });
-                router.push("/event-list");
+                router.push("/new-business-register");
             }
         } catch (error: any) {
             console.error("Submission error:", error);
@@ -526,12 +532,12 @@ function EventAddListing() {
 
                                 <div className="dashCaption p-xl-5 p-3 p-md-4">
                                     {successMessage && (
-                                        <div className="alert alert-success mb-4">
+                                        <div className="alert alert-success mb-4" id="success-message">
                                             {successMessage}
                                         </div>
                                     )}
                                     {errorMessage && (
-                                        <div className="alert alert-danger mb-4">
+                                        <div className="alert alert-danger mb-4" id="error-message">
                                             {errorMessage}
                                         </div>
                                     )}
@@ -916,6 +922,8 @@ function EventAddListing() {
                                                                                         setValue('mediaType', selected.value, { shouldValidate: true });
                                                                                         // Clear media when changing type
                                                                                         setValue('media', '', { shouldValidate: true });
+                                                                                        // Clear any existing error messages
+                                                                                        setErrorMessage('');
                                                                                     }
                                                                                 }}
                                                                             />
@@ -924,7 +932,7 @@ function EventAddListing() {
                                                                 </div>
 
                                                                 <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
-                                                                    <div className="form-group form-border">
+                                                                    <div className="form-group form-border position-relative">
                                                                         <label className="lableTitle">Main Media</label>
                                                                         <div className="d-flex align-items-center gap-3">
                                                                             <div className="flex-grow-1">
@@ -932,19 +940,64 @@ function EventAddListing() {
                                                                                     <input
                                                                                         type="file"
                                                                                         id="mainMediaUpload"
-                                                                                        className="custom-file-input d-none"
+                                                                                        className={`custom-file-input d-none ${errorMessage && errorMessage.includes('File size') || errorMessage && errorMessage.includes('Please select') ? 'is-invalid' : ''}`}
                                                                                         accept={watch('mediaType') === 'image' ? 'image/*' : 'video/*'}
                                                                                         onChange={async (e) => {
+                                                                                            // Clear previous success/error messages
+                                                                                            setSuccessMessage('');
+                                                                                            setErrorMessage('');
+
                                                                                             if (e.target.files?.[0]) {
-                                                                                                await handleFileUpload(e.target.files[0], (base64) => {
-                                                                                                    setValue('media', base64, { shouldValidate: true });
-                                                                                                });
+                                                                                                const file = e.target.files[0];
+
+                                                                                                // Get current scroll position BEFORE any state changes
+                                                                                                const scrollPosition = window.scrollY;
+
+                                                                                                // Validate file size (10MB = 10 * 1024 * 1024 bytes)
+                                                                                                if (file.size > 10 * 1024 * 1024) {
+                                                                                                    const sizeInMB = (file.size / (1024 * 1024)).toFixed(2);
+                                                                                                    setErrorMessage(`File size (${sizeInMB} MB) exceeds 10 MB limit. Please choose a smaller file.`);
+                                                                                                    e.target.value = '';
+
+                                                                                                    // Restore scroll position after state update
+                                                                                                    setTimeout(() => {
+                                                                                                        window.scrollTo(0, scrollPosition);
+                                                                                                    }, 0);
+                                                                                                    return;
+                                                                                                }
+
+                                                                                                // Validate file type
+                                                                                                const isImage = file.type.startsWith('image/');
+                                                                                                const isVideo = file.type.startsWith('video/');
+                                                                                                const mediaType = watch('mediaType');
+
+                                                                                                if ((mediaType === 'image' && !isImage) || (mediaType === 'video' && !isVideo)) {
+                                                                                                    setErrorMessage(`Please select a ${mediaType} file. Current type: ${file.type}`);
+                                                                                                    e.target.value = ''; // Clear the input
+
+                                                                                                    // Restore scroll position after state update
+                                                                                                    setTimeout(() => {
+                                                                                                        window.scrollTo(0, scrollPosition);
+                                                                                                    }, 0);
+                                                                                                    return;
+                                                                                                }
+
+                                                                                                // All validations passed, proceed with upload
+                                                                                                try {
+                                                                                                    await handleFileUpload(file, (base64) => {
+                                                                                                        setValue('media', base64, { shouldValidate: true });
+                                                                                                        setSuccessMessage(`${mediaType.charAt(0).toUpperCase() + mediaType.slice(1)} uploaded successfully!`);
+                                                                                                    });
+                                                                                                } catch (error) {
+                                                                                                    console.error('Upload error:', error);
+                                                                                                    // Error is already handled in handleFileUpload
+                                                                                                }
                                                                                             }
                                                                                         }}
                                                                                     />
                                                                                     <label
                                                                                         htmlFor="mainMediaUpload"
-                                                                                        className="btn btn-outline-secondary w-100 text-start"
+                                                                                        className={`btn w-100 text-start ${errorMessage && (errorMessage.includes('File size') || errorMessage.includes('Please select')) ? 'btn-outline-danger border-danger' : 'btn-outline-secondary'}`}
                                                                                     >
                                                                                         {watch('media') ? 'Change Media' : 'Choose Media'}
                                                                                     </label>
@@ -976,11 +1029,20 @@ function EventAddListing() {
                                                                                 </div>
                                                                             )}
                                                                         </div>
+                                                                        {/* <small className="text-muted d-block mt-1">
+                                                                                                {watch('media') ?
+                                                                                                    (watch('mediaType') === 'image' ? 'Image selected' : 'Video selected')
+                                                                                                    : 'No media chosen'}
+                                                                                            </small> */}
                                                                         <small className="text-muted d-block mt-1">
-                                                                            {watch('media') ?
-                                                                                (watch('mediaType') === 'image' ? 'Image selected' : 'Video selected')
-                                                                                : 'No media chosen'}
+                                                                            Maximum file size: 10 MB
                                                                         </small>
+                                                                        {/* Inline error message for file upload */}
+                                                                        {errorMessage && (errorMessage.includes('File size') || errorMessage.includes('Please select')) && (
+                                                                            <div className="invalid-feedback d-block position-absolute" style={{ bottom: '-1.5rem' }}>
+                                                                                {errorMessage}
+                                                                            </div>
+                                                                        )}
                                                                     </div>
                                                                 </div>
                                                             </div>
