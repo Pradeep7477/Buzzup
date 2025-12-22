@@ -22,7 +22,7 @@ export const getBusinessCategoryList = async () => {
 
 // get Master Menu Category List
 export const getBusinessMenuCategoryList = async () => {
-    const response = await axiosInstance.get('/Business/BusinesMenuCategoryList');
+    const response = await axiosInstance.get('/Master/BusinesMenuCategoryList');
     return response.data.data;
 };
 
