@@ -460,7 +460,7 @@ function BusinessListingDetail({ storeId }: { storeId: string }) {
                 )} */}
                 <Features business={business} />
                 <Reviews businessId={business.id} />
-                <List businessTypeId={business.businessTypeId} />
+                {/* <List businessTypeId={business.businessTypeId} /> */}
               </div>
               <div className="col-xl-4 col-lg-4 col-md-12 col-sm-12">
                 <SingleSidebarThree businessData={business} />
