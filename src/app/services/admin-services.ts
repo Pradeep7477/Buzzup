@@ -131,7 +131,7 @@ export const SubscriberList = async () => {
 };
 //Post Change status  event  and admin listing 
 export const UpdateEventStatus = async (updateStatusPayload: string) => {
-    const response = await axiosInstance.post(`/Business/UpdateEventStatus`, updateStatusPayload);
+    const response = await axiosInstance.post(`/Event/UpdateEventStatus`, updateStatusPayload);
     return response.data;
 };
 
