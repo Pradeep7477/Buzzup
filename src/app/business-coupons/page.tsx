@@ -1,25 +1,28 @@
 'use client'
-import React, { useState, ChangeEvent, useEffect } from 'react'
+import React, { useState, ChangeEvent, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { useForm } from 'react-hook-form'
-import Select from 'react-select';
 import AdminNavbar from '../components/navbar/admin-navbar'
 import AdminSidebar from '../components/admin/admin-sidebar'
-import adminServices, { getBusinessMenuCategoryList } from '../services/admin-services';
+import adminServices from '../services/admin-services';
 import { FaHeart } from 'react-icons/fa6'
-import { BsArrowLeftCircle, BsArrowRightCircle, BsPlusCircle, BsX } from 'react-icons/bs'
+import { BsArrowLeftCircle, BsArrowRightCircle, BsX, BsChevronDown, BsSearch } from 'react-icons/bs'
 import BackToTop from '../components/back-to-top'
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
 import SweetAlertService from '../services/SweetAlertService';
 
-export interface MenuType {
-    value: string;
-    label: string;
+export interface UserType {
+    id: string;
+    firstName: string;
+    lastName: string;
+    email: string;
 }
 
 type FormData = {
-    code: string;
+    businessId: string;
+    title: string;
+    description: string;
     discountType: string;
     discountValue: number;
     couponImage?: string;
@@ -27,9 +30,10 @@ type FormData = {
     minOrderAmount?: number;
     validFrom: string;
     validUntil: string;
-    applicableCategories?: string[];
-    applicableItems?: string[];
     statusId?: string;
+    maxRedemptionCount?: number;
+    isPrivate: boolean;
+    // userId: string[];
 };
 
 type ImageUploadFieldProps = {
@@ -124,6 +128,212 @@ const ImageUploadField: React.FC<ImageUploadFieldProps> = ({ id, label, value, o
     );
 };
 
+// Custom Checkbox Dropdown Component
+interface UserDropdownProps {
+    users: UserType[];
+    selectedUserIds: string[];
+    onUserChange: (userIds: string[]) => void;
+}
+
+const UserDropdown: React.FC<UserDropdownProps> = ({ users, selectedUserIds, onUserChange }) => {
+    const [isOpen, setIsOpen] = useState(false);
+    const [searchTerm, setSearchTerm] = useState('');
+    const dropdownRef = useRef<HTMLDivElement>(null);
+
+    // Filter users based on search term
+    const filteredUsers = users.filter(user =>
+        `${user.firstName} ${user.lastName}`.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        user.email.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+
+    // Handle checkbox change
+    const handleCheckboxChange = (userId: string) => {
+        const isSelected = selectedUserIds.includes(userId);
+        if (isSelected) {
+            onUserChange(selectedUserIds.filter(id => id !== userId));
+        } else {
+            onUserChange([...selectedUserIds, userId]);
+        }
+    };
+
+    // Select all users
+    const handleSelectAll = () => {
+        if (selectedUserIds.length === filteredUsers.length) {
+            onUserChange([]);
+        } else {
+            const allUserIds = filteredUsers.map(user => user.id);
+            onUserChange(allUserIds);
+        }
+    };
+
+    // Clear all selections
+    const handleClearAll = () => {
+        onUserChange([]);
+    };
+
+    // Close dropdown when clicking outside
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+                setIsOpen(false);
+                setSearchTerm('');
+            }
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, []);
+
+    // Get display text for selected users
+    const getDisplayText = () => {
+        if (selectedUserIds.length === 0) {
+            return "Select users...";
+        }
+        if (selectedUserIds.length === 1) {
+            const user = users.find(u => u.id === selectedUserIds[0]);
+            return user ? `${user.firstName} ${user.lastName}` : "1 user selected";
+        }
+        return `${selectedUserIds.length} users selected`;
+    };
+
+    return (
+        <div className="position-relative" ref={dropdownRef}>
+            <div
+                className="form-control rounded d-flex align-items-center justify-content-between cursor-pointer"
+                onClick={() => setIsOpen(!isOpen)}
+                style={{
+                    cursor: 'pointer',
+                    minHeight: '38px',
+                    padding: '6px 12px',
+                    border: '1px solid #ced4da',
+                    backgroundColor: '#fff'
+                }}
+            >
+                <span className="text-truncate">{getDisplayText()}</span>
+                <BsChevronDown className={`ms-2 ${isOpen ? 'rotate-180' : ''}`} />
+            </div>
+
+            {isOpen && (
+                <div
+                    className="position-absolute start-0 end-0 mt-1 bg-white border rounded shadow-lg"
+                    style={{
+                        maxHeight: '350px',
+                        overflow: 'hidden',
+                        boxShadow: '0 0.5rem 1rem rgba(0, 0, 0, 0.15)',
+                        zIndex: 9999
+                    }}
+                >
+                    {/* Search Input */}
+                    <div className="p-2 border-bottom">
+                        <div className="input-group">
+                            <span className="input-group-text bg-light border-0">
+                                <BsSearch />
+                            </span>
+                            <input
+                                type="text"
+                                className="form-control border-0"
+                                placeholder="Search users by name or email..."
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                                onClick={(e) => e.stopPropagation()}
+                                autoFocus
+                            />
+                        </div>
+                    </div>
+
+                    {/* Select All / Clear All Buttons */}
+                    <div className="d-flex justify-content-between p-2 border-bottom bg-light">
+                        <button
+                            type="button"
+                            className="btn btn-sm btn-outline-primary py-1 px-2"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                handleSelectAll();
+                            }}
+                        >
+                            {selectedUserIds.length === filteredUsers.length ? 'Deselect All' : 'Select All'}
+                        </button>
+                        <button
+                            type="button"
+                            className="btn btn-sm btn-outline-secondary py-1 px-2"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                handleClearAll();
+                            }}
+                        >
+                            Clear All
+                        </button>
+                    </div>
+
+                    {/* Users List */}
+                    <div style={{
+                        maxHeight: '250px',
+                        overflowY: 'auto',
+                        minHeight: '100px'
+                    }}>
+                        {filteredUsers.length === 0 ? (
+                            <div className="p-3 text-center text-muted">
+                                {searchTerm ? 'No users found matching your search' : 'No users available'}
+                            </div>
+                        ) : (
+                            filteredUsers.map(user => {
+                                const isSelected = selectedUserIds.includes(user.id);
+                                return (
+                                    <div
+                                        key={user.id}
+                                        className={`d-flex align-items-center p-2 border-bottom ${isSelected ? 'bg-light' : ''}`}
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            handleCheckboxChange(user.id);
+                                        }}
+                                        style={{
+                                            cursor: 'pointer',
+                                            transition: 'background-color 0.2s'
+                                        }}
+                                    >
+                                        <div className="form-check m-0">
+                                            <input
+                                                type="checkbox"
+                                                className="form-check-input me-2"
+                                                id={`user-${user.id}`}
+                                                checked={isSelected}
+                                                onChange={(e) => {
+                                                    e.stopPropagation();
+                                                    handleCheckboxChange(user.id);
+                                                }}
+                                                onClick={(e) => e.stopPropagation()}
+                                            />
+                                            <label className="form-check-label" htmlFor={`user-${user.id}`}>
+                                                <div className="fw-medium">{user.firstName} {user.lastName}</div>
+                                                <div className="text-muted small">{user.email}</div>
+                                            </label>
+                                        </div>
+                                    </div>
+                                );
+                            })
+                        )}
+                    </div>
+
+                    {/* Selected Count */}
+                    {selectedUserIds.length > 0 && (
+                        <div className="p-2 border-top bg-light text-center small">
+                            <span className="text-primary fw-medium">{selectedUserIds.length}</span> user{selectedUserIds.length !== 1 ? 's' : ''} selected
+                        </div>
+                    )}
+                </div>
+            )}
+
+            {/* Add CSS for rotation */}
+            <style jsx>{`
+                .rotate-180 {
+                    transform: rotate(180deg);
+                    transition: transform 0.2s;
+                }
+            `}</style>
+        </div>
+    );
+};
+
 export default function BusinessCouponsManagement() {
     return (
         <Suspense fallback={<div>Loading...</div>}>
@@ -140,7 +350,7 @@ function BusinessCouponsManagementContent() {
     const businessId = searchParams.get('businessId');
     const businessNameParam = searchParams.get('businessName');
 
-    const [menuCategoryOptions, setMenuCategoryOptions] = useState<MenuType[]>([]);
+    const [users, setUsers] = useState<UserType[]>([]);
     const [businessName, setBusinessName] = useState<string>('');
     const [isLoading, setIsLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
@@ -156,16 +366,19 @@ function BusinessCouponsManagementContent() {
         reset,
     } = useForm<FormData>({
         defaultValues: {
-            code: '',
+            businessId: '',
+            title: '',
+            description: '',
             discountType: 'percentage',
             discountValue: 0,
             validFrom: new Date().toISOString().split('T')[0],
             validUntil: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
             minOrderAmount: 0,
             maxDiscountAmount: 0,
-            applicableCategories: [],
-            applicableItems: [],
+            maxRedemptionCount: 0,
             couponImage: '',
+            isPrivate: false,
+            // userId: [],
         }
     });
 
@@ -175,9 +388,9 @@ function BusinessCouponsManagementContent() {
         setValue('couponImage', image);
     };
 
-    const handleCouponCategoryChange = (selectedValues: string[]) => {
-        setValue('applicableCategories', selectedValues);
-    };
+    // const handleUserChange = (selectedValues: string[]) => {
+    //     setValue('userId', selectedValues);
+    // };
 
     useEffect(() => {
         const fetchInitialData = async () => {
@@ -197,17 +410,24 @@ function BusinessCouponsManagementContent() {
                     return;
                 }
 
-                // Fetch menu categories and business details in parallel
-                const [menuCategories, businessDetails] = await Promise.all([
-                    getBusinessMenuCategoryList(),
+                // Set businessId in form
+                setValue('businessId', targetBusinessId);
+
+                // Fetch active users and business details in parallel
+                const [activeUsersResponse, businessDetails] = await Promise.all([
+                    adminServices.getAllActiveUser(),
                     adminServices.getBusinessDetailsById(targetBusinessId)
                 ]);
 
-                // Set menu category options
-                setMenuCategoryOptions(menuCategories.map((m: any) => ({
-                    value: m.id,
-                    label: m.name
-                })));
+                // Set user options
+                if (activeUsersResponse?.isSuccessful && activeUsersResponse.data) {
+                    setUsers(activeUsersResponse.data.map((user: any) => ({
+                        id: user.id,
+                        firstName: user.firstName,
+                        lastName: user.lastName,
+                        email: user.email
+                    })));
+                }
 
                 // Set business name
                 if (businessNameParam) {
@@ -224,16 +444,19 @@ function BusinessCouponsManagementContent() {
 
                         // Pre-fill form with coupon data
                         reset({
-                            code: couponDetails.code || '',
+                            businessId: targetBusinessId,
+                            title: couponDetails.title || '',
+                            description: couponDetails.description || '',
                             discountType: couponDetails.discountType || 'percentage',
                             discountValue: couponDetails.discountValue || 0,
                             couponImage: couponDetails.couponImage || '',
                             maxDiscountAmount: couponDetails.maxDiscountAmount || 0,
                             minOrderAmount: couponDetails.minOrderAmount || 0,
+                            maxRedemptionCount: couponDetails.maxRedemptionCount || 0,
                             validFrom: couponDetails.validFrom ? new Date(couponDetails.validFrom).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
                             validUntil: couponDetails.validUntil ? new Date(couponDetails.validUntil).toISOString().split('T')[0] : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-                            applicableCategories: couponDetails.applicableCategories || [],
-                            applicableItems: couponDetails.applicableItems || [],
+                            isPrivate: couponDetails.isPrivate || false,
+                            // userId: couponDetails.userId || [],
                         });
                     }
                 }
@@ -246,7 +469,7 @@ function BusinessCouponsManagementContent() {
         };
 
         fetchInitialData();
-    }, [id, couponId, businessId, businessNameParam, router, reset]);
+    }, [id, couponId, businessId, businessNameParam, router, reset, setValue]);
 
     const onSubmit = async (data: FormData) => {
         try {
@@ -259,20 +482,26 @@ function BusinessCouponsManagementContent() {
 
             setSubmitting(true);
 
+            // Prepare user IDs based on privacy setting
+            // const userIds = data.isPrivate ? data.userId : [];
+
             if (isEditMode && couponId) {
                 // Update existing coupon
                 const payload = {
                     id: couponId,
-                    code: data.code.trim(),
+                    businessId: targetBusinessId,
+                    title: data.title.trim(),
+                    description: data.description.trim(),
                     discountType: data.discountType,
                     discountValue: data.discountValue,
                     couponImage: data.couponImage || '',
                     maxDiscountAmount: data.maxDiscountAmount,
                     minOrderAmount: data.minOrderAmount,
+                    maxRedemptionCount: data.maxRedemptionCount,
                     validFrom: data.validFrom,
                     validUntil: data.validUntil,
-                    applicableCategories: data.applicableCategories || [],
-                    applicableItems: data.applicableItems || [],
+                    isPrivate: data.isPrivate,
+                    // userId: userIds,
                     statusId: '68d50db3822cbda3c5786d74',
                 };
 
@@ -288,21 +517,22 @@ function BusinessCouponsManagementContent() {
                 }
             } else {
                 // Add new coupon
-                const payload = [{
+                const payload = {
                     businessId: targetBusinessId,
-                    code: data.code.trim(),
+                    title: data.title.trim(),
+                    description: data.description.trim(),
                     discountType: data.discountType,
                     discountValue: data.discountValue,
                     couponImage: data.couponImage || '',
                     maxDiscountAmount: data.maxDiscountAmount,
                     minOrderAmount: data.minOrderAmount,
+                    maxRedemptionCount: data.maxRedemptionCount,
                     validFrom: data.validFrom,
                     validUntil: data.validUntil,
-                    applicableCategories: data.applicableCategories || [],
-                    applicableItems: data.applicableItems || [],
+                    isPrivate: data.isPrivate,
+                    // userId: userIds,
                     statusId: '68d50db3822cbda3c5786d74',
-
-                }];
+                };
 
                 const response = await adminServices.AddCouponOnBusiness(payload);
 
@@ -325,19 +555,26 @@ function BusinessCouponsManagementContent() {
 
     // Validation rules
     const validationRules = {
-        code: {
-            required: 'Coupon code is required',
+        title: {
+            required: 'Title is required',
             minLength: {
                 value: 3,
-                message: 'Coupon code must be at least 3 characters long',
+                message: 'Title must be at least 3 characters long',
             },
             maxLength: {
-                value: 20,
-                message: 'Coupon code must not exceed 20 characters',
+                value: 100,
+                message: 'Title must not exceed 100 characters',
             },
-            pattern: {
-                value: /^[A-Z0-9]+$/,
-                message: 'Coupon code must contain only uppercase letters and numbers',
+        },
+        description: {
+            required: 'Description is required',
+            minLength: {
+                value: 10,
+                message: 'Description must be at least 10 characters long',
+            },
+            maxLength: {
+                value: 500,
+                message: 'Description must not exceed 500 characters',
             },
         },
         discountType: {
@@ -348,6 +585,12 @@ function BusinessCouponsManagementContent() {
             min: {
                 value: 0.01,
                 message: 'Discount value must be greater than 0',
+            },
+        },
+        maxRedemptionCount: {
+            min: {
+                value: 0,
+                message: 'Maximum redemption count cannot be negative',
             },
         },
         validFrom: {
@@ -375,7 +618,7 @@ function BusinessCouponsManagementContent() {
                 message: 'Maximum discount amount cannot be negative',
             },
         },
-    }
+    };
 
     if (isLoading) {
         return (
@@ -415,30 +658,25 @@ function BusinessCouponsManagementContent() {
                                                     </div>
                                                     <div className="card-body">
                                                         <div className="row">
+                                                            {/* Title Field */}
                                                             <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
                                                                 <div className="form-group form-border">
                                                                     <label className="lableTitle">
-                                                                        Coupon Code <span className="text-danger">*</span>
+                                                                        Coupon Title <span className="text-danger">*</span>
                                                                     </label>
                                                                     <input
                                                                         type="text"
-                                                                        className={`form-control rounded ${errors.code ? 'is-invalid' : ''} ${isEditMode ? 'bg-light' : ''}`}
-                                                                        placeholder="e.g. SUMMER20"
-                                                                        {...register('code', validationRules.code)}
-                                                                        readOnly={isEditMode}
-                                                                        style={isEditMode ? { cursor: 'not-allowed' } : {}}
+                                                                        className={`form-control rounded ${errors.title ? 'is-invalid' : ''}`}
+                                                                        placeholder="e.g. Summer Sale 2024"
+                                                                        {...register('title', validationRules.title)}
                                                                     />
-                                                                    {isEditMode && (
-                                                                        <small className="text-muted d-block mt-1">
-                                                                            Coupon code cannot be changed in edit mode
-                                                                        </small>
-                                                                    )}
-                                                                    {errors.code && (
-                                                                        <div className="invalid-feedback">{errors.code.message}</div>
+                                                                    {errors.title && (
+                                                                        <div className="invalid-feedback">{errors.title.message}</div>
                                                                     )}
                                                                 </div>
                                                             </div>
 
+                                                            {/* Coupon Image Field */}
                                                             <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
                                                                 <ImageUploadField
                                                                     id="couponImage"
@@ -454,6 +692,7 @@ function BusinessCouponsManagementContent() {
                                                                 )}
                                                             </div>
 
+                                                            {/* Discount Type Field */}
                                                             <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
                                                                 <div className="form-group form-border">
                                                                     <label className="lableTitle">
@@ -472,6 +711,7 @@ function BusinessCouponsManagementContent() {
                                                                 </div>
                                                             </div>
 
+                                                            {/* Discount Value Field */}
                                                             <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
                                                                 <div className="form-group form-border">
                                                                     <label className="lableTitle">
@@ -495,6 +735,7 @@ function BusinessCouponsManagementContent() {
                                                                 </div>
                                                             </div>
 
+                                                            {/* Minimum Order Amount Field */}
                                                             <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
                                                                 <div className="form-group form-border">
                                                                     <label className="lableTitle">Minimum Order Amount</label>
@@ -514,6 +755,7 @@ function BusinessCouponsManagementContent() {
                                                                 </div>
                                                             </div>
 
+                                                            {/* Valid From Field */}
                                                             <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
                                                                 <div className="form-group form-border">
                                                                     <label className="lableTitle">
@@ -531,6 +773,7 @@ function BusinessCouponsManagementContent() {
                                                                 </div>
                                                             </div>
 
+                                                            {/* Valid Until Field */}
                                                             <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
                                                                 <div className="form-group form-border">
                                                                     <label className="lableTitle">
@@ -548,6 +791,7 @@ function BusinessCouponsManagementContent() {
                                                                 </div>
                                                             </div>
 
+                                                            {/* Maximum Discount Amount (only for percentage) */}
                                                             {watchedValues.discountType === 'percentage' && (
                                                                 <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
                                                                     <div className="form-group form-border">
@@ -569,28 +813,79 @@ function BusinessCouponsManagementContent() {
                                                                 </div>
                                                             )}
 
+                                                            {/* Maximum Redemption Count */}
                                                             <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
                                                                 <div className="form-group form-border">
-                                                                    <label className="lableTitle">
-                                                                        Applicable Categories (Leave empty for all)
-                                                                    </label>
-                                                                    <Select<MenuType, true>
-                                                                        isMulti
-                                                                        options={menuCategoryOptions}
-                                                                        className="categories form-control"
-                                                                        placeholder="Select categories"
-                                                                        menuPortalTarget={document.body}
-                                                                        value={menuCategoryOptions.filter(option =>
-                                                                            watchedValues.applicableCategories?.includes(option.value)
-                                                                        )}
-                                                                        onChange={(selectedOptions) => {
-                                                                            const selectedValues = (selectedOptions as MenuType[]).map(option => option.value);
-                                                                            handleCouponCategoryChange(selectedValues);
-                                                                        }}
+                                                                    <label className="lableTitle">Maximum Redemption Count</label>
+                                                                    <input
+                                                                        type="number"
+                                                                        className={`form-control rounded ${errors.maxRedemptionCount ? 'is-invalid' : ''}`}
+                                                                        placeholder="0 for unlimited"
+                                                                        min="0"
+                                                                        {...register('maxRedemptionCount', {
+                                                                            ...validationRules.maxRedemptionCount,
+                                                                            valueAsNumber: true
+                                                                        })}
                                                                     />
+                                                                    {errors.maxRedemptionCount && (
+                                                                        <div className="invalid-feedback">{errors.maxRedemptionCount.message}</div>
+                                                                    )}
                                                                 </div>
                                                             </div>
 
+                                                            {/* Is Private Dropdown */}
+                                                            <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
+                                                                <div className="form-group form-border">
+                                                                    <label className="lableTitle">Coupon Visibility</label>
+                                                                    <select
+                                                                        className="form-control rounded"
+                                                                        {...register('isPrivate')}
+                                                                    >
+                                                                        <option value="false">Public</option>
+                                                                        <option value="true">Private</option>
+                                                                    </select>
+                                                                    <small className="text-muted d-block mt-1">
+                                                                        Private coupons are only visible to specific users
+                                                                    </small>
+                                                                </div>
+                                                            </div>
+
+                                                            {/* User Selection (only visible when isPrivate is true) */}
+                                                            {/* {watchedValues.isPrivate && (
+                                                                <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
+                                                                    <div className="form-group form-border">
+                                                                        <label className="lableTitle">
+                                                                            Select Users for Private Coupon <span className="text-danger">*</span>
+                                                                        </label>
+                                                                        <UserDropdown
+                                                                            users={users}
+                                                                            selectedUserIds={watchedValues.userId || []}
+                                                                            onUserChange={handleUserChange}
+                                                                        />
+                                                                        <small className="text-muted d-block mt-1">
+                                                                            Select users who can access this private coupon
+                                                                        </small>
+                                                                    </div>
+                                                                </div>
+                                                            )} */}
+                                                            {/* Description Field */}
+                                                            <div className="col-xl-12 col-lg-12 col-md-12 col-sm-12">
+                                                                <div className="form-group form-border">
+                                                                    <label className="lableTitle">
+                                                                        Description <span className="text-danger">*</span>
+                                                                    </label>
+                                                                    <textarea
+                                                                        className={`form-control rounded ${errors.description ? 'is-invalid' : ''}`}
+                                                                        placeholder="Describe the coupon offer..."
+                                                                        rows={3}
+                                                                        {...register('description', validationRules.description)}
+                                                                    />
+                                                                    {errors.description && (
+                                                                        <div className="invalid-feedback">{errors.description.message}</div>
+                                                                    )}
+                                                                </div>
+                                                            </div>
+                                                            {/* Submit Buttons */}
                                                             <div className="col-xl-12 col-lg-12 col-md-12 col-sm-12">
                                                                 <div className="d-flex align-items-center justify-content-between gap-3">
                                                                     <button

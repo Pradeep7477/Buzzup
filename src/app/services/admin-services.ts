@@ -230,7 +230,7 @@ export const GetChangeBusinessRequestList = async (pageNumber: number = 1, pageS
     const response = await axiosInstance.get(
         `/ChangeRequest/GetChangeBusinessRequestList?pageNumber=${pageNumber}&pageSize=${pageSize}`
     );
-    return response.data; // keep full data, not just .data.data
+    return response.data;
 };
 
 
@@ -245,8 +245,15 @@ export const GetBusinessChangeRequestDetailsById = async (Id: string) => {
     return response.data;
 };
 
+export const getAllActiveUser = async () => {
+    const response = await axiosInstance.get('/User/GetAllActiveUser');
+    return response.data
+}
+export const AssignPrivateCoupon = async (obj: any) => {
+    const response = await axiosInstance.post(`/Coupon/AssignPrivateCoupon`, obj);
+    return response.data;
+};
 
-// Export services
 const adminServices = {
     createBusiness,
     getBusinessFeatureList,
@@ -276,7 +283,9 @@ const adminServices = {
     GetChangeBusinessRequestList,
     GetBusinessChangeRequestStatusList,
     ApplyOrRejectBusinessChange,
-    GetBusinessChangeRequestDetailsById
+    GetBusinessChangeRequestDetailsById,
+    getAllActiveUser,
+    AssignPrivateCoupon
 
 
 };

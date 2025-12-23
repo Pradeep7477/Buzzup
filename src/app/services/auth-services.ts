@@ -55,6 +55,12 @@ export const UpdateUserRegistration = async (userDetails: any) => {
   return response.data;
 }
 
+export const getAllActiveUser = async (userDetails: any) => {
+
+  const response = await axiosInstance.post('/User/GetAllActiveUser', userDetails)
+  return response.data;
+}
+
 export const googleAuthenticate = async (accessToken: string) => {
   const response = await axiosInstance.post(
     '/Auth/GoogleAuthenticate/google-authenticate',
@@ -79,7 +85,8 @@ const authServices = {
   ForgotPassword,
   VerifyResetPassword,
   UpdateUserRegistration,
-  googleAuthenticate
+  googleAuthenticate,
+  getAllActiveUser
 };
 
 export default authServices;

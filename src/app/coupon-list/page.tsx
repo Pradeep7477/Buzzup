@@ -8,10 +8,11 @@ import AdminNavbar from '../components/navbar/admin-navbar';
 import AdminSidebar from '../components/admin/admin-sidebar';
 import BackToTop from '../components/back-to-top';
 
-import { BsCheck2, BsGearFill, BsX } from 'react-icons/bs';
+import { BsCheck2, BsGearFill, BsX, BsSearch, BsChevronDown } from 'react-icons/bs';
 import { FaArrowLeft, FaArrowRight, FaHeart } from 'react-icons/fa6';
 
-import { allCouponList, updateCouponStatus } from '../services/admin-services';
+import { allCouponList, updateCouponStatus, getAllActiveUser,} from '../services/admin-services';
+import {AssignPrivateCoupon} from '../services/admin-services'
 import SweetAlertService from '../services/SweetAlertService';
 import { AxiosError } from 'axios';
 import { useRouter } from 'next/navigation';
@@ -34,6 +35,15 @@ interface Coupon {
     applicableItems: string[];
     statusName?: string;
     statusId?: string;
+    isPrivate: boolean;
+    userId?: string[];
+}
+
+interface UserType {
+    id: string;
+    firstName: string;
+    lastName: string;
+    email: string;
 }
 
 export default function CouponListings() {
@@ -44,6 +54,15 @@ export default function CouponListings() {
     const [searchQuery, setSearchQuery] = useState("");
     const [businessQuery, setBusinessQuery] = useState("");
     const [loading, setLoading] = useState(false);
+
+    // Modal state
+    const [showModal, setShowModal] = useState(false);
+    const [selectedCoupon, setSelectedCoupon] = useState<Coupon | null>(null);
+    const [users, setUsers] = useState<UserType[]>([]);
+    const [selectedUserIds, setSelectedUserIds] = useState<string[]>([]);
+    const [searchTerm, setSearchTerm] = useState("");
+    const [assigning, setAssigning] = useState(false);
+    const [loadingUsers, setLoadingUsers] = useState(false);
 
     const [userDetails, setUserDetails] = useState<any>(null);
 
@@ -70,6 +89,119 @@ export default function CouponListings() {
 
         fetchCoupons();
     }, []);
+
+    // Fetch users when modal opens
+    const fetchUsers = async () => {
+        try {
+            setLoadingUsers(true);
+            const response = await getAllActiveUser();
+            if (response?.isSuccessful && response.data) {
+                setUsers(response.data.map((user: any) => ({
+                    id: user.id,
+                    firstName: user.firstName,
+                    lastName: user.lastName,
+                    email: user.email
+                })));
+            }
+        } catch (error) {
+            console.error('Failed to fetch users:', error);
+            SweetAlertService.error('Failed to load users');
+        } finally {
+            setLoadingUsers(false);
+        }
+    };
+
+    // Open modal for adding user IDs
+    const openAddUserModal = (coupon: Coupon) => {
+        setSelectedCoupon(coupon);
+        setSelectedUserIds(coupon.userId || []);
+        setSearchTerm("");
+        fetchUsers();
+        setShowModal(true);
+    };
+
+    // Close modal
+    const closeModal = () => {
+        setShowModal(false);
+        setSelectedCoupon(null);
+        setSelectedUserIds([]);
+        setSearchTerm("");
+    };
+
+    // Assign users to private coupon
+    const assignUsersToCoupon = async () => {
+        if (!selectedCoupon || selectedUserIds.length === 0) {
+            SweetAlertService.error('Please select at least one user');
+            return;
+        }
+
+        try {
+            setAssigning(true);
+            const payload = {
+                couponId: selectedCoupon.id,
+                userIds: selectedUserIds
+            };
+
+            const response = await AssignPrivateCoupon(payload);
+
+            if (response?.isSuccessful) {
+                SweetAlertService.success({
+                    message: response?.messageDetail?.message || 'Users assigned successfully'
+                });
+
+                // Update local state
+                setCouponsList(prev =>
+                    prev.map(coupon =>
+                        coupon.id === selectedCoupon.id
+                            ? { ...coupon, userId: selectedUserIds }
+                            : coupon
+                    )
+                );
+
+                closeModal();
+            } else {
+                SweetAlertService.error(response?.messageDetail?.message || 'Failed to assign users');
+            }
+        } catch (error) {
+            console.error('Failed to assign users:', error);
+            SweetAlertService.error('An error occurred while assigning users');
+        } finally {
+            setAssigning(false);
+        }
+    };
+
+    // Filter users based on search term
+    const filteredUsers = useMemo(() => {
+        return users.filter(user =>
+            `${user.firstName} ${user.lastName}`.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            user.email.toLowerCase().includes(searchTerm.toLowerCase())
+        );
+    }, [users, searchTerm]);
+
+    // Handle checkbox change
+    const handleCheckboxChange = (userId: string) => {
+        const isSelected = selectedUserIds.includes(userId);
+        if (isSelected) {
+            setSelectedUserIds(selectedUserIds.filter(id => id !== userId));
+        } else {
+            setSelectedUserIds([...selectedUserIds, userId]);
+        }
+    };
+
+    // Select all filtered users
+    const handleSelectAll = () => {
+        if (selectedUserIds.length === filteredUsers.length) {
+            setSelectedUserIds([]);
+        } else {
+            const allUserIds = filteredUsers.map(user => user.id);
+            setSelectedUserIds(allUserIds);
+        }
+    };
+
+    // Clear all selections
+    const handleClearAll = () => {
+        setSelectedUserIds([]);
+    };
 
     // Filter coupons based on search queries
     const filteredCoupons = useMemo(() => {
@@ -143,7 +275,6 @@ export default function CouponListings() {
             });
         }
     };
-
 
     const formatDiscount = (coupon: Coupon) => {
         if (coupon.discountType === 'percentage') {
@@ -233,7 +364,6 @@ export default function CouponListings() {
                                                                                 width={200}
                                                                                 height={120}
                                                                                 className="img-fluid rounded"
-                                                                                // ⚡ prevents error if domain not in next.config.js
                                                                                 unoptimized
                                                                             />
                                                                         </figure>
@@ -269,7 +399,31 @@ export default function CouponListings() {
                                                                             >
                                                                                 {item.statusName}
                                                                             </span>
+                                                                            {item.isPrivate && (
+                                                                                <span
+                                                                                    style={{
+                                                                                        display: "inline-block",
+                                                                                        padding: "0.2rem 0.6rem",
+                                                                                        borderRadius: "20px",
+                                                                                        fontSize: "0.8rem",
+                                                                                        fontWeight: 600,
+                                                                                        backgroundColor: "#d1ecf1",
+                                                                                        color: "#0c5460",
+                                                                                    }}
+                                                                                >
+                                                                                    Private
+                                                                                </span>
+                                                                            )}
                                                                         </div>
+                                                                        
+                                                                        {/* Show assigned users count */}
+                                                                        {item.isPrivate && item.userId && item.userId.length > 0 && (
+                                                                            <div className="mt-1">
+                                                                                <small className="text-muted">
+                                                                                    {item.userId.length} user{item.userId.length !== 1 ? 's' : ''} assigned
+                                                                                </small>
+                                                                            </div>
+                                                                        )}
                                                                     </div>
                                                                 </div>
 
@@ -308,12 +462,22 @@ export default function CouponListings() {
                                                                             </li>
                                                                         )}
 
-
                                                                         {item.statusName === "Expire" && (
                                                                             <li>
                                                                                 <span className="dropdown-item text-muted" onClick={() => EditCoupon(item.id, item.businessId, item.businessName)}>
                                                                                     Edit Coupon
                                                                                 </span>
+                                                                            </li>
+                                                                        )}
+                                                                        
+                                                                        {item.isPrivate && (
+                                                                            <li>
+                                                                                <button
+                                                                                    className="dropdown-item text-muted"
+                                                                                    onClick={() => openAddUserModal(item)}
+                                                                                >
+                                                                                    Add/Edit User IDs
+                                                                                </button>
                                                                             </li>
                                                                         )}
                                                                     </ul>
@@ -379,6 +543,140 @@ export default function CouponListings() {
             </section>
 
             <BackToTop />
+
+            {/* Modal for Assigning Users */}
+            {showModal && selectedCoupon && (
+                <div className="modal fade show d-block" tabIndex={-1} style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
+                    <div className="modal-dialog modal-lg modal-dialog-centered">
+                        <div className="modal-content">
+                            <div className="modal-header">
+                                <h5 className="modal-title">
+                                    Assign Users to Private Coupon
+                                </h5>
+                                <button
+                                    type="button"
+                                    className="btn-close"
+                                    onClick={closeModal}
+                                    disabled={assigning}
+                                ></button>
+                            </div>
+
+                            <div className="modal-body">
+                                <div className="mb-3">
+                                    <h6>Coupon: <span className="text-primary">{selectedCoupon.code}</span></h6>
+                                    <p className="mb-0">Business: {selectedCoupon.businessName}</p>
+                                    <small className="text-muted">
+                                        {selectedUserIds.length} user{selectedUserIds.length !== 1 ? 's' : ''} selected
+                                    </small>
+                                </div>
+
+                                <div className="mb-3">
+                                    <div className="input-group">
+                                        <span className="input-group-text">
+                                            <BsSearch />
+                                        </span>
+                                        <input
+                                            type="text"
+                                            className="form-control"
+                                            placeholder="Search users by name or email..."
+                                            value={searchTerm}
+                                            onChange={(e) => setSearchTerm(e.target.value)}
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="d-flex justify-content-between mb-3">
+                                    <button
+                                        type="button"
+                                        className="btn btn-sm btn-outline-primary"
+                                        onClick={handleSelectAll}
+                                    >
+                                        {selectedUserIds.length === filteredUsers.length ? 'Deselect All' : 'Select All'}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="btn btn-sm btn-outline-secondary"
+                                        onClick={handleClearAll}
+                                    >
+                                        Clear All
+                                    </button>
+                                </div>
+
+                                <div style={{ maxHeight: '300px', overflowY: 'auto', border: '1px solid #dee2e6', borderRadius: '4px' }}>
+                                    {loadingUsers ? (
+                                        <div className="p-3 text-center">
+                                            <div className="spinner-border spinner-border-sm" role="status">
+                                                <span className="visually-hidden">Loading...</span>
+                                            </div>
+                                            <span className="ms-2">Loading users...</span>
+                                        </div>
+                                    ) : filteredUsers.length === 0 ? (
+                                        <div className="p-3 text-center text-muted">
+                                            {searchTerm ? 'No users found matching your search' : 'No users available'}
+                                        </div>
+                                    ) : (
+                                        filteredUsers.map(user => {
+                                            const isSelected = selectedUserIds.includes(user.id);
+                                            return (
+                                                <div
+                                                    key={user.id}
+                                                    className={`d-flex align-items-center p-2 border-bottom ${isSelected ? 'bg-light' : ''}`}
+                                                    onClick={() => handleCheckboxChange(user.id)}
+                                                    style={{ cursor: 'pointer' }}
+                                                >
+                                                    <div className="form-check m-0">
+                                                        <input
+                                                            type="checkbox"
+                                                            className="form-check-input me-2"
+                                                            id={`modal-user-${user.id}`}
+                                                            checked={isSelected}
+                                                            onChange={() => handleCheckboxChange(user.id)}
+                                                            onClick={(e) => e.stopPropagation()}
+                                                        />
+                                                        <label className="form-check-label" htmlFor={`modal-user-${user.id}`}>
+                                                            <div className="fw-medium">{user.firstName} {user.lastName}</div>
+                                                            <div className="text-muted small">{user.email}</div>
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            );
+                                        })
+                                    )}
+                                </div>
+                            </div>
+
+                            <div className="modal-footer">
+                                <button
+                                    type="button"
+                                    className="btn btn-secondary"
+                                    onClick={closeModal}
+                                    disabled={assigning}
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="button"
+                                    className="btn btn-primary"
+                                    onClick={assignUsersToCoupon}
+                                    disabled={assigning || selectedUserIds.length === 0}
+                                >
+                                    {assigning ? (
+                                        <>
+                                            <span className="spinner-border spinner-border-sm me-2" role="status"></span>
+                                            Assigning...
+                                        </>
+                                    ) : (
+                                        'Assign Users'
+                                    )}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Modal backdrop */}
+            {showModal && <div className="modal-backdrop fade show"></div>}
         </>
     );
 }
