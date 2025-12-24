@@ -32,7 +32,7 @@ type FormData = {
     validUntil: string;
     statusId?: string;
     maxRedemptionCount?: number;
-    isPrivate: boolean;
+    isPrivate: number; // Changed from boolean to number for form
     // userId: string[];
 };
 
@@ -377,7 +377,7 @@ function BusinessCouponsManagementContent() {
             maxDiscountAmount: 0,
             maxRedemptionCount: 0,
             couponImage: '',
-            isPrivate: false,
+            isPrivate: 0, // Default to 0 (Public)
             // userId: [],
         }
     });
@@ -443,6 +443,9 @@ function BusinessCouponsManagementContent() {
                         setCouponData(couponDetails);
 
                         // Pre-fill form with coupon data
+                        // Convert boolean to number for form
+                        const isPrivateValue = couponDetails.isPrivate ? 1 : 0;
+                        
                         reset({
                             businessId: targetBusinessId,
                             title: couponDetails.title || '',
@@ -455,7 +458,7 @@ function BusinessCouponsManagementContent() {
                             maxRedemptionCount: couponDetails.maxRedemptionCount || 0,
                             validFrom: couponDetails.validFrom ? new Date(couponDetails.validFrom).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
                             validUntil: couponDetails.validUntil ? new Date(couponDetails.validUntil).toISOString().split('T')[0] : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-                            isPrivate: couponDetails.isPrivate || false,
+                            isPrivate: isPrivateValue,
                             // userId: couponDetails.userId || [],
                         });
                     }
@@ -482,8 +485,11 @@ function BusinessCouponsManagementContent() {
 
             setSubmitting(true);
 
+            // Convert number to boolean for payload
+            const isPrivateBoolean = data.isPrivate === 1 ? true : false;
+            
             // Prepare user IDs based on privacy setting
-            // const userIds = data.isPrivate ? data.userId : [];
+            // const userIds = isPrivateBoolean ? data.userId : [];
 
             if (isEditMode && couponId) {
                 // Update existing coupon
@@ -500,7 +506,7 @@ function BusinessCouponsManagementContent() {
                     maxRedemptionCount: data.maxRedemptionCount,
                     validFrom: data.validFrom,
                     validUntil: data.validUntil,
-                    isPrivate: data.isPrivate,
+                    isPrivate: isPrivateBoolean, // Use converted boolean
                     // userId: userIds,
                     statusId: '68d50db3822cbda3c5786d74',
                 };
@@ -529,7 +535,7 @@ function BusinessCouponsManagementContent() {
                     maxRedemptionCount: data.maxRedemptionCount,
                     validFrom: data.validFrom,
                     validUntil: data.validUntil,
-                    isPrivate: Boolean(data.isPrivate),
+                    isPrivate: isPrivateBoolean, // Use converted boolean
                     // userId: userIds,
                     statusId: '68d50db3822cbda3c5786d74',
                 };
@@ -833,17 +839,25 @@ function BusinessCouponsManagementContent() {
                                                                 </div>
                                                             </div>
 
-                                                            {/* Is Private Dropdown */}
+                                                            {/* Coupon Visibility Field - Using 0/1 values */}
                                                             <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
                                                                 <div className="form-group form-border">
-                                                                    <label className="lableTitle">Coupon Visibility</label>
+                                                                    <label className="lableTitle">
+                                                                        Coupon Visibility <span className="text-danger">*</span>
+                                                                    </label>
                                                                     <select
-                                                                        className="form-control rounded"
-                                                                        {...register('isPrivate')}
+                                                                        className={`form-control rounded ${errors.isPrivate ? 'is-invalid' : ''}`}
+                                                                        {...register('isPrivate', {
+                                                                            required: 'Coupon visibility is required',
+                                                                            valueAsNumber: true
+                                                                        })}
                                                                     >
-                                                                        <option value="false">Public</option>
-                                                                        <option value="true">Private</option>
+                                                                        <option value="0">Public</option>
+                                                                        <option value="1">Private</option>
                                                                     </select>
+                                                                    {errors.isPrivate && (
+                                                                        <div className="invalid-feedback">{errors.isPrivate.message}</div>
+                                                                    )}
                                                                     <small className="text-muted d-block mt-1">
                                                                         Private coupons are only visible to specific users
                                                                     </small>
@@ -851,7 +865,7 @@ function BusinessCouponsManagementContent() {
                                                             </div>
 
                                                             {/* User Selection (only visible when isPrivate is true) */}
-                                                            {/* {watchedValues.isPrivate && (
+                                                            {/* {watchedValues.isPrivate === 1 && (
                                                                 <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
                                                                     <div className="form-group form-border">
                                                                         <label className="lableTitle">
@@ -868,6 +882,7 @@ function BusinessCouponsManagementContent() {
                                                                     </div>
                                                                 </div>
                                                             )} */}
+
                                                             {/* Description Field */}
                                                             <div className="col-xl-12 col-lg-12 col-md-12 col-sm-12">
                                                                 <div className="form-group form-border">

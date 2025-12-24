@@ -258,6 +258,12 @@ export const GetClaimedCoupon = async () => {
     return response.data;
 };
 
+// Claim Coupon By User
+export const ClaimCouponByUser = async (data: any) => {
+    const response = await axiosInstance.post(`/Coupon/ClaimCoupon/claim`, data)
+    return response.data;
+};
+
 export const RedeemedCoupon = async (couponId: string) => {
     const response = await axiosInstance.post(`Coupon/RedeemedCoupon`, {
         couponId: couponId
@@ -295,7 +301,8 @@ const adminServices = {
     ApplyOrRejectBusinessChange,
     GetBusinessChangeRequestDetailsById,
     getAllActiveUser,
-    AssignPrivateCoupon
+    AssignPrivateCoupon,
+    ClaimCouponByUser
 
 
 };

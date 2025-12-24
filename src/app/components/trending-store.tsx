@@ -105,7 +105,7 @@ export default function TrendingStoreList({ stores }: { stores: Business[] }) {
     const [loading, setLoading] = useState(true);
     const [userDetails, setUserDetails] = useState<any>(null);
     const [favourites, setFavourites] = useState<string[]>([]);
-    const [compareStores, setCompareStores] = useState<string[]>([]); // 🔹 NEW
+    const [compareStores, setCompareStores] = useState<string[]>([]); //  NEW
     const router = useRouter();
 
     // const getUrl = (name: string) => `/business-listing-details/${formatSlug(name)}`;
@@ -150,7 +150,7 @@ export default function TrendingStoreList({ stores }: { stores: Business[] }) {
             setLoading(false);
         }
 
-        // 🔹 Load compare list from localStorage
+        //  Load compare list from localStorage
         const storedCompare = localStorage.getItem("CompareStores");
         if (storedCompare) {
             setCompareStores(JSON.parse(storedCompare));

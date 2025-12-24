@@ -6,23 +6,42 @@ import { BsTag, BsPatchCheckFill, BsTelephone, BsGeoAlt } from 'react-icons/bs'
 import { Swiper, SwiperSlide } from 'swiper/react'
 import { Autoplay } from 'swiper/modules'
 import 'swiper/css'
+import { useRouter } from 'next/navigation'
+import { ClaimCouponByUser } from '../services/admin-services'
 
 interface Coupon {
     couponId: string;
+    title: string;
+    description: string;
     couponImage: string;
-    validUntil: string;
-    couponTitle: string | null;
-    couponDescription: string | null;
-    code: string;
-    businessName: string;
-    discountPercentage: number | null;
     maxDiscountAmount: number;
     minOrderAmount: number;
-    id: string
+    isPrivate: boolean,
+    discountType: null,
+    discountValue: number;
+    endDate: string;
+    isAlreadyClaimed: boolean,
+    isRedeemed: boolean
+}
+
+interface ApiResponse {
+    data: any;
+    isSuccessful: boolean;
+    messageDetail: {
+        message_code: string;
+        message_shortcode: string;
+        message_type: string;
+        message: string;
+    }
 }
 
 export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
-    const [selectedCoupon, setSelectedCoupon] = useState<Coupon | null>(null)
+    const [selectedCoupon, setSelectedCoupon] = useState<Coupon | null>(null);
+    const [userDetails, setUserDetails] = useState<any>(null);
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+    const [success, setSuccess] = useState<string | null>(null);
+    const router = useRouter();
 
     useEffect(() => {
         // Initialize Bootstrap tooltips
@@ -32,13 +51,80 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
         })
     }, [])
 
+    useEffect(() => {
+        const storedDetails = localStorage.getItem('UserDetails');
+        if (storedDetails) {
+            const Userdetails = JSON.parse(storedDetails);
+            console.log('User Details parsed =>', Userdetails);
+            setUserDetails(Userdetails);
+        }
+    }, []);
+
     const openModal = (coupon: Coupon) => {
         setSelectedCoupon(coupon)
+        setError(null);
+        setSuccess(null);
         const modal = new (window as any).bootstrap.Modal(document.getElementById('couponModal'))
         modal.show()
     }
 
-    // Format date to readable format
+
+    const handleClaimCoupon = async () => {
+        if (!selectedCoupon) return;
+
+        // Check if user is logged in
+        if (!userDetails) {
+            router.push('/login');
+            return;
+        }
+
+        setLoading(true);
+        setError(null);
+        setSuccess(null);
+
+        try {
+            const payload = { couponId: selectedCoupon.couponId };
+            const data = await ClaimCouponByUser(payload);
+
+            if (data.isSuccessful) {
+                setSuccess('Coupon claimed successfully!');
+                setSelectedCoupon({
+                    ...selectedCoupon,
+                    isAlreadyClaimed: true
+                });
+                setTimeout(() => setSuccess(null), 3000);
+            } else {
+                const errorMessage = data.messageDetail?.message || 'Failed to claim coupon';
+
+                const isAlreadyClaimedError =
+                    data.messageDetail?.message_code === '9100' ||
+                    data.messageDetail?.message_shortcode === 'COUPON_ALREADY_CLAIMED' ||
+                    errorMessage.toLowerCase().includes('already claimed');
+
+                if (isAlreadyClaimedError) {
+                    setSelectedCoupon({
+                        ...selectedCoupon,
+                        isAlreadyClaimed: true
+                    });
+                    setError('This coupon has already been claimed.');
+                    setTimeout(() => setError(null), 3000);
+                } else {
+                    // For other errors, show the message from API
+                    setError(errorMessage);
+                    setTimeout(() => setError(null), 5000);
+                }
+            }
+        } catch (err: any) {
+            const errorMessage = err.message || 'Failed to claim coupon. Please try again.';
+            setError(errorMessage);
+            setTimeout(() => setError(null), 5000);
+            console.error('Error claiming coupon:', err);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+
     const formatDate = (dateString: string) => {
         const date = new Date(dateString);
         return date.toLocaleDateString('en-US', {
@@ -74,7 +160,7 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
                                 </SwiperSlide>
                             ) : (
                                 coupons.map((coupon) => (
-                                    <SwiperSlide className="singleItem" key={coupon.id}>
+                                    <SwiperSlide className="singleItem" key={coupon.couponId}>
                                         <div className="listingitem-container">
                                             <div className="singlelisting-item bg-light-primary border-0">
                                                 <div className="listing-top-item">
@@ -82,7 +168,7 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
                                                         <div className="position-absolute start-0 top-0 ms-3 mt-3 z-2">
                                                             <div className="d-flex align-items-center justify-content-start gap-2">
                                                                 <span className="badge badge-xs text-uppercase listOpen">
-                                                                    Valid till: {formatDate(coupon.validUntil)}
+                                                                    Valid till: {formatDate(coupon.endDate)}
                                                                 </span>
                                                             </div>
                                                         </div>
@@ -90,7 +176,7 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
                                                         {coupon.couponImage ? (
                                                             <Image
                                                                 src={coupon.couponImage || ""}
-                                                                alt={coupon.couponTitle || coupon.businessName}
+                                                                alt={coupon.title}
                                                                 fill
                                                                 style={{ objectFit: 'cover' }}
                                                             />
@@ -99,7 +185,7 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
                                                                 style={{ height: '200px' }}>
                                                                 <div className="text-center p-3">
                                                                     <BsTag className="text-primary" size={48} />
-                                                                    <p className="mt-2">{coupon.businessName}</p>
+                                                                    <p className="mt-2">{coupon.title}</p>
                                                                 </div>
                                                             </div>
                                                         )}
@@ -115,7 +201,7 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
                                                                         <BsTag />
                                                                     </span>
                                                                     <span className="catTitle">
-                                                                        {coupon.businessName}
+                                                                        {coupon.title}
                                                                     </span>
                                                                 </div>
                                                             </div>
@@ -213,7 +299,7 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
                                             style={{ height: '100%', maxHeight: '500px' }}>
                                             <Image
                                                 src={selectedCoupon.couponImage}
-                                                alt={selectedCoupon.couponTitle || selectedCoupon.businessName}
+                                                alt={selectedCoupon.title}
                                                 width={500}
                                                 height={500}
                                                 className="img-fluid object-fit-contain"
@@ -224,7 +310,7 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
                                         <div className="w-100 border rounded p-5 bg-light d-flex flex-column align-items-center justify-content-center text-center"
                                             style={{ height: '100%', maxHeight: '500px' }}>
                                             <BsTag className="text-primary" size={64} />
-                                            <h4 className="mt-3">{selectedCoupon.businessName}</h4>
+                                            <h4 className="mt-3">{selectedCoupon.title}</h4>
                                             <p className="text-muted">Coupon Offer</p>
                                         </div>
                                     )}
@@ -247,46 +333,51 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
                                 <div className="col-md-6 p-4 bg-white">
                                     <div className="modal-header border-0 pb-0">
                                         <h5 className="modal-title fw-bold" id="couponModalLabel">
-                                            {selectedCoupon.couponTitle || selectedCoupon.businessName}
+                                            {selectedCoupon.title}
                                         </h5>
                                         <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                     </div>
 
                                     <div className="modal-body p-0 mt-3">
                                         <p className="text-muted mb-2">
-                                            {selectedCoupon.couponDescription || `Special offer from ${selectedCoupon.businessName}`}
+                                            {selectedCoupon.description}
                                         </p>
 
-                                        <div className="bg-light p-3 rounded d-flex justify-content-between align-items-center mb-3">
-                                            <span className="fw-bold text-primary">{selectedCoupon.code}</span>
-                                            <button
-                                                className="btn btn-sm btn-outline-primary"
-                                                onClick={() => {
-                                                    navigator.clipboard.writeText(selectedCoupon.code);
-                                                    const tooltip = new (window as any).bootstrap.Tooltip(
-                                                        document.getElementById('copyButton'),
-                                                        { trigger: 'manual', title: 'Copied!' }
-                                                    );
-                                                    tooltip.show();
-                                                    setTimeout(() => tooltip.hide(), 1500);
-                                                }}
-                                                id="copyButton"
-                                            >
-                                                Copy Code
-                                            </button>
+                                        <div className="mb-4">
+                                            <p className="mb-1"><strong>Minimum Order:</strong> ₹{selectedCoupon.minOrderAmount}</p>
+                                            <p className="mb-1"><strong>Valid Till:</strong> {formatDate(selectedCoupon.endDate)}</p>
                                         </div>
 
-                                        <div className="mb-4">
-                                            <p className="mb-1"><strong>Discount:</strong> {selectedCoupon.discountPercentage ?
-                                                `${selectedCoupon.discountPercentage}% off` :
-                                                `Up to ₹${selectedCoupon.maxDiscountAmount} off`}
-                                            </p>
-                                            <p className="mb-1"><strong>Minimum Order:</strong> ₹{selectedCoupon.minOrderAmount}</p>
-                                            <p className="mb-1"><strong>Valid Till:</strong> {formatDate(selectedCoupon.validUntil)}</p>
-                                        </div>
+                                        {/* Display if already claimed */}
+                                        {/* {selectedCoupon.isAlreadyClaimed && (
+                                            <div className="alert alert-info mb-3">
+                                                <BsPatchCheckFill className="me-2" />
+                                                You have already claimed this coupon
+                                            </div>
+                                        )} */}
+
+                                        {/* Display if redeemed */}
+                                        {/* {selectedCoupon.isRedeemed && (
+                                            <div className="alert alert-warning mb-3">
+                                                This coupon has been redeemed
+                                            </div>
+                                        )} */}
+
+                                        {/* Error and Success Messages */}
+                                        {error && (
+                                            <div className="alert alert-danger mb-3">
+                                                {error}
+                                            </div>
+                                        )}
+
+                                        {success && (
+                                            <div className="alert alert-success mb-3">
+                                                {success}
+                                            </div>
+                                        )}
 
                                         {/* Terms & Conditions */}
-                                        <div className="mt-4">
+                                        <div className="mt-4 mb-4">
                                             <h6 className="fw-bold mb-2">Terms & Conditions</h6>
                                             <ul className="text-muted small ps-3 mb-0">
                                                 <li>Offer valid only once per user</li>
@@ -294,6 +385,35 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
                                                 <li>Must be redeemed before expiry</li>
                                                 <li>Valid only at participating locations</li>
                                             </ul>
+                                        </div>
+
+                                        {/* Claim Coupon Button */}
+                                        <div className="d-flex justify-content-between mt-4">
+                                            <button
+                                                type="button"
+                                                className="btn btn-outline-secondary"
+                                                data-bs-dismiss="modal"
+                                            >
+                                                Close
+                                            </button>
+
+                                            {!selectedCoupon.isAlreadyClaimed && !selectedCoupon.isRedeemed && (
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-primary fw-medium"
+                                                    onClick={handleClaimCoupon}
+                                                    disabled={loading}
+                                                >
+                                                    {loading ? (
+                                                        <>
+                                                            <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                                                            Claiming...
+                                                        </>
+                                                    ) : (
+                                                        'Claim Coupon'
+                                                    )}
+                                                </button>
+                                            )}
                                         </div>
                                     </div>
                                 </div>

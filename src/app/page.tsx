@@ -92,18 +92,19 @@ export default function HomePage() {
                 maxPrice: null,
                 pageNumber: 1
             };
-
+            debugger
             // Call all 3 APIs in parallel
             const [storeRes, eventRes, couponRes] = await Promise.all([
                 endUserServices.getBusinessesListByAdvancedFilter(payload),
                 endUserServices.getTrendingHomeEventDataList(latitude.toString(), longitude.toString()),
-                endUserServices.getTrendingCoupons(latitude.toString(), longitude.toString())
+                // endUserServices.getTrendingCoupons(latitude.toString(), longitude.toString()),
+                endUserServices.AllAvilableCouponList(),
             ]);
-
+            debugger
             // Extract data safely
             const stores = storeRes?.data || [];
             const events = eventRes || [];
-            const coupons = couponRes || [];
+            const coupons = couponRes?.data || [];
 
             setTrendingStores(stores);
             setTrendingEvents(events);
