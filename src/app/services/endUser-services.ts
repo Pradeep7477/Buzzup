@@ -151,6 +151,13 @@ export const ClaimCouponByUser = async (data: any) => {
     return response.data;
 };
 
+export const GetAvailableCoupons = async () => {
+    const response = await endUserApi.get(`/Coupon/GetAvailableCoupons/available`);
+    return response.data;
+};
+
+
+
 
 const endUserServices = {
     getTrendingHomeDataList,

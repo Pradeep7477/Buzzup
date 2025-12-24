@@ -253,7 +253,17 @@ export const AssignPrivateCoupon = async (obj: any) => {
     const response = await axiosInstance.post(`/Coupon/AssignPrivateCoupon`, obj);
     return response.data;
 };
+export const GetClaimedCoupon = async () => {
+    const response = await axiosInstance.get(`/Coupon/GetClaimedCoupon`);
+    return response.data;
+};
 
+export const RedeemedCoupon = async (couponId: string) => {
+    const response = await axiosInstance.post(`Coupon/RedeemedCoupon`, {
+        couponId: couponId
+    });
+    return response.data;
+};
 const adminServices = {
     createBusiness,
     getBusinessFeatureList,
