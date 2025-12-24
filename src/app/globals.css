@@ -317,3 +317,16 @@ html {
 
 
 }
+
+.btn-gradient {
+    background: linear-gradient(135deg, #ff512f, #f09819);
+    color: #fff;
+    border: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-gradient:hover {
+    background: linear-gradient(135deg, #f09819, #ff512f);
+    transform: translateY(-1px);
+}

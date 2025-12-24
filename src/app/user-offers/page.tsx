@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { FaTag, FaClock, FaStore, FaHeart } from "react-icons/fa";
+import { FaTag, FaClock, FaStore, FaHeart, FaGift, FaCheckCircle } from "react-icons/fa";
 
 import AdminNavbar from "../components/navbar/admin-navbar";
 import AdminSidebar from "../components/admin/admin-sidebar";
@@ -11,22 +11,26 @@ import BackToTop from "../components/back-to-top";
 import FooterTop from "../components/footer-top";
 import Footer from "../components/footer-light";
 
-import { getTrendingCoupons } from "../services/endUser-services";
+import { GetClaimedCoupon, RedeemedCoupon} from "../services/admin-services";
 import formatSlug from "@/lib/format-slug";
+// import { RedeemedCoupon,  } from "../services/endUser-services";
+import SweetAlertService from "../services/SweetAlertService";
 
 interface CouponType {
-    id: string;
-    businessId: string;
-    businessName: string;
-    code: string;
-    discountType: string;
-    discountValue: number;
+    couponId: string;
+    title: string;
+    description: string;
     couponImage: string;
+    discountType: string | null;
+    discountValue: number;
     maxDiscountAmount: number;
     minOrderAmount: number;
-    validFrom: string;
-    validUntil: string;
+    endDate: string;
+    isAlreadyClaimed: boolean;
+    isRedeemed: boolean;
 }
+
+
 
 
 const formatDate = (dateString: string) => {
@@ -40,27 +44,65 @@ const formatDate = (dateString: string) => {
 export default function UserOffers() {
     const [coupons, setCoupons] = useState<CouponType[]>([]);
     const [loading, setLoading] = useState(true);
+    const [redeemingId, setRedeemingId] = useState<string | null>(null);
+
 
     const getUrl = (name?: string) =>
         `/business-listing-details/${formatSlug(name ?? '')}`;
 
 
-    const latitude = "22.7196";
-    const longitude = "75.8577";
+    // const latitude = "22.7196";
+    // const longitude = "75.8577";
 
     useEffect(() => {
-        getTrendingCoupons(latitude, longitude)
-            .then((res) => {
-                setCoupons(res || []);
-                setLoading(false);
+        GetClaimedCoupon()
+            .then((res: any) => {
+                setCoupons(Array.isArray(res?.data) ? res.data : []);
             })
-            .catch(() => setLoading(false));
+            .catch((err: any) => {
+                console.error("Failed to fetch coupons", err);
+                setCoupons([]);
+            })
+            .finally(() => {
+                setLoading(false);
+            });
     }, []);
+
+
 
     const handleCopyCode = (code: string) => {
         navigator.clipboard.writeText(code);
         // alert("Coupon Code Copied!");
     };
+    const handleRedeemCoupon = async (couponId: string) => {debugger
+        try {
+            setRedeemingId(couponId);
+
+            const res = await RedeemedCoupon(couponId);
+            SweetAlertService.success({
+                message: res.messageDetail.message || "Coupon redeemed successfully!",
+            });
+            // SweetAlertService.success("Coupon redeemed successfully!");
+
+            // Update UI instantly (no reload)
+            setCoupons((prev) =>
+                prev.map((c) =>
+                    c.couponId === couponId
+                        ? { ...c, isRedeemed: true }
+                        : c
+                )
+            );
+        } catch (error: any) {
+            console.error(error);
+            SweetAlertService.error(
+                error?.response?.data?.message || "Failed to redeem coupon"
+            );
+        } finally {
+            setRedeemingId(null);
+        }
+    };
+
+
 
     const getDiscountText = (discountType: string, discountValue: number) => {
         if (discountType === "fixed") return `₹${discountValue} OFF`;
@@ -105,7 +147,7 @@ export default function UserOffers() {
                                                         const imageUrl = coupon.couponImage || null;
 
                                                         return (
-                                                            <div className="col-xl-4 col-lg-4 col-md-6" key={coupon.id}>
+                                                            <div className="col-xl-4 col-lg-4 col-md-6" key={coupon.couponId}>
                                                                 <div className="card rounded-3 shadow-sm h-100 coupon-card">
 
                                                                     {/* Image */}
@@ -115,7 +157,7 @@ export default function UserOffers() {
                                                                                 src={imageUrl}
                                                                                 width={500}
                                                                                 height={300}
-                                                                                alt={coupon.businessName + " Offer"}
+                                                                                alt={coupon.title + " Offer"}
                                                                                 className="w-100 h-100 object-fit-cover rounded-top"
                                                                             />
                                                                         ) : (
@@ -130,24 +172,24 @@ export default function UserOffers() {
                                                                         {/* TITLE */}
                                                                         <h5 className="fw-bold mb-1 d-flex align-items-center">
                                                                             <FaTag className="me-2 text-danger" />
-                                                                            {coupon.code}
+                                                                            {coupon.title}
                                                                         </h5>
 
                                                                         {/* BUSINESS NAME */}
                                                                         <p className="text-muted small d-flex align-items-center mb-2">
                                                                             <FaStore className="me-2" />
-                                                                            {coupon.businessName}
+                                                                            {coupon.description}
                                                                         </p>
 
                                                                         {/* DISCOUNT TEXT */}
-                                                                        <p className="fw-bold text-success fs-5 mb-2">
+                                                                        {/* <p className="fw-bold text-success fs-5 mb-2">
                                                                             {getDiscountText(coupon.discountType, coupon.discountValue)}
-                                                                        </p>
+                                                                        </p> */}
 
                                                                         {/* EXPIRY DATE */}
                                                                         <p className="text-muted small d-flex align-items-center mb-3">
                                                                             <FaClock className="me-2" />
-                                                                            Expires on: {formatDate(coupon.validUntil)}
+                                                                            Expires on: {formatDate(coupon.endDate)}
                                                                         </p>
 
                                                                         {/* Minimum Order */}
@@ -156,24 +198,27 @@ export default function UserOffers() {
                                                                         </p>
 
                                                                         {/* Buttons */}
-                                                                        <div className="d-flex gap-2">
-                                                                            <button
-                                                                                className="btn btn-dark w-100"
-                                                                                onClick={() => handleCopyCode(coupon.code)}
-                                                                            >
-                                                                                Copy Code
-                                                                            </button>
-
-                                                                            <Link
-                                                                                href={getUrl(coupon.businessName)}
-                                                                                className="btn btn-primary w-100"
-                                                                            >
-                                                                                View Offer
-                                                                            </Link>
-
-
-
+                                                                        {/* ACTION BUTTON */}
+                                                                        <div className="mt-3">
+                                                                            {coupon.isRedeemed ? (
+                                                                                <button
+                                                                                    className="btn btn-success w-100 d-flex align-items-center justify-content-center gap-2"
+                                                                                    disabled
+                                                                                >
+                                                                                    <FaCheckCircle />
+                                                                                    Redeemed
+                                                                                </button>
+                                                                            ) : (
+                                                                                <button
+                                                                                    className="btn btn-gradient w-100 d-flex align-items-center justify-content-center gap-2"
+                                                                                    onClick={() => handleRedeemCoupon(coupon.couponId)}
+                                                                                >
+                                                                                    <FaGift />
+                                                                                    Redeem Coupon
+                                                                                </button>
+                                                                            )}
                                                                         </div>
+
 
                                                                     </div>
                                                                 </div>
