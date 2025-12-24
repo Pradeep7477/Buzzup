@@ -138,6 +138,19 @@ export const moreEventListNearMe = async (data: any) => {
     return response.data;
 };
 
+// More Available Coupons Near Me available List 
+export const AllAvilableCouponList = async () => {
+    const response = await endUserApi.get(`/Coupon/GetAvailableCoupons/available`);
+    return response.data;
+};
+
+
+// Claim Coupon By User
+export const ClaimCouponByUser = async (data: any) => {
+    const response = await endUserApi.post(`/Coupon/ClaimCoupon/claim`, data)
+    return response.data;
+};
+
 
 const endUserServices = {
     getTrendingHomeDataList,
@@ -154,7 +167,9 @@ const endUserServices = {
     GetEventMetaList,
     GetBusinessMetaList,
     moreEventListNearMe,
-    getTrendingCoupons
+    getTrendingCoupons,
+    AllAvilableCouponList,
+    ClaimCouponByUser
 };
 
 export default endUserServices;

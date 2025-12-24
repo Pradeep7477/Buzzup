@@ -245,8 +245,8 @@ export const GetBusinessChangeRequestDetailsById = async (Id: string) => {
     return response.data;
 };
 
-export const getAllActiveUser = async () => {
-    const response = await axiosInstance.get('/User/GetAllActiveUser');
+export const getAllActiveUser = async (couponId: any) => {
+    const response = await axiosInstance.get(`/Coupon/GetAllActiveUserCoupon?couponId=${couponId}`);
     return response.data
 }
 export const AssignPrivateCoupon = async (obj: any) => {

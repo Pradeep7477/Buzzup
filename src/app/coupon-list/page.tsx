@@ -11,8 +11,8 @@ import BackToTop from '../components/back-to-top';
 import { BsCheck2, BsGearFill, BsX, BsSearch, BsChevronDown } from 'react-icons/bs';
 import { FaArrowLeft, FaArrowRight, FaHeart } from 'react-icons/fa6';
 
-import { allCouponList, updateCouponStatus, getAllActiveUser,} from '../services/admin-services';
-import {AssignPrivateCoupon} from '../services/admin-services'
+import { allCouponList, updateCouponStatus, getAllActiveUser, } from '../services/admin-services';
+import { AssignPrivateCoupon } from '../services/admin-services'
 import SweetAlertService from '../services/SweetAlertService';
 import { AxiosError } from 'axios';
 import { useRouter } from 'next/navigation';
@@ -91,10 +91,10 @@ export default function CouponListings() {
     }, []);
 
     // Fetch users when modal opens
-    const fetchUsers = async () => {
+    const fetchUsers = async (couponId: string) => {
         try {
             setLoadingUsers(true);
-            const response = await getAllActiveUser();
+            const response = await getAllActiveUser(couponId); // Use couponId parameter
             if (response?.isSuccessful && response.data) {
                 setUsers(response.data.map((user: any) => ({
                     id: user.id,
@@ -116,7 +116,7 @@ export default function CouponListings() {
         setSelectedCoupon(coupon);
         setSelectedUserIds(coupon.userId || []);
         setSearchTerm("");
-        fetchUsers();
+        fetchUsers(coupon.id); // Pass coupon.id as parameter
         setShowModal(true);
     };
 
@@ -415,7 +415,7 @@ export default function CouponListings() {
                                                                                 </span>
                                                                             )}
                                                                         </div>
-                                                                        
+
                                                                         {/* Show assigned users count */}
                                                                         {item.isPrivate && item.userId && item.userId.length > 0 && (
                                                                             <div className="mt-1">
@@ -469,7 +469,7 @@ export default function CouponListings() {
                                                                                 </span>
                                                                             </li>
                                                                         )}
-                                                                        
+
                                                                         {item.isPrivate && (
                                                                             <li>
                                                                                 <button

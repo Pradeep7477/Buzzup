@@ -415,7 +415,7 @@ function BusinessCouponsManagementContent() {
 
                 // Fetch active users and business details in parallel
                 const [activeUsersResponse, businessDetails] = await Promise.all([
-                    adminServices.getAllActiveUser(),
+                    adminServices.getAllActiveUser(targetBusinessId), // this will remove targetBusinessId
                     adminServices.getBusinessDetailsById(targetBusinessId)
                 ]);
 
@@ -529,7 +529,7 @@ function BusinessCouponsManagementContent() {
                     maxRedemptionCount: data.maxRedemptionCount,
                     validFrom: data.validFrom,
                     validUntil: data.validUntil,
-                    isPrivate: data.isPrivate,
+                    isPrivate: Boolean(data.isPrivate),
                     // userId: userIds,
                     statusId: '68d50db3822cbda3c5786d74',
                 };
