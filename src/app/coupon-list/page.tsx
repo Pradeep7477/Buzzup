@@ -361,7 +361,7 @@ export default function CouponListings() {
                                                                         <figure className="m-0">
                                                                             <Image
                                                                                 src={item.couponImage || fallbackImage}
-                                                                                alt={item.code}
+                                                                                alt={`${item.code} coupon for ${item.businessName}`}
                                                                                 width={200}
                                                                                 height={120}
                                                                                 className="img-fluid rounded"
@@ -371,20 +371,43 @@ export default function CouponListings() {
                                                                     </div>
 
                                                                     <div className="mngListings-caps">
-                                                                        <h5 className="mnglstTitle">{item.code}</h5>
-                                                                        <span className="d-block">{item.businessName || "—"}</span>
-                                                                         <span className="d-block">{item.title || "—"}</span>
-                                                                        <span className="d-block text-primary fw-medium">{formatDiscount(item)}</span>
+                                                                        {/* Coupon Title */}
+                                                                        <h5 className="mnglstTitle mb-1 fw-semibold text-dark">
+                                                                            {item.title || "Untitled Coupon"}
+                                                                        </h5>
 
-                                                                        {/* Status Badge */}
-                                                                        <div className="d-flex align-items-center gap-2 mt-2">
+                                                                        {/* Business Name */}
+                                                                        <div className="text-muted small mb-1">
+                                                                            <i className="bi bi-shop me-1"></i>
+                                                                            {item.businessName || "—"}
+                                                                        </div>
+
+                                                                        {/* Coupon Code */}
+                                                                        {/* <div className="mb-1">
                                                                             <span
                                                                                 style={{
-                                                                                    display: "inline-block",
-                                                                                    padding: "0.2rem 0.6rem",
-                                                                                    borderRadius: "20px",
+                                                                                    background: "#f1f3f5",
+                                                                                    padding: "2px 10px",
+                                                                                    borderRadius: "6px",
                                                                                     fontSize: "0.8rem",
                                                                                     fontWeight: 600,
+                                                                                    letterSpacing: "0.5px",
+                                                                                }}
+                                                                            >
+                                                                                {item.code}
+                                                                            </span>
+                                                                        </div> */}
+
+                                                                        {/* Discount */}
+                                                                        <div className="fw-semibold text-success mb-2">
+                                                                            {formatDiscount(item)}
+                                                                        </div>
+
+                                                                        {/* Status + Private Badge */}
+                                                                        <div className="d-flex align-items-center gap-2 flex-wrap">
+                                                                            <span
+                                                                                className="badge"
+                                                                                style={{
                                                                                     backgroundColor:
                                                                                         item.statusName === "Active"
                                                                                             ? "#d4edda"
@@ -397,22 +420,14 @@ export default function CouponListings() {
                                                                                             : item.statusName === "Inactive"
                                                                                                 ? "#721c24"
                                                                                                 : "#856404",
+                                                                                    fontSize: "0.75rem",
                                                                                 }}
                                                                             >
                                                                                 {item.statusName}
                                                                             </span>
+
                                                                             {item.isPrivate && (
-                                                                                <span
-                                                                                    style={{
-                                                                                        display: "inline-block",
-                                                                                        padding: "0.2rem 0.6rem",
-                                                                                        borderRadius: "20px",
-                                                                                        fontSize: "0.8rem",
-                                                                                        fontWeight: 600,
-                                                                                        backgroundColor: "#d1ecf1",
-                                                                                        color: "#0c5460",
-                                                                                    }}
-                                                                                >
+                                                                                <span className="badge bg-info text-dark" style={{ fontSize: "0.75rem" }}>
                                                                                     Private
                                                                                 </span>
                                                                             )}
