@@ -270,6 +270,19 @@ export const RedeemedCoupon = async (couponId: string) => {
     });
     return response.data;
 };
+export const ValidateCoupon = async (
+    couponCode: string,
+    businessId: string
+) => {
+    const response = await axiosInstance.post(
+        `Coupon/ValidateCoupon/validate`,
+        {
+            couponCode,
+            businessId
+        }
+    );
+    return response.data;
+};
 const adminServices = {
     createBusiness,
     getBusinessFeatureList,
