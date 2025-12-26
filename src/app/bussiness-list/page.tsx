@@ -445,7 +445,7 @@ export default function MyListings() {
                                                   </li>
                                                 )}
                                               {/* Coupon Validation */}
-                                            
+
                                               {(
                                                 userDetails?.roleId === "6890735b300a1e50ba68cb5b"
                                                 && (item.businessStatusId === '689d928e565cdc39febdff0f') // Update request for published business 
@@ -461,8 +461,8 @@ export default function MyListings() {
                                                         setShowValidateModal(true);  // open modal
                                                       }}
                                                     >
-                                                       <BsCheck2Circle className="text-success" />   Validate Coupon
-                                                       
+                                                      <BsCheck2Circle className="text-success" />   Validate Coupon
+
                                                     </button>
                                                   </li>
                                                 )}
@@ -481,17 +481,16 @@ export default function MyListings() {
                                                     </Link>
                                                   </li>
                                                 )}
-                                              {item.businessStatusName !== 'Deactivate' &&
-                                                item.businessStatusName !== 'Rejected' && (
-                                                  <li>
-                                                    <Link
-                                                      className="dropdown-item"
-                                                      href={`/business-coupons?id=${item.id}`}
-                                                    >
-                                                      <BsCheck2Circle className="me-1" /> Add Coupon
-                                                    </Link>
-                                                  </li>
-                                                )}
+                                              {item.businessStatusId === '689d928e565cdc39febdff0f' && (
+                                                <li>
+                                                  <Link
+                                                    className="dropdown-item"
+                                                    href={`/business-coupons?id=${item.id}`}
+                                                  >
+                                                    <BsCheck2Circle className="me-1" /> Add Coupon
+                                                  </Link>
+                                                </li>
+                                              )}
 
 
                                               {/* View Reviews */}

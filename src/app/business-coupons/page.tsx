@@ -445,7 +445,7 @@ function BusinessCouponsManagementContent() {
                         // Pre-fill form with coupon data
                         // Convert boolean to number for form
                         const isPrivateValue = couponDetails.isPrivate ? 1 : 0;
-                        
+
                         reset({
                             businessId: targetBusinessId,
                             title: couponDetails.title || '',
@@ -487,7 +487,7 @@ function BusinessCouponsManagementContent() {
 
             // Convert number to boolean for payload
             const isPrivateBoolean = data.isPrivate === 1 ? true : false;
-            
+
             // Prepare user IDs based on privacy setting
             // const userIds = isPrivateBoolean ? data.userId : [];
 
@@ -559,7 +559,6 @@ function BusinessCouponsManagementContent() {
         }
     };
 
-    // Validation rules
     const validationRules = {
         title: {
             required: 'Title is required',
@@ -592,6 +591,13 @@ function BusinessCouponsManagementContent() {
                 value: 0.01,
                 message: 'Discount value must be greater than 0',
             },
+            validate: (value: number) => {
+                // Check if discount type is percentage and value is more than 100
+                if (watchedValues.discountType === 'percentage' && value > 100) {
+                    return 'Discount percentage cannot exceed 100%';
+                }
+                return true;
+            }
         },
         maxRedemptionCount: {
             min: {
