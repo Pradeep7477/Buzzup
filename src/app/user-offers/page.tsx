@@ -74,33 +74,44 @@ export default function UserOffers() {
         navigator.clipboard.writeText(code);
         // alert("Coupon Code Copied!");
     };
-    const handleRedeemCoupon = async (couponId: string) => {debugger
-        try {
-            setRedeemingId(couponId);
+  const handleRedeemCoupon = async (couponId: string) => {
+    try {
+        setRedeemingId(couponId);
 
-            const res = await RedeemedCoupon(couponId);
-            SweetAlertService.success({
-                message: res.messageDetail.message || "Coupon redeemed successfully!",
-            });
-            // SweetAlertService.success("Coupon redeemed successfully!");
+        const res = await RedeemedCoupon(couponId);
 
-            // Update UI instantly (no reload)
-            setCoupons((prev) =>
-                prev.map((c) =>
-                    c.couponId === couponId
-                        ? { ...c, isRedeemed: true }
-                        : c
-                )
-            );
-        } catch (error: any) {
-            console.error(error);
+        // 🔴 IMPORTANT CHECK
+        if (!res?.isSuccessful) {
             SweetAlertService.error(
-                error?.response?.data?.message || "Failed to redeem coupon"
+                res?.messageDetail?.message || "Coupon already claimed"
             );
-        } finally {
-            setRedeemingId(null);
+            return;
         }
-    };
+
+        // ✅ Success only when API says success
+        SweetAlertService.success({
+            message: res.messageDetail.message || "Coupon redeemed successfully!",
+        });
+
+        // Update UI instantly
+        setCoupons((prev) =>
+            prev.map((c) =>
+                c.couponId === couponId
+                    ? { ...c, isRedeemed: true }
+                    : c
+            )
+        );
+
+    } catch (error: any) {
+        console.error(error);
+        SweetAlertService.error(
+            error?.response?.data?.message || "Failed to redeem coupon"
+        );
+    } finally {
+        setRedeemingId(null);
+    }
+};
+
 
 
 

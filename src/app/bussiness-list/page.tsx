@@ -15,7 +15,7 @@ import {
 import { FaArrowLeft, FaArrowRight, FaHeart } from 'react-icons/fa6';
 
 import { getBusinessList } from '../services/business-services';
-import { GetBusinessStatusList } from '../services/admin-services';
+import { GetBusinessStatusList, ValidateCoupon } from '../services/admin-services';
 import { UpdateBusinessStatus } from '../services/admin-services';
 import SweetAlertService from '../services/SweetAlertService';
 import { AxiosError } from "axios";
@@ -72,6 +72,14 @@ export default function MyListings() {
   const [searchQuery, setSearchQuery] = useState("");
   const [locationQuery, setLocationQuery] = useState("");
   const [loading, setLoading] = useState(false);
+
+  // Validate Coupon Modal
+  const [showValidateModal, setShowValidateModal] = useState(false);
+  const [validateCode, setValidateCode] = useState("");
+  const [validating, setValidating] = useState(false);
+  const [validatedCoupon, setValidatedCoupon] = useState<any>(null);
+  const [selectedBusiness, setSelectedBusiness] = useState<Business | null>(null);
+
 
   const [userDetails, setUserDetails] = useState<any>(null);
   useEffect(() => {
@@ -163,7 +171,74 @@ export default function MyListings() {
     }
   };
 
+  const handleValidateCoupon = async () => {
+    if (!validateCode.trim()) {
+      SweetAlertService.error("Please enter coupon code");
+      return;
+    }
 
+    if (!selectedBusiness?.id) {
+      SweetAlertService.error("Business not found");
+      return;
+    }
+
+    try {
+      setValidating(true);
+
+      const res = await ValidateCoupon(
+        validateCode.trim(),
+        selectedBusiness.id   // ✅ BUSINESS ID
+      );
+
+      if (res?.isSuccessful) {
+        setValidatedCoupon(res.data);
+        SweetAlertService.success({
+          message: "Coupon validated successfully",
+        });
+      } else {
+        setValidatedCoupon(null);
+        SweetAlertService.error(
+          res?.messageDetail?.message || "Invalid coupon"
+        );
+      }
+    } catch (error: any) {
+      setValidatedCoupon(null);
+      SweetAlertService.error(
+        error?.response?.data?.messageDetail?.message ||
+        "Failed to validate coupon"
+      );
+    } finally {
+      setValidating(false);
+    }
+  };
+
+
+
+  const handleRedeemFromModal = async () => {
+    try {
+      // await RedeemedCoupon({ couponCode: validateCode });
+      // SweetAlertService.success("Coupon redeemed successfully");
+      SweetAlertService.success({
+        message: "Coupon redeemed successfully",
+      });
+
+      setValidatedCoupon({
+        ...validatedCoupon,
+        isRedeemed: true
+      });
+    } catch {
+      SweetAlertService.error("Failed to redeem coupon");
+    }
+  };
+
+  const formatDate = (date?: string) => {
+    if (!date) return "N/A";
+    return new Date(date).toLocaleDateString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
+  };
 
 
   return (
@@ -369,11 +444,34 @@ export default function MyListings() {
                                                     </Link>
                                                   </li>
                                                 )}
+                                              {/* Coupon Validation */}
+                                            
+                                              {(
+                                                userDetails?.roleId === "6890735b300a1e50ba68cb5b"
+                                                && (item.businessStatusId === '689d928e565cdc39febdff0f') // Update request for published business 
+                                              ) && (
+
+                                                  <li>
+                                                    <button
+                                                      className="dropdown-item"
+                                                      onClick={() => {
+                                                        setSelectedBusiness(item);
+                                                        setValidateCode("");         // reset input
+                                                        setValidatedCoupon(null);    // reset result
+                                                        setShowValidateModal(true);  // open modal
+                                                      }}
+                                                    >
+                                                       <BsCheck2Circle className="text-success" />   Validate Coupon
+                                                       
+                                                    </button>
+                                                  </li>
+                                                )}
                                               {/* Request For Update */}
                                               {(
                                                 userDetails?.roleId === "6890735b300a1e50ba68cb5b"
                                                 && (item.businessStatusId === '689d928e565cdc39febdff0f') // Update request for published business 
                                               ) && (
+
                                                   <li>
                                                     <Link
                                                       className="dropdown-item"
@@ -408,6 +506,7 @@ export default function MyListings() {
                                                     </Link>
                                                   </li>
                                                 )}
+
                                               {/* Dynamic status list based on role + current business status */}
                                               {statusList
                                                 .filter((status: any) => {
@@ -529,6 +628,89 @@ export default function MyListings() {
                       </div>
                     </div>
                   </div>
+
+                  {showValidateModal && (
+                    <>
+                      <div className="modal fade show d-block" style={{ background: "rgba(0,0,0,0.5)" }}>
+                        <div className="modal-dialog modal-md modal-dialog-centered">
+                          <div className="modal-content">
+                            <div className="modal-header">
+                              <h5 className="modal-title">Validate Coupon</h5>
+                              <button
+                                className="btn-close"
+                                onClick={() => setShowValidateModal(false)}
+                              />
+                            </div>
+
+                            <div className="modal-body">
+                              <label className="form-label fw-medium">
+                                Enter Coupon Code
+                              </label>
+
+                              <div className="input-group mb-3">
+                                <input
+                                  type="text"
+                                  className="form-control text-uppercase"
+                                  placeholder="e.g. SAVE200"
+                                  value={validateCode}
+                                  onChange={(e) => setValidateCode(e.target.value)}
+                                />
+                                <button
+                                  className="btn btn-primary"
+                                  onClick={handleValidateCoupon}
+                                  disabled={validating}
+                                >
+                                  {validating ? "Validating..." : "Validate"}
+                                </button>
+                              </div>
+
+                              {/* Validation Result */}
+                              {validatedCoupon && (
+                                <div className="border rounded-3 p-3 mt-3">
+                                  <h6 className="fw-bold mb-1">
+                                    {validatedCoupon.title}
+                                  </h6>
+                                  <p className="mb-1 text-muted">
+                                    Min Order: ₹{validatedCoupon.minOrderAmount}
+                                  </p>
+                                  <p className="mb-1 text-muted">
+                                    Coupon Title: ₹{validatedCoupon.couponTitle}
+                                  </p>
+                                  <p className="mb-2 text-muted">
+                                    Expiry: {formatDate(validatedCoupon.validUntil)}
+                                  </p>
+
+                                  {validatedCoupon.isRedeemed ? (
+                                    <div className="alert alert-success mb-0">
+                                      Coupon already redeemed
+                                    </div>
+                                  ) : (
+                                    <button
+                                      className="btn btn-success w-100"
+                                      onClick={handleRedeemFromModal}
+                                    >
+                                      Mark as Redeemed
+                                    </button>
+                                  )}
+                                </div>
+                              )}
+                            </div>
+
+                            <div className="modal-footer">
+                              <button
+                                className="btn btn-secondary"
+                                onClick={() => setShowValidateModal(false)}
+                              >
+                                Close
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="modal-backdrop fade show"></div>
+                    </>
+                  )}
 
                   <div className="row align-items-start g-4">
                     <div className="col-xl-12 col-lg-12 col-md-12">

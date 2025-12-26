@@ -37,6 +37,7 @@ interface Coupon {
     statusId?: string;
     isPrivate: boolean;
     userId?: string[];
+    title?: string;
 }
 
 interface UserType {
@@ -372,6 +373,7 @@ export default function CouponListings() {
                                                                     <div className="mngListings-caps">
                                                                         <h5 className="mnglstTitle">{item.code}</h5>
                                                                         <span className="d-block">{item.businessName || "—"}</span>
+                                                                         <span className="d-block">{item.title || "—"}</span>
                                                                         <span className="d-block text-primary fw-medium">{formatDiscount(item)}</span>
 
                                                                         {/* Status Badge */}
