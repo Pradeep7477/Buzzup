@@ -185,7 +185,7 @@ export default function SingleSidebarThree({ businessData }: Props) {
                                     </span>
                                 </p>
                             </div>
-                            <div className="couponCodes d-block">
+                            {/* <div className="couponCodes d-block">
                                 <div className="couponCode">
                                     <div className="couponcodeText border-opacity-25">
                                         {businessData.businessCoupon[0].code}
@@ -196,7 +196,7 @@ export default function SingleSidebarThree({ businessData }: Props) {
                                         </Link>
                                     </div>
                                 </div>
-                            </div>
+                            </div> */}
                         </div>
                     </div>
                 </div>
