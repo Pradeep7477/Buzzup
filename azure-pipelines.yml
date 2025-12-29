@@ -110,11 +110,11 @@ stages:
                 - task: AzureRmWebAppDeployment@4
                   displayName: 'Deploy Azure App Service'
                   inputs:
-                    azureSubscription: '355a4bde-3af7-482f-a25d-6b61d1a60b80'
+                    azureSubscription: 'cc772bbd-0fc4-4262-bb4d-cbcde2ed5636'
                     appType: 'webApp'
                     WebAppName: 'chugcartapp'
                     deployToSlotOrASE: true
-                    ResourceGroupName: 'chugcart_rg'
+                    ResourceGroupName: 'solzit_chugcart_rg'
                     SlotName: dev
                     package: '$(System.DefaultWorkingDirectory)/$(Build.BuildId).zip'
 
@@ -138,11 +138,11 @@ stages:
                 - task: AzureRmWebAppDeployment@4
                   displayName: 'Deploy Azure App Service'
                   inputs:
-                    azureSubscription: '355a4bde-3af7-482f-a25d-6b61d1a60b80'
+                    azureSubscription: 'cc772bbd-0fc4-4262-bb4d-cbcde2ed5636'
                     appType: 'webApp'
                     WebAppName: 'chugcartapp'
                     deployToSlotOrASE: true
-                    ResourceGroupName: 'chugcart_rg'
+                    ResourceGroupName: 'solzit_chugcart_rg'
                     SlotName: qa
                     package: '$(System.DefaultWorkingDirectory)/$(Build.BuildId).zip'
 
