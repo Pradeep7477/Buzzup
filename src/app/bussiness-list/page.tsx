@@ -685,7 +685,7 @@ export default function MyListings() {
                                     </div>
                                   ) : (
                                     <button
-                                      className="btn btn-success w-100"
+                                      className="btn btn-success w-100 redeem-btn"
                                       onClick={handleRedeemFromModal}
                                     >
                                       Mark as Redeemed

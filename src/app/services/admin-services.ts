@@ -119,11 +119,27 @@ export const GetEventStatusList = async () => {
     return response.data.data;
 };
 
-//Post Change status  Business and admin listing 
-export const UpdateBusinessStatus = async (businessId: string, statusId: string) => {
-    const response = await axiosInstance.post(`/Business/UpdateBusinessStatus?businessId=${businessId}&statusId=${statusId}`);
+// Post Change status Business and admin listing
+export const UpdateBusinessStatus = async (
+    businessId: string,
+    statusId: string
+) => {
+    const response = await axiosInstance.post(
+        `/Business/UpdateBusinessStatus`,
+        {
+            businessId,
+            statusId,
+        },
+        {
+            headers: {
+                "Content-Type": "application/json",
+            },
+        }
+    );
+
     return response.data;
 };
+
 // Get All Subscriber List
 export const SubscriberList = async () => {
     const response = await axiosInstance.get('/Business/GetSubscribeList');
