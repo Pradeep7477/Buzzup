@@ -43,8 +43,13 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
     const [success, setSuccess] = useState<string | null>(null);
     const router = useRouter();
 
+    
+    const RESTRICTED_ROLE_IDS = [
+        "6890735b300a1e50ba68cb5b",
+        "68907343300a1e50ba68cb59"
+    ];
+
     useEffect(() => {
-        // Initialize Bootstrap tooltips
         const tooltipTriggerList = Array.from(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
         tooltipTriggerList.forEach((tooltipTriggerEl) => {
             new (window as any).bootstrap.Tooltip(tooltipTriggerEl)
@@ -60,6 +65,20 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
         }
     }, []);
 
+    const hasRestrictedRole = () => {
+        if (!userDetails) return false;
+        
+        if (userDetails.roleId && RESTRICTED_ROLE_IDS.includes(userDetails.roleId)) {
+            return true;
+        }
+        
+        if (userDetails.roleName && (userDetails.roleName === "BusinessOwner" || userDetails.roleName === "Admin")) {
+            return true;
+        }
+        
+        return false;
+    };
+
     const openModal = (coupon: Coupon) => {
         setSelectedCoupon(coupon)
         setError(null);
@@ -72,9 +91,14 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
     const handleClaimCoupon = async () => {
         if (!selectedCoupon) return;
 
-        // Check if user is logged in
         if (!userDetails) {
             router.push('/login');
+            return;
+        }
+
+        if (hasRestrictedRole()) {
+            setError('This feature is not available for your user role.');
+            setTimeout(() => setError(null), 3000);
             return;
         }
 
@@ -109,7 +133,6 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
                     setError('This coupon has already been claimed.');
                     setTimeout(() => setError(null), 3000);
                 } else {
-                    // For other errors, show the message from API
                     setError(errorMessage);
                     setTimeout(() => setError(null), 5000);
                 }
@@ -257,9 +280,6 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
                                                         <div className="catdWraps">
                                                             <div className="flex-start">
                                                                 <div className="d-flex align-items-center justify-content-start gap-2">
-                                                                    {/* <span className="text-muted">
-                                                                        Code: {coupon.couponCode}
-                                                                    </span> */}
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -292,7 +312,6 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
                     <div className="modal-content rounded-3 overflow-hidden shadow border-0 bg-white">
                         {selectedCoupon && (
                             <div className="row g-0 position-relative">
-                                {/* Left Side: Image */}
                                 <div className="col-md-6 bg-white d-flex align-items-center justify-content-center p-4">
                                     {selectedCoupon.couponImage ? (
                                         <div className="w-100 border rounded p-3 bg-light d-flex align-items-center justify-content-center"
@@ -316,7 +335,6 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
                                     )}
                                 </div>
 
-                                {/* Vertical Dotted Divider */}
                                 <div
                                     className="position-absolute d-none d-md-block"
                                     style={{
@@ -329,7 +347,6 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
                                     }}
                                 ></div>
 
-                                {/* Right Side: Details */}
                                 <div className="col-md-6 p-4 bg-white">
                                     <div className="modal-header border-0 pb-0">
                                         <h5 className="modal-title fw-bold" id="couponModalLabel">
@@ -348,22 +365,6 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
                                             <p className="mb-1"><strong>Valid Till:</strong> {formatDate(selectedCoupon.endDate)}</p>
                                         </div>
 
-                                        {/* Display if already claimed */}
-                                        {/* {selectedCoupon.isAlreadyClaimed && (
-                                            <div className="alert alert-info mb-3">
-                                                <BsPatchCheckFill className="me-2" />
-                                                You have already claimed this coupon
-                                            </div>
-                                        )} */}
-
-                                        {/* Display if redeemed */}
-                                        {/* {selectedCoupon.isRedeemed && (
-                                            <div className="alert alert-warning mb-3">
-                                                This coupon has been redeemed
-                                            </div>
-                                        )} */}
-
-                                        {/* Error and Success Messages */}
                                         {error && (
                                             <div className="alert alert-danger mb-3">
                                                 {error}
@@ -376,7 +377,6 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
                                             </div>
                                         )}
 
-                                        {/* Terms & Conditions */}
                                         <div className="mt-4 mb-4">
                                             <h6 className="fw-bold mb-2">Terms & Conditions</h6>
                                             <ul className="text-muted small ps-3 mb-0">
@@ -387,7 +387,6 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
                                             </ul>
                                         </div>
 
-                                        {/* Claim Coupon Button */}
                                         <div className="d-flex justify-content-between mt-4">
                                             <button
                                                 type="button"
@@ -397,7 +396,9 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
                                                 Close
                                             </button>
 
-                                            {!selectedCoupon.isAlreadyClaimed && !selectedCoupon.isRedeemed && (
+                                            {!selectedCoupon.isAlreadyClaimed && 
+                                             !selectedCoupon.isRedeemed &&
+                                             !hasRestrictedRole() && (
                                                 <button
                                                     type="button"
                                                     className="btn btn-primary fw-medium"
@@ -414,6 +415,7 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
                                                     )}
                                                 </button>
                                             )}
+                                            
                                         </div>
                                     </div>
                                 </div>
