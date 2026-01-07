@@ -518,15 +518,15 @@ export default function MyListings() {
                                                     if (currentStatus === "draft") {
                                                       return label.includes("submit for approval");
                                                     }
-                                                    if (currentStatus === "approved") {
-                                                      return label.includes("publish") || label.includes("deactivate");
-                                                    }
-                                                    if (currentStatus === "publish") {
-                                                      return label.includes("deactivate");
-                                                    }
-                                                    if (currentStatus === "deactivate") {
-                                                      return label.includes("publish");
-                                                    }
+                                                    // if (currentStatus === "approved") {
+                                                    //   return label.includes("publish") || label.includes("deactivate");
+                                                    // }
+                                                    // if (currentStatus === "publish") {
+                                                    //   return label.includes("deactivate");
+                                                    // }
+                                                    // if (currentStatus === "deactivate") {
+                                                    //   return label.includes("publish");
+                                                    // }
 
                                                   }
 
