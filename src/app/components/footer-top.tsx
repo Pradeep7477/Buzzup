@@ -112,10 +112,14 @@ export default function FooterTop() {
             setLoading(true);
             setMessage({ type: "", text: "" });
 
-            const res = await endUserServices.subscribeEmail(email);
+            let obj = {
+                email: email
+            }
+
+            const res = await endUserServices.subscribeEmail(obj);
 
             if (res.isSuccessful) {
-                setMessage({ type: "success", text: "Subscription successful. You will now receive updates from BuzzUpp." });
+                setMessage({ type: "success", text: res.messageDetail?.message || "Subscribed successfully!" });
                 setEmail("");
                 setEmailError("");
             } else {

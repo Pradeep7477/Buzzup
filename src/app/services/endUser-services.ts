@@ -123,8 +123,8 @@ export const AddQuery = async (data: any) => {
     return response.data;
 };
 
-export const subscribeEmail = async (email: string) => {
-    const response = await endUserApi.post(`/Business/CreateSubscribe?email=${email}`);
+export const subscribeEmail = async (data: any) => {
+    const response = await endUserApi.post(`/Business/CreateSubscribe`, data);
     return response.data;
 };
 export const getAllPublishBusinessList = async (statusId = '689d928e565cdc39febdff0f') => {
