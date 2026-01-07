@@ -753,7 +753,7 @@ function BusinessAddListingContent() {
             if (isEditMode && businessId) {
                 payload = {
                     ...basePayload,
-                    updateBusinessReq: addressReq,
+                    updateBusinessAddressReq: addressReq,
                     id: businessId
                 };
                 response = await adminServices.updateBusiness(payload);
