@@ -216,48 +216,6 @@ import { BsPatchPlus, BsX } from 'react-icons/bs';
 const LOGO_DIMENSIONS = { width: 640, height: 454 };
 const BACKGROUND_DIMENSIONS = { width: 1920, height: 1280 };
 const GALLERY_DIMENSIONS = { width: 1920, height: 1280 };
-const cropToExactSize = (
-  file: File,
-  targetWidth: number,
-  targetHeight: number
-): Promise<string> => {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => {
-      const canvas = document.createElement('canvas');
-      canvas.width = targetWidth;
-      canvas.height = targetHeight;
-
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return reject('Canvas not supported');
-
-      const scale = Math.max(
-        targetWidth / img.width,
-        targetHeight / img.height
-      );
-
-      const scaledWidth = img.width * scale;
-      const scaledHeight = img.height * scale;
-
-      const offsetX = (scaledWidth - targetWidth) / 2;
-      const offsetY = (scaledHeight - targetHeight) / 2;
-
-      ctx.drawImage(
-        img,
-        -offsetX,
-        -offsetY,
-        scaledWidth,
-        scaledHeight
-      );
-
-      resolve(canvas.toDataURL('image/jpeg', 0.9));
-    };
-
-    img.onerror = reject;
-    img.src = URL.createObjectURL(file);
-  });
-};
-
 
 // Configurable file sizes
 const LOGO_MAX_SIZE = 2 * 1024 * 1024; // 2MB
@@ -318,37 +276,34 @@ export default function ImageUpload({
     },
     maxFiles: 1,
     maxSize: LOGO_MAX_SIZE,
-  onDrop: useCallback(async (acceptedFiles: File[]) => {debugger
-  setErrors(prev => ({ ...prev, logo: '' }));
-  const file = acceptedFiles[0];
+    onDrop: useCallback(async (acceptedFiles: File[]) => {
+      setErrors(prev => ({ ...prev, logo: '' }));
+      
+      const file = acceptedFiles[0];
+      
+      // Validate dimensions
+      const isValidDimensions = await validateImageDimensions(
+        file, 
+        LOGO_DIMENSIONS.width, 
+        LOGO_DIMENSIONS.height
+      );
+      
+      if (!isValidDimensions) {
+        setErrors(prev => ({ 
+          ...prev, 
+          logo: `Logo must be exactly ${LOGO_DIMENSIONS.width}×${LOGO_DIMENSIONS.height} pixels` 
+        }));
+        return;
+      }
 
-  const isValidDimensions = await validateImageDimensions(
-    file,
-    LOGO_DIMENSIONS.width,
-    LOGO_DIMENSIONS.height
-  );
-
-  let finalImage: string;
-
-  if (!isValidDimensions) {
-    // 🔥 AUTO CROP
-    finalImage = await cropToExactSize(
-      file,
-      LOGO_DIMENSIONS.width,
-      LOGO_DIMENSIONS.height
-    );
-  } else {
-    finalImage = await new Promise<string>((resolve) => {
       const reader = new FileReader();
-      reader.onload = () => resolve(reader.result as string);
+      reader.onload = () => {
+        const dataUrl = reader.result as string;
+        setLogo(dataUrl);
+        onLogoUpload?.(dataUrl);
+      };
       reader.readAsDataURL(file);
-    });
-  }
-
-  setLogo(finalImage);
-  onLogoUpload?.(finalImage);
-}, [onLogoUpload])
-
+    }, [onLogoUpload])
   });
 
   // Background image upload
@@ -358,36 +313,34 @@ export default function ImageUpload({
     },
     maxFiles: 1,
     maxSize: BACKGROUND_MAX_SIZE,
-  onDrop: useCallback(async (acceptedFiles: File[]) => {
-  setErrors(prev => ({ ...prev, background: '' }));
-  const file = acceptedFiles[0];
+    onDrop: useCallback(async (acceptedFiles: File[]) => {
+      setErrors(prev => ({ ...prev, background: '' }));
+      
+      const file = acceptedFiles[0];
+      
+      // Validate dimensions
+      const isValidDimensions = await validateImageDimensions(
+        file, 
+        BACKGROUND_DIMENSIONS.width, 
+        BACKGROUND_DIMENSIONS.height
+      );
+      
+      if (!isValidDimensions) {
+        setErrors(prev => ({ 
+          ...prev, 
+          background: `Background must be exactly ${BACKGROUND_DIMENSIONS.width}×${BACKGROUND_DIMENSIONS.height} pixels` 
+        }));
+        return;
+      }
 
-  const isValidDimensions = await validateImageDimensions(
-    file,
-    BACKGROUND_DIMENSIONS.width,
-    BACKGROUND_DIMENSIONS.height
-  );
-
-  let finalImage: string;
-
-  if (!isValidDimensions) {
-    finalImage = await cropToExactSize(
-      file,
-      BACKGROUND_DIMENSIONS.width,
-      BACKGROUND_DIMENSIONS.height
-    );
-  } else {
-    finalImage = await new Promise<string>((resolve) => {
       const reader = new FileReader();
-      reader.onload = () => resolve(reader.result as string);
+      reader.onload = () => {
+        const dataUrl = reader.result as string;
+        setBackgroundImage(dataUrl);
+        onBackgroundUpload?.(dataUrl);
+      };
       reader.readAsDataURL(file);
-    });
-  }
-
-  setBackgroundImage(finalImage);
-  onBackgroundUpload?.(finalImage);
-}, [onBackgroundUpload])
-
+    }, [onBackgroundUpload])
   });
 
   // Gallery files upload
@@ -396,46 +349,56 @@ export default function ImageUpload({
       'image/*': ['.jpeg', '.jpg', '.png']
     },
     maxSize: GALLERY_MAX_SIZE,
-   onDrop: useCallback(async (acceptedFiles: File[]) => {
-  setErrors(prev => ({ ...prev, gallery: '' }));
+    onDrop: useCallback(async (acceptedFiles: File[]) => {
+      setErrors(prev => ({ ...prev, gallery: '' }));
+      
+      // Check total file limit
+      if (galleryImages.length + acceptedFiles.length > GALLERY_MAX_COUNT) {
+        setErrors(prev => ({ 
+          ...prev, 
+          gallery: `Maximum ${GALLERY_MAX_COUNT} gallery images allowed` 
+        }));
+        return;
+      }
 
-  if (galleryImages.length + acceptedFiles.length > GALLERY_MAX_COUNT) {
-    setErrors(prev => ({
-      ...prev,
-      gallery: `Maximum ${GALLERY_MAX_COUNT} gallery images allowed`
-    }));
-    return;
-  }
+      const newImages: string[] = [];
+      const validFiles: File[] = [];
 
-  const newImages: string[] = [];
+      // Validate each file dimensions
+      for (const file of acceptedFiles) {
+        const isValidDimensions = await validateImageDimensions(
+          file, 
+          GALLERY_DIMENSIONS.width, 
+          GALLERY_DIMENSIONS.height
+        );
+        
+        if (file.size > GALLERY_MAX_SIZE) {
+          continue; // Skip oversized files
+        }
+        
+        if (!isValidDimensions) {
+          continue; // Skip invalid dimensions
+        }
+        
+        validFiles.push(file);
+      }
 
-  for (const file of acceptedFiles) {
-    if (file.size > GALLERY_MAX_SIZE) continue;
-
-    const isValidDimensions = await validateImageDimensions(
-      file,
-      GALLERY_DIMENSIONS.width,
-      GALLERY_DIMENSIONS.height
-    );
-
-    const finalImage = !isValidDimensions
-      ? await cropToExactSize(file, GALLERY_DIMENSIONS.width, GALLERY_DIMENSIONS.height)
-      : await new Promise<string>((resolve) => {
+      // Process valid files
+      for (const file of validFiles) {
+        const dataUrl = await new Promise<string>((resolve) => {
           const reader = new FileReader();
           reader.onload = () => resolve(reader.result as string);
           reader.readAsDataURL(file);
         });
+        newImages.push(dataUrl);
+      }
 
-    newImages.push(finalImage);
-  }
-
-  if (newImages.length) {
-    const updated = [...galleryImages, ...newImages];
-    setGalleryImages(updated);
-    onGalleryUpload?.(updated);
-  }
-}, [galleryImages, onGalleryUpload])
-
+      if (newImages.length > 0) {
+        const updatedImages = [...galleryImages, ...newImages];
+        setGalleryImages(updatedImages);
+        onGalleryUpload?.(updatedImages);
+      }
+    }, [galleryImages, onGalleryUpload])
   });
 
   const removeLogo = (e: React.MouseEvent) => {
