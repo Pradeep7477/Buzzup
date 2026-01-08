@@ -8,15 +8,21 @@ const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL;
 const DEFAULT_OG_IMAGE = `${BASE_URL}img/brandlogo-chugcart.png`;
 
 export async function generateMetadata({ params: paramsPromise }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+
   const { slug } = await paramsPromise;
-  const store = await getSlugType(slug, "store");
-  const currentUrl = `${BASE_URL}business-listing-details/${slug}`
+  const decodedSlug = decodeURIComponent(slug);
+  
+  const store = await getSlugType(decodedSlug, "store");
+  
+  const currentUrl = `${BASE_URL}business-listing-details/${slug}`;
+  
   const finalImageUrl = store.data?.image || DEFAULT_OG_IMAGE;
 
-  if (!store) {
+  if (!store || !store.data) {
     return createMetadata({
-      title: "store not found",
+      title: "Store Not Found",
       description: "The store you're looking for does not exist.",
+      url: currentUrl,
     });
   }
 
@@ -31,12 +37,22 @@ export async function generateMetadata({ params: paramsPromise }: { params: Prom
 
 export default async function StorePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const slugType = await getSlugType(slug, "store");
+  const decodedSlug = decodeURIComponent(slug);
+  const slugType = await getSlugType(decodedSlug, "store");
 
-  switch (slugType.type) {
-    case "store":
-      return <BusinessListingDetails storeId={slugType.data?.id} />;
-    default:
-      notFound();
+  if (!slugType || slugType.type !== "store" || !slugType.data?.id) {
+    const isPossibleId = /^[0-9a-fA-F-]{20,}$/.test(slug);
+    
+    if (isPossibleId) {
+      try {
+        return <BusinessListingDetails storeId={slug} />;
+      } catch (error) {
+        console.error("Error handling possible ID:", error);
+        notFound();
+      }
+    }
+    
+    notFound();
   }
+  return <BusinessListingDetails storeId={slugType.data.id} />;
 }
