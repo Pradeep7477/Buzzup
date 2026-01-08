@@ -753,6 +753,7 @@ function BusinessAddListingContent() {
             if (isEditMode && businessId) {
                 payload = {
                     ...basePayload,
+                    phoneNumber: data.mobileNumber,
                     updateBusinessAddressReq: addressReq,
                     id: businessId
                 };

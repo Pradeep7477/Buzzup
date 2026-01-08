@@ -494,8 +494,7 @@ export default function MyListings() {
 
 
                                               {/* View Reviews */}
-                                              {item.businessStatusName !== 'Deactivate' &&
-                                                item.businessStatusName !== 'Rejected' && (
+                                              {item.businessStatusId === '689d928e565cdc39febdff0f' &&  (
                                                   <li>
                                                     <Link
                                                       className="dropdown-item"
