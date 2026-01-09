@@ -104,7 +104,6 @@ export default function NavbarLight() {
     const handleLogout = () => {
         localStorage.clear();
 
-        // 🔥 reset in-memory state
         setUserDetails(null);
         setFavourites([]);
         setCompareStores([]);

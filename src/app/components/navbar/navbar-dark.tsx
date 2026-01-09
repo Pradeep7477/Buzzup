@@ -7,32 +7,39 @@ import { FiX } from 'react-icons/fi';
 import { BiGitCompare, BiSolidShoppingBagAlt } from 'react-icons/bi'
 import Link from 'next/link';
 import Image from 'next/image';
-import { useLocation } from '@/app/getLocation';
 import { FaSortDown } from 'react-icons/fa6';
 import SweetAlertService from '@/app/services/SweetAlertService';
+import LocationSelector from '@/app/components/LocationSelector';
+import { useLocation } from '@/app/components/hooks/useLocation'
 
 export default function NavbarDark() {
     const [scroll, setScroll] = useState(false);
     const [current, setCurrent] = useState('');
     const [windowWidth, setWindowWidth] = useState(0);
     const [toggle, setIsToggle] = useState(false);
+    const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
 
     const router = useRouter();
     const [favourites, setFavourites] = useState<string[]>([]);
     const [userDetails, setUserDetails] = useState<any>(null);
     const [compareStores, setCompareStores] = useState<string[]>([]);
 
-
     useEffect(() => {
-        const storedDetails = localStorage.getItem("UserDetails");
-        if (storedDetails) setUserDetails(JSON.parse(storedDetails));
+        // 🔹 initial load
+        const syncFromStorage = () => {
+            const storedDetails = localStorage.getItem("UserDetails");
+            setUserDetails(storedDetails ? JSON.parse(storedDetails) : null);
 
-        const storedCompare = localStorage.getItem("CompareStores");
-        if (storedCompare) setCompareStores(JSON.parse(storedCompare));
+            const storedCompare = localStorage.getItem("CompareStores");
+            setCompareStores(storedCompare ? JSON.parse(storedCompare) : []);
 
-        const storedFav = localStorage.getItem("Favourites");
-        if (storedFav) setFavourites(JSON.parse(storedFav));
+            const storedFav = localStorage.getItem("Favourites");
+            setFavourites(storedFav ? JSON.parse(storedFav) : []);
+        };
 
+        syncFromStorage();
+
+        // 🔹 cross-tab updates
         const handleStorageChange = (e: StorageEvent) => {
             if (e.key === "CompareStores") {
                 setCompareStores(e.newValue ? JSON.parse(e.newValue) : []);
@@ -44,12 +51,31 @@ export default function NavbarDark() {
                 setUserDetails(e.newValue ? JSON.parse(e.newValue) : null);
             }
         };
+
+        // 🔹 same-tab updates (LOGIN / FAV API)
+        const handleFavUpdate = () => {
+            syncFromStorage();
+        };
+
         window.addEventListener("storage", handleStorageChange);
+        window.addEventListener("favourites-updated", handleFavUpdate);
+        window.addEventListener("user-updated", handleFavUpdate);
 
         return () => {
             window.removeEventListener("storage", handleStorageChange);
+            window.removeEventListener("favourites-updated", handleFavUpdate);
+            window.removeEventListener("user-updated", handleFavUpdate);
         };
     }, []);
+
+
+
+
+    const handleLocationSelect = (location: any) => {
+        console.log('Location selected:', location);
+        updateLocation(location);
+        setIsLocationModalOpen(false);
+    };
 
     // Wishlist
     const handleWishlistClick = (e: React.MouseEvent) => {
@@ -77,17 +103,22 @@ export default function NavbarDark() {
 
     const handleLogout = () => {
         localStorage.clear();
+
         setUserDetails(null);
+        setFavourites([]);
+        setCompareStores([]);
+
         router.push("/");
     };
 
-    const location = usePathname();
-    const { lat, lng, city, loading, error } = useLocation();
+
+    const locationPath = usePathname();
+    const { lat, lng, city, loading, error, updateLocation } = useLocation();
 
     useEffect(() => {
         if (typeof window === "undefined") return;
         window.scrollTo(0, 0);
-        setCurrent(location);
+        setCurrent(locationPath);
 
         const handlerScroll = () => {
             setScroll(window.scrollY > 50);
@@ -109,6 +140,16 @@ export default function NavbarDark() {
             window.removeEventListener("resize", handleResize);
         };
     }, [windowWidth]);
+
+    const getLocationText = () => {
+        if (loading) {
+            return 'Detecting Location...';
+        }
+        if (error) {
+            return 'Select Location';
+        }
+        return city || 'Select Location';
+    };
 
     return (
         <>
@@ -209,6 +250,7 @@ export default function NavbarDark() {
                                             )}
                                         </a>
                                     </li>
+
                                 </ul>
                             </div>
                         </div>
@@ -320,11 +362,23 @@ export default function NavbarDark() {
                                     </a>
                                 </li>
 
-                                <li className="list-buttons light">
+                                {/* <li className="list-buttons light">
                                     <Link href={""}>
                                         <BsGeoAlt className="fs-6 me-1" />
                                         {city}
                                     </Link>
+                                </li> */}
+                                <li className="list-buttons light">
+                                    <div className="flexlastButton">
+                                        <button
+                                            type="button"
+                                            className="btn px-4 btn-primary text-white fw-medium"
+                                            onClick={() => setIsLocationModalOpen(true)}
+                                        >
+                                            <BsGeoAlt className="me-2" />
+                                            {loading ? 'Loading...' : city || 'Select Location'}
+                                        </button>
+                                    </div>
                                 </li>
                             </ul>
 
@@ -380,6 +434,65 @@ export default function NavbarDark() {
                     </div>
                 </div>
             </div>
+
+            <div className="clearfix"></div>
+
+            {/* Location Selector Modal */}
+            <LocationSelector
+                isOpen={isLocationModalOpen}
+                onClose={() => setIsLocationModalOpen(false)}
+                currentCity={city}
+                onLocationSelect={handleLocationSelect}
+            />
+
+
+            <div className="modal fade" id="login" tabIndex={-1} role="dialog" aria-labelledby="loginmodal" aria-hidden="true">
+                <div className="modal-dialog" id="loginmodal">
+                    <div className="modal-content">
+                        <div className="modal-header justify-content-end border-0 pb-0">
+                            <Link href="#" className="square--30 circle bg-light-danger text-danger" data-bs-dismiss="modal" aria-label="Close"><FiX className="" /></Link>
+                        </div>
+
+                        <div className="modal-body px-4">
+                            <div className="text-center mb-2">
+                                <h2>Welcome Back</h2>
+                                <p className="fs-6">Login to manage your account.</p>
+                            </div>
+
+                            <form className="needs-validation px-lg-2" noValidate>
+                                <div className="form-group form-border mb-4">
+                                    <label className="form-label" htmlFor="email01">Your email</label>
+                                    <input type="email" className="form-control" id="email01" placeholder="email@site.com" required />
+                                    <span className="invalid-feedback">Please enter a valid email address.</span>
+                                </div>
+
+                                <div className="mb-4">
+                                    <div className="d-flex justify-content-between align-items-center">
+                                        <label className="form-label" htmlFor="pass01">Password</label>
+                                        <a className="link fw-medium text-primary" href="/forgot-password">Forgot Password?</a>
+                                    </div>
+
+                                    <div className="form-group form-border input-group-merge">
+                                        <input type="password" className="form-control" id="pass01" placeholder="8+ characters required" required />
+                                    </div>
+
+                                    <span className="invalid-feedback">Please enter a valid password.</span>
+                                </div>
+
+                                <div className="d-grid mb-3">
+                                    <button type="submit" className="btn btn-primary fw-medium">Log in</button>
+                                </div>
+
+                                <div className="text-center">
+                                    <p>Don't have an account yet? <a className="link fw-medium text-primary" href="/register">Sign up here</a></p>
+                                </div>
+                            </form>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
 
         </>
     )

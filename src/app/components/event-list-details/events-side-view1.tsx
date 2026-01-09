@@ -317,7 +317,7 @@ export default function SingleSidebarEvent({ eventData }: Props) {
             </div>
 
             {/* Rest of your component remains the same */}
-            <div className="card overflow-visible">
+            {/* <div className="card overflow-visible">
                 <div className="card-header py-3">
                     <div className="headerFirst">
                         <h6>
@@ -326,9 +326,9 @@ export default function SingleSidebarEvent({ eventData }: Props) {
                     </div>
                 </div>
 
-            </div>
+            </div> */}
 
-            <div className="card">
+            {/* <div className="card">
                 <div className="card-header py-3 d-flex justify-content-between">
                     <h6>Event Schedule</h6>
                     <span className="badge badge-xs badge-success rounded-pill">Live</span>
@@ -343,7 +343,7 @@ export default function SingleSidebarEvent({ eventData }: Props) {
                         </div>
                     ))}
                 </div>
-            </div>
+            </div> */}
         </div>
     )
 }

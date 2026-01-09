@@ -750,7 +750,7 @@ function EventAddListing() {
                                                                         {renderError(errors.description)}
                                                                     </div>
                                                                 </div>
-                                                                <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
+                                                                {/* <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                     <div className="form-check mt-3 ps-5">
                                                                         <input
                                                                             id="featured"
@@ -760,7 +760,7 @@ function EventAddListing() {
                                                                         />
                                                                         <label htmlFor="featured" className="form-check-label text-dark">Featured Event</label>
                                                                     </div>
-                                                                </div>
+                                                                </div> */}
                                                             </div>
                                                         </div>
                                                     </div>
@@ -782,7 +782,18 @@ function EventAddListing() {
                                                                         <input
                                                                             type="date"
                                                                             className={`form-control rounded ${errors.date ? 'is-invalid' : ''}`}
-                                                                            {...register('date', { required: 'Event date is required.' })}
+                                                                            {...register('date', {
+                                                                                required: 'Event date is required.',
+                                                                                validate: {
+                                                                                    futureDate: (value) => {
+                                                                                        const selectedDate = new Date(value);
+                                                                                        const today = new Date();
+                                                                                        today.setHours(0, 0, 0, 0); 
+                                                                                        return selectedDate >= today || 'Event date must be today or in the future.';
+                                                                                    }
+                                                                                }
+                                                                            })}
+                                                                            min={new Date().toISOString().split('T')[0]}
                                                                             onChange={(e) => {
                                                                                 register('date').onChange(e);
                                                                                 handleFieldChange('date');
@@ -920,9 +931,7 @@ function EventAddListing() {
                                                                                 onChange={(selected: any) => {
                                                                                     if (selected) {
                                                                                         setValue('mediaType', selected.value, { shouldValidate: true });
-                                                                                        // Clear media when changing type
                                                                                         setValue('media', '', { shouldValidate: true });
-                                                                                        // Clear any existing error messages
                                                                                         setErrorMessage('');
                                                                                     }
                                                                                 }}
@@ -943,23 +952,16 @@ function EventAddListing() {
                                                                                         className={`custom-file-input d-none ${errorMessage && errorMessage.includes('File size') || errorMessage && errorMessage.includes('Please select') ? 'is-invalid' : ''}`}
                                                                                         accept={watch('mediaType') === 'image' ? 'image/*' : 'video/*'}
                                                                                         onChange={async (e) => {
-                                                                                            // Clear previous success/error messages
                                                                                             setSuccessMessage('');
                                                                                             setErrorMessage('');
 
                                                                                             if (e.target.files?.[0]) {
                                                                                                 const file = e.target.files[0];
-
-                                                                                                // Get current scroll position BEFORE any state changes
                                                                                                 const scrollPosition = window.scrollY;
-
-                                                                                                // Validate file size (10MB = 10 * 1024 * 1024 bytes)
                                                                                                 if (file.size > 10 * 1024 * 1024) {
                                                                                                     const sizeInMB = (file.size / (1024 * 1024)).toFixed(2);
                                                                                                     setErrorMessage(`File size (${sizeInMB} MB) exceeds 10 MB limit. Please choose a smaller file.`);
                                                                                                     e.target.value = '';
-
-                                                                                                    // Restore scroll position after state update
                                                                                                     setTimeout(() => {
                                                                                                         window.scrollTo(0, scrollPosition);
                                                                                                     }, 0);

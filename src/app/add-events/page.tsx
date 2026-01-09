@@ -643,11 +643,11 @@ function EventAddListing() {
                                                                                 }
                                                                             })}
                                                                             onKeyDown={(e) => {
-                                                                            if (
-                                                                                ["Backspace", "Delete", "Tab", "ArrowLeft", "ArrowRight"].includes(e.key)
-                                                                            ) return;
-                                                                            if (!/^[0-9]$/.test(e.key)) e.preventDefault();
-                                                                        }}
+                                                                                if (
+                                                                                    ["Backspace", "Delete", "Tab", "ArrowLeft", "ArrowRight"].includes(e.key)
+                                                                                ) return;
+                                                                                if (!/^[0-9]$/.test(e.key)) e.preventDefault();
+                                                                            }}
                                                                         />
                                                                         {renderError(errors.contactNumber)}
                                                                     </div>
@@ -787,7 +787,18 @@ function EventAddListing() {
                                                                         <input
                                                                             type="date"
                                                                             className={`form-control rounded ${errors.date ? 'is-invalid' : ''}`}
-                                                                            {...register('date', { required: 'Event date is required.' })}
+                                                                            {...register('date', {
+                                                                                required: 'Event date is required.',
+                                                                                validate: {
+                                                                                    futureDate: (value) => {
+                                                                                        const selectedDate = new Date(value);
+                                                                                        const today = new Date();
+                                                                                        today.setHours(0, 0, 0, 0);
+                                                                                        return selectedDate >= today || 'Event date must be today or in the future.';
+                                                                                    }
+                                                                                }
+                                                                            })}
+                                                                            min={new Date().toISOString().split('T')[0]}
                                                                             onChange={(e) => {
                                                                                 register('date').onChange(e);
                                                                                 handleFieldChange('date');

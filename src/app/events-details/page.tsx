@@ -274,7 +274,7 @@ function EventDetails({ id }: { id: string }) {
                             <div className="col-xl-8 col-lg-8 col-md-12 col-sm-12">
                                 <Pricings ticketList={eventData?.getTicketLists || []} />
                                 <Galleries images={eventData?.galleryImages || []} />
-                                <Products />
+                                {/* <Products /> */}
                                 <Features features={eventData?.features || []} />
                                 {/* <Maps /> */}
                             </div>
