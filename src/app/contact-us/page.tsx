@@ -30,6 +30,14 @@ interface FormErrors {
   query?: string;
 }
 
+interface TouchedFields {
+  name: boolean;
+  email: boolean;
+  phoneNumber: boolean;
+  subject: boolean;
+  query: boolean;
+}
+
 export default function ContactUs() {
   const [formData, setFormData] = useState<FormData>({
     name: '',
@@ -41,6 +49,14 @@ export default function ContactUs() {
   const [errors, setErrors] = useState<FormErrors>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSuccess, setIsSuccess] = useState(false)
+  const [touched, setTouched] = useState<TouchedFields>({
+    name: false,
+    email: false,
+    phoneNumber: false,
+    subject: false,
+    query: false
+  })
+  const [isSubmitted, setIsSubmitted] = useState(false)
 
   const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -61,19 +77,32 @@ export default function ContactUs() {
       [name]: processedValue
     }));
 
-    // Validate the field immediately
-    validateField(name, processedValue);
+    // Clear error for this field if user starts typing again
+    if (errors[name as keyof FormErrors]) {
+      setErrors(prev => ({
+        ...prev,
+        [name]: ''
+      }));
+    }
   };
 
   const handleBlur = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     
-    // Trim trailing whitespace for all fields on blur and validate
+    // Mark field as touched
+    setTouched(prev => ({
+      ...prev,
+      [name]: true
+    }));
+    
+    // Trim trailing whitespace for all fields on blur
     const trimmedValue = value.trim();
     setFormData(prev => ({
       ...prev,
       [name]: trimmedValue
     }));
+    
+    // Validate the field
     validateField(name, trimmedValue);
   };
 
@@ -90,6 +119,10 @@ export default function ContactUs() {
           error = 'Name is required.';
         } else if (value !== value.trim()) {
           error = 'Name should not contain spaces at the beginning or end.';
+        } else if (value.length < 2) {
+          error = 'Name must be at least 2 characters.';
+        } else if (value.length > 50) {
+          error = 'Name cannot exceed 50 characters.';
         } else if (!nameRegex.test(value)) {
           error = 'Please enter a valid name.';
         }
@@ -115,17 +148,25 @@ export default function ContactUs() {
         }
         break;
 
+      case 'subject':
+        if (value && value !== value.trim()) {
+          error = 'Subject should not contain spaces at the beginning or end.';
+        } else if (value && value.length < 3) {
+          error = 'Subject must be at least 3 characters.';
+        } else if (value && value.length > 100) {
+          error = 'Subject cannot exceed 100 characters.';
+        }
+        break;
+
       case 'query':
         if (!value) {
           error = 'Query is required.';
         } else if (value !== value.trim()) {
           error = 'Query should not contain spaces at the beginning or end.';
-        }
-        break;
-
-      case 'subject':
-        if (value !== value.trim()) {
-          error = 'Subject should not contain spaces at the beginning or end.';
+        } else if (value.length < 10) {
+          error = 'Query must be at least 10 characters.';
+        } else if (value.length > 500) {
+          error = 'Query cannot exceed 500 characters.';
         }
         break;
     }
@@ -137,6 +178,7 @@ export default function ContactUs() {
   };
 
   const validateForm = (): boolean => {
+    setIsSubmitted(true);
     const newErrors: FormErrors = {};
     const nameRegex = /^[a-zA-Z]+(?: [a-zA-Z]+)*$/;
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -147,6 +189,10 @@ export default function ContactUs() {
       newErrors.name = "Name is required.";
     } else if (formData.name !== formData.name.trim()) {
       newErrors.name = "Name should not contain spaces at the beginning or end.";
+    } else if (formData.name.length < 2) {
+      newErrors.name = "Name must be at least 2 characters.";
+    } else if (formData.name.length > 50) {
+      newErrors.name = "Name cannot exceed 50 characters.";
     } else if (!nameRegex.test(formData.name)) {
       newErrors.name = "Please enter a valid name.";
     }
@@ -169,17 +215,36 @@ export default function ContactUs() {
       }
     }
 
+    // Subject validation (optional)
+    if (formData.subject) {
+      if (formData.subject !== formData.subject.trim()) {
+        newErrors.subject = "Subject should not contain spaces at the beginning or end.";
+      } else if (formData.subject.length < 3) {
+        newErrors.subject = "Subject must be at least 3 characters.";
+      } else if (formData.subject.length > 100) {
+        newErrors.subject = "Subject cannot exceed 100 characters.";
+      }
+    }
+
     // Query validation
     if (!formData.query) {
       newErrors.query = "Query is required.";
     } else if (formData.query !== formData.query.trim()) {
       newErrors.query = "Query should not contain spaces at the beginning or end.";
+    } else if (formData.query.length < 10) {
+      newErrors.query = "Query must be at least 10 characters.";
+    } else if (formData.query.length > 500) {
+      newErrors.query = "Query cannot exceed 500 characters.";
     }
 
-    // Subject validation (optional)
-    if (formData.subject && formData.subject !== formData.subject.trim()) {
-      newErrors.subject = "Subject should not contain spaces at the beginning or end.";
-    }
+    // Mark all fields as touched on form submission
+    setTouched({
+      name: true,
+      email: true,
+      phoneNumber: true,
+      subject: true,
+      query: true
+    });
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -217,6 +282,15 @@ export default function ContactUs() {
           subject: '',
           query: ''
         })
+        // Reset touched and submitted state on success
+        setTouched({
+          name: false,
+          email: false,
+          phoneNumber: false,
+          subject: false,
+          query: false
+        });
+        setIsSubmitted(false);
         if (response?.isSuccessful) {
           SweetAlertService.success({ message: response.messageDetail?.message });
         }
@@ -236,6 +310,11 @@ export default function ContactUs() {
     if (!/[0-9]/.test(e.key) && !allowedKeys.includes(e.key)) {
       e.preventDefault();
     }
+  };
+
+  // Helper to show error if field has been touched or form has been submitted
+  const shouldShowError = (field: keyof TouchedFields) => {
+    return (touched[field] || isSubmitted) && errors[field];
   };
 
   return (
@@ -328,12 +407,14 @@ export default function ContactUs() {
                       <input
                         type="text"
                         name="name"
-                        className={`form-control rounded-3 shadow-sm bg-light ${errors.name ? 'is-invalid' : ''}`}
+                        className={`form-control rounded-3 shadow-sm bg-light ${shouldShowError('name') ? 'is-invalid' : ''}`}
                         value={formData.name}
                         onChange={handleChange}
                         onBlur={handleBlur}
+                        maxLength={50}
                       />
-                      {errors.name && <div className="text-danger small mt-1">{errors.name}</div>}
+                      {shouldShowError('name') && <div className="text-danger small mt-1">{errors.name}</div>}
+                    
                     </div>
                   </div>
 
@@ -343,12 +424,12 @@ export default function ContactUs() {
                       <input
                         type="email"
                         name="email"
-                        className={`form-control rounded-3 shadow-sm bg-light ${errors.email ? 'is-invalid' : ''}`}
+                        className={`form-control rounded-3 shadow-sm bg-light ${shouldShowError('email') ? 'is-invalid' : ''}`}
                         value={formData.email}
                         onChange={handleChange}
                         onBlur={handleBlur}
                       />
-                      {errors.email && <div className="text-danger small mt-1">{errors.email}</div>}
+                      {shouldShowError('email') && <div className="text-danger small mt-1">{errors.email}</div>}
                     </div>
                   </div>
 
@@ -358,14 +439,14 @@ export default function ContactUs() {
                       <input
                         type="text"
                         name="phoneNumber"
-                        className={`form-control rounded-3 shadow-sm bg-light ${errors.phoneNumber ? 'is-invalid' : ''}`}
+                        className={`form-control rounded-3 shadow-sm bg-light ${shouldShowError('phoneNumber') ? 'is-invalid' : ''}`}
                         value={formData.phoneNumber}
                         onChange={handleChange}
                         onKeyDown={handleNumberKeyPress}
                         maxLength={10}
                         onBlur={handleBlur}
                       />
-                      {errors.phoneNumber && <div className="text-danger small mt-1">{errors.phoneNumber}</div>}
+                      {shouldShowError('phoneNumber') && <div className="text-danger small mt-1">{errors.phoneNumber}</div>}
                     </div>
                   </div>
 
@@ -375,12 +456,14 @@ export default function ContactUs() {
                       <input
                         type="text"
                         name="subject"
-                        className={`form-control rounded-3 shadow-sm bg-light ${errors.subject ? 'is-invalid' : ''}`}
+                        className={`form-control rounded-3 shadow-sm bg-light ${shouldShowError('subject') ? 'is-invalid' : ''}`}
                         value={formData.subject}
                         onChange={handleChange}
                         onBlur={handleBlur}
+                        maxLength={100}
                       />
-                      {errors.subject && <div className="text-danger small mt-1">{errors.subject}</div>}
+                      {shouldShowError('subject') && <div className="text-danger small mt-1">{errors.subject}</div>}
+                      
                     </div>
                   </div>
 
@@ -388,13 +471,15 @@ export default function ContactUs() {
                     <label className="form-label">Your Query<span style={{ color: 'red' }}>*</span></label>
                     <textarea
                       name="query"
-                      className={`form-control rounded-3 shadow-sm bg-light ${errors.query ? 'is-invalid' : ''}`}
+                      className={`form-control rounded-3 shadow-sm bg-light ${shouldShowError('query') ? 'is-invalid' : ''}`}
                       rows={5}
                       value={formData.query}
                       onChange={handleChange}
                       onBlur={handleBlur}
+                      maxLength={500}
                     ></textarea>
-                    {errors.query && <div className="text-danger small mt-1">{errors.query}</div>}
+                    {shouldShowError('query') && <div className="text-danger small mt-1">{errors.query}</div>}
+               
                   </div>
 
                   <div className="col-12">

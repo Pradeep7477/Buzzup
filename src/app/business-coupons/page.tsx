@@ -615,8 +615,12 @@ function BusinessCouponsManagementContent() {
         validUntil: {
             required: 'Valid until date is required',
             validate: (value: string) => {
-                return value > watchedValues.validFrom || 'Valid until date must be after valid from date'
+                const today = new Date().toISOString().split('T')[0]
+                return value >= today || 'Valid until date cannot be in the past'
             },
+            // validate: (value: string) => {
+            //     return value > watchedValues.validFrom || 'Valid until date must be after valid from date'
+            // },
         },
         minOrderAmount: {
             min: {
@@ -795,7 +799,7 @@ function BusinessCouponsManagementContent() {
                                                                         type="date"
                                                                         className={`form-control rounded ${errors.validUntil ? 'is-invalid' : ''}`}
                                                                         {...register('validUntil', validationRules.validUntil)}
-                                                                        min={watchedValues.validFrom}
+                                                                        min={new Date().toISOString().split('T')[0]}
                                                                     />
                                                                     {errors.validUntil && (
                                                                         <div className="invalid-feedback">{errors.validUntil.message}</div>
