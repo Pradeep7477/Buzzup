@@ -50,7 +50,7 @@ export default function RecentActivity() {
             <ul className="dashboardListgroup">
                 {reviews.map((review) => (
                     <li key={review.id}>
-                        <span className="icons bg-light-warning text-warning">
+                        <span className="icons bg-light-warning text-warning m-2">
                             <BsStar />
                         </span>
                         <div className="listCaps">
