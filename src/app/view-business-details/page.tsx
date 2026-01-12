@@ -79,7 +79,7 @@ function BusinessViewContent() {
         const fetchData = async () => {
             try {
                 const id = searchParams.get("id")
-                
+
                 if (!id) {
                     SweetAlertService.error('No business ID provided')
                     router.push('/bussiness-list')
@@ -110,7 +110,7 @@ function BusinessViewContent() {
 
                 // Fetch business data
                 const response = await adminServices.GetBusinessChangeRequestDetailsById(id)
-                
+
                 if (response?.isSuccessful && response.data) {
                     setBusinessData(response.data)
                 } else {
@@ -314,37 +314,6 @@ function BusinessViewContent() {
                                                     </h4>
                                                 </div>
                                                 <div className="card-body">
-                                                    {businessChange.businessAddresses.latitude && businessChange.businessAddresses.longitude && (
-                                                        <div className="row mb-4">
-                                                            <div className="col-12">
-                                                                <div className="border rounded p-2">
-                                                                    <MapProvider>
-                                                                        <MapComponent
-                                                                            markers={[{
-                                                                                id: businessData.id,
-                                                                                position: {
-                                                                                    lat: businessChange.businessAddresses.latitude,
-                                                                                    lng: businessChange.businessAddresses.longitude
-                                                                                },
-                                                                                title: businessChange.name,
-                                                                                address: businessChange.businessAddresses.address || '',
-                                                                                phone: businessChange.primaryContactNumber || '',
-                                                                                image: businessChange.logoImageUrl || '',
-                                                                                category: getBusinessTypeName(businessChange.businessTypeId),
-                                                                                reviewsCount: 0
-                                                                            }]}
-                                                                            mapHeight="400px"
-                                                                            // center={{
-                                                                            //     lat: businessChange.businessAddresses.latitude,
-                                                                            //     lng: businessChange.businessAddresses.longitude
-                                                                            // }}
-                                                                            // zoom={15}
-                                                                        />
-                                                                    </MapProvider>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    )}
 
                                                     <div className="row">
                                                         <div className="col-xl-12 col-lg-12 col-md-12 col-sm-12 mb-3">
@@ -403,9 +372,9 @@ function BusinessViewContent() {
                                                             <div className="col-xl-6 col-lg-6 col-md-12 mb-4">
                                                                 <label className="fw-bold text-muted mb-2">Logo</label>
                                                                 <div className="border rounded p-3 bg-light text-center">
-                                                                    <img 
-                                                                        src={businessChange.logoImageUrl} 
-                                                                        alt="Business Logo" 
+                                                                    <img
+                                                                        src={businessChange.logoImageUrl}
+                                                                        alt="Business Logo"
                                                                         className="img-fluid rounded"
                                                                         style={{ maxHeight: '200px', objectFit: 'contain' }}
                                                                     />
@@ -417,9 +386,9 @@ function BusinessViewContent() {
                                                             <div className="col-xl-6 col-lg-6 col-md-12 mb-4">
                                                                 <label className="fw-bold text-muted mb-2">Background Image</label>
                                                                 <div className="border rounded p-3 bg-light text-center">
-                                                                    <img 
-                                                                        src={businessChange.backgroundImage} 
-                                                                        alt="Background" 
+                                                                    <img
+                                                                        src={businessChange.backgroundImage}
+                                                                        alt="Background"
                                                                         className="img-fluid rounded"
                                                                         style={{ maxHeight: '200px', objectFit: 'cover', width: '100%' }}
                                                                     />
@@ -434,9 +403,9 @@ function BusinessViewContent() {
                                                                     {businessChange.galleryImage.map((image, index) => (
                                                                         <div key={index} className="col-xl-3 col-lg-4 col-md-6 col-sm-6">
                                                                             <div className="border rounded p-2 bg-light">
-                                                                                <img 
-                                                                                    src={image} 
-                                                                                    alt={`Gallery ${index + 1}`} 
+                                                                                <img
+                                                                                    src={image}
+                                                                                    alt={`Gallery ${index + 1}`}
                                                                                     className="img-fluid rounded"
                                                                                     style={{ height: '150px', width: '100%', objectFit: 'cover' }}
                                                                                 />
@@ -468,7 +437,7 @@ function BusinessViewContent() {
                                                             <strong>This business is open 24/7</strong>
                                                         </div>
                                                     ) : null}
-                                                    
+
                                                     <div className="table-responsive">
                                                         <table className="table table-bordered">
                                                             <thead className="table-light">

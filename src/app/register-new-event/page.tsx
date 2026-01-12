@@ -74,6 +74,72 @@ const EVENT_STATUS_IDS = {
     SUBMITTED_FOR_APPROVAL: "68a47950c721fae031e278eb"
 };
 
+// Custom validation functions
+const validateRequiredTrimmed = (value: string, fieldName: string = 'This field') => {
+    if (!value || value.trim() === '') {
+        return `${fieldName} is required.`;
+    }
+    return true;
+};
+
+const validateMinLengthTrimmed = (minLength: number, value: string, fieldName: string = 'This field') => {
+    const trimmedValue = value?.trim() || '';
+    if (trimmedValue.length < minLength) {
+        return `${fieldName} must be at least ${minLength} characters.`;
+    }
+    return true;
+};
+
+const validateMaxLengthTrimmed = (maxLength: number, value: string, fieldName: string = 'This field') => {
+    const trimmedValue = value?.trim() || '';
+    if (trimmedValue.length > maxLength) {
+        return `${fieldName} cannot exceed ${maxLength} characters.`;
+    }
+    return true;
+};
+
+const validateNoOnlySpaces = (value: string, fieldName: string = 'This field') => {
+    if (value && value.trim() === '' && value.length > 0) {
+        return `Invalid ${fieldName.toLowerCase()}.`;
+    }
+    return true;
+};
+
+const validateEmail = (value: string) => {
+    const trimmedValue = value?.trim() || '';
+    if (!trimmedValue) {
+        return 'Email is required.';
+    }
+    const emailPattern = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i;
+    if (!emailPattern.test(trimmedValue)) {
+        return 'Invalid email address.';
+    }
+    return true;
+};
+
+const validateURL = (value: string) => {
+    const trimmedValue = value?.trim() || '';
+    if (!trimmedValue) {
+        return 'Social Media URL is required.';
+    }
+    const urlPattern = /^(https?:\/\/)?(www\.)?[a-z0-9\-]+\.[a-z]{2,}(\/\S*)?$/i;
+    if (!urlPattern.test(trimmedValue)) {
+        return 'Invalid URL format.';
+    }
+    return true;
+};
+
+const validatePhone = (value: string) => {
+    const trimmedValue = value?.trim() || '';
+    if (!trimmedValue) {
+        return 'Mobile Number is required.';
+    }
+    if (!/^[0-9]{10}$/.test(trimmedValue)) {
+        return 'Invalid Mobile number (10 digits required).';
+    }
+    return true;
+};
+
 export default function EventAddList() {
     return (
         <Suspense fallback={<div>Loading...</div>}>
@@ -158,11 +224,42 @@ function EventAddListing() {
         { value: 'image', label: 'Image' },
         { value: 'video', label: 'Video' },
     ];
-    const handleFieldChange = (fieldName: keyof FormData) => {
+
+    const handleFieldChange = (fieldName: keyof FormData, value: string) => {
         setTouchedFields(prev => new Set(prev).add(fieldName));
 
-        // Clear error when field is touched and has value
-        if (watch(fieldName) && errors[fieldName]) {
+        // Check if value contains only spaces
+        if (value && value.trim() === '' && value.length > 0) {
+            const fieldLabels: Record<keyof FormData, string> = {
+                title: 'Event title',
+                organizer: 'Organizer',
+                description: 'Description',
+                date: 'Date',
+                time: 'Time',
+                location: 'Location',
+                email: 'Email',
+                socialMediaURL: 'Social Media URL',
+                contactNumber: 'Mobile Number',
+                longitude: 'Longitude',
+                latitude: 'Latitude',
+                category: 'Category',
+                isFeatured: 'Featured',
+                status: 'Status',
+                media: 'Media',
+                mediaType: 'Media Type',
+                ticketsReq: 'Tickets',
+                features: 'Features',
+                galleryImages: 'Gallery Images',
+                metaTitle: 'Meta Title',
+                metaDescription: 'Meta Description',
+                metaKeyword: 'Meta Keyword'
+            };
+
+            setError(fieldName, {
+                type: 'manual',
+                message: `Invalid ${fieldLabels[fieldName].toLowerCase()}.`
+            });
+        } else if (errors[fieldName]) {
             clearErrors(fieldName);
         }
     };
@@ -280,10 +377,20 @@ function EventAddListing() {
         let isValid = true;
 
         // Validate title
-        if (!data.title || data.title.trim() === '') {
+        const titleValidation = validateNoOnlySpaces(data.title, 'Event title') !== true ? 
+            validateNoOnlySpaces(data.title, 'Event title') : 
+            validateRequiredTrimmed(data.title, 'Event title');
+        
+        if (titleValidation !== true) {
             setError('title', {
                 type: 'manual',
-                message: 'Event title is required.'
+                message: titleValidation as string
+            });
+            isValid = false;
+        } else if (validateMinLengthTrimmed(2, data.title, 'Event title') !== true) {
+            setError('title', {
+                type: 'manual',
+                message: validateMinLengthTrimmed(2, data.title, 'Event title') as string
             });
             isValid = false;
         } else if (errors.title) {
@@ -291,10 +398,20 @@ function EventAddListing() {
         }
 
         // Validate organizer
-        if (!data.organizer || data.organizer.trim() === '') {
+        const organizerValidation = validateNoOnlySpaces(data.organizer, 'Organizer') !== true ? 
+            validateNoOnlySpaces(data.organizer, 'Organizer') : 
+            validateRequiredTrimmed(data.organizer, 'Organizer');
+        
+        if (organizerValidation !== true) {
             setError('organizer', {
                 type: 'manual',
-                message: 'Organizer is required.'
+                message: organizerValidation as string
+            });
+            isValid = false;
+        } else if (validateMinLengthTrimmed(2, data.organizer, 'Organizer') !== true) {
+            setError('organizer', {
+                type: 'manual',
+                message: validateMinLengthTrimmed(2, data.organizer, 'Organizer') as string
             });
             isValid = false;
         } else if (errors.organizer) {
@@ -302,31 +419,35 @@ function EventAddListing() {
         }
 
         // Email validation
-        if (!data.email || data.email.trim() === '') {
+        const emailValidation = validateEmail(data.email);
+        if (emailValidation !== true) {
             setError('email', {
                 type: 'manual',
-                message: 'Email is required.'
+                message: emailValidation as string
             });
             isValid = false;
-        } else {
-            // Email pattern validation
-            const emailPattern = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i;
-            if (!emailPattern.test(data.email)) {
-                setError('email', {
-                    type: 'manual',
-                    message: 'Invalid email address.'
-                });
-                isValid = false;
-            } else if (errors.email) {
-                clearErrors('email');
-            }
+        } else if (errors.email) {
+            clearErrors('email');
+        }
+
+        // Contact Number
+        const phoneValidation = validatePhone(data.contactNumber);
+        if (phoneValidation !== true) {
+            setError('contactNumber', {
+                type: 'manual',
+                message: phoneValidation as string
+            });
+            isValid = false;
+        } else if (errors.contactNumber) {
+            clearErrors('contactNumber');
         }
 
         // Validate category
-        if (!data.category || data.category.trim() === '') {
+        const categoryValidation = validateRequiredTrimmed(data.category, 'Event\'s Category');
+        if (categoryValidation !== true) {
             setError('category', {
                 type: 'manual',
-                message: 'Event\'s Category is required.'
+                message: categoryValidation as string
             });
             isValid = false;
         } else if (errors.category) {
@@ -334,10 +455,11 @@ function EventAddListing() {
         }
 
         // Date validation
-        if (!data.date || data.date.trim() === '') {
+        const dateValidation = validateRequiredTrimmed(data.date, 'Event date');
+        if (dateValidation !== true) {
             setError('date', {
                 type: 'manual',
-                message: 'Event date is required.'
+                message: dateValidation as string
             });
             isValid = false;
         } else if (errors.date) {
@@ -438,8 +560,24 @@ function EventAddListing() {
                 return;
             }
 
-            const eventData: any = {
+            // Trim all string fields before submission
+            const trimmedData: FormData = {
                 ...data,
+                title: data.title?.trim() || '',
+                organizer: data.organizer?.trim() || '',
+                description: data.description?.trim() || '',
+                email: data.email?.trim() || '',
+                socialMediaURL: data.socialMediaURL?.trim() || '',
+                contactNumber: data.contactNumber?.trim() || '',
+                location: data.location?.trim() || '',
+                time: data.time?.trim() || '',
+                metaTitle: data.metaTitle?.trim() || '',
+                metaDescription: data.metaDescription?.trim() || '',
+                metaKeyword: data.metaKeyword?.trim() || ''
+            };
+
+            const eventData: any = {
+                ...trimmedData,
                 latitude,
                 longitude,
                 eventStatusId,
@@ -568,10 +706,16 @@ function EventAddListing() {
                                                                             maxLength={200}
                                                                             className={`form-control rounded ${errors.title ? 'is-invalid' : ''}`}
                                                                             placeholder="Summer Music Festival"
-                                                                            {...register('title', { required: 'Event title is required.' })}
+                                                                            {...register('title', {
+                                                                                validate: {
+                                                                                    required: (value) => validateRequiredTrimmed(value, 'Event title'),
+                                                                                    noOnlySpaces: (value) => validateNoOnlySpaces(value, 'Event title'),
+                                                                                    minLength: (value) => validateMinLengthTrimmed(2, value, 'Event title')
+                                                                                }
+                                                                            })}
                                                                             onChange={(e) => {
-                                                                                register('title').onChange(e); // preserve react-hook-form's onChange
-                                                                                handleFieldChange('title');
+                                                                                register('title').onChange(e);
+                                                                                handleFieldChange('title', e.target.value);
                                                                             }}
                                                                         />
                                                                         {renderError(errors.title)}
@@ -584,10 +728,16 @@ function EventAddListing() {
                                                                             type="text"
                                                                             className={`form-control rounded ${errors.organizer ? 'is-invalid' : ''}`}
                                                                             placeholder="Event Organizer Name"
-                                                                            {...register('organizer', { required: 'Organizer is required.' })}
+                                                                            {...register('organizer', {
+                                                                                validate: {
+                                                                                    required: (value) => validateRequiredTrimmed(value, 'Organizer'),
+                                                                                    noOnlySpaces: (value) => validateNoOnlySpaces(value, 'Organizer'),
+                                                                                    minLength: (value) => validateMinLengthTrimmed(2, value, 'Organizer')
+                                                                                }
+                                                                            })}
                                                                             onChange={(e) => {
-                                                                                register('organizer').onChange(e); // preserve react-hook-form's onChange
-                                                                                handleFieldChange('organizer');
+                                                                                register('organizer').onChange(e);
+                                                                                handleFieldChange('organizer', e.target.value);
                                                                             }}
                                                                         />
                                                                         {renderError(errors.organizer)}
@@ -603,15 +753,13 @@ function EventAddListing() {
                                                                             className={`form-control rounded ${errors.email ? 'is-invalid' : ''}`}
                                                                             placeholder="Enter Email"
                                                                             {...register('email', {
-                                                                                required: 'Email is required.',
-                                                                                pattern: {
-                                                                                    value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                                                                                    message: 'Invalid email address'
+                                                                                validate: {
+                                                                                    email: (value) => validateEmail(value)
                                                                                 }
                                                                             })}
                                                                             onChange={(e) => {
-                                                                                register('email').onChange(e); // preserve react-hook-form's onChange
-                                                                                handleFieldChange('email');
+                                                                                register('email').onChange(e);
+                                                                                handleFieldChange('email', e.target.value);
                                                                             }}
                                                                         />
                                                                         {renderError(errors.email)}
@@ -627,20 +775,14 @@ function EventAddListing() {
                                                                             className={`form-control rounded ${errors.contactNumber ? 'is-invalid' : ''}`}
                                                                             placeholder="Enter Mobile Number"
                                                                             {...register('contactNumber', {
-                                                                                required: 'Mobile number is required.',
-                                                                                pattern: {
-                                                                                    value: /^[0-9]{7,15}$/,
-                                                                                    message: 'Invalid Mobile number.'
-                                                                                },
-                                                                                maxLength: {
-                                                                                    value: 10,
-                                                                                    message: 'Mobile number cannot exceed 10 digits.'
-                                                                                },
-                                                                                minLength: {
-                                                                                    value: 10,
-                                                                                    message: 'Mobile number must be 10 digits.'
+                                                                                validate: {
+                                                                                    phone: (value) => validatePhone(value)
                                                                                 }
                                                                             })}
+                                                                            onChange={(e) => {
+                                                                                register('contactNumber').onChange(e);
+                                                                                handleFieldChange('contactNumber', e.target.value);
+                                                                            }}
                                                                             onKeyDown={(e) => {
                                                                                 if (
                                                                                     ["Backspace", "Delete", "Tab", "ArrowLeft", "ArrowRight"].includes(e.key)
@@ -660,12 +802,16 @@ function EventAddListing() {
                                                                             className={`form-control rounded ${errors.socialMediaURL ? 'is-invalid' : ''}`}
                                                                             placeholder="Enter Social Media URL (e.g., https://...)"
                                                                             {...register('socialMediaURL', {
-                                                                                required: 'Social Media URL is required.',
-                                                                                pattern: {
-                                                                                    value: /^(https?:\/\/)?(www\.)?[a-z0-9\-]+\.[a-z]{2,}(\/\S*)?$/i,
-                                                                                    message: 'Invalid URL format'
+                                                                                validate: {
+                                                                                    url: (value) => validateURL(value),
+                                                                                    noOnlySpaces: (value) => validateNoOnlySpaces(value, 'Social Media URL'),
+                                                                                    minLength: (value) => validateMinLengthTrimmed(10, value, 'Social Media URL')
                                                                                 }
                                                                             })}
+                                                                            onChange={(e) => {
+                                                                                register('socialMediaURL').onChange(e);
+                                                                                handleFieldChange('socialMediaURL', e.target.value);
+                                                                            }}
                                                                         />
                                                                         {renderError(errors.socialMediaURL)}
                                                                     </div>
@@ -680,7 +826,11 @@ function EventAddListing() {
                                                                                 options={eventCategories}
                                                                                 className={`Eventscategories form-control ${errors.category ? 'is-invalid' : ''}`}
                                                                                 value={eventCategories.find(option => option.value === watch('category'))}
-                                                                                {...register('category', { required: `Event's Category is required.` })}
+                                                                                {...register('category', { 
+                                                                                    validate: {
+                                                                                        required: (value) => validateRequiredTrimmed(value, 'Event\'s Category')
+                                                                                    }
+                                                                                })}
                                                                                 onChange={(selected: any) => {
                                                                                     if (selected) {
                                                                                         setValue('category', selected.value, { shouldValidate: true });
@@ -702,8 +852,18 @@ function EventAddListing() {
                                                                             maxLength={200}
                                                                             className="form-control rounded"
                                                                             placeholder="Type Meta Title"
-                                                                            {...register('metaTitle')}
+                                                                            {...register('metaTitle', {
+                                                                                validate: {
+                                                                                    noOnlySpaces: (value) => !value || value.trim() === '' && value.length > 0 ? 'Invalid meta title.' : true,
+                                                                                    minLength: (value) => !value || validateMinLengthTrimmed(3, value, 'Meta Title') === true ? true : validateMinLengthTrimmed(3, value, 'Meta Title')
+                                                                                }
+                                                                            })}
+                                                                            onChange={(e) => {
+                                                                                register('metaTitle').onChange(e);
+                                                                                handleFieldChange('metaTitle', e.target.value);
+                                                                            }}
                                                                         />
+                                                                        {errors.metaTitle && renderError(errors.metaTitle)}
                                                                     </div>
                                                                 </div>
 
@@ -715,8 +875,18 @@ function EventAddListing() {
                                                                             maxLength={200}
                                                                             className="form-control rounded"
                                                                             placeholder="Type Meta Description"
-                                                                            {...register('metaDescription')}
+                                                                            {...register('metaDescription', {
+                                                                                validate: {
+                                                                                    noOnlySpaces: (value) => !value || value.trim() === '' && value.length > 0 ? 'Invalid meta description.' : true,
+                                                                                    minLength: (value) => !value || validateMinLengthTrimmed(10, value, 'Meta Description') === true ? true : validateMinLengthTrimmed(10, value, 'Meta Description')
+                                                                                }
+                                                                            })}
+                                                                            onChange={(e) => {
+                                                                                register('metaDescription').onChange(e);
+                                                                                handleFieldChange('metaDescription', e.target.value);
+                                                                            }}
                                                                         />
+                                                                        {errors.metaDescription && renderError(errors.metaDescription)}
                                                                     </div>
                                                                 </div>
 
@@ -728,8 +898,18 @@ function EventAddListing() {
                                                                             maxLength={200}
                                                                             className="form-control rounded"
                                                                             placeholder="Type Meta Keyword"
-                                                                            {...register('metaKeyword')}
+                                                                            {...register('metaKeyword', {
+                                                                                validate: {
+                                                                                    noOnlySpaces: (value) => !value || value.trim() === '' && value.length > 0 ? 'Invalid meta keyword.' : true,
+                                                                                    minLength: (value) => !value || validateMinLengthTrimmed(3, value, 'Meta Keyword') === true ? true : validateMinLengthTrimmed(3, value, 'Meta Keyword')
+                                                                                }
+                                                                            })}
+                                                                            onChange={(e) => {
+                                                                                register('metaKeyword').onChange(e);
+                                                                                handleFieldChange('metaKeyword', e.target.value);
+                                                                            }}
                                                                         />
+                                                                        {errors.metaKeyword && renderError(errors.metaKeyword)}
                                                                     </div>
                                                                 </div>
 
@@ -740,12 +920,17 @@ function EventAddListing() {
                                                                             className={`form-control rounded ht-150 ${errors.description ? 'is-invalid' : ''}`}
                                                                             placeholder="Describe your event"
                                                                             {...register('description', {
-                                                                                required: `Event's Description is required.`,
-                                                                                minLength: {
-                                                                                    value: 50,
-                                                                                    message: `Event's Description should be at least 50 characters`
+                                                                                validate: {
+                                                                                    required: (value) => validateRequiredTrimmed(value, 'Event\'s Description'),
+                                                                                    noOnlySpaces: (value) => validateNoOnlySpaces(value, 'Event\'s Description'),
+                                                                                    minLength: (value) => validateMinLengthTrimmed(50, value, 'Event\'s Description'),
+                                                                                    maxLength: (value) => validateMaxLengthTrimmed(2000, value, 'Event\'s Description')
                                                                                 }
                                                                             })}
+                                                                            onChange={(e) => {
+                                                                                register('description').onChange(e);
+                                                                                handleFieldChange('description', e.target.value);
+                                                                            }}
                                                                         ></textarea>
                                                                         {renderError(errors.description)}
                                                                     </div>
@@ -783,8 +968,8 @@ function EventAddListing() {
                                                                             type="date"
                                                                             className={`form-control rounded ${errors.date ? 'is-invalid' : ''}`}
                                                                             {...register('date', {
-                                                                                required: 'Event date is required.',
                                                                                 validate: {
+                                                                                    required: (value) => validateRequiredTrimmed(value, 'Event date'),
                                                                                     futureDate: (value) => {
                                                                                         const selectedDate = new Date(value);
                                                                                         const today = new Date();
@@ -796,7 +981,7 @@ function EventAddListing() {
                                                                             min={new Date().toISOString().split('T')[0]}
                                                                             onChange={(e) => {
                                                                                 register('date').onChange(e);
-                                                                                handleFieldChange('date');
+                                                                                handleFieldChange('date', e.target.value);
                                                                             }}
                                                                         />
                                                                         {renderError(errors.date)}
@@ -809,7 +994,17 @@ function EventAddListing() {
                                                                             type="text"
                                                                             className={`form-control rounded ${errors.time ? 'is-invalid' : ''}`}
                                                                             placeholder="10:00 AM - 8:00 PM"
-                                                                            {...register('time', { required: 'Event time is required.' })}
+                                                                            {...register('time', {
+                                                                                validate: {
+                                                                                    required: (value) => validateRequiredTrimmed(value, 'Event time'),
+                                                                                    noOnlySpaces: (value) => validateNoOnlySpaces(value, 'Event time'),
+                                                                                    minLength: (value) => validateMinLengthTrimmed(5, value, 'Event time')
+                                                                                }
+                                                                            })}
+                                                                            onChange={(e) => {
+                                                                                register('time').onChange(e);
+                                                                                handleFieldChange('time', e.target.value);
+                                                                            }}
                                                                         />
                                                                         {renderError(errors.time)}
                                                                     </div>
@@ -894,7 +1089,17 @@ function EventAddListing() {
                                                                     type="text"
                                                                     className={`form-control rounded ${errors.location ? "is-invalid" : ""}`}
                                                                     placeholder="Event venue address"
-                                                                    {...register("location", { required: "Location is required." })}
+                                                                    {...register("location", {
+                                                                        validate: {
+                                                                            required: (value) => validateRequiredTrimmed(value, 'Location'),
+                                                                            noOnlySpaces: (value) => validateNoOnlySpaces(value, 'Location'),
+                                                                            minLength: (value) => validateMinLengthTrimmed(10, value, 'Location')
+                                                                        }
+                                                                    })}
+                                                                    onChange={(e) => {
+                                                                        register('location').onChange(e);
+                                                                        handleFieldChange('location', e.target.value);
+                                                                    }}
                                                                 />
                                                                 {renderError(errors.location)}
                                                             </div>
@@ -927,7 +1132,11 @@ function EventAddListing() {
                                                                                 className="Eventscategories form-control"
                                                                                 menuPortalTarget={document.body}
                                                                                 value={mediaTypeOptions.find(option => option.value === watch('mediaType'))}
-                                                                                {...register('mediaType', { required: 'Media Type is required.' })}
+                                                                                {...register('mediaType', { 
+                                                                                    validate: {
+                                                                                        required: (value) => validateRequiredTrimmed(value, 'Media Type')
+                                                                                    }
+                                                                                })}
                                                                                 onChange={(selected: any) => {
                                                                                     if (selected) {
                                                                                         setValue('mediaType', selected.value, { shouldValidate: true });
@@ -1031,11 +1240,6 @@ function EventAddListing() {
                                                                                 </div>
                                                                             )}
                                                                         </div>
-                                                                        {/* <small className="text-muted d-block mt-1">
-                                                                                                {watch('media') ?
-                                                                                                    (watch('mediaType') === 'image' ? 'Image selected' : 'Video selected')
-                                                                                                    : 'No media chosen'}
-                                                                                            </small> */}
                                                                         <small className="text-muted d-block mt-1">
                                                                             Maximum file size: 10 MB
                                                                         </small>
@@ -1124,7 +1328,11 @@ function EventAddListing() {
                                                                             name="title"
                                                                             value={currentTicket.title}
                                                                             onChange={handleTicketChange}
+                                                                            minLength={3}
                                                                         />
+                                                                        {currentTicket.title && currentTicket.title.length < 3 && (
+                                                                            <small className="text-danger">Ticket title must be at least 3 characters</small>
+                                                                        )}
                                                                     </div>
                                                                 </div>
                                                                 <div className="col-xl-4 col-lg-4 col-md-4 col-sm-12">
@@ -1137,7 +1345,11 @@ function EventAddListing() {
                                                                             name="tag"
                                                                             value={currentTicket.tag}
                                                                             onChange={handleTicketChange}
+                                                                            minLength={3}
                                                                         />
+                                                                        {currentTicket.tag && currentTicket.tag.length < 3 && (
+                                                                            <small className="text-danger">Tag/Description must be at least 3 characters</small>
+                                                                        )}
                                                                     </div>
                                                                 </div>
                                                                 <div className="col-xl-4 col-lg-4 col-md-4 col-sm-12">
@@ -1150,7 +1362,11 @@ function EventAddListing() {
                                                                             name="price"
                                                                             value={currentTicket.price}
                                                                             onChange={handleTicketChange}
+                                                                            minLength={1}
                                                                         />
+                                                                        {!currentTicket.price && (
+                                                                            <small className="text-danger">Price is required</small>
+                                                                        )}
                                                                     </div>
                                                                 </div>
                                                                 <div className="col-xl-4 col-lg-4 col-md-4 col-sm-12">
@@ -1208,7 +1424,7 @@ function EventAddListing() {
                                                                                 type="button"
                                                                                 className="btn btn-sm btn-light-primary fw-medium rounded-pill"
                                                                                 onClick={addTicket}
-                                                                                disabled={!currentTicket.title || !currentTicket.price}
+                                                                                disabled={!currentTicket.title || !currentTicket.price || currentTicket.title.length < 3}
                                                                             >
                                                                                 <BsPlusCircle className="me-1" />Add Ticket
                                                                             </button>

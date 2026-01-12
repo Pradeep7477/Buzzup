@@ -2,7 +2,7 @@
 import React, { useState, ChangeEvent, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
-import { useForm, FieldError, FieldErrorsImpl, Merge, FieldValues, useFieldArray } from 'react-hook-form'
+import { useForm, FieldError, FieldErrorsImpl, Merge, FieldValues, useFieldArray, Controller } from 'react-hook-form'
 import axios from 'axios'
 import Select, { MultiValue, SingleValue } from 'react-select';
 import AdminNavbar from '../components/navbar/admin-navbar'
@@ -718,14 +718,37 @@ function BusinessAddListingContent() {
             setSuccessMessage('');
             setErrorMessage('');
 
+            // Trim whitespace from all fields
             let addressReq = {
-                address: data.businessAddressReq?.address || '',
-                city: data.businessAddressReq?.city || '',
-                stateId: data.businessAddressReq?.stateId || '',
-                countryId: data.businessAddressReq?.countryId || '',
-                zipcode: data.businessAddressReq?.zipcode || '',
+                address: (data.businessAddressReq?.address || '').trim(),
+                city: (data.businessAddressReq?.city || '').trim(),
+                stateId: (data.businessAddressReq?.stateId || '').trim(),
+                countryId: (data.businessAddressReq?.countryId || '').trim(),
+                zipcode: (data.businessAddressReq?.zipcode || '').trim(),
                 longitude: data.businessAddressReq?.longitude || 0,
                 latitude: data.businessAddressReq?.latitude || 0,
+            };
+
+            // Trim other form fields
+            const trimmedData = {
+                ...data,
+                name: (data.name || '').trim(),
+                firstName: (data.firstName || '').trim(),
+                lastName: (data.lastName || '').trim(),
+                email: (data.email || '').trim(),
+                mobileNumber: (data.mobileNumber || '').trim(),
+                secondaryContactNumber: (data.secondaryContactNumber || '').trim(),
+                websiteURL: (data.websiteURL || '').trim(),
+                socialMediaURL: (data.socialMediaURL || '').trim(),
+                about: (data.about || '').trim(),
+                metaTitle: (data.metaTitle || '').trim(),
+                metaKeyword: (data.metaKeyword || '').trim(),
+                metaDescription: (data.metaDescription || '').trim(),
+                businessStatus: BUSINESS_STATUS.DRAFT,
+                isDraft: true,
+                workingHoursReq: data.workingHoursReq || [],
+                featuresId: data.featuresId || [],
+                galleryImage: data.galleryImage || []
             };
 
             if (!addressReq.latitude || !addressReq.longitude) {
@@ -737,31 +760,23 @@ function BusinessAddListingContent() {
                 }
             }
 
-            const basePayload = {
-                ...data,
-                businessStatus: BUSINESS_STATUS.DRAFT,
-                isDraft: true,
-                workingHoursReq: data.workingHoursReq || [],
-                menuItemsReq: data.menuItemsReq || [],
-                featuresId: data.featuresId || [],
-                galleryImage: data.galleryImage || []
-            };
-
             let payload;
             let response;
 
             if (isEditMode && businessId) {
                 payload = {
-                    ...basePayload,
-                    phoneNumber: data.mobileNumber,
+                    ...trimmedData,
+                    phoneNumber: trimmedData.mobileNumber,
                     updateBusinessAddressReq: addressReq,
+                    updatemenuItemsReq: data.menuItemsReq || [],
                     id: businessId
                 };
                 response = await adminServices.updateBusiness(payload);
             } else {
                 payload = {
-                    ...basePayload,
-                    businessAddressReq: addressReq
+                    ...trimmedData,
+                    businessAddressReq: addressReq,
+                    menuItemsReq: data.menuItemsReq || []
                 };
                 response = await adminServices.createBusiness(payload);
             }
@@ -778,14 +793,40 @@ function BusinessAddListingContent() {
         }
     };
 
-    //  Updated Final Submit
+
+    // Updated Final Submit
     const onSubmit = async (data: FormData) => {
         try {
             setSubmitting(true);
             setSuccessMessage('');
             setErrorMessage('');
 
-            let addressReq = data.businessAddressReq;
+            // Trim whitespace from address fields
+            let addressReq = {
+                ...data.businessAddressReq,
+                address: (data.businessAddressReq?.address || '').trim(),
+                city: (data.businessAddressReq?.city || '').trim(),
+                stateId: (data.businessAddressReq?.stateId || '').trim(),
+                countryId: (data.businessAddressReq?.countryId || '').trim(),
+                zipcode: (data.businessAddressReq?.zipcode || '').trim(),
+            };
+
+            // Trim other form fields
+            const trimmedData = {
+                ...data,
+                name: (data.name || '').trim(),
+                firstName: (data.firstName || '').trim(),
+                lastName: (data.lastName || '').trim(),
+                email: (data.email || '').trim(),
+                mobileNumber: (data.mobileNumber || '').trim(),
+                secondaryContactNumber: (data.secondaryContactNumber || '').trim(),
+                websiteURL: (data.websiteURL || '').trim(),
+                socialMediaURL: (data.socialMediaURL || '').trim(),
+                about: (data.about || '').trim(),
+                metaTitle: (data.metaTitle || '').trim(),
+                metaKeyword: (data.metaKeyword || '').trim(),
+                metaDescription: (data.metaDescription || '').trim(),
+            };
 
             if (!addressReq.latitude || !addressReq.longitude) {
                 const fullAddress = `${addressReq.address}, ${addressReq.city}, ${addressReq.stateId}, ${addressReq.countryId}, ${addressReq.zipcode}`;
@@ -804,7 +845,7 @@ function BusinessAddListingContent() {
                     workingHoursReq,
                     menuItemsReq,
                     ...rest
-                } = data;
+                } = trimmedData;
 
                 payload = {
                     ...rest,
@@ -818,7 +859,7 @@ function BusinessAddListingContent() {
                 };
             } else {
                 payload = {
-                    ...data,
+                    ...trimmedData,
                     businessAddressReq: addressReq,
                     isClaimed: userDetails?.roleName === 'Admin' ? false : true,
                     businessStatus: userDetails?.roleName === 'Admin' ? BUSINESS_STATUS.APPROVE : BUSINESS_STATUS.PENDING_APPROVAL,
@@ -844,14 +885,33 @@ function BusinessAddListingContent() {
         }
     };
 
-
-    // Create validation functions
+    // Create validation functions with min/max validations
     const validateDraft = (data: FormData): string | null => {
-        if (!data.name) return "Business Name is required";
+        // Trim data for validation
+        const trimmedName = (data.name || '').trim();
+        const trimmedFirstName = (data.firstName || '').trim();
+        const trimmedLastName = (data.lastName || '').trim();
+        const trimmedEmail = (data.email || '').trim();
+
+        if (!trimmedName) return "Business Name is required";
+        if (trimmedName.length < 2) return "Business Name must be at least 2 characters";
+        if (trimmedName.length > 200) return "Business Name cannot exceed 200 characters";
+
+        if (!trimmedFirstName) return "First Name is required";
+        if (trimmedFirstName.length < 2) return "First Name must be at least 2 characters";
+        if (trimmedFirstName.length > 100) return "First Name cannot exceed 100 characters";
+        if (!/^[A-Za-z\s]+$/.test(trimmedFirstName)) return "First Name can only contain letters and spaces";
+
+        if (!trimmedLastName) return "Last Name is required";
+        if (trimmedLastName.length < 2) return "Last Name must be at least 2 character";
+        if (trimmedLastName.length > 50) return "Last Name cannot exceed 50 characters";
+        if (!/^[A-Za-z\s]+$/.test(trimmedLastName)) return "Last Name can only contain letters and spaces";
+
+        if (!trimmedEmail) return "Email is required";
+        if (!/^\S+@\S+\.\S+$/.test(trimmedEmail)) return "Invalid email format";
+
         if (!data.businessTypeId) return "Business Category is required";
-        if (!data.email) return "Email is required";
-        if (!data.firstName) return "First Name is required";
-        if (!data.lastName) return "Last Name is required";
+
         return null;
     };
 
@@ -859,17 +919,72 @@ function BusinessAddListingContent() {
         const draftError = validateDraft(data);
         if (draftError) return draftError;
 
-        if (!data.about) return "Description is required";
-        if (!data.mobileNumber) return "Primary Contact Number is required";
-        if (!data.businessAddressReq?.address) return "Address is required";
-        if (!data.businessAddressReq?.city) return "City is required";
+        // Trim additional fields
+        const trimmedAbout = (data.about || '').trim();
+        const trimmedMobile = (data.mobileNumber || '').trim();
+        const trimmedSecondary = (data.secondaryContactNumber || '').trim();
+        const trimmedWebsite = (data.websiteURL || '').trim();
+        const trimmedSocial = (data.socialMediaURL || '').trim();
+        const trimmedAddress = (data.businessAddressReq?.address || '').trim();
+        const trimmedCity = (data.businessAddressReq?.city || '').trim();
+        const trimmedZip = (data.businessAddressReq?.zipcode || '').trim();
+
+        // About validation
+        if (!trimmedAbout) return "Description is required";
+        if (trimmedAbout.length < 50) return "Description should be at least 50 characters";
+        if (trimmedAbout.length > 1500) return "Description cannot exceed 1500 characters";
+
+        // Primary Contact validation
+        if (!trimmedMobile) return "Primary Contact Number is required";
+        if (!/^[0-9]{10}$/.test(trimmedMobile)) return "Primary contact number must be 10 digits";
+
+        // Secondary Contact validation (optional)
+        if (trimmedSecondary && !/^[0-9]{10}$/.test(trimmedSecondary)) {
+            return "Secondary contact number must be 10 digits";
+        }
+
+        // Website URL validation (optional)
+        if (trimmedWebsite && trimmedWebsite.length > 100) {
+            return "Website URL cannot exceed 100 characters";
+        }
+        if (trimmedWebsite && !/^(https?:\/\/)?([\w-]+\.)+[\w-]+(\/[\w- .\/?%&=]*)?$/.test(trimmedWebsite)) {
+            return "Invalid Website URL format";
+        }
+
+        // Social Media URL validation (optional)
+        if (trimmedSocial && trimmedSocial.length > 100) {
+            return "Social Media URL cannot exceed 100 characters";
+        }
+
+        // Address validation
+        if (!trimmedAddress) return "Address is required";
+        if (trimmedAddress.length < 5) return "Address must be at least 5 characters";
+        if (trimmedAddress.length > 200) return "Address cannot exceed 200 characters";
+
+        if (!trimmedCity) return "City is required";
+        if (trimmedCity.length < 2) return "City must be at least 2 characters";
+        if (trimmedCity.length > 100) return "City cannot exceed 100 characters";
+
         if (!data.businessAddressReq?.stateId) return "State is required";
         if (!data.businessAddressReq?.countryId) return "Country is required";
-        if (!data.businessAddressReq?.zipcode) return "Zip Code is required";
 
-        // Add any other required field validations...
+        if (!trimmedZip) return "Zip Code is required";
+        if (!/^[0-9]{6}$/.test(trimmedZip)) return "Zip Code must be 6 digits";
+
+        // Working hours validation
         if (!data.workingHoursReq || data.workingHoursReq.length === 0) {
             return "Working hours are required";
+        }
+
+        // Meta fields validation (optional)
+        if (data.metaTitle && data.metaTitle.trim().length > 200) {
+            return "Meta Title cannot exceed 200 characters";
+        }
+        if (data.metaKeyword && data.metaKeyword.trim().length > 200) {
+            return "Meta Keyword cannot exceed 200 characters";
+        }
+        if (data.metaDescription && data.metaDescription.trim().length > 500) {
+            return "Meta Description cannot exceed 500 characters";
         }
 
         return null;
@@ -1027,10 +1142,31 @@ function BusinessAddListingContent() {
                                                                     <input
                                                                         type="text"
                                                                         maxLength={200}
-                                                                        className={`form-control rounded ${errors.email ? 'is-invalid' : ''} ${changeRequestMode ? 'bg-light' : ''}`}
+                                                                        className={`form-control rounded ${errors.name ? 'is-invalid' : ''} ${changeRequestMode ? 'bg-light' : ''}`}
                                                                         placeholder="Enter Business Name"
                                                                         readOnly={changeRequestMode}
-                                                                        {...register('name', { required: !isDraftMode && 'Business Name is required.' })}
+                                                                        {...register('name', {
+                                                                            required: 'Business Name is required.',
+                                                                            minLength: {
+                                                                                value: 2,
+                                                                                message: 'Business Name must be at least 2 characters'
+                                                                            },
+                                                                            maxLength: {
+                                                                                value: 200,
+                                                                                message: 'Business Name cannot exceed 200 characters'
+                                                                            },
+                                                                            validate: (value) => {
+                                                                                const trimmed = (value || '').trim();
+                                                                                if (trimmed.length < 2) return 'Business Name must be at least 2 characters';
+                                                                                return true;
+                                                                            }
+                                                                        })}
+                                                                        onBlur={(e) => {
+                                                                            const trimmed = e.target.value.trim();
+                                                                            if (trimmed !== e.target.value) {
+                                                                                setValue('name', trimmed, { shouldValidate: true });
+                                                                            }
+                                                                        }}
                                                                     />
                                                                     {renderError(errors.name)}
                                                                 </div>
@@ -1042,10 +1178,35 @@ function BusinessAddListingContent() {
                                                                     <input
                                                                         type="text"
                                                                         maxLength={100}
-                                                                        className={`form-control rounded ${errors.email ? 'is-invalid' : ''} ${changeRequestMode ? 'bg-light' : ''}`}
+                                                                        className={`form-control rounded ${errors.firstName ? 'is-invalid' : ''} ${changeRequestMode ? 'bg-light' : ''}`}
                                                                         readOnly={changeRequestMode}
                                                                         placeholder="First Name"
-                                                                        {...register('firstName', { required: !isDraftMode && 'First name is required.' })}
+                                                                        {...register('firstName', {
+                                                                            required:  'First name is required.',
+                                                                            minLength: {
+                                                                                value: 2,
+                                                                                message: 'First Name must be at least 2 characters'
+                                                                            },
+                                                                            maxLength: {
+                                                                                value: 100,
+                                                                                message: 'First Name cannot exceed 100 characters'
+                                                                            },
+                                                                            pattern: {
+                                                                                value: /^[A-Za-z\s]+$/,
+                                                                                message: 'First Name can only contain letters and spaces'
+                                                                            },
+                                                                            validate: (value) => {
+                                                                                const trimmed = (value || '').trim();
+                                                                                if (trimmed.length < 2) return 'First Name must be at least 2 characters';
+                                                                                return true;
+                                                                            }
+                                                                        })}
+                                                                        onBlur={(e) => {
+                                                                            const trimmed = e.target.value.trim();
+                                                                            if (trimmed !== e.target.value) {
+                                                                                setValue('firstName', trimmed, { shouldValidate: true });
+                                                                            }
+                                                                        }}
                                                                     />
                                                                     {renderError(errors.firstName)}
                                                                 </div>
@@ -1057,10 +1218,35 @@ function BusinessAddListingContent() {
                                                                     <input
                                                                         type="text"
                                                                         maxLength={50}
-                                                                        className={`form-control rounded ${errors.email ? 'is-invalid' : ''} ${changeRequestMode ? 'bg-light' : ''}`}
+                                                                        className={`form-control rounded ${errors.lastName ? 'is-invalid' : ''} ${changeRequestMode ? 'bg-light' : ''}`}
                                                                         placeholder="Last Name"
                                                                         readOnly={changeRequestMode}
-                                                                        {...register('lastName', { required: !isDraftMode && 'Last name is required.' })}
+                                                                        {...register('lastName', {
+                                                                            required: 'Last name is required.',
+                                                                            minLength: {
+                                                                                value: 2,
+                                                                                message: 'Last Name must be at least 2 character'
+                                                                            },
+                                                                            maxLength: {
+                                                                                value: 50,
+                                                                                message: 'Last Name cannot exceed 50 characters'
+                                                                            },
+                                                                            pattern: {
+                                                                                value: /^[A-Za-z\s]+$/,
+                                                                                message: 'Last Name can only contain letters and spaces'
+                                                                            },
+                                                                            validate: (value) => {
+                                                                                const trimmed = (value || '').trim();
+                                                                                if (trimmed.length < 1) return 'Last Name must be at least 2 character';
+                                                                                return true;
+                                                                            }
+                                                                        })}
+                                                                        onBlur={(e) => {
+                                                                            const trimmed = e.target.value.trim();
+                                                                            if (trimmed !== e.target.value) {
+                                                                                setValue('lastName', trimmed, { shouldValidate: true });
+                                                                            }
+                                                                        }}
                                                                     />
                                                                     {renderError(errors.lastName)}
                                                                 </div>
@@ -1073,22 +1259,41 @@ function BusinessAddListingContent() {
                                                                     </label>
                                                                     <input
                                                                         type="email"
-                                                                        maxLength={50}
+                                                                        maxLength={100}
                                                                         className={`form-control rounded ${errors.email ? 'is-invalid' : ''} ${changeRequestMode ? 'bg-light' : ''}`}
                                                                         placeholder="Email Address"
                                                                         readOnly={changeRequestMode}
                                                                         {...register('email', {
-                                                                            required: !isDraftMode && 'Email is required.',
+                                                                            required: 'Email is required.',
+                                                                            // minLength: {
+                                                                            //     value: 5,
+                                                                            //     message: 'Email must be at least 5 characters'
+                                                                            // },
+                                                                            // maxLength: {
+                                                                            //     value: 100,
+                                                                            //     message: 'Email cannot exceed 100 characters'
+                                                                            // },
                                                                             pattern: {
-                                                                                value: /^\S+@\S+$/i,
+                                                                                value: /^\S+@\S+\.\S+$/,
                                                                                 message: 'Invalid email format.',
                                                                             },
+                                                                            validate: (value) => {
+                                                                                const trimmed = (value || '').trim();
+                                                                                if (trimmed.length < 5) return 'Email must be at least 5 characters';
+                                                                                if (!/^\S+@\S+\.\S+$/.test(trimmed)) return 'Invalid email format';
+                                                                                return true;
+                                                                            }
                                                                         })}
+                                                                        onBlur={(e) => {
+                                                                            const trimmed = e.target.value.trim();
+                                                                            if (trimmed !== e.target.value) {
+                                                                                setValue('email', trimmed, { shouldValidate: true });
+                                                                            }
+                                                                        }}
                                                                     />
                                                                     {renderError(errors.email)}
                                                                 </div>
                                                             </div>
-
 
                                                             <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                 <div className="form-group form-border">
@@ -1099,18 +1304,15 @@ function BusinessAddListingContent() {
                                                                         className={`form-control rounded ${errors.mobileNumber ? 'is-invalid' : ''}`}
                                                                         placeholder="Primary Contact Number"
                                                                         {...register('mobileNumber', {
-                                                                            required: !isDraftMode && 'Primary contact number is required.',
+                                                                            required: 'Primary contact number is required.',
                                                                             pattern: {
                                                                                 value: /^[0-9]{10}$/,
-                                                                                message: 'Invalid Primary contact number.'
+                                                                                message: 'Primary contact number must be 10 digits.'
                                                                             },
-                                                                            maxLength: {
-                                                                                value: 10,
-                                                                                message: 'Primary Contact number cannot exceed 10 digits.'
-                                                                            },
-                                                                            minLength: {
-                                                                                value: 10,
-                                                                                message: 'Primary Contact number must be 10 digits.'
+                                                                            validate: (value) => {
+                                                                                const trimmed = (value || '').trim();
+                                                                                if (!/^[0-9]{10}$/.test(trimmed)) return 'Primary contact number must be 10 digits';
+                                                                                return true;
                                                                             }
                                                                         })}
                                                                         onKeyDown={(e) => {
@@ -1118,6 +1320,12 @@ function BusinessAddListingContent() {
                                                                                 ["Backspace", "Delete", "Tab", "ArrowLeft", "ArrowRight"].includes(e.key)
                                                                             ) return;
                                                                             if (!/^[0-9]$/.test(e.key)) e.preventDefault();
+                                                                        }}
+                                                                        onBlur={(e) => {
+                                                                            const trimmed = e.target.value.trim();
+                                                                            if (trimmed !== e.target.value) {
+                                                                                setValue('mobileNumber', trimmed, { shouldValidate: true });
+                                                                            }
                                                                         }}
                                                                     />
                                                                     {renderError(errors.mobileNumber)}
@@ -1133,17 +1341,13 @@ function BusinessAddListingContent() {
                                                                         className={`form-control rounded ${errors.secondaryContactNumber ? 'is-invalid' : ''}`}
                                                                         placeholder="Secondary Contact Number"
                                                                         {...register('secondaryContactNumber', {
-                                                                            pattern: {
-                                                                                value: /^[0-9]{10}$/,
-                                                                                message: 'Invalid Secondary contact number.'
-                                                                            },
-                                                                            maxLength: {
-                                                                                value: 10,
-                                                                                message: 'Secondary contact number cannot exceed 10 digits.'
-                                                                            },
-                                                                            minLength: {
-                                                                                value: 10,
-                                                                                message: 'Secondary contact number must be 10 digits.'
+                                                                            validate: (value) => {
+                                                                                if (!value) return true;
+                                                                                const trimmed = value.trim();
+                                                                                if (trimmed && !/^[0-9]{10}$/.test(trimmed)) {
+                                                                                    return 'Secondary contact number must be 10 digits';
+                                                                                }
+                                                                                return true;
                                                                             }
                                                                         })}
                                                                         onKeyDown={(e) => {
@@ -1152,11 +1356,16 @@ function BusinessAddListingContent() {
                                                                             ) return;
                                                                             if (!/^[0-9]$/.test(e.key)) e.preventDefault();
                                                                         }}
+                                                                        onBlur={(e) => {
+                                                                            const trimmed = e.target.value.trim();
+                                                                            if (trimmed !== e.target.value) {
+                                                                                setValue('secondaryContactNumber', trimmed, { shouldValidate: true });
+                                                                            }
+                                                                        }}
                                                                     />
                                                                     {renderError(errors.secondaryContactNumber)}
                                                                 </div>
                                                             </div>
-
 
                                                             <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                 <div className="form-group form-border">
@@ -1164,10 +1373,27 @@ function BusinessAddListingContent() {
                                                                     <input
                                                                         type="text"
                                                                         maxLength={100}
-                                                                        className="form-control rounded"
-                                                                        placeholder="Enter your website url"
-                                                                        {...register('websiteURL')}
+                                                                        className={`form-control rounded ${errors.websiteURL ? 'is-invalid' : ''}`}
+                                                                        placeholder="Enter your website url (e.g., https://example.com)"
+                                                                        {...register('websiteURL', {
+                                                                            validate: (value) => {
+                                                                                if (!value) return true;
+                                                                                const trimmed = value.trim();
+                                                                                if (trimmed.length > 100) return 'Website URL cannot exceed 100 characters';
+                                                                                if (trimmed && !/^(https?:\/\/)?([\w-]+\.)+[\w-]+(\/[\w- .\/?%&=]*)?$/.test(trimmed)) {
+                                                                                    return 'Invalid Website URL format';
+                                                                                }
+                                                                                return true;
+                                                                            }
+                                                                        })}
+                                                                        onBlur={(e) => {
+                                                                            const trimmed = e.target.value.trim();
+                                                                            if (trimmed !== e.target.value) {
+                                                                                setValue('websiteURL', trimmed, { shouldValidate: true });
+                                                                            }
+                                                                        }}
                                                                     />
+                                                                    {renderError(errors.websiteURL)}
                                                                 </div>
                                                             </div>
 
@@ -1177,13 +1403,26 @@ function BusinessAddListingContent() {
                                                                     <input
                                                                         type="text"
                                                                         maxLength={100}
-                                                                        className="form-control rounded"
-                                                                        placeholder="Enter your social media url"
-                                                                        {...register('socialMediaURL')}
+                                                                        className={`form-control rounded ${errors.socialMediaURL ? 'is-invalid' : ''}`}
+                                                                        placeholder="Enter your social media url (e.g., https://facebook.com/yourpage)"
+                                                                        {...register('socialMediaURL', {
+                                                                            validate: (value) => {
+                                                                                if (!value) return true;
+                                                                                const trimmed = value.trim();
+                                                                                if (trimmed.length > 100) return 'Social Media URL cannot exceed 100 characters';
+                                                                                return true;
+                                                                            }
+                                                                        })}
+                                                                        onBlur={(e) => {
+                                                                            const trimmed = e.target.value.trim();
+                                                                            if (trimmed !== e.target.value) {
+                                                                                setValue('socialMediaURL', trimmed, { shouldValidate: true });
+                                                                            }
+                                                                        }}
                                                                     />
+                                                                    {renderError(errors.socialMediaURL)}
                                                                 </div>
                                                             </div>
-
                                                             <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                 <div className="form-group form-border">
                                                                     <label className="lableTitle">Business's Category<span style={{ color: 'red' }}>*</span></label>
@@ -1192,7 +1431,7 @@ function BusinessAddListingContent() {
                                                                             placeholder="Select Category"
                                                                             options={businessTypeOptions}
                                                                             className={`categories form-control ${errors.businessTypeId ? 'is-invalid' : ''}`}
-                                                                            {...register('businessTypeId', { required: !isDraftMode && `Business's Category is required.` })}
+                                                                            {...register('businessTypeId', { required: `Business's Category is required.` })}
                                                                             onChange={(selected) => {
                                                                                 if (selected) {
                                                                                     setValue('businessTypeId', selected.value, { shouldValidate: true });
@@ -1205,46 +1444,83 @@ function BusinessAddListingContent() {
                                                                     </div>
                                                                 </div>
                                                             </div>
-
-
-
                                                             <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                 <div className="form-group form-border">
-                                                                    <label className="lableTitle">Meta Title<BsPatchQuestionFill className="lableTip" data-bs-toggle="tooltip" data-bs-title="Maximum 10 keywords related with business" /></label>
+                                                                    <label className="lableTitle">Meta Title</label>
                                                                     <input
                                                                         type="text"
                                                                         maxLength={200}
-                                                                        className="form-control rounded"
+                                                                        className={`form-control rounded ${errors.metaTitle ? 'is-invalid' : ''}`}
                                                                         placeholder="Type Meta Title"
-                                                                        {...register('metaTitle')}
+                                                                        {...register('metaTitle', {
+                                                                            validate: (value) => {
+                                                                                if (!value) return true;
+                                                                                const trimmed = value.trim();
+                                                                                if (trimmed.length > 200) return 'Meta Title cannot exceed 200 characters';
+                                                                                return true;
+                                                                            }
+                                                                        })}
+                                                                        onBlur={(e) => {
+                                                                            const trimmed = e.target.value.trim();
+                                                                            if (trimmed !== e.target.value) {
+                                                                                setValue('metaTitle', trimmed);
+                                                                            }
+                                                                        }}
                                                                     />
+                                                                    {renderError(errors.metaTitle)}
                                                                 </div>
                                                             </div>
-
-
 
                                                             <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                 <div className="form-group form-border">
-                                                                    <label className="lableTitle">Meta Keyword<BsPatchQuestionFill className="lableTip" data-bs-toggle="tooltip" data-bs-title="Maximum 10 keywords related with business" /></label>
+                                                                    <label className="lableTitle">Meta Keyword</label>
                                                                     <input
                                                                         type="text"
                                                                         maxLength={200}
-                                                                        className="form-control rounded"
+                                                                        className={`form-control rounded ${errors.metaKeyword ? 'is-invalid' : ''}`}
                                                                         placeholder="Type Meta Keyword"
-                                                                        {...register('metaKeyword')}
+                                                                        {...register('metaKeyword', {
+                                                                            validate: (value) => {
+                                                                                if (!value) return true;
+                                                                                const trimmed = value.trim();
+                                                                                if (trimmed.length > 200) return 'Meta Keyword cannot exceed 200 characters';
+                                                                                return true;
+                                                                            }
+                                                                        })}
+                                                                        onBlur={(e) => {
+                                                                            const trimmed = e.target.value.trim();
+                                                                            if (trimmed !== e.target.value) {
+                                                                                setValue('metaKeyword', trimmed);
+                                                                            }
+                                                                        }}
                                                                     />
+                                                                    {renderError(errors.metaKeyword)}
                                                                 </div>
                                                             </div>
+
                                                             <div className="col-xl-12 col-lg-12 col-md-12 col-sm-12">
                                                                 <div className="form-group form-border">
-                                                                    <label className="lableTitle">Meta Description<BsPatchQuestionFill className="lableTip" data-bs-toggle="tooltip" data-bs-title="Maximum 10 keywords related with business" /></label>
-                                                                    <input
-                                                                        type="text"
-                                                                        maxLength={200}
-                                                                        className="form-control rounded"
+                                                                    <label className="lableTitle">Meta Description</label>
+                                                                    <textarea
+                                                                        className={`form-control rounded ${errors.metaDescription ? 'is-invalid' : ''}`}
+                                                                        maxLength={500}
                                                                         placeholder="Type Meta Description"
-                                                                        {...register('metaDescription')}
-                                                                    />
+                                                                        {...register('metaDescription', {
+                                                                            validate: (value) => {
+                                                                                if (!value) return true;
+                                                                                const trimmed = value.trim();
+                                                                                if (trimmed.length > 500) return 'Meta Description cannot exceed 500 characters';
+                                                                                return true;
+                                                                            }
+                                                                        })}
+                                                                        onBlur={(e) => {
+                                                                            const trimmed = e.target.value.trim();
+                                                                            if (trimmed !== e.target.value) {
+                                                                                setValue('metaDescription', trimmed);
+                                                                            }
+                                                                        }}
+                                                                    ></textarea>
+                                                                    {renderError(errors.metaDescription)}
                                                                 </div>
                                                             </div>
 
@@ -1254,16 +1530,37 @@ function BusinessAddListingContent() {
                                                                     <textarea
                                                                         className={`form-control rounded ht-150 ${errors.about ? 'is-invalid' : ''}`}
                                                                         maxLength={1500}
-                                                                        placeholder="Describe your business"
+                                                                        placeholder="Describe your business (minimum 50 characters)"
                                                                         {...register('about', {
-                                                                            required: !isDraftMode && 'Description is required.',
+                                                                            required: 'Description is required.',
                                                                             minLength: {
                                                                                 value: 50,
                                                                                 message: 'Description should be at least 50 characters.'
+                                                                            },
+                                                                            maxLength: {
+                                                                                value: 1500,
+                                                                                message: 'Description cannot exceed 1500 characters.'
+                                                                            },
+                                                                            validate: (value) => {
+                                                                                const trimmed = (value || '').trim();
+                                                                                if (trimmed.length < 50) return 'Description should be at least 50 characters';
+                                                                                if (trimmed.length > 1500) return 'Description cannot exceed 1500 characters';
+                                                                                return true;
                                                                             }
                                                                         })}
+                                                                        onBlur={(e) => {
+                                                                            const trimmed = e.target.value.trim();
+                                                                            if (trimmed !== e.target.value) {
+                                                                                setValue('about', trimmed, { shouldValidate: true });
+                                                                            }
+                                                                        }}
                                                                     ></textarea>
                                                                     {renderError(errors.about)}
+                                                                    {/* <div className="text-end mt-1">
+                                                                        <small className={watch('about')?.trim().length > 1500 ? 'text-danger' : 'text-muted'}>
+                                                                            Characters: {watch('about')?.trim().length || 0}/1500
+                                                                        </small>
+                                                                    </div> */}
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -1272,161 +1569,6 @@ function BusinessAddListingContent() {
                                             </div>
                                         </div>
 
-                                        {/* <div className="row align-items-start g-4 mb-lg-5 mb-4">
-                                            <div className="col-xl-12 col-lg-12 col-md-12">
-                                                <div className="card rounded-3 shadow-sm">
-                                                    <div className="card-header py-4 px-4">
-                                                        <h4 className="fs-5 fw-medium"><BsGeoAlt className="text-primary me-2" />Add Location</h4>
-                                                    </div>
-                                                    <div className="card-body">
-                                                        <div className="row">
-                                                            <div className="col-xl-12 col-lg-12 col-md-12 col-sm-12">
-                                                                <div className="form-group form-border">
-                                                                    <label className="lableTitle">Address<span style={{ color: 'red' }}>*</span></label>
-                                                                    <input
-                                                                        type="text"
-                                                                        maxLength={200}
-                                                                        className={`form-control rounded ${errors.businessAddressReq?.address ? 'is-invalid' : ''}`}
-                                                                        placeholder="202 Near houset market"
-                                                                        {...register('businessAddressReq.address', { required: !isDraftMode && 'Address is required.' })}
-                                                                    />
-                                                                    {renderError(errors.businessAddressReq?.address)}
-                                                                </div>
-                                                            </div>
-
-                                                            <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
-                                                                <div className="form-group form-border">
-                                                                    <label className="lableTitle">City<span style={{ color: 'red' }}>*</span></label>
-                                                                    <div className="selects">
-                                                                        <Select
-                                                                            options={cityOptions}
-                                                                            placeholder="Select City"
-                                                                            className={`location form-control ${errors.businessAddressReq?.city ? 'is-invalid' : ''}`}
-                                                                            {...register('businessAddressReq.city', { required: !isDraftMode && 'City is required.' })}
-                                                                            onChange={(selected) => {
-                                                                                if (selected) {
-                                                                                    setValue('businessAddressReq.city', selected.label, { shouldValidate: true });
-                                                                                }
-                                                                            }}
-                                                                            value={cityOptions.find(option => option.label === watch('businessAddressReq.city'))}
-                                                                            menuPortalTarget={document.body}
-                                                                        />
-                                                                        {renderError(errors.businessAddressReq?.city)}
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-
-                                                            <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
-                                                                <div className="form-group form-border">
-                                                                    <label className="lableTitle">State<span style={{ color: 'red' }}>*</span></label>
-                                                                    <div className="selects">
-                                                                        <Select
-                                                                            options={stateOptions}
-                                                                            placeholder="Select State"
-                                                                            className={`location form-control ${errors.businessAddressReq?.stateId ? 'is-invalid' : ''}`}
-                                                                            {...register('businessAddressReq.stateId', { required: !isDraftMode && 'State is required.' })}
-                                                                            onChange={(selected) => {
-                                                                                if (selected) {
-                                                                                    setValue('businessAddressReq.stateId', selected.value, { shouldValidate: true });
-                                                                                }
-                                                                            }}
-                                                                            value={stateOptions.find(option => option.value === watch('businessAddressReq.stateId'))}
-                                                                            menuPortalTarget={document.body}
-                                                                        />
-                                                                        {renderError(errors.businessAddressReq?.stateId)}
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-
-                                                            <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
-                                                                <div className="form-group form-border">
-                                                                    <label className="lableTitle">Country<span style={{ color: 'red' }}>*</span></label>
-                                                                    <div className="selects">
-                                                                        <Select
-                                                                            options={countryOptions}
-                                                                            placeholder="Select Country"
-                                                                            className={`location form-control ${errors.businessAddressReq?.countryId ? 'is-invalid' : ''}`}
-                                                                            {...register('businessAddressReq.countryId', { required: !isDraftMode && 'Country is required.' })}
-                                                                            onChange={(selected) => {
-                                                                                if (selected) {
-                                                                                    setValue('businessAddressReq.countryId', selected.value, { shouldValidate: true });
-                                                                                }
-                                                                            }}
-                                                                            value={countryOptions.find(option => option.value === watch('businessAddressReq.countryId'))}
-                                                                            menuPortalTarget={document.body}
-                                                                        />
-                                                                        {renderError(errors.businessAddressReq?.countryId)}
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-
-                                                            <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
-                                                                <div className="form-group form-border">
-                                                                    <label className="lableTitle">Zip Code<span style={{ color: 'red' }}>*</span></label>
-                                                                    <input
-                                                                        type="text"
-                                                                        maxLength={6}
-                                                                        className={`form-control rounded ${errors.businessAddressReq?.zipcode ? 'is-invalid' : ''}`}
-                                                                        placeholder="Zip Code"
-                                                                        {...register('businessAddressReq.zipcode', {
-                                                                            required: !isDraftMode && 'Zip code is required.',
-                                                                            pattern: {
-                                                                                value: /^[0-9]+$/,
-                                                                                message: 'Zip code should contain only numbers.',
-                                                                            },
-                                                                            min: {
-                                                                                value: 100000,
-                                                                                message: 'Zip code must be at least 6 digits.',
-                                                                            },
-                                                                            max: {
-                                                                                value: 999999,
-                                                                                message: 'Zip code cannot exceed 6 digits.',
-                                                                            },
-                                                                        })}
-                                                                    />
-
-                                                                    {renderError(errors.businessAddressReq?.zipcode)}
-                                                                </div>
-                                                            </div>
-
-                                                            <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
-                                                                <div className="form-group form-border">
-                                                                    <label className="lableTitle">Longitude</label>
-                                                                    <input
-                                                                        type="number"
-                                                                        step="any"
-                                                                        className={`form-control rounded ${errors.businessAddressReq?.longitude ? 'is-invalid' : ''}`}
-                                                                        placeholder="Longitude"
-                                                                        {...register('businessAddressReq.longitude', {
-                                                                            required: !isDraftMode && 'Longitude is required.',
-                                                                            valueAsNumber: true
-                                                                        })}
-                                                                    />
-                                                                    {renderError(errors.businessAddressReq?.longitude)}
-                                                                </div>
-                                                            </div>
-
-                                                            <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
-                                                                <div className="form-group form-border">
-                                                                    <label className="lableTitle">Latitude</label>
-                                                                    <input
-                                                                        type="number"
-                                                                        step="any"
-                                                                        className={`form-control rounded ${errors.businessAddressReq?.latitude ? 'is-invalid' : ''}`}
-                                                                        placeholder="Latitude"
-                                                                        {...register('businessAddressReq.latitude', {
-                                                                            required: !isDraftMode && 'Latitude is required.',
-                                                                            valueAsNumber: true
-                                                                        })}
-                                                                    />
-                                                                    {renderError(errors.businessAddressReq?.latitude)}
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div> */}
 
                                         <div className="row align-items-start g-4 mb-lg-5 mb-4">
                                             <div className="col-xl-12 col-lg-12 col-md-12">
@@ -1507,13 +1649,35 @@ function BusinessAddListingContent() {
                                                                         className={`form-control rounded ${errors.businessAddressReq?.address ? 'is-invalid' : ''}`}
                                                                         placeholder="202 Near house market or Select on Map"
                                                                         {...register('businessAddressReq.address', {
-                                                                            required: !isDraftMode && 'Address is required.'
+                                                                            required: 'Address is required.',
+                                                                            minLength: {
+                                                                                value: 5,
+                                                                                message: 'Address must be at least 5 characters'
+                                                                            },
+                                                                            maxLength: {
+                                                                                value: 200,
+                                                                                message: 'Address cannot exceed 200 characters'
+                                                                            },
+                                                                            validate: (value) => {
+                                                                                const trimmed = (value || '').trim();
+                                                                                if (trimmed.length < 5) return 'Address must be at least 5 characters';
+                                                                                if (trimmed.length > 200) return 'Address cannot exceed 200 characters';
+                                                                                return true;
+                                                                            }
                                                                         })}
+                                                                        onBlur={(e) => {
+                                                                            const trimmed = e.target.value.trim();
+                                                                            if (trimmed !== e.target.value) {
+                                                                                setValue('businessAddressReq.address', trimmed, { shouldValidate: true });
+                                                                            }
+                                                                        }}
                                                                     />
                                                                     {renderError(errors.businessAddressReq?.address)}
                                                                 </div>
                                                             </div>
 
+
+                                                            {/* City */}
                                                             {/* City */}
                                                             <div className="col-xl-6">
                                                                 <div className="form-group form-border">
@@ -1523,9 +1687,20 @@ function BusinessAddListingContent() {
                                                                             options={cityOptions}
                                                                             placeholder="Select City"
                                                                             className={`location form-control ${errors.businessAddressReq?.city ? 'is-invalid' : ''}`}
-                                                                            {...register('businessAddressReq.city', { required: !isDraftMode && 'City is required.' })}
+                                                                            {...register('businessAddressReq.city', {
+                                                                                required: 'City is required.',
+                                                                                validate: (value) => {
+                                                                                    const trimmed = (value || '').trim();
+                                                                                    if (trimmed.length < 2) return 'City must be at least 2 characters';
+                                                                                    if (trimmed.length > 100) return 'City cannot exceed 100 characters';
+                                                                                    return true;
+                                                                                }
+                                                                            })}
                                                                             onChange={(selected) => {
-                                                                                if (selected) setValue('businessAddressReq.city', selected.label, { shouldValidate: true });
+                                                                                if (selected) {
+                                                                                    const trimmed = selected.label.trim();
+                                                                                    setValue('businessAddressReq.city', trimmed, { shouldValidate: true });
+                                                                                }
                                                                             }}
                                                                             value={cityOptions.find(option => option.label === watch('businessAddressReq.city'))}
                                                                             menuPortalTarget={document.body}
@@ -1534,6 +1709,7 @@ function BusinessAddListingContent() {
                                                                     </div>
                                                                 </div>
                                                             </div>
+
 
                                                             {/* State */}
                                                             <div className="col-xl-6">
@@ -1544,7 +1720,7 @@ function BusinessAddListingContent() {
                                                                             options={stateOptions}
                                                                             placeholder="Select State"
                                                                             className={`location form-control ${errors.businessAddressReq?.stateId ? 'is-invalid' : ''}`}
-                                                                            {...register('businessAddressReq.stateId', { required: !isDraftMode && 'State is required.' })}
+                                                                            {...register('businessAddressReq.stateId', { required: 'State is required.' })}
                                                                             onChange={(selected) => {
                                                                                 if (selected) setValue('businessAddressReq.stateId', selected.value, { shouldValidate: true });
                                                                             }}
@@ -1565,7 +1741,7 @@ function BusinessAddListingContent() {
                                                                             options={countryOptions}
                                                                             placeholder="Select Country"
                                                                             className={`location form-control ${errors.businessAddressReq?.countryId ? 'is-invalid' : ''}`}
-                                                                            {...register('businessAddressReq.countryId', { required: !isDraftMode && 'Country is required.' })}
+                                                                            {...register('businessAddressReq.countryId', { required: 'Country is required.' })}
                                                                             onChange={(selected) => {
                                                                                 if (selected) setValue('businessAddressReq.countryId', selected.value, { shouldValidate: true });
                                                                             }}
@@ -1587,11 +1763,29 @@ function BusinessAddListingContent() {
                                                                         className={`form-control rounded ${errors.businessAddressReq?.zipcode ? 'is-invalid' : ''}`}
                                                                         placeholder="Zip Code"
                                                                         {...register('businessAddressReq.zipcode', {
-                                                                            required: !isDraftMode && 'Zip code is required.',
-                                                                            pattern: { value: /^[0-9]+$/, message: 'Zip code should contain only numbers.' },
-                                                                            min: { value: 100000, message: 'Zip code must be at least 6 digits.' },
-                                                                            max: { value: 999999, message: 'Zip code cannot exceed 6 digits.' },
+                                                                            required: 'Zip code is required.',
+                                                                            pattern: {
+                                                                                value: /^[0-9]{6}$/,
+                                                                                message: 'Zip code must be exactly 6 digits.'
+                                                                            },
+                                                                            validate: (value) => {
+                                                                                const trimmed = (value || '').trim();
+                                                                                if (!/^[0-9]{6}$/.test(trimmed)) return 'Zip code must be exactly 6 digits';
+                                                                                return true;
+                                                                            }
                                                                         })}
+                                                                        onKeyDown={(e) => {
+                                                                            if (
+                                                                                ["Backspace", "Delete", "Tab", "ArrowLeft", "ArrowRight"].includes(e.key)
+                                                                            ) return;
+                                                                            if (!/^[0-9]$/.test(e.key)) e.preventDefault();
+                                                                        }}
+                                                                        onBlur={(e) => {
+                                                                            const trimmed = e.target.value.trim();
+                                                                            if (trimmed !== e.target.value) {
+                                                                                setValue('businessAddressReq.zipcode', trimmed, { shouldValidate: true });
+                                                                            }
+                                                                        }}
                                                                     />
                                                                     {renderError(errors.businessAddressReq?.zipcode)}
                                                                 </div>
@@ -1601,14 +1795,14 @@ function BusinessAddListingContent() {
                                                             <input
                                                                 type="hidden"
                                                                 {...register('businessAddressReq.latitude', {
-                                                                    required: !isDraftMode && 'Latitude is required.',
+                                                                    required: 'Latitude is required.',
                                                                     valueAsNumber: true,
                                                                 })}
                                                             />
                                                             <input
                                                                 type="hidden"
                                                                 {...register('businessAddressReq.longitude', {
-                                                                    required: !isDraftMode && 'Longitude is required.',
+                                                                    required: 'Longitude is required.',
                                                                     valueAsNumber: true,
                                                                 })}
                                                             />
@@ -1788,15 +1982,27 @@ function BusinessAddListingContent() {
                                                         <div className="row">
                                                             <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">
                                                                 <div className="form-group form-border">
-                                                                    <label className="lableTitle">Item Name</label>
+                                                                    <label className="lableTitle">Item Name<span style={{ color: 'red' }}>*</span></label>
                                                                     <input
                                                                         type="text"
-                                                                        className="form-control rounded"
+                                                                        className={`form-control rounded ${currentMenuItem.itemName && currentMenuItem.itemName.trim().length < 2 ? 'is-invalid' : ''}`}
                                                                         placeholder="Item Name"
                                                                         name="itemName"
                                                                         value={currentMenuItem.itemName}
                                                                         onChange={handleMenuChange}
+                                                                        maxLength={100}
+                                                                        onBlur={(e) => {
+                                                                            const trimmed = e.target.value.trim();
+                                                                            if (trimmed !== e.target.value) {
+                                                                                setCurrentMenuItem(prev => ({ ...prev, itemName: trimmed }));
+                                                                            }
+                                                                        }}
                                                                     />
+                                                                    {currentMenuItem.itemName && currentMenuItem.itemName.trim().length < 2 && (
+                                                                        <div className="text-danger small mt-1">
+                                                                            Item Name must be at least 2 characters
+                                                                        </div>
+                                                                    )}
                                                                 </div>
                                                             </div>
                                                             <div className="col-xl-6 col-lg-6 col-md-6 col-sm-12">

@@ -38,6 +38,8 @@ interface Coupon {
     isPrivate: boolean;
     userId?: string[];
     title?: string;
+    maxRedemptionCount?: number;
+    currentRedemptionCount?: number;
 }
 
 interface UserType {
@@ -402,6 +404,11 @@ export default function CouponListings() {
                                                                         <div className="fw-semibold text-success mb-2">
                                                                             {formatDiscount(item)}
                                                                         </div>
+
+                                                                        <div className="fw-semibold text-muted mb-2">
+                                                                            {item.currentRedemptionCount} of {item.maxRedemptionCount} coupons redeemed
+                                                                        </div>
+
 
                                                                         {/* Status + Private Badge */}
                                                                         <div className="d-flex align-items-center gap-2 flex-wrap">
