@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, ChangeEvent, useEffect, Suspense } from 'react'
+import React, { useState, ChangeEvent, useEffect, Suspense, useRef } from 'react'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import Select, { MultiValue, SingleValue } from 'react-select';
@@ -155,6 +155,9 @@ function EventAddListing() {
     const eventId = searchParams.get('id');
     const isEditMode = Boolean(eventId);
 
+    // Create ref for auto-scroll functionality
+    const formTopRef = useRef<HTMLDivElement>(null);
+
     const {
         register,
         handleSubmit,
@@ -224,6 +227,40 @@ function EventAddListing() {
         { value: 'image', label: 'Image' },
         { value: 'video', label: 'Video' },
     ];
+
+    // Function to scroll to top of form
+    const scrollToTop = () => {
+        if (formTopRef.current) {
+            formTopRef.current.scrollIntoView({ behavior: 'smooth' });
+        } else {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    };
+
+    // Auto-scroll when there's an error message
+    useEffect(() => {
+        if (errorMessage || successMessage) {
+            const scrollPosition = window.scrollY;
+            // Only scroll if we're not already near the top
+            if (scrollPosition > 100) {
+                setTimeout(() => {
+                    scrollToTop();
+                }, 100);
+            }
+        }
+    }, [errorMessage, successMessage]);
+
+    // Auto-scroll when there are form errors
+    useEffect(() => {
+        if (Object.keys(errors).length > 0) {
+            const firstErrorField = Object.keys(errors)[0] as keyof FormData;
+            if (touchedFields.has(firstErrorField)) {
+                setTimeout(() => {
+                    scrollToTop();
+                }, 100);
+            }
+        }
+    }, [errors, touchedFields]);
 
     const handleFieldChange = (fieldName: keyof FormData, value: string) => {
         setTouchedFields(prev => new Set(prev).add(fieldName));
@@ -519,6 +556,9 @@ function EventAddListing() {
             setSuccessMessage("");
             setErrorMessage("");
 
+            // Scroll to top to show any validation messages
+            scrollToTop();
+
             // If validation is required, check if form is valid
             if (shouldValidate) {
                 if (eventStatusId === EVENT_STATUS_IDS.DRAFT) {
@@ -667,6 +707,9 @@ function EventAddListing() {
                                         Register New Event
                                     </h2>
                                 </div>
+
+                                {/* Add ref for auto-scroll functionality */}
+                                <div ref={formTopRef}></div>
 
                                 <div className="dashCaption p-xl-5 p-3 p-md-4">
                                     {successMessage && (
@@ -844,20 +887,21 @@ function EventAddListing() {
                                                                     </div>
                                                                 </div>
 
+                                                                {/* Meta Title - Now Optional */}
                                                                 <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                     <div className="form-group form-border">
                                                                         <label className="lableTitle">Meta Title<BsPatchQuestionFill className="lableTip" data-bs-toggle="tooltip" data-bs-title="Maximum 10 keywords related with business" /></label>
                                                                         <input
                                                                             type="text"
                                                                             maxLength={200}
-                                                                            className="form-control rounded"
-                                                                            placeholder="Type Meta Title"
-                                                                            {...register('metaTitle', {
-                                                                                validate: {
-                                                                                    noOnlySpaces: (value) => !value || value.trim() === '' && value.length > 0 ? 'Invalid meta title.' : true,
-                                                                                    minLength: (value) => !value || validateMinLengthTrimmed(3, value, 'Meta Title') === true ? true : validateMinLengthTrimmed(3, value, 'Meta Title')
-                                                                                }
-                                                                            })}
+                                                                            className={`form-control rounded ${errors.metaTitle ? 'is-invalid' : ''}`}
+                                                                            placeholder="Type Meta Title (Optional)"
+                                                                            // {...register('metaTitle', {
+                                                                            //     validate: {
+                                                                            //         noOnlySpaces: (value) => !value || value.trim() === '' && value.length > 0 ? 'Invalid meta title.' : true,
+                                                                            //         minLength: (value) => !value || validateMinLengthTrimmed(3, value, 'Meta Title') === true ? true : validateMinLengthTrimmed(3, value, 'Meta Title')
+                                                                            //     }
+                                                                            // })}
                                                                             onChange={(e) => {
                                                                                 register('metaTitle').onChange(e);
                                                                                 handleFieldChange('metaTitle', e.target.value);
@@ -867,20 +911,21 @@ function EventAddListing() {
                                                                     </div>
                                                                 </div>
 
+                                                                {/* Meta Description - Now Optional */}
                                                                 <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                     <div className="form-group form-border">
                                                                         <label className="lableTitle">Meta Description<BsPatchQuestionFill className="lableTip" data-bs-toggle="tooltip" data-bs-title="Maximum 10 keywords related with business" /></label>
                                                                         <input
                                                                             type="text"
                                                                             maxLength={200}
-                                                                            className="form-control rounded"
-                                                                            placeholder="Type Meta Description"
-                                                                            {...register('metaDescription', {
-                                                                                validate: {
-                                                                                    noOnlySpaces: (value) => !value || value.trim() === '' && value.length > 0 ? 'Invalid meta description.' : true,
-                                                                                    minLength: (value) => !value || validateMinLengthTrimmed(10, value, 'Meta Description') === true ? true : validateMinLengthTrimmed(10, value, 'Meta Description')
-                                                                                }
-                                                                            })}
+                                                                            className={`form-control rounded ${errors.metaDescription ? 'is-invalid' : ''}`}
+                                                                            placeholder="Type Meta Description (Optional)"
+                                                                            // {...register('metaDescription', {
+                                                                            //     validate: {
+                                                                            //         noOnlySpaces: (value) => !value || value.trim() === '' && value.length > 0 ? 'Invalid meta description.' : true,
+                                                                            //         minLength: (value) => !value || validateMinLengthTrimmed(10, value, 'Meta Description') === true ? true : validateMinLengthTrimmed(10, value, 'Meta Description')
+                                                                            //     }
+                                                                            // })}
                                                                             onChange={(e) => {
                                                                                 register('metaDescription').onChange(e);
                                                                                 handleFieldChange('metaDescription', e.target.value);
@@ -890,20 +935,21 @@ function EventAddListing() {
                                                                     </div>
                                                                 </div>
 
+                                                                {/* Meta Keyword - Now Optional */}
                                                                 <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                     <div className="form-group form-border">
                                                                         <label className="lableTitle">Meta Keyword<BsPatchQuestionFill className="lableTip" data-bs-toggle="tooltip" data-bs-title="Maximum 10 keywords related with business" /></label>
                                                                         <input
                                                                             type="text"
                                                                             maxLength={200}
-                                                                            className="form-control rounded"
-                                                                            placeholder="Type Meta Keyword"
-                                                                            {...register('metaKeyword', {
-                                                                                validate: {
-                                                                                    noOnlySpaces: (value) => !value || value.trim() === '' && value.length > 0 ? 'Invalid meta keyword.' : true,
-                                                                                    minLength: (value) => !value || validateMinLengthTrimmed(3, value, 'Meta Keyword') === true ? true : validateMinLengthTrimmed(3, value, 'Meta Keyword')
-                                                                                }
-                                                                            })}
+                                                                            className={`form-control rounded ${errors.metaKeyword ? 'is-invalid' : ''}`}
+                                                                            placeholder="Type Meta Keyword (Optional)"
+                                                                            // {...register('metaKeyword', {
+                                                                            //     validate: {
+                                                                            //         noOnlySpaces: (value) => !value || value.trim() === '' && value.length > 0 ? 'Invalid meta keyword.' : true,
+                                                                            //         minLength: (value) => !value || validateMinLengthTrimmed(3, value, 'Meta Keyword') === true ? true : validateMinLengthTrimmed(3, value, 'Meta Keyword')
+                                                                            //     }
+                                                                            // })}
                                                                             onChange={(e) => {
                                                                                 register('metaKeyword').onChange(e);
                                                                                 handleFieldChange('metaKeyword', e.target.value);
@@ -1172,7 +1218,7 @@ function EventAddListing() {
                                                                                                     setErrorMessage(`File size (${sizeInMB} MB) exceeds 10 MB limit. Please choose a smaller file.`);
                                                                                                     e.target.value = '';
                                                                                                     setTimeout(() => {
-                                                                                                        window.scrollTo(0, scrollPosition);
+                                                                                                        scrollToTop();
                                                                                                     }, 0);
                                                                                                     return;
                                                                                                 }
@@ -1188,7 +1234,7 @@ function EventAddListing() {
 
                                                                                                     // Restore scroll position after state update
                                                                                                     setTimeout(() => {
-                                                                                                        window.scrollTo(0, scrollPosition);
+                                                                                                        scrollToTop();
                                                                                                     }, 0);
                                                                                                     return;
                                                                                                 }
@@ -1197,7 +1243,7 @@ function EventAddListing() {
                                                                                                 try {
                                                                                                     await handleFileUpload(file, (base64) => {
                                                                                                         setValue('media', base64, { shouldValidate: true });
-                                                                                                        setSuccessMessage(`${mediaType.charAt(0).toUpperCase() + mediaType.slice(1)} uploaded successfully!`);
+                                                                                                        // setSuccessMessage(`${mediaType.charAt(0).toUpperCase() + mediaType.slice(1)} uploaded successfully!`);
                                                                                                     });
                                                                                                 } catch (error) {
                                                                                                     console.error('Upload error:', error);
@@ -1364,9 +1410,6 @@ function EventAddListing() {
                                                                             onChange={handleTicketChange}
                                                                             minLength={1}
                                                                         />
-                                                                        {!currentTicket.price && (
-                                                                            <small className="text-danger">Price is required</small>
-                                                                        )}
                                                                     </div>
                                                                 </div>
                                                                 <div className="col-xl-4 col-lg-4 col-md-4 col-sm-12">

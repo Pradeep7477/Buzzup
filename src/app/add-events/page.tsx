@@ -37,9 +37,9 @@ type FormData = {
     ticketsReq: Ticket[];
     features: string[];
     galleryImages: string[];
-    metaTitle: string;
-    metaDescription: string;
-    metaKeyword: string;
+    metaTitle?: string;
+    metaDescription?: string;
+    metaKeyword?: string;
 };
 
 type Ticket = {
@@ -136,6 +136,14 @@ const validatePhone = (value: string) => {
     return true;
 };
 
+// Auto scroll to top function
+const scrollToTop = () => {
+    window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+    });
+};
+
 export default function EventAddList() {
     return (
         <Suspense fallback={<div>Loading...</div>}>
@@ -181,7 +189,10 @@ function EventAddListing() {
             mediaType: '',
             media: '',
             longitude: 0,
-            latitude: 0
+            latitude: 0,
+            metaTitle: '',
+            metaDescription: '',
+            metaKeyword: ''
         }
     });
 
@@ -326,6 +337,9 @@ function EventAddListing() {
                             ticketsReq: eventData.getTicketLists || [],
                             status: eventData.status as 'upcoming' | 'ongoing' | 'completed',
                             features: normalizedFeatures,
+                            metaTitle: eventData.metaTitle || '',
+                            metaDescription: eventData.metaDescription || '',
+                            metaKeyword: eventData.metaKeyword || '',
                             // Category is automatically included from ...eventData
                         });
                     }
@@ -547,12 +561,16 @@ function EventAddListing() {
                     const isValid = validateDraftFields(data);
                     if (!isValid) {
                         setDraftValidationTriggered(true);
+                        // Scroll to top to show validation errors
+                        scrollToTop();
                         return;
                     }
                 } else {
                     // For approval, validate all required fields
                     const isValid = await trigger();
                     if (!isValid) {
+                        // Scroll to top to show validation errors
+                        scrollToTop();
                         return;
                     }
                 }
@@ -573,6 +591,8 @@ function EventAddListing() {
                     setValue("longitude", longitude, { shouldValidate: true });
                 } else {
                     setErrorMessage("Could not fetch coordinates for the entered address. Please select a valid location on map.");
+                    // Scroll to top to show error
+                    scrollToTop();
                     return; // stop submission
                 }
             }
@@ -580,6 +600,8 @@ function EventAddListing() {
             // 🛑 If still no coordinates → block submission
             if (!latitude || !longitude) {
                 setErrorMessage("Event location is required. Please enter a valid address or select on map.");
+                // Scroll to top to show error
+                scrollToTop();
                 return;
             }
 
@@ -626,6 +648,9 @@ function EventAddListing() {
                     message: response.messageDetail?.message || actionMessage,
                 });
                 router.push("/event-list");
+            } else {
+                // Scroll to top to show error if submission fails
+                scrollToTop();
             }
         } catch (error: any) {
             console.error("Submission error:", error);
@@ -633,6 +658,8 @@ function EventAddListing() {
                 error.response?.data?.message ||
                 "Failed to submit event. Please try again.";
             setErrorMessage(message);
+            // Scroll to top to show error
+            scrollToTop();
         }
     };
 
@@ -878,14 +905,14 @@ function EventAddListing() {
                                                                             type="text"
                                                                             maxLength={200}
                                                                             className="form-control rounded"
-                                                                            placeholder="Type Meta Title"
-                                                                            {...register('metaTitle', {
-                                                                                validate: {
-                                                                                    noOnlySpaces: (value) => !value || value.trim() === '' && value.length > 0 ? 'Invalid meta title.' : true,
-                                                                                    minLength: (value) => !value || validateMinLengthTrimmed(5, value, 'Meta Title') === true ? true : validateMinLengthTrimmed(5, value, 'Meta Title'),
-                                                                                    maxLength: (value) => !value || validateMaxLengthTrimmed(200, value, 'Meta Title') === true ? true : validateMaxLengthTrimmed(200, value, 'Meta Title')
-                                                                                }
-                                                                            })}
+                                                                            placeholder="Type Meta Title (Optional)"
+                                                                            // {...register('metaTitle', {
+                                                                            //     validate: {
+                                                                            //         noOnlySpaces: (value) => !value || value.trim() === '' && value.length > 0 ? 'Invalid meta title.' : true,
+                                                                            //         minLength: (value) => !value || validateMinLengthTrimmed(5, value, 'Meta Title') === true ? true : validateMinLengthTrimmed(5, value, 'Meta Title'),
+                                                                            //         maxLength: (value) => !value || validateMaxLengthTrimmed(200, value, 'Meta Title') === true ? true : validateMaxLengthTrimmed(200, value, 'Meta Title')
+                                                                            //     }
+                                                                            // })}
                                                                             onChange={(e) => {
                                                                                 register('metaTitle').onChange(e);
                                                                                 handleFieldChange('metaTitle', e.target.value);
@@ -902,14 +929,14 @@ function EventAddListing() {
                                                                             type="text"
                                                                             maxLength={500}
                                                                             className="form-control rounded"
-                                                                            placeholder="Type Meta Description"
-                                                                            {...register('metaDescription', {
-                                                                                validate: {
-                                                                                    noOnlySpaces: (value) => !value || value.trim() === '' && value.length > 0 ? 'Invalid meta description.' : true,
-                                                                                    minLength: (value) => !value || validateMinLengthTrimmed(10, value, 'Meta Description') === true ? true : validateMinLengthTrimmed(10, value, 'Meta Description'),
-                                                                                    maxLength: (value) => !value || validateMaxLengthTrimmed(500, value, 'Meta Description') === true ? true : validateMaxLengthTrimmed(500, value, 'Meta Description')
-                                                                                }
-                                                                            })}
+                                                                            placeholder="Type Meta Description (Optional)"
+                                                                            // {...register('metaDescription', {
+                                                                            //     validate: {
+                                                                            //         noOnlySpaces: (value) => !value || value.trim() === '' && value.length > 0 ? 'Invalid meta description.' : true,
+                                                                            //         minLength: (value) => !value || validateMinLengthTrimmed(10, value, 'Meta Description') === true ? true : validateMinLengthTrimmed(10, value, 'Meta Description'),
+                                                                            //         maxLength: (value) => !value || validateMaxLengthTrimmed(500, value, 'Meta Description') === true ? true : validateMaxLengthTrimmed(500, value, 'Meta Description')
+                                                                            //     }
+                                                                            // })}
                                                                             onChange={(e) => {
                                                                                 register('metaDescription').onChange(e);
                                                                                 handleFieldChange('metaDescription', e.target.value);
@@ -926,14 +953,14 @@ function EventAddListing() {
                                                                             type="text"
                                                                             maxLength={200}
                                                                             className="form-control rounded"
-                                                                            placeholder="Type Meta Keyword"
-                                                                            {...register('metaKeyword', {
-                                                                                validate: {
-                                                                                    noOnlySpaces: (value) => !value || value.trim() === '' && value.length > 0 ? 'Invalid meta keyword.' : true,
-                                                                                    minLength: (value) => !value || validateMinLengthTrimmed(2, value, 'Meta Keyword') === true ? true : validateMinLengthTrimmed(2, value, 'Meta Keyword'),
-                                                                                    maxLength: (value) => !value || validateMaxLengthTrimmed(200, value, 'Meta Keyword') === true ? true : validateMaxLengthTrimmed(200, value, 'Meta Keyword')
-                                                                                }
-                                                                            })}
+                                                                            placeholder="Type Meta Keyword (Optional)"
+                                                                            // {...register('metaKeyword', {
+                                                                            //     validate: {
+                                                                            //         noOnlySpaces: (value) => !value || value.trim() === '' && value.length > 0 ? 'Invalid meta keyword.' : true,
+                                                                            //         minLength: (value) => !value || validateMinLengthTrimmed(2, value, 'Meta Keyword') === true ? true : validateMinLengthTrimmed(2, value, 'Meta Keyword'),
+                                                                            //         maxLength: (value) => !value || validateMaxLengthTrimmed(200, value, 'Meta Keyword') === true ? true : validateMaxLengthTrimmed(200, value, 'Meta Keyword')
+                                                                            //     }
+                                                                            // })}
                                                                             onChange={(e) => {
                                                                                 register('metaKeyword').onChange(e);
                                                                                 handleFieldChange('metaKeyword', e.target.value);
@@ -1578,7 +1605,9 @@ function EventAddListing() {
                                                             type="button"
                                                             className="btn btn-outline-primary rounded-pill fw-medium"
                                                             disabled={isSavingAsDraft || isSubmittingForApproval}
-                                                            onClick={handleSaveAsDraft}
+                                                            onClick={() => {
+                                                                handleSaveAsDraft();
+                                                            }}
                                                         >
                                                             {isSavingAsDraft
                                                                 ? 'Saving as Draft...'
@@ -1591,7 +1620,9 @@ function EventAddListing() {
                                                             type="button"
                                                             className="btn btn-primary rounded-pill fw-medium"
                                                             disabled={isSavingAsDraft || isSubmittingForApproval}
-                                                            onClick={handleSubmit(handleSubmitForApproval)}
+                                                            onClick={() => {
+                                                                handleSubmit(handleSubmitForApproval)();
+                                                            }}
                                                         >
                                                             {isSubmittingForApproval
                                                                 ? (isEditMode ? 'Updating...' : 'Submitting for Approval...')

@@ -1,5 +1,5 @@
 'use client'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useCallback } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { BsTag, BsPatchCheckFill, BsTelephone, BsGeoAlt } from 'react-icons/bs'
@@ -43,11 +43,29 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
     const [success, setSuccess] = useState<string | null>(null);
     const router = useRouter();
 
-    
     const RESTRICTED_ROLE_IDS = [
         "6890735b300a1e50ba68cb5b",
         "68907343300a1e50ba68cb59"
     ];
+
+    const cleanupModal = useCallback(() => {
+        const modalElement = document.getElementById('couponModal');
+        if (modalElement) {
+            const modal = (window as any).bootstrap?.Modal?.getInstance(modalElement);
+            if (modal) {
+                modal.hide();
+            }
+            
+            const backdrop = document.querySelector('.modal-backdrop');
+            if (backdrop) {
+                backdrop.remove();
+            }
+            
+            document.body.classList.remove('modal-open');
+            document.body.style.overflow = '';
+            document.body.style.paddingRight = '';
+        }
+    }, []);
 
     useEffect(() => {
         const tooltipTriggerList = Array.from(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
@@ -59,42 +77,56 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
     useEffect(() => {
         const storedDetails = localStorage.getItem('UserDetails');
         if (storedDetails) {
-            const Userdetails = JSON.parse(storedDetails);
-            console.log('User Details parsed =>', Userdetails);
-            setUserDetails(Userdetails);
+            try {
+                const Userdetails = JSON.parse(storedDetails);
+                console.log('User Details parsed =>', Userdetails);
+                setUserDetails(Userdetails);
+            } catch (error) {
+                console.error('Error parsing UserDetails:', error);
+                setUserDetails(null);
+            }
         }
     }, []);
 
-    const hasRestrictedRole = () => {
+    const hasRestrictedRole = useCallback(() => {
         if (!userDetails) return false;
-        
+
         if (userDetails.roleId && RESTRICTED_ROLE_IDS.includes(userDetails.roleId)) {
             return true;
         }
-        
+
         if (userDetails.roleName && (userDetails.roleName === "BusinessOwner" || userDetails.roleName === "Admin")) {
             return true;
         }
-        
+
         return false;
-    };
+    }, [userDetails]);
 
     const openModal = (coupon: Coupon) => {
-        setSelectedCoupon(coupon)
+        setSelectedCoupon(coupon);
         setError(null);
         setSuccess(null);
-        const modal = new (window as any).bootstrap.Modal(document.getElementById('couponModal'))
-        modal.show()
-    }
-
+        
+        // Use setTimeout to ensure DOM is updated
+        setTimeout(() => {
+            const modalElement = document.getElementById('couponModal');
+            if (modalElement) {
+                const modal = new (window as any).bootstrap.Modal(modalElement);
+                modal.show();
+            }
+        }, 50);
+    };
 
     const handleClaimCoupon = async () => {
-        if (!selectedCoupon) return;
-
         if (!userDetails) {
-            router.push('/login');
+            cleanupModal();
+            setTimeout(() => {
+                router.push('/login');
+            }, 100);
             return;
         }
+
+        if (!selectedCoupon) return;
 
         if (hasRestrictedRole()) {
             setError('This feature is not available for your user role.');
@@ -147,7 +179,6 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
         }
     };
 
-
     const formatDate = (dateString: string) => {
         const date = new Date(dateString);
         return date.toLocaleDateString('en-US', {
@@ -167,7 +198,7 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
                             spaceBetween={15}
                             modules={[Autoplay]}
                             loop={true}
-                            autoplay={{ delay: 2000, disableOnInteraction: false, }}
+                            autoplay={{ delay: 2000, disableOnInteraction: false }}
                             breakpoints={{
                                 320: { slidesPerView: 1 },
                                 640: { slidesPerView: 2 },
@@ -197,12 +228,15 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
                                                         </div>
 
                                                         {coupon.couponImage ? (
-                                                            <Image
-                                                                src={coupon.couponImage || ""}
-                                                                alt={coupon.title}
-                                                                fill
-                                                                style={{ objectFit: 'cover' }}
-                                                            />
+                                                            <div style={{ position: 'relative', width: '100%', height: '200px' }}>
+                                                                <Image
+                                                                    src={coupon.couponImage}
+                                                                    alt={coupon.title}
+                                                                    fill
+                                                                    style={{ objectFit: 'cover' }}
+                                                                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                                                                />
+                                                            </div>
                                                         ) : (
                                                             <div className="bg-light d-flex align-items-center justify-content-center"
                                                                 style={{ height: '200px' }}>
@@ -244,7 +278,6 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
                                                 >
                                                     <div
                                                         style={{
-                                                            content: '""',
                                                             position: 'absolute',
                                                             top: '50%',
                                                             left: '-10px',
@@ -260,7 +293,6 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
 
                                                     <div
                                                         style={{
-                                                            content: '""',
                                                             position: 'absolute',
                                                             top: '50%',
                                                             right: '-10px',
@@ -284,15 +316,13 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
                                                             </div>
                                                         </div>
                                                         <div className="listing-shares">
-                                                            <div className="listing-shares">
-                                                                <button
-                                                                    type="button"
-                                                                    className="btn btn-primary fw-medium"
-                                                                    onClick={() => openModal(coupon)}
-                                                                >
-                                                                    View Details
-                                                                </button>
-                                                            </div>
+                                                            <button
+                                                                type="button"
+                                                                className="btn btn-primary fw-medium"
+                                                                onClick={() => openModal(coupon)}
+                                                            >
+                                                                View Details
+                                                            </button>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -323,6 +353,7 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
                                                 height={500}
                                                 className="img-fluid object-fit-contain"
                                                 style={{ maxHeight: '100%', maxWidth: '100%' }}
+                                                sizes="(max-width: 768px) 100vw, 50vw"
                                             />
                                         </div>
                                     ) : (
@@ -352,7 +383,13 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
                                         <h5 className="modal-title fw-bold" id="couponModalLabel">
                                             {selectedCoupon.title}
                                         </h5>
-                                        <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        <button 
+                                            type="button" 
+                                            className="btn-close" 
+                                            data-bs-dismiss="modal" 
+                                            aria-label="Close"
+                                            onClick={() => cleanupModal()}
+                                        ></button>
                                     </div>
 
                                     <div className="modal-body p-0 mt-3">
@@ -392,30 +429,30 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
                                                 type="button"
                                                 className="btn btn-outline-secondary"
                                                 data-bs-dismiss="modal"
+                                                onClick={() => cleanupModal()}
                                             >
                                                 Close
                                             </button>
 
-                                            {!selectedCoupon.isAlreadyClaimed && 
-                                             !selectedCoupon.isRedeemed &&
-                                             !hasRestrictedRole() && (
-                                                <button
-                                                    type="button"
-                                                    className="btn btn-primary fw-medium"
-                                                    onClick={handleClaimCoupon}
-                                                    disabled={loading}
-                                                >
-                                                    {loading ? (
-                                                        <>
-                                                            <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                                                            Claiming...
-                                                        </>
-                                                    ) : (
-                                                        'Claim Coupon'
-                                                    )}
-                                                </button>
-                                            )}
-                                            
+                                            {!selectedCoupon.isAlreadyClaimed &&
+                                                !selectedCoupon.isRedeemed &&
+                                                !hasRestrictedRole() && (
+                                                    <button
+                                                        type="button"
+                                                        className="btn btn-primary fw-medium"
+                                                        onClick={handleClaimCoupon}
+                                                        disabled={loading}
+                                                    >
+                                                        {loading ? (
+                                                            <>
+                                                                <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                                                                Claiming...
+                                                            </>
+                                                        ) : (
+                                                            'Claim Coupon'
+                                                        )}
+                                                    </button>
+                                                )}
                                         </div>
                                     </div>
                                 </div>

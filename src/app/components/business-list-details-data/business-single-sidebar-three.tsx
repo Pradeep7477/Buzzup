@@ -69,7 +69,7 @@ interface BusinessData {
     email: string;
     mobileNumber: string;
     logoImageUrl?: string;
-    website?: string;
+    websiteURL?: string;
     businessCoupon: BusinessCoupon[];
 }
 
@@ -89,12 +89,12 @@ export default function SingleSidebarThree({ businessData }: Props) {
         {
             icon: BiPhone,
             title: 'Phone No.',
-            desc: businessData?.mobileNumber || '+91 747 706 1782'
+            desc: businessData?.mobileNumber || ''
         },
         {
             icon: BsBrowserChrome,
             title: 'Website',
-            desc: businessData?.website || 'https://www.solzit.com/'
+            desc: businessData?.websiteURL || ''
         },
     ];
 
@@ -111,7 +111,6 @@ export default function SingleSidebarThree({ businessData }: Props) {
         const { businessAddress } = businessData;
 
         if (businessAddress?.latitude && businessAddress?.longitude) {
-            // Using latitude and longitude for more accurate directions
             const url = `https://www.google.com/maps/dir/?api=1&destination=${businessAddress.latitude},${businessAddress.longitude}`;
             window.open(url, '_blank');
         } else if (businessAddress?.address) {
@@ -135,21 +134,55 @@ export default function SingleSidebarThree({ businessData }: Props) {
     const options = [/* same menu list */];
     const option2 = [/* same time list */];
 
-    const isBusinessOpen = () => {
+    const parseTimeTo24Hour = (timeStr: string): string => {
+        if (!timeStr) return '00:00';
+
+        const [time, modifier] = timeStr.split(' ');
+        let [hours, minutes] = time.split(':');
+
+        if (hours === '12') {
+            hours = '00';
+        }
+
+        if (modifier === 'PM') {
+            hours = (parseInt(hours, 10) + 12).toString();
+        }
+
+        return `${hours.padStart(2, '0')}:${minutes}`;
+    };
+
+
+    const isBusinessOpen = (): boolean => {
         if (!businessData?.workingHours?.length) return false;
-        
+
         const now = new Date();
         const currentDay = now.toLocaleDateString('en-US', { weekday: 'long' });
-        const currentTime = now.toTimeString().slice(0, 5); // HH:MM format
-        
-        const todayHours = businessData.workingHours.find(hour => 
+        const currentTime = now.getHours().toString().padStart(2, '0') + ':' +
+            now.getMinutes().toString().padStart(2, '0');
+
+        const todayHours = businessData.workingHours.find(hour =>
             hour.day.toLowerCase() === currentDay.toLowerCase()
         );
-        
+
         if (!todayHours) return false;
-        
-        return currentTime >= todayHours.openingTime && currentTime <= todayHours.closingTime;
+
+        const openingTime24 = parseTimeTo24Hour(todayHours.openingTime);
+        const closingTime24 = parseTimeTo24Hour(todayHours.closingTime);
+
+        if (openingTime24 === '00:00' && closingTime24 === '00:00') {
+            return true;
+        }
+
+        if (closingTime24 < openingTime24) {
+            return currentTime >= openingTime24 || currentTime <= closingTime24;
+        }
+        return currentTime >= openingTime24 && currentTime <= closingTime24;
     };
+
+    const formatTimeForDisplay = (timeStr: string): string => {
+        return timeStr;
+    };
+
 
     return (
         <div className="sidebarGroups d-flex flex-column gap-4">
@@ -344,16 +377,32 @@ export default function SingleSidebarThree({ businessData }: Props) {
                 </div>
                 <div className="card-body p-0">
                     <div className="openingsInfo">
-                        {businessData?.workingHours?.map((hour, index) => (
-                            <div className="py-3 px-3 border-top" key={index}>
-                                <div className="infoFlexio d-flex align-items-center justify-content-between">
-                                    <p className="text-dark text-md fw-medium lh-base mb-0">{hour.day}</p>
-                                    <p className="text-dark text-sm fw-medium lh-base mb-0">
-                                        {hour.openingTime} - {hour.closingTime}
-                                    </p>
+                        {businessData?.workingHours?.map((hour, index) => {
+                            const isToday = new Date().toLocaleDateString('en-US', { weekday: 'long' }).toLowerCase() === hour.day.toLowerCase();
+
+                            return (
+                                <div className={`py-3 px-3 border-top ${isToday ? 'bg-light-primary' : ''}`} key={index}>
+                                    <div className="infoFlexio d-flex align-items-center justify-content-between">
+                                        <div className="d-flex align-items-center gap-2">
+                                            <p className="text-dark text-md fw-medium lh-base mb-0">
+                                                {hour.day}
+                                                {/* {isToday && <span className="badge badge-xs badge-primary ms-2">Today</span>} */}
+                                            </p>
+                                        </div>
+                                        <div className="text-end">
+                                            <p className="text-dark text-sm fw-medium lh-base mb-0">
+                                                {formatTimeForDisplay(hour.openingTime)} - {formatTimeForDisplay(hour.closingTime)}
+                                            </p>
+                                            {isToday && (
+                                                <p className="text-xs text-muted mb-0">
+                                                    {isBusinessOpen() ? 'Closes at ' + formatTimeForDisplay(hour.closingTime) : 'Opens at ' + formatTimeForDisplay(hour.openingTime)}
+                                                </p>
+                                            )}
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
-                        ))}
+                            );
+                        })}
                     </div>
                 </div>
             </div>

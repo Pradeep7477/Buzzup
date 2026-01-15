@@ -57,16 +57,16 @@ export default function Reviews({ businessId }: { businessId: string }) {
         const fullStars = Math.floor(ratingValue);
         const hasHalfStar = ratingValue % 1 >= 0.5;
         const starColor = getStarColor(ratingValue);
-        
+
         return (
             <div className="flex items-center gap-1">
                 {[...Array(5)].map((_, index) => {
                     const starNumber = index + 1;
-                    
+
                     if (starNumber <= fullStars) {
                         // Full star
                         return (
-                            <FaStar 
+                            <FaStar
                                 key={index}
                                 size={size}
                                 style={{ color: starColor, fill: starColor }}
@@ -76,15 +76,15 @@ export default function Reviews({ businessId }: { businessId: string }) {
                         // Half star
                         return (
                             <div key={index} className="relative" style={{ width: size, height: size }}>
-                                <FaStar 
+                                <FaStar
                                     size={size}
                                     style={{ color: '#d1d5db', fill: '#d1d5db' }}
                                 />
-                                <div 
+                                <div
                                     className="absolute top-0 left-0 overflow-hidden"
                                     style={{ width: '50%', height: size }}
                                 >
-                                    <FaStar 
+                                    <FaStar
                                         size={size}
                                         style={{ color: starColor, fill: starColor, position: 'absolute', left: 0 }}
                                     />
@@ -94,7 +94,7 @@ export default function Reviews({ businessId }: { businessId: string }) {
                     } else {
                         // Empty star
                         return (
-                            <FaStar 
+                            <FaStar
                                 key={index}
                                 size={size}
                                 style={{ color: '#d1d5db', fill: '#d1d5db' }}
@@ -109,26 +109,26 @@ export default function Reviews({ businessId }: { businessId: string }) {
     // Function to render average stars with custom styling
     const renderAverageStars = (ratingValue: number) => {
         const starColor = getStarColor(ratingValue);
-        
+
         return (
             <div className="flex items-center gap-1">
                 {[...Array(5)].map((_, index) => {
                     const starPosition = index + 1;
                     const filledPercentage = Math.max(0, Math.min(100, (ratingValue - index) * 100));
-                    
+
                     return (
                         <div key={index} className="relative" style={{ width: 28, height: 28 }}>
                             {/* Background star (gray) */}
-                            <FaStar 
+                            <FaStar
                                 size={28}
                                 style={{ color: '#d1d5db', fill: '#d1d5db', position: 'absolute' }}
                             />
                             {/* Foreground star (colored) with clip-path */}
-                            <div 
+                            <div
                                 className="absolute top-0 left-0 overflow-hidden"
                                 style={{ width: `${filledPercentage}%`, height: 28 }}
                             >
-                                <FaStar 
+                                <FaStar
                                     size={28}
                                     style={{ color: starColor, fill: starColor, position: 'absolute', left: 0 }}
                                 />
@@ -407,7 +407,7 @@ export default function Reviews({ businessId }: { businessId: string }) {
                                         Based on <span className="font-semibold">{reviews.length}</span> {reviews.length === 1 ? 'review' : 'reviews'}
                                     </p>
                                 </div>
-                                
+
                                 {/* <div className="rating-distribution w-full md:w-auto min-w-[250px]">
                                     <h6 className="font-semibold text-gray-700 mb-3 text-center md:text-left">Rating Distribution</h6>
                                     <div className="space-y-2">
@@ -454,7 +454,7 @@ export default function Reviews({ businessId }: { businessId: string }) {
                                 reviews.map((review, index) => {
                                     const reviewRating = review.rating || 0;
                                     const badgeColors = getRatingBadgeColor(reviewRating);
-                                    
+
                                     return (
                                         <div key={index} className="singlereviews border-b border-gray-200 pb-8 mb-8 last:border-b-0 last:mb-0 last:pb-4 mt-4">
                                             <div className="reviewerMessage">
@@ -474,7 +474,7 @@ export default function Reviews({ businessId }: { businessId: string }) {
                                                                     <div className="d-flex align-items-center gap-1">
                                                                         {renderColoredStars(reviewRating, 18)}
                                                                     </div>
-                                                                    <span 
+                                                                    <span
                                                                         className="ms-2 text-sm font-semibold px-2 py-1 rounded-full"
                                                                         style={{
                                                                             backgroundColor: badgeColors.bg,
@@ -534,18 +534,18 @@ export default function Reviews({ businessId }: { businessId: string }) {
                                                 {review.getReviewReplyDto && (
                                                     <div className="replyReviews mt-6 p-5 bg-blue-50 rounded-xl border border-blue-200">
                                                         <div className="flex items-start gap-4">
-                                                            <div className="flex-shrink-0">
+                                                            {/* <div className="flex-shrink-0">
                                                                 <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
                                                                     <span className="text-blue-600 font-bold text-sm">BO</span>
                                                                 </div>
-                                                            </div>
+                                                            </div> */}
                                                             <div className="flex-1">
-                                                                <div className="flex flex-wrap items-center gap-2 mb-2">
+                                                                <div className="flex flex-wrap items-center">
                                                                     <h6 className="font-semibold text-gray-900 text-base mb-0">
                                                                         {review.getReviewReplyDto.responderName}
                                                                     </h6>
                                                                     <span className="px-3 py-1 bg-blue-100 text-blue-800 text-sm rounded-full font-medium">
-                                                                        Business Owner
+                                                                        Owner
                                                                     </span>
                                                                 </div>
                                                                 <p className="text-sm text-gray-600 mb-3">
@@ -593,7 +593,7 @@ export default function Reviews({ businessId }: { businessId: string }) {
 
                                     <div className="col-xl-12 col-lg-12 col-md-12">
                                         <div className="form-group form-border">
-                                             <label className="lableTitle">Message<span style={{ color: 'red' }}>*</span></label>
+                                            <label className="lableTitle">Message<span style={{ color: 'red' }}>*</span></label>
                                             <textarea
                                                 className="form-control border"
                                                 placeholder="Leave Review Message"
