@@ -320,6 +320,11 @@ function EventAddListing() {
                     setErrorMessage('');
                     const response = await adminServices.getEventDetailsById(eventId);
                     console.log('Response Data from API =>', response);
+                    console.log('Meta fields from API:', {
+                        metaTitle: response.data?.metaTitle,
+                        metaDescription: response.data?.metaDescription,
+                        metaKeyword: response.data?.metaKeyword
+                    });
 
                     if (response.data) {
                         const eventData = response.data;
@@ -331,17 +336,40 @@ function EventAddListing() {
                             typeof feature === 'string' ? feature : feature.id
                         ) || [];
 
-                        reset({
-                            ...eventData,
+                        const resetData = {
+                            title: eventData.title || '',
+                            organizer: eventData.organizer || '',
+                            description: eventData.description || '',
                             date: formattedDate,
+                            time: eventData.time || '',
+                            location: eventData.location || '',
+                            email: eventData.email || '',
+                            socialMediaURL: eventData.socialMediaURL || '',
+                            contactNumber: eventData.contactNumber || '',
+                            longitude: eventData.longitude || 0,
+                            latitude: eventData.latitude || 0,
+                            category: eventData.category || '',
+                            isFeatured: eventData.isFeatured || false,
+                            status: eventData.status as 'upcoming' | 'ongoing' | 'completed' || 'upcoming',
+                            media: eventData.media || '',
+                            mediaType: eventData.mediaType || '',
                             ticketsReq: eventData.getTicketLists || [],
-                            status: eventData.status as 'upcoming' | 'ongoing' | 'completed',
                             features: normalizedFeatures,
-                            metaTitle: eventData.metaTitle || '',
-                            metaDescription: eventData.metaDescription || '',
-                            metaKeyword: eventData.metaKeyword || '',
-                            // Category is automatically included from ...eventData
+                            galleryImages: eventData.galleryImages || [],
+                            // Meta fields - explicitly check for null/undefined
+                            metaTitle: eventData.metaTitle !== undefined && eventData.metaTitle !== null ? eventData.metaTitle : '',
+                            metaDescription: eventData.metaDescription !== undefined && eventData.metaDescription !== null ? eventData.metaDescription : '',
+                            metaKeyword: eventData.metaKeyword !== undefined && eventData.metaKeyword !== null ? eventData.metaKeyword : ''
+                        };
+
+                        console.log('Resetting form with:', resetData);
+                        console.log('Meta fields in reset data:', {
+                            metaTitle: resetData.metaTitle,
+                            metaDescription: resetData.metaDescription,
+                            metaKeyword: resetData.metaKeyword
                         });
+                        
+                        reset(resetData);
                     }
                 } catch (error) {
                     console.error('Error fetching event details:', error);
@@ -388,10 +416,10 @@ function EventAddListing() {
         let isValid = true;
 
         // Validate title
-        const titleValidation = validateNoOnlySpaces(data.title, 'Event title') !== true ? 
-            validateNoOnlySpaces(data.title, 'Event title') : 
+        const titleValidation = validateNoOnlySpaces(data.title, 'Event title') !== true ?
+            validateNoOnlySpaces(data.title, 'Event title') :
             validateRequiredTrimmed(data.title, 'Event title');
-        
+
         if (titleValidation !== true) {
             setError('title', {
                 type: 'manual',
@@ -415,10 +443,10 @@ function EventAddListing() {
         }
 
         // Validate organizer
-        const organizerValidation = validateNoOnlySpaces(data.organizer, 'Organizer') !== true ? 
-            validateNoOnlySpaces(data.organizer, 'Organizer') : 
+        const organizerValidation = validateNoOnlySpaces(data.organizer, 'Organizer') !== true ?
+            validateNoOnlySpaces(data.organizer, 'Organizer') :
             validateRequiredTrimmed(data.organizer, 'Organizer');
-        
+
         if (organizerValidation !== true) {
             setError('organizer', {
                 type: 'manual',
@@ -554,6 +582,14 @@ function EventAddListing() {
             setSuccessMessage("");
             setErrorMessage("");
 
+            // Debug: Log form data before processing
+            console.log('Form data before processing:', data);
+            console.log('Meta fields from form:', {
+                metaTitle: data.metaTitle,
+                metaDescription: data.metaDescription,
+                metaKeyword: data.metaKeyword
+            });
+
             // If validation is required, check if form is valid
             if (shouldValidate) {
                 if (eventStatusId === EVENT_STATUS_IDS.DRAFT) {
@@ -605,7 +641,7 @@ function EventAddListing() {
                 return;
             }
 
-            // Trim all string fields before submission
+
             const trimmedData: FormData = {
                 ...data,
                 title: data.title?.trim() || '',
@@ -616,10 +652,18 @@ function EventAddListing() {
                 contactNumber: data.contactNumber?.trim() || '',
                 location: data.location?.trim() || '',
                 time: data.time?.trim() || '',
+                // Include meta fields regardless of whether they have content
                 metaTitle: data.metaTitle?.trim() || '',
                 metaDescription: data.metaDescription?.trim() || '',
                 metaKeyword: data.metaKeyword?.trim() || ''
             };
+
+            console.log('Trimmed data:', trimmedData);
+            console.log('Meta fields in trimmed data:', {
+                metaTitle: trimmedData.metaTitle,
+                metaDescription: trimmedData.metaDescription,
+                metaKeyword: trimmedData.metaKeyword
+            });
 
             const eventData: any = {
                 ...trimmedData,
@@ -629,7 +673,12 @@ function EventAddListing() {
                 ...(isEditMode && eventId ? { id: eventId } : {}),
             };
 
-            console.log("Submitting eventData", eventData);
+            console.log("Final eventData being sent:", eventData);
+            console.log("Meta fields in final payload:", {
+                metaTitle: eventData.metaTitle,
+                metaDescription: eventData.metaDescription,
+                metaKeyword: eventData.metaKeyword
+            });
 
             let response;
             if (isEditMode && eventId) {
@@ -879,7 +928,7 @@ function EventAddListing() {
                                                                                 options={eventCategories}
                                                                                 className={`Eventscategories form-control ${errors.category ? 'is-invalid' : ''}`}
                                                                                 value={eventCategories.find(option => option.value === watch('category'))}
-                                                                                {...register('category', { 
+                                                                                {...register('category', {
                                                                                     validate: {
                                                                                         required: (value) => validateRequiredTrimmed(value, 'Event\'s Category')
                                                                                     }
@@ -898,6 +947,7 @@ function EventAddListing() {
                                                                     </div>
                                                                 </div>
 
+                                                                {/* Meta Title Field */}
                                                                 <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                     <div className="form-group form-border">
                                                                         <label className="lableTitle">Meta Title<BsPatchQuestionFill className="lableTip" data-bs-toggle="tooltip" data-bs-title="Maximum 10 keywords related with business" /></label>
@@ -906,14 +956,9 @@ function EventAddListing() {
                                                                             maxLength={200}
                                                                             className="form-control rounded"
                                                                             placeholder="Type Meta Title (Optional)"
-                                                                            // {...register('metaTitle', {
-                                                                            //     validate: {
-                                                                            //         noOnlySpaces: (value) => !value || value.trim() === '' && value.length > 0 ? 'Invalid meta title.' : true,
-                                                                            //         minLength: (value) => !value || validateMinLengthTrimmed(5, value, 'Meta Title') === true ? true : validateMinLengthTrimmed(5, value, 'Meta Title'),
-                                                                            //         maxLength: (value) => !value || validateMaxLengthTrimmed(200, value, 'Meta Title') === true ? true : validateMaxLengthTrimmed(200, value, 'Meta Title')
-                                                                            //     }
-                                                                            // })}
+                                                                            {...register('metaTitle')}
                                                                             onChange={(e) => {
+                                                                                console.log('Meta Title changed:', e.target.value);
                                                                                 register('metaTitle').onChange(e);
                                                                                 handleFieldChange('metaTitle', e.target.value);
                                                                             }}
@@ -922,6 +967,7 @@ function EventAddListing() {
                                                                     </div>
                                                                 </div>
 
+                                                                {/* Meta Description Field */}
                                                                 <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                     <div className="form-group form-border">
                                                                         <label className="lableTitle">Meta Description<BsPatchQuestionFill className="lableTip" data-bs-toggle="tooltip" data-bs-title="Maximum 10 keywords related with business" /></label>
@@ -930,14 +976,9 @@ function EventAddListing() {
                                                                             maxLength={500}
                                                                             className="form-control rounded"
                                                                             placeholder="Type Meta Description (Optional)"
-                                                                            // {...register('metaDescription', {
-                                                                            //     validate: {
-                                                                            //         noOnlySpaces: (value) => !value || value.trim() === '' && value.length > 0 ? 'Invalid meta description.' : true,
-                                                                            //         minLength: (value) => !value || validateMinLengthTrimmed(10, value, 'Meta Description') === true ? true : validateMinLengthTrimmed(10, value, 'Meta Description'),
-                                                                            //         maxLength: (value) => !value || validateMaxLengthTrimmed(500, value, 'Meta Description') === true ? true : validateMaxLengthTrimmed(500, value, 'Meta Description')
-                                                                            //     }
-                                                                            // })}
+                                                                            {...register('metaDescription')}
                                                                             onChange={(e) => {
+                                                                                console.log('Meta Description changed:', e.target.value);
                                                                                 register('metaDescription').onChange(e);
                                                                                 handleFieldChange('metaDescription', e.target.value);
                                                                             }}
@@ -946,6 +987,7 @@ function EventAddListing() {
                                                                     </div>
                                                                 </div>
 
+                                                                {/* Meta Keyword Field */}
                                                                 <div className="col-xl-6 col-lg-6 col-md-12 col-sm-12">
                                                                     <div className="form-group form-border">
                                                                         <label className="lableTitle">Meta Keyword<BsPatchQuestionFill className="lableTip" data-bs-toggle="tooltip" data-bs-title="Maximum 10 keywords related with business" /></label>
@@ -954,14 +996,9 @@ function EventAddListing() {
                                                                             maxLength={200}
                                                                             className="form-control rounded"
                                                                             placeholder="Type Meta Keyword (Optional)"
-                                                                            // {...register('metaKeyword', {
-                                                                            //     validate: {
-                                                                            //         noOnlySpaces: (value) => !value || value.trim() === '' && value.length > 0 ? 'Invalid meta keyword.' : true,
-                                                                            //         minLength: (value) => !value || validateMinLengthTrimmed(2, value, 'Meta Keyword') === true ? true : validateMinLengthTrimmed(2, value, 'Meta Keyword'),
-                                                                            //         maxLength: (value) => !value || validateMaxLengthTrimmed(200, value, 'Meta Keyword') === true ? true : validateMaxLengthTrimmed(200, value, 'Meta Keyword')
-                                                                            //     }
-                                                                            // })}
+                                                                            {...register('metaKeyword')}
                                                                             onChange={(e) => {
+                                                                                console.log('Meta Keyword changed:', e.target.value);
                                                                                 register('metaKeyword').onChange(e);
                                                                                 handleFieldChange('metaKeyword', e.target.value);
                                                                             }}
@@ -1199,7 +1236,7 @@ function EventAddListing() {
                                                                                 className="Eventscategories form-control"
                                                                                 menuPortalTarget={document.body}
                                                                                 value={mediaTypeOptions.find(option => option.value === watch('mediaType'))}
-                                                                                {...register('mediaType', { 
+                                                                                {...register('mediaType', {
                                                                                     validate: {
                                                                                         required: (value) => validateRequiredTrimmed(value, 'Media Type')
                                                                                     }

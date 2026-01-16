@@ -23,6 +23,7 @@ interface ApiEvent {
     media: string;
     mediaType: string;
     getTicketLists: { image: string; title: string; tag: string; price: string }[];
+    isFeatured?: boolean; // Add this line
 }
 
 interface EventCard {
@@ -40,6 +41,7 @@ interface EventCard {
     ticketsLabel?: string;
     price?: string;
     actionText?: string;
+    isFeatured?: boolean;
 }
 
 export default function EventOne() {
@@ -98,7 +100,8 @@ export default function EventOne() {
                 location: event.location,
                 ticketsLabel: firstTicket ? firstTicket.title : "Free Entry",
                 price: firstTicket ? `₹${firstTicket.price}` : "Free",
-                actionText: 'View Details'
+                actionText: 'View Details',
+                isFeatured: event.isFeatured || false // Add this line
             };
         });
     };
@@ -167,6 +170,16 @@ export default function EventOne() {
                                                             style={{ objectFit: 'cover' }}
                                                         />
                                                     )}
+                                                    
+                                                    {/* Show featured tag only if isFeatured is true */}
+                                                    {item.isFeatured && (
+                                                        <div className="eventcats position-absolute bottom-0 start-0 mb-3 ms-3">
+                                                            <span className={`d-flex align-items-center ${item.iconStyle}`}>
+                                                                <Icon className="me-1" />Featured
+                                                            </span>
+                                                        </div>
+                                                    )}
+
                                                 </figure>
                                             </div>
 
@@ -229,5 +242,4 @@ export default function EventOne() {
             <BackToTop />
         </>
     );
-
 }
