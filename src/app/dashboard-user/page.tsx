@@ -87,7 +87,7 @@ export default function Dashboarduser() {
             iconStyle: 'text-primary',
             number: stats.activeBusinessCount,
             symbol: '',
-            title: 'Active Businesses',
+            title: 'Publish Businesses',
             bg: 'bg-primary-opacity',
             roleName: ['Admin', 'BusinessOwner']
         },
@@ -96,7 +96,7 @@ export default function Dashboarduser() {
             iconStyle: 'text-success',
             number: stats.activeEventCount,
             symbol: '',
-            title: 'Active Events',
+            title: 'Publish Events',
             bg: 'bg-success-opacity',
             roleName: ['Admin', 'BusinessOwner']
         },
@@ -293,7 +293,7 @@ export default function Dashboarduser() {
                                     )}
                                     {userDetails?.roleName === "Admin" && (
                                         <div className="container p-0 m-0">
-                                            <div className="card rounded-3 shadow-sm">
+                                            <div className="card rounded-3 shadow-sm usersCard">
                                                 {/* <div className="card-header px-4">
                                                 <h4>View All Users</h4>
                                             </div> */}
@@ -321,7 +321,7 @@ export default function Dashboarduser() {
                                                     </div>
                                                 </div>
 
-                                                <div className="card-body px-4">
+                                                <div className="card-body px-4 usersCardBody">
                                                     <ul className="nav nav-pills mb-3" id="user-tab" role="tablist">
                                                         <li className="nav-item" role="presentation">
                                                             <button className="nav-link active" id="active-tab" data-bs-toggle="pill" data-bs-target="#active" type="button" role="tab" aria-controls="active" aria-selected="true">
@@ -520,7 +520,7 @@ export default function Dashboarduser() {
 
                                     <div className="row align-items-start g-4">
                                         <div className="col-xl-12 col-lg-12 col-md-12">
-                                            <p className="text-muted m-0">@BuzzUpp {new Date().getFullYear()} Design By Soluzione IT Services</p>
+                                            <p className="text-muted m-0">© BuzzUpp {new Date().getFullYear()} Design By Soluzione IT Services</p>
                                         </div>
                                     </div>
 
