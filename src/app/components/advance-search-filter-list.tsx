@@ -5,6 +5,9 @@ import Link from "next/link";
 import RangeSlider from './range-slider';
 import RangeAdvanceFilterSlider from './range-advance-filter-slider';
 import { getBusinessCategoryList, getBusinessFeatureList } from '@/app/services/endUser-services';
+import { Offcanvas } from "bootstrap";
+
+
 
 interface Category {
     id: string;
@@ -30,6 +33,7 @@ const ListSidebarOne: React.FC<FilterProps> = ({
     const [categories, setCategories] = useState<Category[]>([]);
     const [features, setFeatures] = useState<Feature[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
+
     const [geoLoading, setGeoLoading] = useState(true);
     const [selectedRating, setSelectedRating] = useState<string>('all');
     const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
@@ -141,6 +145,17 @@ const ListSidebarOne: React.FC<FilterProps> = ({
         setSelectedFeatures(updatedFeatures);
     };
 
+    const closeFilterOffcanvas = () => {
+        const offcanvasEl = document.getElementById("filterSlider");
+
+        if (offcanvasEl) {
+            const bsOffcanvas =
+                Offcanvas.getInstance(offcanvasEl) || new Offcanvas(offcanvasEl);
+
+            bsOffcanvas.hide();
+        }
+    };
+
     // Apply filters manually
     const applyFilters = () => {
         if (latitude === null || longitude === null) {
@@ -160,6 +175,10 @@ const ListSidebarOne: React.FC<FilterProps> = ({
         };
 
         onFiltersChange(filters);
+
+        // close filter in mobile view onclick of apply filter
+
+       closeFilterOffcanvas();
     };
 
     // Clear all filters
@@ -180,6 +199,7 @@ const ListSidebarOne: React.FC<FilterProps> = ({
         };
 
         onFiltersChange(filters);
+        closeFilterOffcanvas();
     };
 
     if (loading) {

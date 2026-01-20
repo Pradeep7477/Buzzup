@@ -334,3 +334,14 @@ html {
 .redeem-btn {
     background-color: green !important;
 }
+
+.usersCard {
+  height: 80vh;          /* you can change 70vh / 75vh */
+  display: flex;
+  flex-direction: column;
+}
+
+.usersCardBody {
+  flex: 1;
+  overflow-y: auto;
+}
