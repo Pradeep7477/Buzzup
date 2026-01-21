@@ -428,7 +428,7 @@ function BusinessViewContent() {
                                                 <div className="card-header py-4 px-4">
                                                     <h4 className="fs-5 fw-medium">
                                                         <BsStopwatch className="text-primary me-2" />
-                                                        Working Hours
+                                                        Working Hours <span style={{ color: 'red' }}>*</span>
                                                     </h4>
                                                 </div>
                                                 <div className="card-body">

@@ -309,7 +309,7 @@ export default function CouponListings() {
                                     <h3 className="fw-medium mb-0">Coupon List</h3>
 
                                     <div className="d-flex align-items-center gap-2 flex-wrap">
-                                        <input
+                                        {/* <input
                                             type="text"
                                             style={{
                                                 border: 'none',
@@ -323,7 +323,7 @@ export default function CouponListings() {
                                             value={searchQuery}
                                             onChange={(e) => setSearchQuery(e.target.value)}
                                             onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
-                                        />
+                                        /> */}
 
                                         <input
                                             type="text"
