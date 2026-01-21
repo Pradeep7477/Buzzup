@@ -208,7 +208,7 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
                                                                 style={{ height: '200px' }}>
                                                                 <div className="text-center p-3">
                                                                     <BsTag className="text-primary" size={48} />
-                                                                    <p className="mt-2">{coupon.title}</p>
+                                                                    <p className="mt-2 ">{coupon.title}</p>
                                                                 </div>
                                                             </div>
                                                         )}
@@ -223,7 +223,7 @@ export default function Couponsoffers({ coupons }: { coupons: Coupon[] }) {
                                                                     <span className="text-primary">
                                                                         <BsTag />
                                                                     </span>
-                                                                    <span className="catTitle">
+                                                                    <span className="catTitle couponTitle">
                                                                         {coupon.title}
                                                                     </span>
                                                                 </div>

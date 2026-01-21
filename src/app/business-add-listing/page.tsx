@@ -1642,7 +1642,7 @@ function BusinessAddListingContent() {
                                             <div className="col-xl-12 col-lg-12 col-md-12">
                                                 <div className="card rounded-3 shadow-sm">
                                                     <div className="card-header py-4 px-4">
-                                                        <h4 className="fs-5 fw-medium"><BsStopwatch className="text-primary me-2" />Working Hours</h4>
+                                                        <h4 className="fs-5 fw-medium"><BsStopwatch className="text-primary me-2" />Working Hours <span style={{ color: 'red' }}>*</span></h4>
                                                     </div>
                                                     <div className="card-body">
                                                         <div className="row">

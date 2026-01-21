@@ -345,3 +345,17 @@ html {
   flex: 1;
   overflow-y: auto;
 }
+
+.couponTitle{
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18px;
+
+  /* ✅ Fix height by limiting to 2 lines */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;   /* 2 lines only */
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+
+  min-height: 36px;        /* 18px * 2 lines = 36px */
+}
