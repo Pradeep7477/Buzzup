@@ -138,11 +138,18 @@ export const moreEventListNearMe = async (data: any) => {
     return response.data;
 };
 
-// More Available Coupons Near Me available List 
-export const AllAvilableCouponList = async () => {
-    const response = await endUserApi.get(`/Coupon/GetAvailableCoupons/available`);
+// More Available Coupons Near Me available List
+export const AllAvilableCouponList = async (latitude: number, longitude: number) => {
+    const response = await endUserApi.get(`/Coupon/GetAvailableCoupons/available`, {
+        params: {
+            latitude,
+            longitude,
+        },
+    });
+
     return response.data;
 };
+
 
 
 // Claim Coupon By User

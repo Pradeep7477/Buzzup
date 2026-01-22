@@ -98,7 +98,7 @@ export default function HomePage() {
                 endUserServices.getBusinessesListByAdvancedFilter(payload),
                 endUserServices.getTrendingHomeEventDataList(latitude.toString(), longitude.toString()),
                 // endUserServices.getTrendingCoupons(latitude.toString(), longitude.toString()),
-                endUserServices.AllAvilableCouponList(),
+                endUserServices.AllAvilableCouponList(latitude , longitude),
             ]);
             debugger
             // Extract data safely
