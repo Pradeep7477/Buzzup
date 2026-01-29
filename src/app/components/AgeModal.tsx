@@ -20,12 +20,12 @@ export default function AgeModal() {
     }
   }, []);
 
-  
+
 
   const handleEnter = async () => {
-    let expirationDate = moment().add( 7 , 'days').toDate();
-    cookie.set('ageVerification', 'true', { expires : expirationDate});
-     setShow(false);
+    let expirationDate = moment().add(7, 'days').toDate();
+    cookie.set('ageVerification', 'true', { expires: expirationDate });
+    setShow(false);
   };
 
 
@@ -37,23 +37,25 @@ export default function AgeModal() {
     <>
       {/* <ToastContainer position="top-center" autoClose={3000} /> */}
       <Modal show={show} backdrop="static" keyboard={false} centered dialogClassName="modal-lg age-modal">
-        <div className='gradient-bg' style={{ height: '600px', width: '900px', borderRadius: '20px' }}>
-        <div className="p-2 bg-dark" style={{ height: '350px', width: '350px', borderRadius: '20px' }}>
-          <Modal.Body className="text-center p-4">
-            <Image
-                                                                    src='/img/logo-chug.jpeg'
-                                                                    width={200}
-                                                                    height={200}
-                                                                    className="img-fluid rounded-circle border border-5 border-light mb-4"
-                                                                    style={{marginTop: '-45%'}}
-                                                                    alt="Avatar"
-                                                                />
-            <h3 className="fw-bold mb-3 text-white">Age Verification</h3>
-            <p className="mb-3 text-white">
-             Are you of legal drinking age in your country?
-            </p>
+        <div className='gradient-bg w-100 p-4' style={{ borderRadius: '20px' }}>
 
-            {/* <Row className="mb-3">
+          <div className="p-4 bg-dark w-100" style={{ maxWidth: '420px', borderRadius: '20px' }}>
+
+            <Modal.Body className="text-center p-4">
+              <Image
+                src='/img/logo-chug.jpeg'
+                width={200}
+                height={200}
+                className="img-fluid rounded-circle border border-5 border-light mb-4"
+                style={{ marginTop: '-45%' }}
+                alt="Avatar"
+              />
+              <h3 className="fw-bold mb-3 text-white">Age Verification</h3>
+              <p className="mb-3 text-white">
+                Are you of legal drinking age in your country?
+              </p>
+
+              {/* <Row className="mb-3">
               <Col xs={12} md={6}>
                 <Form.Group className="text-start">
                   <Form.Label className="text-muted small">
@@ -146,22 +148,22 @@ export default function AgeModal() {
               )}
             </Form.Group> */}
 
-            <div className="d-flex justify-content-between mt-2 gap-3 px-3">
-              <Button variant="outline-light btn-sm rounded-pill w-100" onClick={handleExit}>
-                No, I'm Not
-              </Button>
-              <Button variant="primary btn-sm rounded-pill w-100" onClick={handleEnter}>
+              <div className="d-flex justify-content-between mt-2 gap-3 px-3">
+                <Button variant="outline-light btn-sm rounded-pill w-100" onClick={handleExit}>
+                  No, I'm Not
+                </Button>
+                <Button variant="primary btn-sm rounded-pill w-100" onClick={handleEnter}>
                   Yes, I am
-              </Button>
-            </div>
+                </Button>
+              </div>
 
-            {/* <div className="mt-2">
+              {/* <div className="mt-2">
               <a href="/business-login" className="small text-primary">
                 Login as Business User
               </a>
             </div> */}
-          </Modal.Body>
-        </div>
+            </Modal.Body>
+          </div>
         </div>
       </Modal>
     </>

@@ -145,16 +145,33 @@ const ListSidebarOne: React.FC<FilterProps> = ({
         setSelectedFeatures(updatedFeatures);
     };
 
+
+
+ 
+
     const closeFilterOffcanvas = () => {
         const offcanvasEl = document.getElementById("filterSlider");
 
-        if (offcanvasEl) {
-            const bsOffcanvas =
-                Offcanvas.getInstance(offcanvasEl) || new Offcanvas(offcanvasEl);
+        if (!offcanvasEl) return;
 
+        const bsOffcanvas = Offcanvas.getInstance(offcanvasEl);
+
+        if (bsOffcanvas) {
             bsOffcanvas.hide();
         }
+
+        setTimeout(() => {
+    document
+        .querySelectorAll(".offcanvas-backdrop")
+        .forEach(el => el.remove());
+
+    document.body.classList.remove("offcanvas-open");
+    document.body.style.overflow = "";
+}, 300);
+
     };
+
+
 
     // Apply filters manually
     const applyFilters = () => {
@@ -178,7 +195,7 @@ const ListSidebarOne: React.FC<FilterProps> = ({
 
         // close filter in mobile view onclick of apply filter
 
-       closeFilterOffcanvas();
+        closeFilterOffcanvas();
     };
 
     // Clear all filters

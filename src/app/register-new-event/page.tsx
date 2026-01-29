@@ -179,7 +179,10 @@ function EventAddListing() {
             mediaType: '',
             media: '',
             longitude: 0,
-            latitude: 0
+            latitude: 0,
+               metaTitle: '',
+            metaDescription: '',
+            metaKeyword: ''
         }
     });
 
@@ -896,12 +899,12 @@ function EventAddListing() {
                                                                             maxLength={200}
                                                                             className={`form-control rounded ${errors.metaTitle ? 'is-invalid' : ''}`}
                                                                             placeholder="Type Meta Title (Optional)"
-                                                                            // {...register('metaTitle', {
-                                                                            //     validate: {
-                                                                            //         noOnlySpaces: (value) => !value || value.trim() === '' && value.length > 0 ? 'Invalid meta title.' : true,
-                                                                            //         minLength: (value) => !value || validateMinLengthTrimmed(3, value, 'Meta Title') === true ? true : validateMinLengthTrimmed(3, value, 'Meta Title')
-                                                                            //     }
-                                                                            // })}
+                                                                            {...register('metaTitle', {
+                                                                                validate: {
+                                                                                    noOnlySpaces: (value) => !value || value.trim() === '' && value.length > 0 ? 'Invalid meta title.' : true,
+                                                                                    minLength: (value) => !value || validateMinLengthTrimmed(3, value, 'Meta Title') === true ? true : validateMinLengthTrimmed(3, value, 'Meta Title')
+                                                                                }
+                                                                            })}
                                                                             onChange={(e) => {
                                                                                 register('metaTitle').onChange(e);
                                                                                 handleFieldChange('metaTitle', e.target.value);
@@ -920,12 +923,12 @@ function EventAddListing() {
                                                                             maxLength={200}
                                                                             className={`form-control rounded ${errors.metaDescription ? 'is-invalid' : ''}`}
                                                                             placeholder="Type Meta Description (Optional)"
-                                                                            // {...register('metaDescription', {
-                                                                            //     validate: {
-                                                                            //         noOnlySpaces: (value) => !value || value.trim() === '' && value.length > 0 ? 'Invalid meta description.' : true,
-                                                                            //         minLength: (value) => !value || validateMinLengthTrimmed(10, value, 'Meta Description') === true ? true : validateMinLengthTrimmed(10, value, 'Meta Description')
-                                                                            //     }
-                                                                            // })}
+                                                                            {...register('metaDescription', {
+                                                                                validate: {
+                                                                                    noOnlySpaces: (value) => !value || value.trim() === '' && value.length > 0 ? 'Invalid meta description.' : true,
+                                                                                    minLength: (value) => !value || validateMinLengthTrimmed(10, value, 'Meta Description') === true ? true : validateMinLengthTrimmed(10, value, 'Meta Description')
+                                                                                }
+                                                                            })}
                                                                             onChange={(e) => {
                                                                                 register('metaDescription').onChange(e);
                                                                                 handleFieldChange('metaDescription', e.target.value);
@@ -944,12 +947,12 @@ function EventAddListing() {
                                                                             maxLength={200}
                                                                             className={`form-control rounded ${errors.metaKeyword ? 'is-invalid' : ''}`}
                                                                             placeholder="Type Meta Keyword (Optional)"
-                                                                            // {...register('metaKeyword', {
-                                                                            //     validate: {
-                                                                            //         noOnlySpaces: (value) => !value || value.trim() === '' && value.length > 0 ? 'Invalid meta keyword.' : true,
-                                                                            //         minLength: (value) => !value || validateMinLengthTrimmed(3, value, 'Meta Keyword') === true ? true : validateMinLengthTrimmed(3, value, 'Meta Keyword')
-                                                                            //     }
-                                                                            // })}
+                                                                            {...register('metaKeyword', {
+                                                                                validate: {
+                                                                                    noOnlySpaces: (value) => !value || value.trim() === '' && value.length > 0 ? 'Invalid meta keyword.' : true,
+                                                                                    minLength: (value) => !value || validateMinLengthTrimmed(3, value, 'Meta Keyword') === true ? true : validateMinLengthTrimmed(3, value, 'Meta Keyword')
+                                                                                }
+                                                                            })}
                                                                             onChange={(e) => {
                                                                                 register('metaKeyword').onChange(e);
                                                                                 handleFieldChange('metaKeyword', e.target.value);

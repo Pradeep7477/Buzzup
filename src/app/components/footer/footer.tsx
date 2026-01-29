@@ -3,7 +3,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 
 import { FaLinkedin } from 'react-icons/fa6'
-import { BsGeoAltFill, BsTelephoneOutbound } from 'react-icons/bs'
+import { BsGeoAltFill, BsTelephoneOutbound, BsEnvelopeFill } from 'react-icons/bs'
 import { FaFacebookF, FaHeart, FaInstagram, FaTwitter } from 'react-icons/fa'
 
 import { footerLink1, footerLink2, footerLink3 } from '../../data/data'
@@ -107,7 +107,8 @@ export default function Footer() {
                                 </div>
 
                                 <div className="singleinfo">
-                                    <div className="icons"><i className="far fa-envelope"></i></div>
+                                   <div className="icons"><BsEnvelopeFill /></div>
+
                                     <div className="caps">
                                         <h5 className="title">BuzzUpp25@gmail.com </h5>
                                         <p className="subs">Customer Support</p>
