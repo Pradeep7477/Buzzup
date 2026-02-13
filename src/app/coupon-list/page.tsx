@@ -302,28 +302,14 @@ export default function CouponListings() {
                     <div className="row user-dashboard g-0">
                         <AdminSidebar />
 
-                        <div className="col-xl-10 col-lg-9 col-md-12 pt-lg-0 pt-5">
+                        <div className="col-xl-10 col-lg-9 col-md-12 pt-lg-0 pt-2">
                             <div className="user-dashboard-box bg-light">
 
-                                <div className="dashHeader p-xl-5 p-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+                                <div className="dashHeader  p-1 d-flex justify-content-between align-items-center flex-wrap gap-3">
                                     <h3 className="fw-medium mb-0">Coupon List</h3>
 
-                                    <div className="d-flex align-items-center gap-2 flex-wrap">
-                                        {/* <input
-                                            type="text"
-                                            style={{
-                                                border: 'none',
-                                                boxShadow: '0 2px 6px rgba(0,0,0,0.05)',
-                                                borderRadius: '50px',
-                                                padding: '0.5rem 1.2rem',
-                                                fontSize: '0.95rem',
-                                                minWidth: '220px',
-                                            }}
-                                            placeholder="Search Coupon Code..."
-                                            value={searchQuery}
-                                            onChange={(e) => setSearchQuery(e.target.value)}
-                                            onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
-                                        /> */}
+                                    {/* <div className="d-flex align-items-center gap-2 flex-wrap">
+                                       
 
                                         <input
                                             type="text"
@@ -340,12 +326,12 @@ export default function CouponListings() {
                                             onChange={(e) => setBusinessQuery(e.target.value)}
                                             onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
                                         />
-                                    </div>
+                                    </div> */}
                                 </div>
 
-                                <div className="dashCaption p-xl-5 p-3 p-md-4">
+                                <div className="dashCaption  p-0 p-md-4">
                                     <div className="card rounded-3 shadow-sm">
-                                        <div className="card-header px-4 py-3 d-flex justify-content-between align-items-center">
+                                        <div className="card-header px-2 py-2 d-flex justify-content-between align-items-center">
                                             <h4 className="m-0">Manage Coupon List</h4>
                                             <span className="text-muted">
                                                 Showing {currentCoupons.length} of {filteredCoupons.length} coupons
@@ -494,16 +480,17 @@ export default function CouponListings() {
                                                                             </li>
                                                                         )}
 
-                                                                        {item.isPrivate && (
+                                                                        {item.isPrivate && item.statusName === "Active" && (
                                                                             <li>
                                                                                 <button
                                                                                     className="dropdown-item text-muted"
                                                                                     onClick={() => openAddUserModal(item)}
                                                                                 >
-                                                                                    Add/Edit User IDs
+                                                                                    Share with user
                                                                                 </button>
                                                                             </li>
                                                                         )}
+
                                                                     </ul>
                                                                 </div>
                                                             </div>
