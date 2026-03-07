@@ -1,7 +1,7 @@
 import 'bootstrap/dist/css/bootstrap.css';
 import './style/scss/style.scss';
 import 'animate.css/animate.css';
-import './globals.css';
+import './globals.css'; 
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import { MapProvider } from '@/google-maps/map-provider';
 import { LocationProvider } from './context/LocationContext';
