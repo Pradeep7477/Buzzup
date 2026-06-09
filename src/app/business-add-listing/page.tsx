@@ -310,7 +310,9 @@ function BusinessAddListingContent() {
     });
 
 
-    const [submitting, setSubmitting] = useState(false);
+    const [loadingAction, setLoadingAction] = useState<
+        'draft' | 'approval' | 'requestChange' | null
+    >(null);
     const [successMessage, setSuccessMessage] = useState('');
     const [errorMessage, setErrorMessage] = useState('');
     const [currentMenuItem, setCurrentMenuItem] = useState<MenuItem>({
@@ -714,7 +716,7 @@ function BusinessAddListingContent() {
 
     const submitDraft = async (data: FormData) => {
         try {
-            setSubmitting(true);
+            setLoadingAction('draft');
             setSuccessMessage('');
             setErrorMessage('');
 
@@ -789,7 +791,7 @@ function BusinessAddListingContent() {
             console.error('Draft submission error:', error);
             setErrorMessage('Failed to save draft. Please try again.');
         } finally {
-            setSubmitting(false);
+            setLoadingAction(null);
         }
     };
 
@@ -797,7 +799,7 @@ function BusinessAddListingContent() {
     // Updated Final Submit
     const onSubmit = async (data: FormData) => {
         try {
-            setSubmitting(true);
+            setLoadingAction('approval');
             setSuccessMessage('');
             setErrorMessage('');
 
@@ -881,7 +883,7 @@ function BusinessAddListingContent() {
             console.error('Submission error:', error);
             setErrorMessage('Failed to submit. Please try again.');
         } finally {
-            setSubmitting(false);
+            setLoadingAction(null);
         }
     };
 
@@ -1022,7 +1024,7 @@ function BusinessAddListingContent() {
 
     const SubmitForUpdateRequest = async (data: FormData) => {
         try {
-            setSubmitting(true);
+            setLoadingAction('requestChange');
             setSuccessMessage('');
             setErrorMessage('');
 
@@ -1079,7 +1081,7 @@ function BusinessAddListingContent() {
             console.error('Update Request error:', error);
             setErrorMessage('Failed to submit update request. Please try again.');
         } finally {
-            setSubmitting(false);
+            setLoadingAction(null);
         }
     };
 
@@ -1182,7 +1184,7 @@ function BusinessAddListingContent() {
                                                                         readOnly={changeRequestMode}
                                                                         placeholder="First Name"
                                                                         {...register('firstName', {
-                                                                            required:  'First name is required.',
+                                                                            required: 'First name is required.',
                                                                             minLength: {
                                                                                 value: 2,
                                                                                 message: 'First Name must be at least 2 characters'
@@ -2143,7 +2145,6 @@ function BusinessAddListingContent() {
 
                                                 {/* Save & Submit Buttons */}
                                                 <div className="d-flex gap-3">
-                                                    {/* Only show Request for Change button for BusinessOwner in changeRequestMode */}
                                                     {userDetails?.roleId === "6890735b300a1e50ba68cb5b" &&
                                                         userDetails?.roleName === "BusinessOwner" &&
                                                         changeRequestMode ? (
@@ -2151,43 +2152,60 @@ function BusinessAddListingContent() {
                                                             type="button"
                                                             onClick={onRequestChangeClick}
                                                             className="btn btn-primary rounded-pill fw-medium"
-                                                            disabled={submitting}
+                                                            disabled={loadingAction !== null}
                                                         >
-                                                            {submitting ? "Submitting..." : "Request for Change"}
-                                                            {!submitting && <BsArrowRightCircle className="ms-2" />}
+                                                            {loadingAction === "requestChange"
+                                                                ? "Submitting..."
+                                                                : "Request for Change"}
+
+                                                            {loadingAction !== "requestChange" && (
+                                                                <BsArrowRightCircle className="ms-2" />
+                                                            )}
                                                         </button>
                                                     ) : (
                                                         <>
-                                                            {/* Save as Draft button */}
+                                                            {/* Save As Draft */}
                                                             <button
                                                                 type="button"
                                                                 onClick={onDraftClick}
                                                                 className="btn btn-outline-primary rounded-pill fw-medium"
-                                                                disabled={submitting}
+                                                                disabled={loadingAction !== null}
                                                             >
-                                                                {submitting ? "Saving..." : "Save as Draft"}
+                                                                {loadingAction === "draft"
+                                                                    ? "Saving..."
+                                                                    : "Save as Draft"}
                                                             </button>
 
-                                                            {/* Submit / Publish button */}
+                                                            {/* Admin Approve Button */}
                                                             {userDetails?.roleName === "Admin" ? (
                                                                 <button
                                                                     type="button"
                                                                     onClick={onApprovalClick}
                                                                     className="btn btn-primary rounded-pill fw-medium"
-                                                                    disabled={submitting}
+                                                                    disabled={loadingAction !== null}
                                                                 >
-                                                                    {submitting ? "Approving..." : "Approve"}
-                                                                    {!submitting && <BsArrowRightCircle className="ms-2" />}
+                                                                    {loadingAction === "approval"
+                                                                        ? "Approving..."
+                                                                        : "Approve"}
+
+                                                                    {loadingAction !== "approval" && (
+                                                                        <BsArrowRightCircle className="ms-2" />
+                                                                    )}
                                                                 </button>
                                                             ) : (
                                                                 <button
                                                                     type="button"
                                                                     onClick={onApprovalClick}
                                                                     className="btn btn-primary rounded-pill fw-medium"
-                                                                    disabled={submitting}
+                                                                    disabled={loadingAction !== null}
                                                                 >
-                                                                    {submitting ? "Submitting..." : "Submit For Approval"}
-                                                                    {!submitting && <BsArrowRightCircle className="ms-2" />}
+                                                                    {loadingAction === "approval"
+                                                                        ? "Submitting..."
+                                                                        : "Submit For Approval"}
+
+                                                                    {loadingAction !== "approval" && (
+                                                                        <BsArrowRightCircle className="ms-2" />
+                                                                    )}
                                                                 </button>
                                                             )}
                                                         </>
