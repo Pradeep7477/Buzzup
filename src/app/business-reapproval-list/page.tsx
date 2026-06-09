@@ -186,7 +186,7 @@ export default function MyListings() {
                     />
 
                     {/* Add Event Button */}
-                    <Link
+                    {/* <Link
                       href="/business-add-listing"
                       className="d-flex align-items-center  btn-primary"
                       style={{
@@ -197,7 +197,7 @@ export default function MyListings() {
                       }}
                     >
                       <BsPatchPlus className="me-2" /> Add Business
-                    </Link>
+                    </Link> */}
 
                   </div>
                 </div>
